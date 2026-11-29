@@ -16,11 +16,22 @@ ROADMAP.md и все сводки пересчитываются отсюда к
                               Пометить задачу заблокированной (🟥) и записать вопрос человеку.
   unblock S3.2 --note "..."   Снять блокировку (🟦).
   stage-done S3 --note "..."  Закрыть этап после сценария «Проверка этапа».
+  request-check S3.2 --title "..."
+                              Запросить проверку человеком (критерий требует игры). Создаёт checks/CHECK-*.md.
+                              Первый вызов создаёт шаблон, заполни его и повтори команду. Задача получает 🟨.
+  check-result S3.2 --result ok|fail --note "..." [--error "метка"] [--file путь]
+                              Записать ответ человека. fail = неудачная попытка исправления.
+  attempt S3.2 --error "метка" --note "..." --result ok|fail
+                              Записать попытку исправления ошибки. На 3-й неудаче требуется report-bug.
+  report-bug S3.2 --error "метка" [--files a,b] [--force]
+                              Создать отчёт об ошибке reports/BUG-*/ для передачи другому ИИ и заблокировать задачу.
+  report-pack BUG-S3.2-01     Упаковать заполненный отчёт в zip.
   check                       Проверить согласованность PROGRESS.md, ROADMAP.md и git. Код 1 при ошибках.
   sync                        Пересчитать сводки и ROADMAP.md из таблицы задач PROGRESS.md.
 """
 import argparse
 import re
+import shutil
 import subprocess
 import sys
 from datetime import datetime
@@ -34,6 +45,13 @@ TODO, DOING, PARTIAL, DONE, BLOCKED = "⬜", "🟦", "🟨", "✅", "🟥"
 EMOJI = {TODO, DOING, PARTIAL, DONE, BLOCKED}
 TASK_ID = re.compile(r"^S\d+\.\d+$")
 STAGE_ID = re.compile(r"^S\d+$")
+SEC_CHECKS = "## Запросы на проверку человеком"
+SEC_ATTEMPTS = "## Попытки исправления ошибок"
+SEC_BLOCKERS = "## Блокеры и вопросы к человеку"
+MARK = "АГЕНТ:"
+MAX_ATTEMPTS = 3
+CHECKS_DIR = ROOT / "checks"
+REPORTS_DIR = ROOT / "reports"
 
 
 # ----------------------------------------------------------------- утилиты
@@ -350,6 +368,20 @@ def cmd_status(a):
     else:
         print(f"СЛЕДУЮЩАЯ ЗАДАЧА: {cur['id']}, {cur['title']}")
         print(f"  Начать: python3 scripts/progress.py start {cur['id']}")
+    pend = pending_checks(st)
+    if pend:
+        print("\nЖДУТ ОТВЕТА ЧЕЛОВЕКА:")
+        for _, cs in pend:
+            print(f"  {cs[2]}: {cs[3]} ({cs[4]})")
+        print("  Пока ответа нет, не продолжай задачи. После ответа: check-result.")
+    cnt = {}
+    for _, cs in data_rows(st.lines, SEC_ATTEMPTS):
+        if cs[5] == "fail" and cs[6] == "":
+            cnt[(cs[2], cs[3])] = cnt.get((cs[2], cs[3]), 0) + 1
+    if cnt:
+        print("\nНеудачные попытки без отчёта:")
+        for (tk, er), n in cnt.items():
+            print(f"  {tk}: «{er}» {n}/{MAX_ATTEMPTS}")
     last = [t for t in st.tasks if t["status"] == DONE]
     if last:
         t = last[-1]
@@ -401,6 +433,10 @@ def cmd_done(a):
         die(f"{a.task} уже закрыта (коммит {t['commit']}).")
     if t["status"] not in (DOING, PARTIAL):
         die(f"{a.task} не в работе (статус {t['status']}). Сначала выполни: start {a.task}")
+    pend = [cs for _, cs in pending_checks(st) if cs[2] == a.task]
+    if pend:
+        die(f"По {a.task} ждёт ответа человека: {pend[0][3]}. Остановись и дождись ответа, "
+            f"затем check-result.")
     if a.build_ok == a.unverified:
         die("Укажи ровно одно: --build-ok (сборка прошла и критерий «Готово, когда» проверен) "
             "или --unverified (проверка не выполнена; задача получит 🟨 и останется следующей).")
@@ -462,6 +498,11 @@ def cmd_unblock(a):
                 st.lines[i] = row(cs)
     sync(st, rl, touch=True)
     print(f"{a.task} разблокирована и снова в работе.")
+    advice = sorted(REPORTS_DIR.glob(f"BUG-{a.task}-*/ADVICE.md")) if REPORTS_DIR.exists() else []
+    if advice:
+        print(f"Применяй инструкции из {advice[-1].relative_to(ROOT)}. Попытки считаются заново.")
+    elif REPORTS_DIR.exists() and list(REPORTS_DIR.glob(f"BUG-{a.task}-*")):
+        print("ВНИМАНИЕ: ответ другого агента не сохранён в ADVICE.md рядом с отчётом.")
 
 
 def cmd_stage_done(a):
@@ -474,6 +515,9 @@ def cmd_stage_done(a):
     left = [t["id"] for t in st.stage_tasks(sid) if t["status"] != DONE]
     if left:
         die(f"Нельзя закрыть {sid}: не выполнены {', '.join(left)}.")
+    pend = [cs[3] for _, cs in pending_checks(st) if cs[2] == sid or cs[2].startswith(sid + ".")]
+    if pend:
+        die(f"Нельзя закрыть {sid}: ждут ответа человека {', '.join(pend)}.")
     note = clean(a.note or "")
     if len(note) < 15:
         die("Напиши итог этапа: что сделано, что отложено, что важно следующему этапу.")
@@ -555,6 +599,20 @@ def cmd_check(a):
             d = sum(1 for t in ts if t["status"] == DONE)
             if cs[2] != f"{d} / {len(ts)}":
                 errors.append(f"Сводка {cs[0]}: записано {cs[2]}, по задачам {d} / {len(ts)} (запусти sync)")
+    # 8. лимит попыток и незаполненные отчёты/проверки
+    groups = {}
+    for _, cs in data_rows(st.lines, SEC_ATTEMPTS):
+        if cs[5] == "fail" and cs[6] == "":
+            groups[(cs[2], norm(cs[3]))] = groups.get((cs[2], norm(cs[3])), 0) + 1
+    for (tk, er), n in groups.items():
+        if n >= MAX_ATTEMPTS:
+            errors.append(f"{tk}: {n} неудачных попыток по ошибке «{er}» без отчёта (выполни report-bug)")
+    if REPORTS_DIR.exists():
+        for rep in REPORTS_DIR.glob("BUG-*/REPORT.md"):
+            if MARK in rep.read_text(encoding="utf-8"):
+                warns.append(f"{rep.parent.name}: в отчёте остались незаполненные места «{MARK}»")
+    for _, cs in pending_checks(st):
+        warns.append(f"{cs[2]}: запрос {cs[3]} ждёт ответа человека")
     for m in errors:
         print("ОШИБКА:", m)
     for m in warns:
@@ -562,6 +620,383 @@ def cmd_check(a):
     if not errors and not warns:
         print("Документы согласованы.")
     sys.exit(1 if errors else 0)
+
+
+# ----------------------------------------------------------------- проверки человеком и попытки
+
+def data_rows(lines, heading):
+    b = table_bounds(lines, heading)
+    if not b:
+        die(f"В PROGRESS.md нет раздела «{heading}». Не удаляй разделы шаблона.")
+    out = []
+    for i in range(b[0] + 2, b[1]):
+        if "_пока нет_" in lines[i]:
+            continue
+        cs = cells(lines[i])
+        if cs:
+            out.append((i, cs))
+    return out
+
+
+def norm(text):
+    return " ".join(text.lower().split())
+
+
+def pending_checks(st):
+    return [(i, cs) for i, cs in data_rows(st.lines, SEC_CHECKS) if cs[5].startswith("ожидает")]
+
+
+def open_fails(st, task, key):
+    return [(i, cs) for i, cs in data_rows(st.lines, SEC_ATTEMPTS)
+            if cs[2] == task and norm(cs[3]) == key and cs[5] == "fail" and cs[6] == ""]
+
+
+def add_attempt(st, task, error, what, result):
+    key = norm(error)
+    append_table_row(st.lines, SEC_ATTEMPTS,
+                     lambda n: [str(n), today(), task, clean(error), clean(what), result,
+                                "—" if result == "ok" else ""])
+    if result == "ok":
+        for i, cs in open_fails(st, task, key):
+            cs[6] = "решено"
+            st.lines[i] = row(cs)
+        return 0
+    return len(open_fails(st, task, key))
+
+
+def limit_message(task, error, n):
+    return (f"\nЛИМИТ ПОПЫТОК: ошибка «{error}» не решена за {n} попытки (максимум {MAX_ATTEMPTS}).\n"
+            f"Больше не пытайся исправлять её сам. Выполни:\n"
+            f'  python3 scripts/progress.py report-bug {task} --error "{error}"\n'
+            f"Затем заполни все места «{MARK}» в созданном REPORT.md, выполни report-pack и сообщи человеку.")
+
+
+CHECK_TEMPLATE = """# Проверка {target}-{n:02d}: {title}
+
+Дата запроса: {date} · Коммит: {commit}
+Задача: {task_line}
+
+> Этот файл читает человек. Пиши простыми шагами: что открыть, что нажать, что ввести и что должно получиться. Не используй термины без пояснения.
+
+## Цель проверки
+<!-- {mark} что именно проверяем и какой критерий «Готово, когда» закрывает эта проверка -->
+
+## Подготовка
+<!-- {mark} что запустить (например, ./gradlew runClient), в каком мире, какие команды ввести для подготовки (например, /outbreak wave set 3) -->
+
+## Шаги и ожидаемый результат
+
+| № | Что сделать | Что должно произойти |
+|:---:|---|---|
+| 1 | <!-- {mark} действие --> | <!-- {mark} ожидаемый результат --> |
+
+## Если что-то пошло не так
+<!-- {mark} какие логи и скриншоты приложить, где лежит latest.log (обычно run/logs/latest.log) -->
+
+## Как ответить агенту
+
+Скопируй шаблон ниже, заполни и отправь агенту в чат (логи и скриншоты приложи при ошибках):
+
+```
+РЕЗУЛЬТАТ: ОК / НЕ ОК
+Шаги: 1 ок; 2 не ок: что именно произошло; ...
+Что наблюдал: своими словами
+Лог / скриншоты: приложены / нет
+```
+"""
+
+
+def cmd_request_check(a):
+    st, rl = load()
+    target = a.target
+    is_task = bool(TASK_ID.match(target))
+    if not is_task and not STAGE_ID.match(target):
+        die("Цель проверки: задача (S3.2) или этап (S3).")
+    if is_task:
+        t = st.task(target)
+        if t["status"] not in (DOING, PARTIAL):
+            die(f"{target} не в работе (статус {t['status']}). Сначала start {target}.")
+    elif target not in st.stage_order:
+        die(f"Этапа {target} нет.")
+    rows = data_rows(st.lines, SEC_CHECKS)
+    mine = [r for r in rows if r[1][2] == target]
+    if any(r[1][5].startswith("ожидает") for r in mine):
+        die(f"По {target} уже есть запрос без ответа: {[r[1][3] for r in mine if r[1][5].startswith('ожидает')][0]}. "
+            f"Остановись и дождись ответа человека.")
+    n = len(mine) + 1
+    fname = f"CHECK-{target}-{n:02d}.md"
+    path = CHECKS_DIR / fname
+    if not path.exists():
+        CHECKS_DIR.mkdir(exist_ok=True)
+        task_line = (f"{target}: {st.task(target)['title']}" if is_task else f"этап {target}")
+        commit = (git("rev-parse", "--short", "HEAD") or "-") if have_git() else "-"
+        path.write_text(CHECK_TEMPLATE.format(target=target, n=n, title=clean(a.title), date=today(),
+                                              commit=commit, task_line=task_line, mark=MARK),
+                        encoding="utf-8")
+        print(f"Создан шаблон checks/{fname}.")
+        print(f"Заполни все места «{MARK}» (цель, подготовка, шаги с ожидаемым результатом, что приложить)")
+        print(f"и повтори эту же команду, чтобы зарегистрировать запрос.")
+        sys.exit(2)
+    if MARK in path.read_text(encoding="utf-8"):
+        die(f"В checks/{fname} остались незаполненные места «{MARK}».")
+    append_table_row(st.lines, SEC_CHECKS,
+                     lambda k: [str(k), today(), target, f"checks/{fname}", clean(a.title), "ожидает ответа", ""])
+    if is_task:
+        t = st.task(target)
+        t["status"] = PARTIAL
+        t["note"] = clean(f"ждёт проверки человеком: checks/{fname}")
+        flush_task(st, t)
+    sync(st, rl, touch=True)
+    print(f"Запрос зарегистрирован: checks/{fname}")
+    print("ОСТАНОВИСЬ. Сообщи человеку: выполни инструкцию из этого файла и пришли ответ по шаблону.")
+    print("До ответа не начинай следующие задачи.")
+
+
+def cmd_check_result(a):
+    st, rl = load()
+    pend = [(i, cs) for i, cs in pending_checks(st) if cs[2] == a.target]
+    if not pend:
+        die(f"Нет запроса на проверку {a.target}, ожидающего ответа.")
+    note = clean(a.note)
+    if len(note) < 15:
+        die("Заметка слишком короткая: перескажи ответ человека (что совпало, что нет, что в логах).")
+    if a.file and not (ROOT / a.file).exists():
+        die(f"Файл {a.file} не найден. Сохрани ответ человека и укажи путь.")
+    ok = a.result == "ok"
+    if not ok and not a.error:
+        die("Для результата fail укажи --error с короткой меткой ошибки (одинаковой для повторов одной ошибки).")
+    i, cs = pend[-1]
+    cs[5] = "пройдена" if ok else "не пройдена"
+    cs[6] = clean(note + (f" ({a.file})" if a.file else ""))
+    st.lines[i] = row(cs)
+    msg = []
+    if TASK_ID.match(a.target):
+        t = st.task(a.target)
+        if ok:
+            t["note"] = clean("проверка человеком пройдена: " + note)
+            flush_task(st, t)
+            msg.append(f"Проверка пройдена. Закрой задачу: done {a.target} --build-ok --note \"...\"")
+        else:
+            t["status"] = DOING
+            t["note"] = clean("проверка человеком не пройдена: " + note)
+            flush_task(st, t)
+            n = add_attempt(st, a.target, a.error, "проверка человеком: " + note, "fail")
+            msg.append(f"Записана неудачная попытка {n}/{MAX_ATTEMPTS} по ошибке «{a.error}».")
+            if n >= MAX_ATTEMPTS:
+                msg.append(limit_message(a.target, a.error, n))
+    sync(st, rl, touch=True)
+    print("\n".join(msg) if msg else f"Результат проверки {a.target} записан.")
+    if not ok and TASK_ID.match(a.target) and n >= MAX_ATTEMPTS:
+        sys.exit(3)
+
+
+def cmd_attempt(a):
+    st, rl = load()
+    t = st.task(a.task)
+    if t["status"] not in (DOING, PARTIAL):
+        die(f"{a.task} не в работе (статус {t['status']}).")
+    if len(clean(a.note)) < 15:
+        die("Опиши конкретно, что изменил и что получилось (минимум пару слов).")
+    n = add_attempt(st, a.task, a.error, a.note, a.result)
+    sync(st, rl, touch=True)
+    if a.result == "ok":
+        print(f"Ошибка «{a.error}» решена, счётчик попыток сброшен.")
+        return
+    print(f"Неудачная попытка {n}/{MAX_ATTEMPTS} по ошибке «{a.error}». Следующая попытка должна использовать другой подход.")
+    if n >= MAX_ATTEMPTS:
+        print(limit_message(a.task, a.error, n))
+        sys.exit(3)
+
+
+STANDARD_ATTACH = [
+    ("PLAN.md", "Требования к моду (источник правды)"),
+    ("AGENT_PLAN.md", "Порядок работ, критерии задач, ограничения"),
+    ("PROGRESS.md", "Журнал: что сделано, решения, попытки"),
+    ("build.gradle", "Настройки сборки"),
+    ("gradle.properties", "Версии Minecraft, NeoForge, данные мода"),
+    ("settings.gradle", "Настройки проекта Gradle"),
+]
+
+BUG_TEMPLATE = """# Отчёт об ошибке {bug_id}
+
+Дата: {date} · Проект: Outbreak (NeoForge, Minecraft 1.21.1) · Задача: {task} — {title}
+Метка ошибки: {error}
+
+> Отчёт предназначен для передачи другому ИИ-агенту без доступа к проекту и истории работы. Всё важное либо в этом файле, либо во вложениях из раздела 9. Какой ответ нужен, описано в разделе 10.
+
+## 1. Кратко
+<!-- {mark} 2–3 предложения: что не работает и на какой задаче застряли -->
+
+## 2. Что должно получиться
+<!-- {mark} ожидаемое поведение и результат, критерий «Готово, когда» задачи, требования из PLAN.md (раздел и пункт) -->
+
+## 3. Что происходит на самом деле
+<!-- {mark} точные сообщения об ошибках, ключевые строки стектрейса, поведение в игре; полные логи лежат во вложениях -->
+
+## 4. Как воспроизвести
+<!-- {mark} команды и шаги, приводящие к ошибке, начиная с чистого состояния -->
+
+## 5. Почему это происходит (анализ)
+<!-- {mark} подтверждённые факты; гипотезы о причине с оценкой вероятности; что уже опровергнуто и чем -->
+
+## 6. Что уже пробовали
+
+{attempts}
+
+## 7. Ограничения
+<!-- {mark} что нельзя менять: требования PLAN.md, Minecraft 1.21.1, NeoForge 21.1.x, Java 21, принятые архитектурные решения, производительность -->
+
+## 8. Окружение
+
+{env}
+
+Последние коммиты:
+
+```
+{git_log}
+```
+
+Незакоммиченные изменения:
+
+```
+{git_status}
+```
+
+## 9. Вложения
+
+Приложи **все** файлы из списка (папка `attachments` рядом с этим отчётом или zip после `report-pack`).
+
+{manifest}
+
+<!-- {mark} если для полной картины нужны ещё файлы (код связанных классов, ресурсы, скриншоты), добавь их в папку attachments и допиши в таблицу выше -->
+
+## 10. Что нужно от тебя (инструкция получателю)
+
+Ты получаешь отчёт без доступа к проекту. Ответь так, чтобы ИИ-агент-исполнитель смог выполнить ответ без догадок:
+
+1. **Диагноз:** вероятная причина ошибки и почему ты так считаешь.
+2. **Пошаговый план исправления:** какие файлы менять, что именно (с фрагментами кода), в каком порядке.
+3. **Проверка:** команды и ожидаемый результат, по которым видно, что исправление сработало.
+4. **Если информации не хватает:** перечисли, какие именно файлы или данные нужно прислать дополнительно, не делай предположений молча.
+5. **Рамки:** не меняй требования проекта и версии Minecraft, NeoForge, Java; решай задачу в этих рамках. Если без отступления не обойтись, объясни почему и предложи альтернативу.
+"""
+
+
+def _copy_attach(src, dst_dir, manifest, why, source_label=None):
+    src = Path(src)
+    if not src.is_absolute():
+        src = ROOT / src
+    if not src.exists() or not src.is_file():
+        return False
+    rel = src.relative_to(ROOT) if ROOT in src.parents else Path(src.name)
+    flat = "__".join(rel.parts)
+    shutil.copy2(src, dst_dir / flat)
+    manifest.append((flat, str(rel).replace("\\", "/"), why))
+    return True
+
+
+def cmd_report_bug(a):
+    st, rl = load()
+    t = st.task(a.task)
+    key = norm(a.error)
+    fails = open_fails(st, a.task, key)
+    if len(fails) < MAX_ATTEMPTS and not a.force:
+        die(f"По ошибке «{a.error}» только {len(fails)} неудачных попыток из {MAX_ATTEMPTS}. "
+            f"Сначала запиши попытки командой attempt (или используй --force, если решить заведомо нельзя).")
+    REPORTS_DIR.mkdir(exist_ok=True)
+    k = 1
+    while (REPORTS_DIR / f"BUG-{a.task}-{k:02d}").exists():
+        k += 1
+    bug_id = f"BUG-{a.task}-{k:02d}"
+    folder = REPORTS_DIR / bug_id
+    attach = folder / "attachments"
+    attach.mkdir(parents=True)
+    manifest = []
+
+    for name, why in STANDARD_ATTACH:
+        _copy_attach(name, attach, manifest, why)
+    for toml in sorted(ROOT.glob("src/**/neoforge.mods.toml"))[:1]:
+        _copy_attach(toml, attach, manifest, "Метаданные мода и зависимости")
+    logs = ROOT / "run" / "logs" / "latest.log"
+    _copy_attach(logs, attach, manifest, "Лог последнего запуска игры или сервера")
+    crashes = sorted((ROOT / "run" / "crash-reports").glob("*.txt"), key=lambda x: x.stat().st_mtime) \
+        if (ROOT / "run" / "crash-reports").exists() else []
+    if crashes:
+        _copy_attach(crashes[-1], attach, manifest, "Последний отчёт о вылете")
+    missing = []
+    for f in (a.files.split(",") if a.files else []):
+        f = f.strip()
+        if f and not _copy_attach(f, attach, manifest, "Указан агентом как относящийся к ошибке"):
+            missing.append(f)
+
+    git_log = git("log", "--oneline", "-n", "15") if have_git() else "git не используется"
+    git_status = (git("status", "--short") or "(нет изменений)") if have_git() else "-"
+    if have_git():
+        patch = git("diff", "HEAD") or ""
+        if patch:
+            (attach / "uncommitted.patch").write_text(patch[:300000], encoding="utf-8")
+            manifest.append(("uncommitted.patch", "git diff HEAD", "Незакоммиченные изменения (где агент пробовал исправить)"))
+        (attach / "git-log.txt").write_text(git("log", "--stat", "-n", "10") or "", encoding="utf-8")
+        manifest.append(("git-log.txt", "git log --stat -n 10", "Что менялось в последних коммитах"))
+
+    env_rows = []
+    b = table_bounds(st.lines, "## Окружение")
+    if b:
+        for i in range(b[0] + 2, b[1]):
+            cs = cells(st.lines[i])
+            if cs and len(cs) == 2:
+                env_rows.append(f"| {cs[0]} | {cs[1] or '_не заполнено_'} |")
+    env = "| Параметр | Значение |\n|---|---|\n" + "\n".join(env_rows)
+
+    att_rows = [(cs[1], cs[4]) for i, cs in data_rows(st.lines, SEC_ATTEMPTS)
+                if cs[2] == a.task and norm(cs[3]) == key and cs[5] == "fail" and cs[6] == ""]
+    attempts = "| № | Дата | Что сделано | Результат |\n|:---:|:---:|---|---|\n" + \
+        "\n".join(f"| {n + 1} | {d} | {w} | не помогло |" for n, (d, w) in enumerate(att_rows)) \
+        if att_rows else "_Записей о попытках нет (отчёт создан принудительно)._"
+
+    manif = "| Файл во вложениях | Откуда | Зачем |\n|---|---|---|\n" + \
+        "\n".join(f"| `{f}` | `{src}` | {why} |" for f, src, why in manifest)
+    (folder / "REPORT.md").write_text(BUG_TEMPLATE.format(
+        bug_id=bug_id, date=now(), task=a.task, title=t["title"], error=clean(a.error), mark=MARK,
+        attempts=attempts, env=env, git_log=git_log, git_status=git_status, manifest=manif),
+        encoding="utf-8")
+
+    # попытки помечаем как попавшие в отчёт, задачу блокируем
+    for i, cs in open_fails(st, a.task, key):
+        cs[6] = bug_id
+        st.lines[i] = row(cs)
+    t["status"] = BLOCKED
+    t["note"] = clean(f"ошибка «{a.error}» не решена за {MAX_ATTEMPTS} попытки, отчёт reports/{bug_id}/REPORT.md")
+    flush_task(st, t)
+    append_table_row(st.lines, SEC_BLOCKERS,
+                     lambda n: [str(n), today(), a.task, clean(f"Ошибка «{a.error}» не решена за {MAX_ATTEMPTS} попытки. "
+                                                              f"Отчёт: reports/{bug_id}/REPORT.md"),
+                                "Передать отчёт (zip после report-pack) другому ИИ-агенту и принести его инструкции по исправлению",
+                                "открыт"])
+    sync(st, rl, touch=True)
+    print(f"Создан отчёт reports/{bug_id}/REPORT.md и папка attachments ({len(manifest)} файлов). {a.task} заблокирована.")
+    if missing:
+        print("Не найдены файлы из --files:", ", ".join(missing))
+    print(f"\nДальше:\n 1. Заполни ВСЕ места «{MARK}» в REPORT.md (разделы 1–5, 7 и примечание к вложениям).")
+    print(f" 2. Добавь недостающие файлы в reports/{bug_id}/attachments и впиши их в таблицу раздела 9.")
+    print(f" 3. python3 scripts/progress.py report-pack {bug_id}")
+    print(f" 4. Сообщи человеку: передай reports/{bug_id}.zip другому ИИ-агенту и принеси его ответ.")
+    print(f" 5. Ответ сохрани в reports/{bug_id}/ADVICE.md, запиши решение в «Решения и допущения»,")
+    print(f"    затем unblock {a.task}, примени инструкции и снова записывай попытки.")
+
+
+def cmd_report_pack(a):
+    folder = REPORTS_DIR / a.bug_id
+    rep = folder / "REPORT.md"
+    if not rep.exists():
+        die(f"Нет {rep}.")
+    if MARK in rep.read_text(encoding="utf-8"):
+        die(f"В отчёте остались незаполненные места «{MARK}». Заполни их и повтори.")
+    if PROGRESS.exists() and (folder / "attachments").exists():
+        shutil.copy2(PROGRESS, folder / "attachments" / "PROGRESS.md")   # актуальная версия журнала
+    out = shutil.make_archive(str(REPORTS_DIR / a.bug_id), "zip", REPORTS_DIR, a.bug_id)
+    print(f"Готово: {Path(out).relative_to(ROOT)}")
+    print("Передай этот zip другому ИИ-агенту. В нём REPORT.md и папка attachments со всеми файлами.")
 
 
 def cmd_sync(a):
@@ -583,6 +1018,14 @@ def main():
     s.add_argument("--need", required=True); s.set_defaults(f=cmd_block)
     s = sub.add_parser("unblock"); s.add_argument("task"); s.add_argument("--note", required=True); s.set_defaults(f=cmd_unblock)
     s = sub.add_parser("stage-done"); s.add_argument("stage"); s.add_argument("--note", required=True); s.set_defaults(f=cmd_stage_done)
+    s = sub.add_parser("request-check"); s.add_argument("target"); s.add_argument("--title", required=True); s.set_defaults(f=cmd_request_check)
+    s = sub.add_parser("check-result"); s.add_argument("target"); s.add_argument("--result", required=True, choices=["ok", "fail"])
+    s.add_argument("--note", required=True); s.add_argument("--error"); s.add_argument("--file"); s.set_defaults(f=cmd_check_result)
+    s = sub.add_parser("attempt"); s.add_argument("task"); s.add_argument("--error", required=True); s.add_argument("--note", required=True)
+    s.add_argument("--result", required=True, choices=["ok", "fail"]); s.set_defaults(f=cmd_attempt)
+    s = sub.add_parser("report-bug"); s.add_argument("task"); s.add_argument("--error", required=True)
+    s.add_argument("--files"); s.add_argument("--force", action="store_true"); s.set_defaults(f=cmd_report_bug)
+    s = sub.add_parser("report-pack"); s.add_argument("bug_id"); s.set_defaults(f=cmd_report_pack)
     sub.add_parser("check").set_defaults(f=cmd_check)
     sub.add_parser("sync").set_defaults(f=cmd_sync)
     a = p.parse_args()

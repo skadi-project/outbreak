@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 
 /**
  * Registry for wave event listeners.
@@ -23,6 +24,11 @@ public final class WaveEvents {
             Outbreak.LOGGER.info("[WaveEvents] Firing wave start event for wave {}", wave);
         }
         for (WaveEventListener l : LISTENERS) l.onWaveStart(world, wave);
+
+        // Sync wave data to all players
+        for (ServerPlayer player : world.players()) {
+            Outbreak.sendToClient(player);
+        }
     }
 
     public static void fireDayStart(ServerLevel world, int day) {
@@ -30,5 +36,10 @@ public final class WaveEvents {
             Outbreak.LOGGER.info("[WaveEvents] Firing day start event for day {}", day);
         }
         for (WaveEventListener l : LISTENERS) l.onDayStart(world, day);
+
+        // Sync wave data to all players
+        for (ServerPlayer player : world.players()) {
+            Outbreak.sendToClient(player);
+        }
     }
 }

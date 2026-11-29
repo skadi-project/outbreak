@@ -26,10 +26,16 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
-import net.neoforged.neoforge.event.server.ServerStartingEvent;
-import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.neoforged.neoforge.network.registration.HandlerThread;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.level.LevelEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.registries.DeferredBlock;
+import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -125,16 +131,6 @@ public class Outbreak {
         }
     }
 
-    // You can use SubscribeEvent and let the Event Bus discover methods to call
-    @SubscribeEvent
-    public void onServerStarting(ServerStartingEvent event) {
-        // Do something when the server starts
-        LOGGER.info("HELLO from server starting");
-
-        // Note: Wave state is initialized from saved data, not reset to 0
-        // This allows the state to persist across server restarts
-    }
-
     @SubscribeEvent
     public void onRegisterCommands(RegisterCommandsEvent event) {
         // Register mod commands
@@ -142,7 +138,31 @@ public class Outbreak {
     }
 
     @SubscribeEvent
+    public void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+        // Send initial wave sync to the player
+        if (event.getEntity() instanceof ServerPlayer player) {
+            sendToClient(player);
+        }
+    }
+
+    @SubscribeEvent
     public void onServerStopped(ServerStoppedEvent event) {
         LOGGER.info("Server stopped");
+    }
+
+    /**
+     * Отправляет пакет с текущим состоянием волны игроку.
+     * Вызывается при входе игрока в мир и при изменении волны/суток/безумия.
+     */
+    public static void sendToClient(ServerPlayer player) {
+        WaveState waveState = WaveState.get(player.serverLevel());
+        int timeToNextWave = (waveState.getDay() % 10 == 0) ? 0 : 10 - (waveState.getDay() % 10);
+        WaveSyncPacket packet = new WaveSyncPacket(
+            waveState.getWave(),
+            waveState.getDay(),
+            timeToNextWave,
+            waveState.isMadness()
+        );
+        PacketDistributor.sendToPlayer(player, packet);
     }
 }
