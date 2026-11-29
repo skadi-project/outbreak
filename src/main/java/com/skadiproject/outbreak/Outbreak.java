@@ -124,6 +124,8 @@ public class Outbreak {
 
         // Register debug log listener for wave and day events
         WaveEvents.register(new DebugLogListener());
+        // Анонс начала волны: title + звук для игроков Верхнего мира (S2.4)
+        WaveEvents.register(new WaveStartAnnouncer());
     }
 
     // Add the example block item to the building blocks tab

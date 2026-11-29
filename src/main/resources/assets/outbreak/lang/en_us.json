@@ -7,6 +7,10 @@
   "hud.outbreak.wave_madness": "Madness · Day %s · next in %s days",
   "hud.outbreak.cap": "Zombie limit: %s",
 
+  "outbreak.wave_start": "WAVE %s",
+  "outbreak.wave_start.madness": "MADNESS",
+  "outbreak.wave_start.subtitle": "The outbreak intensifies…",
+
   "outbreak.configuration.title": "Outbreak Configs",
   "outbreak.configuration.section.outbreak.common.toml": "Outbreak Configs",
   "outbreak.configuration.section.outbreak.common.toml.title": "Outbreak Configs",
