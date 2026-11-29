@@ -25,6 +25,10 @@ public class Config {
             .comment("Maximum number of zombies allowed per player. Range: 1-100")
             .defineInRange("maxZombiesPerPlayer", 10, 1, 100);
 
+    public static final ModConfigSpec.BooleanValue FORCED_MADNESS = BUILDER
+            .comment("Force madness mode (overrides natural progression).")
+            .define("forcedMadness", false);
+
     public static final ModConfigSpec.BooleanValue VIRAL_PROPAGATION = BUILDER
             .comment("Should infected spread the virus on death?")
             .define("viralPropagation", true);

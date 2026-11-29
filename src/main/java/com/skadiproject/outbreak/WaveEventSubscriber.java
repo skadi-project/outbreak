@@ -23,7 +23,11 @@ public class WaveEventSubscriber {
         long currentDay = world.getDayTime() / 24000L;
         if (currentDay != lastDay) {
             lastDay = currentDay;
-            WaveState.get(world).notifyDayStart(world);
+            WaveState state = WaveState.get(world);
+            int oldWave = state.getWave();
+            state.notifyDayStart(world);
+            // После смены суток рассылаем обновление HUD всем игрокам
+            CommandHandler.syncToAll(world);
         }
     }
 

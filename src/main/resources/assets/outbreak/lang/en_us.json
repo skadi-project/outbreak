@@ -3,6 +3,10 @@
   "block.outbreak.example_block": "Example Block",
   "item.outbreak.example_item": "Example Item",
 
+  "hud.outbreak.wave": "Wave %s · Day %s · next in %s days",
+  "hud.outbreak.wave_madness": "Madness · Day %s · next in %s days",
+  "hud.outbreak.cap": "Zombie limit: %s",
+
   "outbreak.configuration.title": "Outbreak Configs",
   "outbreak.configuration.section.outbreak.common.toml": "Outbreak Configs",
   "outbreak.configuration.section.outbreak.common.toml.title": "Outbreak Configs",

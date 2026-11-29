@@ -1,8 +1,10 @@
 package com.skadiproject.outbreak;
 
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
 
 /**
@@ -123,6 +125,17 @@ public class WaveState extends SavedData {
                 new SavedData.Factory<>(WaveState::new, WaveState::load, null),
                 DATA_NAME
         );
+    }
+
+    /**
+     * Get wave state from generic level (for compatibility).
+     * Note: This will only work for ServerLevel.
+     */
+    public static WaveState get(Level level) {
+        if (level instanceof ServerLevel serverLevel) {
+            return get(serverLevel);
+        }
+        throw new IllegalArgumentException("Level must be ServerLevel, not " + level.getClass().getSimpleName());
     }
 
     /**

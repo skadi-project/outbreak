@@ -95,6 +95,8 @@ public class Outbreak {
 
         // Register our mod's ModConfigSpec so that FML can create and load the config file for us
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
+        // Клиентский конфиг HUD (config/outbreak-client.toml)
+        modContainer.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
     }
 
 
@@ -142,6 +144,39 @@ public class Outbreak {
         // Send initial wave sync to the player
         if (event.getEntity() instanceof ServerPlayer player) {
             sendToClient(player);
+            // Also send zombie cap
+            ZombieSyncPacket zombiePacket = new ZombieSyncPacket(Config.MAX_ZOMBIES_PER_PLAYER.get());
+            PacketDistributor.sendToPlayer(player, zombiePacket);
+        }
+    }
+
+    @SubscribeEvent
+    public void onLevelLoad(LevelEvent.Load event) {
+        // Send wave sync to all players when world is loaded
+        if (event.getLevel() instanceof ServerLevel level) {
+            if (Config.DEBUG.get()) {
+                LOGGER.info("[Outbreak] World loaded, sending initial sync to players");
+                LOGGER.info("[Outbreak] Forced madness: {}", Config.FORCED_MADNESS.get());
+                LOGGER.info("[Outbreak] Wave state: wave={}, day={}, time={}",
+                    WaveState.get(level).getWave(),
+                    WaveState.get(level).getDay(),
+                    WaveState.get(level).getTimeToNextWave()
+                );
+            }
+            for (ServerPlayer player : level.players()) {
+                // Send wave sync packet
+                WaveSyncPacket wavePacket = new WaveSyncPacket(
+                    WaveState.get(level).getWave(),
+                    WaveState.get(level).getDay(),
+                    WaveState.get(level).getTimeToNextWave(),
+                    Config.FORCED_MADNESS.get()
+                );
+                PacketDistributor.sendToPlayer(player, wavePacket);
+
+                // Send zombie sync packet
+                ZombieSyncPacket zombiePacket = new ZombieSyncPacket(Config.MAX_ZOMBIES_PER_PLAYER.get());
+                PacketDistributor.sendToPlayer(player, zombiePacket);
+            }
         }
     }
 
@@ -156,12 +191,11 @@ public class Outbreak {
      */
     public static void sendToClient(ServerPlayer player) {
         WaveState waveState = WaveState.get(player.serverLevel());
-        int timeToNextWave = (waveState.getDay() % 10 == 0) ? 0 : 10 - (waveState.getDay() % 10);
         WaveSyncPacket packet = new WaveSyncPacket(
             waveState.getWave(),
             waveState.getDay(),
-            timeToNextWave,
-            waveState.isMadness()
+            waveState.getTimeToNextWave(),
+            waveState.isMadness() || Config.FORCED_MADNESS.get()
         );
         PacketDistributor.sendToPlayer(player, packet);
     }

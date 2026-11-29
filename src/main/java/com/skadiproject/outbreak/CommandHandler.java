@@ -2,19 +2,32 @@ package com.skadiproject.outbreak;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import org.slf4j.Logger;
 
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModList;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.config.ModConfigs;
+import java.util.Optional;
+import com.skadiproject.outbreak.WaveSyncPacket;
+import com.skadiproject.outbreak.ZombieSyncPacket;
 
 /**
  * Обработчик команд для мода Outbreak.
  */
 public class CommandHandler {
+
+    private static final Logger LOGGER = Outbreak.LOGGER;
 
     /**
      * Регистрирует команды мода.
@@ -47,7 +60,26 @@ public class CommandHandler {
                     .executes(CommandHandler::cap)
                 )
             )
+            .then(Commands.literal("madness")
+                .then(Commands.argument("value", StringArgumentType.word())
+                    .executes(CommandHandler::madness)
+                )
+            )
         );
+    }
+
+    /**
+     * Рассылает текущее состояние волны всем игрокам (обновление HUD).
+     */
+    public static void syncToAll(ServerLevel level) {
+        WaveState waveState = WaveState.get(level);
+        WaveSyncPacket packet = new WaveSyncPacket(
+            waveState.getWave(),
+            waveState.getDay(),
+            waveState.getTimeToNextWave(),
+            waveState.isMadness() || Config.FORCED_MADNESS.get()
+        );
+        PacketDistributor.sendToAllPlayers(packet);
     }
 
     /**
@@ -69,6 +101,9 @@ public class CommandHandler {
 
         // Вызываем событие начала волны (как естественное)
         WaveEvents.fireWaveStart(level, value);
+
+        // Обновляем HUD у всех игроков
+        syncToAll(level);
 
         // Отправляем сообщение игроку
         player.sendSystemMessage(Component.literal("Wave set to: " + value));
@@ -98,6 +133,9 @@ public class CommandHandler {
         // Вызываем событие начала волны (как естественное)
         WaveEvents.fireWaveStart(level, nextWave);
 
+        // Обновляем HUD у всех игроков
+        syncToAll(level);
+
         // Отправляем сообщение игроку
         player.sendSystemMessage(Component.literal("Wave set to: " + nextWave));
 
@@ -124,6 +162,9 @@ public class CommandHandler {
         // Вызываем событие начала дня (как естественное)
         WaveEvents.fireDayStart(level, value);
 
+        // Обновляем HUD у всех игроков
+        syncToAll(level);
+
         // Отправляем сообщение игроку
         player.sendSystemMessage(Component.literal("Day set to: " + value));
 
@@ -148,16 +189,18 @@ public class CommandHandler {
         boolean madness = waveState.isMadness();
 
         // Формируем сообщение
-        StringBuilder message = new StringBuilder();
-        message.append("§eOutbreak Info:\n");
-        message.append("§fWave: §a").append(wave).append("\n");
-        message.append("§fDay: §b").append(day).append("\n");
-        message.append("§fTime to next wave: ").append(timeToNextWave).append(" days\n");
-        message.append("§fMax zombies per player: ").append(Config.MAX_ZOMBIES_PER_PLAYER.get()).append("\n");
-        message.append("§fMadness: ").append(madness ? "§cON" : "§aOFF");
+        Component message = Component.literal("")
+            .append(Component.literal("§eOutbreak Info:\n"))
+            .append(Component.literal("§fWave: §a" + wave + "\n"))
+            .append(Component.literal("§fDay: §b" + day + "\n"))
+            .append(Component.literal("§fTime to next wave: " + timeToNextWave + " days\n"))
+            .append(Component.literal("§fMax zombies per player: " + Config.MAX_ZOMBIES_PER_PLAYER.get() + "\n"))
+            .append(Component.literal("§fForced madness: " + (Config.FORCED_MADNESS.get() ? "§cON" : "§aOFF")))
+            .append(Component.literal("\n"))
+            .append(Component.literal("§fMadness: " + (madness ? "§cON" : "§aOFF")));
 
         // Отправляем сообщение игроку
-        player.sendSystemMessage(Component.literal(message.toString()));
+        player.sendSystemMessage(message);
 
         return 1;
     }
@@ -193,9 +236,62 @@ public class CommandHandler {
         // Обновляем конфиг
         Config.MAX_ZOMBIES_PER_PLAYER.set(value);
 
+        // Сохраняем конфиг на диск
+        saveConfig();
+
+        // Отправляем пакет на сервер для синхронизации со всеми игроками
+        ZombieSyncPacket packet = new ZombieSyncPacket(value);
+        PacketDistributor.sendToAllPlayers(packet);
+
         // Отправляем сообщение игроку
         player.sendSystemMessage(Component.literal("§aMax zombies per player set to: " + value));
 
         return 1;
+    }
+
+    /**
+     * Включает или выключает режим Безумия.
+     */
+    private static int madness(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        CommandSourceStack source = context.getSource();
+        ServerPlayer player = source.getPlayerOrException();
+
+        String valueStr = StringArgumentType.getString(context, "value");
+        boolean value = valueStr.equalsIgnoreCase("on") || valueStr.equalsIgnoreCase("true");
+
+        Config.FORCED_MADNESS.set(value);
+
+        // Сохраняем конфиг на диск
+        saveConfig();
+
+        // Отправляем пакет на сервер для синхронизации со всеми игроками
+        WaveSyncPacket packet = new WaveSyncPacket(
+            WaveState.get(player.serverLevel()).getWave(),
+            WaveState.get(player.serverLevel()).getDay(),
+            WaveState.get(player.serverLevel()).getTimeToNextWave(),
+            value
+        );
+        PacketDistributor.sendToAllPlayers(packet);
+
+        // Отправляем сообщение игроку
+        player.sendSystemMessage(Component.literal("§aForced madness set to: " + value));
+
+        return 1;
+    }
+
+    /**
+     * Сохраняет конфиг на диск.
+     */
+    private static void saveConfig() {
+        try {
+            for (ModConfig config : ModConfigs.getModConfigs("outbreak")) {
+                if (config.getType() == ModConfig.Type.COMMON) {
+                    config.getLoadedConfig().save();
+                }
+            }
+            LOGGER.info("[CommandHandler] Config saved successfully");
+        } catch (Exception e) {
+            LOGGER.error("[CommandHandler] Failed to save config", e);
+        }
     }
 }

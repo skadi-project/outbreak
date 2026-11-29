@@ -1,0 +1,17 @@
+{
+  "itemGroup.outbreak": "Example Mod Tab",
+  "block.outbreak.example_block": "Example Block",
+  "item.outbreak.example_item": "Example Item",
+
+  "hud.outbreak.wave": "Волна %s · Сутки %s · до следующей: %s суток",
+  "hud.outbreak.wave_madness": "Безумие · Сутки %s · до следующей: %s суток",
+  "hud.outbreak.cap": "Лимит зомби: %s",
+
+  "outbreak.configuration.title": "Outbreak Configs",
+  "outbreak.configuration.section.outbreak.common.toml": "Outbreak Configs",
+  "outbreak.configuration.section.outbreak.common.toml.title": "Outbreak Configs",
+  "outbreak.configuration.items": "Item List",
+  "outbreak.configuration.logDirtBlock": "Log Dirt Block",
+  "outbreak.configuration.magicNumberIntroduction": "Magic Number Text",
+  "outbreak.configuration.magicNumber": "Magic Number"
+}
