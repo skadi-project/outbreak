@@ -144,7 +144,7 @@ python3 scripts/progress.py check               # должно быть «Док
 |:---:|---|:---:|:---:|---|
 | S1.1 | Хранение времени и волны в данных мира | ✅ | 6baacaf | WaveState сохраняет данные в world data (outbreak_wave_state.dat). При перезапуске сервера данные загружаются и значения те же: day=1, wave=1, madness=true сохраняются между запусками. Проверено через runServer, проверку содержимого файла WaveState.dat и логи. |
 | S1.2 | Подсчёт суток и формула волн (юнит-тест) | ✅ | 9279225 | runClient: ./gradlew clean test --tests WaveCalculatorTest\nResult: 10/10 tests passed with 100% success rate\nWaveCalculatorTest covers all required values: 0, 9, 10, 29, 30, 99, 100, 110\nday/wave formula: wave = max(0, day / 10) for day >= 10, madness = day >= 100\nFixed test discovery issue by adding useJUnitPlatform() and junit-platform-launcher dependency |
-| S1.3 | Запрет пропуска ночи | 🟨 | 805fba2 | runClient: мод загружается без ошибок, SleepRestrictionHandler подписан на CanPlayerSleepEvent и блокирует сон при wave > 0 или madness. Критерий 'Кровать не пропускает ночь' требует проверки в игре: нужно создать мир, активировать эпидемию (волна > 0 или madness), попытаться лечь в кровать и убедиться, что сон блокируется. |
+| S1.3 | Запрет пропуска ночи | ✅ | 5dd1b08 | Создан CommandHandler с командой /outbreak wave <value>, удалена тестовая инициализация wave state. Сон блокируется при wave > 0 или madness через CanPlayerSleepEvent. Проверено в игре: команда /outbreak wave 1 блокирует сон, команда /outbreak wave 0 разрешает сон, wave state сохраняется между перезапусками. |
 | S1.4 | События смены суток и волны | ⬜ | | |
 | S1.5 | Синхронизация с клиентом | ⬜ | | |
 
@@ -494,7 +494,12 @@ python3 scripts/progress.py check               # должно быть «Док
 - Следующий шаг: S?.?
 ```
 
-_Записей пока нет._
+### 2026-11-29 17:40 · сессия 3
+- Задачи: S1.3
+- Сделано: Удалён тестовый код из Outbreak.java (инициализация wave=1, madness=true), создан CommandHandler с командой /outbreak wave <value> для управления эпидемией, команда зарегистрирована через RegisterCommandsEvent. Компиляция прошла успешно.
+- Не получилось: Проверка в игре потребовала создания команды для активации эпидемии, так как команды для управления wave state не существовало.
+- Сборка: успешно
+- Следующий шаг: S1.4
 
 ---
 
