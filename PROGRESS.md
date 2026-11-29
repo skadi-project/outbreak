@@ -56,12 +56,12 @@ python3 scripts/progress.py check               # должно быть «Док
 
 | Параметр                  | Значение         |
 | ------------------------- | ---------------- |
-| Обновлено | 2026-11-29 17:55 |
+| Обновлено | 2026-11-29 21:41 |
 | Текущий этап | S1 |
 | Текущая задача | S1.4 |
 | Выполнено задач | 10 из 82 |
 | Последняя успешная сборка | 2026-11-29 16:26 |
-| Последний коммит | aabfc8a |
+| Последний коммит | 73689a0 |
 | Версия мода               | 0.0.0            |
 | Открытых блокеров | 0 |
 
@@ -143,7 +143,7 @@ python3 scripts/progress.py check               # должно быть «Док
 | S1.1   | Хранение времени и волны в данных мира   | ✅      | 6baacaf | WaveState сохраняет данные в world data (outbreak_wave_state.dat). При перезапуске сервера данные загружаются и значения те же: day=1, wave=1, madness=true сохраняются между запусками. Проверено через runServer, проверку содержимого файла WaveState.dat и логи.                                                                                                        |
 | S1.2   | Подсчёт суток и формула волн (юнит-тест) | ✅      | 9279225 | runClient: ./gradlew clean test --tests WaveCalculatorTest\nResult: 10/10 tests passed with 100% success rate\nWaveCalculatorTest covers all required values: 0, 9, 10, 29, 30, 99, 100, 110\nday/wave formula: wave = max(0, day / 10) for day >= 10, madness = day >= 100\nFixed test discovery issue by adding useJUnitPlatform() and junit-platform-launcher dependency |
 | S1.3   | Запрет пропуска ночи                     | ✅      | 5dd1b08 | Создан CommandHandler с командой /outbreak wave <value>, удалена тестовая инициализация wave state. Сон блокируется при wave > 0 или madness через CanPlayerSleepEvent. Проверено в игре: команда /outbreak wave 1 блокирует сон, команда /outbreak wave 0 разрешает сон, wave state сохраняется между перезапусками.                                                       |
-| S1.4 | События смены суток и волны | 🟦 |  |  |
+| S1.4 | События смены суток и волны | 🟨 | 73689a0 | Созданы WaveEvents (статический реестр), DebugLogListener, WaveEventListener интерфейс, WaveEventSubscriber с @EventBusSubscriber. Добавлен Config.DEBUG флаг. notifyDayStart и notifyWaveStart вызывают WaveEvents.fireDayStart и fireWaveStart. Компиляция прошла успешно. Критерий проверяется пользователем на сервере: при debug: true должны появляться логи о начале каждой волны на день 10, 20 и т.д. |
 | S1.5   | Синхронизация с клиентом                 | ⬜      |         |                                                                                                                                                                                                                                                                                                                                                                             |
 
 **Проверка этапа:** состояние переживает перезапуск, кровать не пропускает ночь
