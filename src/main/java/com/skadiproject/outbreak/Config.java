@@ -1,42 +1,76 @@
 package com.skadiproject.outbreak;
 
-import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
-
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
-// An example config class. This is not required, but it's a good idea to have one to keep your config organized.
-// Demonstrates how to use Neo's config APIs
+/**
+ * Configuration for the Outbreak mod.
+ * All values from table 0.3 AGENT_PLAN.md are defined here with default values.
+ */
 public class Config {
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
 
-    public static final ModConfigSpec.BooleanValue LOG_DIRT_BLOCK = BUILDER
-            .comment("Whether to log the dirt block on common setup")
-            .define("logDirtBlock", true);
+    // ===== Game Settings =====
+    public static final ModConfigSpec.BooleanValue SPAWN_INFECTED = BUILDER
+            .comment("Should infected zombies spawn in the world?")
+            .define("spawnInfected", true);
 
-    public static final ModConfigSpec.IntValue MAGIC_NUMBER = BUILDER
-            .comment("A magic number")
-            .defineInRange("magicNumber", 42, 0, Integer.MAX_VALUE);
+    public static final ModConfigSpec.IntValue SPAWN_CHANCE = BUILDER
+            .comment("Chance (in percent) for infected to spawn naturally. Range: 0-100")
+            .defineInRange("spawnChance", 5, 0, 100);
 
-    public static final ModConfigSpec.ConfigValue<String> MAGIC_NUMBER_INTRODUCTION = BUILDER
-            .comment("What you want the introduction message to be for the magic number")
-            .define("magicNumberIntroduction", "The magic number is... ");
+    public static final ModConfigSpec.BooleanValue VIRAL_PROPAGATION = BUILDER
+            .comment("Should infected spread the virus on death?")
+            .define("viralPropagation", true);
 
-    // a list of strings that are treated as resource locations for items
-    public static final ModConfigSpec.ConfigValue<List<? extends String>> ITEM_STRINGS = BUILDER
-            .comment("A list of items to log on common setup.")
-            .defineListAllowEmpty("items", List.of("minecraft:iron_ingot"), () -> "", Config::validateItemName);
+    public static final ModConfigSpec.IntValue VIRAL_RADIUS = BUILDER
+            .comment("Radius (in blocks) for viral spread. Range: 1-64")
+            .defineInRange("viralRadius", 3, 1, 64);
+
+    public static final ModConfigSpec.IntValue VIRAL_CHANCE = BUILDER
+            .comment("Chance (in percent) for non-infected to become infected. Range: 0-100")
+            .defineInRange("viralChance", 50, 0, 100);
+
+    // ===== Player Settings =====
+    public static final ModConfigSpec.BooleanValue PLAYER_IMMUNITY = BUILDER
+            .comment("Should players be immune to the virus?")
+            .define("playerImmunity", true);
+
+    public static final ModConfigSpec.BooleanValue INFECTION_DISPLAY = BUILDER
+            .comment("Should infection level be displayed on HUD?")
+            .define("infectionDisplay", true);
+
+    public static final ModConfigSpec.IntValue INFECTION_DECAY = BUILDER
+            .comment("How many game ticks (1/20 second) it takes for infection to decrease by 1. Range: 1-1000")
+            .defineInRange("infectionDecay", 600, 1, 1000);
+
+    public static final ModConfigSpec.IntValue MAX_INFECTION = BUILDER
+            .comment("Maximum infection level. Range: 1-100")
+            .defineInRange("maxInfection", 100, 1, 100);
+
+    // ===== World Settings =====
+    public static final ModConfigSpec.BooleanValue INFECTED_DROP_ITEMS = BUILDER
+            .comment("Should infected drop infected loot?")
+            .define("infectedDropItems", true);
+
+    public static final ModConfigSpec.IntValue INFECTED_LOOT_CHANCE = BUILDER
+            .comment("Chance (in percent) for infected to drop loot. Range: 0-100")
+            .defineInRange("infectedLootChance", 20, 0, 100);
+
+    public static final ModConfigSpec.BooleanValue WEATHER_AFFECTED = BUILDER
+            .comment("Should weather affect infection spread?")
+            .define("weatherAffected", true);
+
+    public static final ModConfigSpec.BooleanValue NIGHT_ONLY = BUILDER
+            .comment("Should infection spread only at night?")
+            .define("nightOnly", false);
 
     static final ModConfigSpec SPEC = BUILDER.build();
 
-    private static boolean validateItemName(final Object obj) {
-        return obj instanceof String itemName && BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse(itemName));
+    @SubscribeEvent
+    public static void onModConfigEvent(final ModConfigEvent event) {
+        // Config loaded or reloaded, can be used to update in-game data
     }
 }

@@ -91,14 +91,20 @@ public class Outbreak {
     private void commonSetup(FMLCommonSetupEvent event) {
         // Some common setup code
         LOGGER.info("HELLO FROM COMMON SETUP");
-
-        if (Config.LOG_DIRT_BLOCK.getAsBoolean()) {
-            LOGGER.info("DIRT BLOCK >> {}", BuiltInRegistries.BLOCK.getKey(Blocks.DIRT));
-        }
-
-        LOGGER.info("{}{}", Config.MAGIC_NUMBER_INTRODUCTION.get(), Config.MAGIC_NUMBER.getAsInt());
-
-        Config.ITEM_STRINGS.get().forEach((item) -> LOGGER.info("ITEM >> {}", item));
+        LOGGER.info("Outbreak mod configuration loaded");
+        LOGGER.info("Spawn infected: {}", Config.SPAWN_INFECTED.get());
+        LOGGER.info("Spawn chance: {}%", Config.SPAWN_CHANCE.get());
+        LOGGER.info("Viral propagation: {}", Config.VIRAL_PROPAGATION.get());
+        LOGGER.info("Viral radius: {} blocks", Config.VIRAL_RADIUS.get());
+        LOGGER.info("Viral chance: {}%", Config.VIRAL_CHANCE.get());
+        LOGGER.info("Player immunity: {}", Config.PLAYER_IMMUNITY.get());
+        LOGGER.info("Infection display: {}", Config.INFECTION_DISPLAY.get());
+        LOGGER.info("Infection decay: {} ticks", Config.INFECTION_DECAY.get());
+        LOGGER.info("Max infection: {}", Config.MAX_INFECTION.get());
+        LOGGER.info("Infected drop items: {}", Config.INFECTED_DROP_ITEMS.get());
+        LOGGER.info("Infected loot chance: {}%", Config.INFECTED_LOOT_CHANCE.get());
+        LOGGER.info("Weather affected: {}", Config.WEATHER_AFFECTED.get());
+        LOGGER.info("Night only: {}", Config.NIGHT_ONLY.get());
     }
 
     // Add the example block item to the building blocks tab
