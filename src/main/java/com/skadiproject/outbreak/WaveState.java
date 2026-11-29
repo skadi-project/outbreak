@@ -36,6 +36,18 @@ public class WaveState extends SavedData {
         this.setDirty();
     }
 
+    public void setDay(ServerLevel world, int day) {
+        this.day = day;
+        this.setDirty();
+    }
+
+    public int getTimeToNextWave() {
+        // Calculate time to next wave (days remaining until day % 10 == 0)
+        int daysToNextWave = 10 - (day % 10);
+        if (daysToNextWave == 10) daysToNextWave = 0;
+        return daysToNextWave;
+    }
+
     public int getWave() {
         return wave;
     }
