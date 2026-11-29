@@ -92,19 +92,22 @@ public class Outbreak {
         // Some common setup code
         LOGGER.info("HELLO FROM COMMON SETUP");
         LOGGER.info("Outbreak mod configuration loaded");
-        LOGGER.info("Spawn infected: {}", Config.SPAWN_INFECTED.get());
-        LOGGER.info("Spawn chance: {}%", Config.SPAWN_CHANCE.get());
-        LOGGER.info("Viral propagation: {}", Config.VIRAL_PROPAGATION.get());
-        LOGGER.info("Viral radius: {} blocks", Config.VIRAL_RADIUS.get());
-        LOGGER.info("Viral chance: {}%", Config.VIRAL_CHANCE.get());
-        LOGGER.info("Player immunity: {}", Config.PLAYER_IMMUNITY.get());
-        LOGGER.info("Infection display: {}", Config.INFECTION_DISPLAY.get());
-        LOGGER.info("Infection decay: {} ticks", Config.INFECTION_DECAY.get());
-        LOGGER.info("Max infection: {}", Config.MAX_INFECTION.get());
-        LOGGER.info("Infected drop items: {}", Config.INFECTED_DROP_ITEMS.get());
-        LOGGER.info("Infected loot chance: {}%", Config.INFECTED_LOOT_CHANCE.get());
-        LOGGER.info("Weather affected: {}", Config.WEATHER_AFFECTED.get());
-        LOGGER.info("Night only: {}", Config.NIGHT_ONLY.get());
+
+        // Log config values with debug level
+        LOGGER.debug("Config values:");
+        LOGGER.debug("  Spawn infected: {}", Config.SPAWN_INFECTED.get());
+        LOGGER.debug("  Spawn chance: {}%", Config.SPAWN_CHANCE.get());
+        LOGGER.debug("  Viral propagation: {}", Config.VIRAL_PROPAGATION.get());
+        LOGGER.debug("  Viral radius: {} blocks", Config.VIRAL_RADIUS.get());
+        LOGGER.debug("  Viral chance: {}%", Config.VIRAL_CHANCE.get());
+        LOGGER.debug("  Player immunity: {}", Config.PLAYER_IMMUNITY.get());
+        LOGGER.debug("  Infection display: {}", Config.INFECTION_DISPLAY.get());
+        LOGGER.debug("  Infection decay: {} ticks", Config.INFECTION_DECAY.get());
+        LOGGER.debug("  Max infection: {}", Config.MAX_INFECTION.get());
+        LOGGER.debug("  Infected drop items: {}", Config.INFECTED_DROP_ITEMS.get());
+        LOGGER.debug("  Infected loot chance: {}%", Config.INFECTED_LOOT_CHANCE.get());
+        LOGGER.debug("  Weather affected: {}", Config.WEATHER_AFFECTED.get());
+        LOGGER.debug("  Night only: {}", Config.NIGHT_ONLY.get());
     }
 
     // Add the example block item to the building blocks tab
