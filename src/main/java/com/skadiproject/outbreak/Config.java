@@ -21,6 +21,10 @@ public class Config {
             .comment("Chance (in percent) for infected to spawn naturally. Range: 0-100")
             .defineInRange("spawnChance", 5, 0, 100);
 
+    public static final ModConfigSpec.IntValue MAX_ZOMBIES_PER_PLAYER = BUILDER
+            .comment("Maximum number of zombies allowed per player. Range: 1-100")
+            .defineInRange("maxZombiesPerPlayer", 10, 1, 100);
+
     public static final ModConfigSpec.BooleanValue VIRAL_PROPAGATION = BUILDER
             .comment("Should infected spread the virus on death?")
             .define("viralPropagation", true);

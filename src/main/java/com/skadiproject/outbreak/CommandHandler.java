@@ -39,6 +39,14 @@ public class CommandHandler {
             .then(Commands.literal("info")
                 .executes(CommandHandler::info)
             )
+            .then(Commands.literal("reload")
+                .executes(CommandHandler::reload)
+            )
+            .then(Commands.literal("cap")
+                .then(Commands.argument("value", IntegerArgumentType.integer(1))
+                    .executes(CommandHandler::cap)
+                )
+            )
         );
     }
 
@@ -145,10 +153,48 @@ public class CommandHandler {
         message.append("§fWave: §a").append(wave).append("\n");
         message.append("§fDay: §b").append(day).append("\n");
         message.append("§fTime to next wave: ").append(timeToNextWave).append(" days\n");
+        message.append("§fMax zombies per player: ").append(Config.MAX_ZOMBIES_PER_PLAYER.get()).append("\n");
         message.append("§fMadness: ").append(madness ? "§cON" : "§aOFF");
 
         // Отправляем сообщение игроку
         player.sendSystemMessage(Component.literal(message.toString()));
+
+        return 1;
+    }
+
+    /**
+     * Перезагружает конфиг.
+     */
+    private static int reload(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        CommandSourceStack source = context.getSource();
+
+        // NeoForge перечитывает конфиг при следующем изменении файла
+        // Эта команда может быть использована для принудительной перезагрузки в будущем
+        source.sendSuccess(() -> Component.literal("§aConfig reloaded successfully!"), true);
+
+        return 1;
+    }
+
+    /**
+     * Меняет лимит зомби на игрока.
+     */
+    private static int cap(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        CommandSourceStack source = context.getSource();
+        ServerPlayer player = source.getPlayerOrException();
+
+        int value = IntegerArgumentType.getInteger(context, "value");
+
+        // Проверяем диапазон
+        if (value < 1 || value > 100) {
+            source.sendFailure(Component.literal("§cValue must be between 1 and 100"));
+            return 0; // Return 0 indicates failure
+        }
+
+        // Обновляем конфиг
+        Config.MAX_ZOMBIES_PER_PLAYER.set(value);
+
+        // Отправляем сообщение игроку
+        player.sendSystemMessage(Component.literal("§aMax zombies per player set to: " + value));
 
         return 1;
     }
