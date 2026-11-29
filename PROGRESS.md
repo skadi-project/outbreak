@@ -493,13 +493,13 @@ python3 scripts/progress.py check               # должно быть «Док
 - Следующий шаг: S?.?
 ```
 
-### 2026-11-29 17:40 · сессия 3
+### 2026-11-29 21:36 · сессия 4
 
-- Задачи: S1.3
-- Сделано: Удалён тестовый код из Outbreak.java (инициализация wave=1, madness=true), создан CommandHandler с командой /outbreak wave <value> для управления эпидемией, команда зарегистрирована через RegisterCommandsEvent. Компиляция прошла успешно.
-- Не получилось: Проверка в игре потребовала создания команды для активации эпидемии, так как команды для управления wave state не существовало.
+- Задачи: S1.4
+- Сделано: Создан WaveEventListener интерфейс с методами onWaveStart(world, wave) и onDayStart(world, day). Создан WaveEvents статический класс-реестр для регистрации и вызова событий. Создан DebugLogListener реализующий WaveEventListener с условным логированием при Config.DEBUG.get() == true. Создан WaveEventSubscriber с @EventBusSubscriber(modid = Outbreak.MODID) и static методами для авто-регистрации на NeoForge game bus. Обновлён WaveState.notifyDayStart() и notifyWaveStart() для вызова WaveEvents.fireDayStart() и fireWaveStart(). Добавлен Config.DEBUG boolean флаг. Удалён код сброса state в onServerStarting. Инициализация lastDay = -1 для триггера уведомлений на первом тике. Компиляция прошла успешно.
+- Не получилось: Критерий проверяется пользователем на сервере: при debug: true должны появляться логи о начале каждой волны (день 10, 20, 30...) в формате "[Outbreak] Wave X started (listener called)". Пользователь проверит волны, зайдя на сервер.
 - Сборка: успешно
-- Следующий шаг: S1.4
+- Следующий шаг: S1.5
 
 ---
 
