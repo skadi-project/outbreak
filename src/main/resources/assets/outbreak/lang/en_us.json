@@ -1,0 +1,13 @@
+{
+  "itemGroup.outbreak": "Example Mod Tab",
+  "block.outbreak.example_block": "Example Block",
+  "item.outbreak.example_item": "Example Item",
+
+  "outbreak.configuration.title": "Outbreak Configs",
+  "outbreak.configuration.section.outbreak.common.toml": "Outbreak Configs",
+  "outbreak.configuration.section.outbreak.common.toml.title": "Outbreak Configs",
+  "outbreak.configuration.items": "Item List",
+  "outbreak.configuration.logDirtBlock": "Log Dirt Block",
+  "outbreak.configuration.magicNumberIntroduction": "Magic Number Text",
+  "outbreak.configuration.magicNumber": "Magic Number"
+}
