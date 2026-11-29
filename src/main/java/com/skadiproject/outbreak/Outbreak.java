@@ -16,6 +16,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.server.level.ServerLevel;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -26,6 +27,7 @@ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -88,6 +90,7 @@ public class Outbreak {
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
     }
 
+
     private void commonSetup(FMLCommonSetupEvent event) {
         // Some common setup code
         LOGGER.info("HELLO FROM COMMON SETUP");
@@ -122,5 +125,26 @@ public class Outbreak {
     public void onServerStarting(ServerStartingEvent event) {
         // Do something when the server starts
         LOGGER.info("HELLO from server starting");
+
+        // Initialize wave state
+        ServerLevel world = event.getServer().overworld();
+        WaveState waveState = WaveState.get(world);
+        waveState.setDay(0);
+        waveState.setWave(0);
+        waveState.setMadness(false);
+        LOGGER.info("Wave state initialized: day={}, wave={}, madness={}",
+            waveState.getDay(), waveState.getWave(), waveState.isMadness());
+
+        // Simulate progress for testing persistence
+        waveState.setDay(1);
+        waveState.setWave(1);
+        waveState.setMadness(true);
+        LOGGER.info("Wave state updated for testing: day={}, wave={}, madness={}",
+            waveState.getDay(), waveState.getWave(), waveState.isMadness());
+    }
+
+    @SubscribeEvent
+    public void onServerStopped(ServerStoppedEvent event) {
+        LOGGER.info("Server stopped");
     }
 }
