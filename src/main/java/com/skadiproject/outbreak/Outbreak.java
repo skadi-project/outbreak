@@ -28,6 +28,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -134,13 +135,12 @@ public class Outbreak {
         waveState.setMadness(false);
         LOGGER.info("Wave state initialized: day={}, wave={}, madness={}",
             waveState.getDay(), waveState.getWave(), waveState.isMadness());
+    }
 
-        // Simulate progress for testing persistence
-        waveState.setDay(1);
-        waveState.setWave(1);
-        waveState.setMadness(true);
-        LOGGER.info("Wave state updated for testing: day={}, wave={}, madness={}",
-            waveState.getDay(), waveState.getWave(), waveState.isMadness());
+    @SubscribeEvent
+    public void onRegisterCommands(RegisterCommandsEvent event) {
+        // Register mod commands
+        CommandHandler.register(event.getDispatcher());
     }
 
     @SubscribeEvent
