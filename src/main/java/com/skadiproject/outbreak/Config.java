@@ -42,6 +42,10 @@ public class Config {
             .comment("Should infection level be displayed on HUD?")
             .define("infectionDisplay", true);
 
+    public static final ModConfigSpec.BooleanValue DEBUG = BUILDER
+            .comment("Enable verbose debug logging")
+            .define("debug", false);
+
     public static final ModConfigSpec.IntValue INFECTION_DECAY = BUILDER
             .comment("How many game ticks (1/20 second) it takes for infection to decrease by 1. Range: 1-1000")
             .defineInRange("infectionDecay", 600, 1, 1000);

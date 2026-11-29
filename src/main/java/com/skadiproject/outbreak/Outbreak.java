@@ -112,6 +112,10 @@ public class Outbreak {
         LOGGER.debug("  Infected loot chance: {}%", Config.INFECTED_LOOT_CHANCE.get());
         LOGGER.debug("  Weather affected: {}", Config.WEATHER_AFFECTED.get());
         LOGGER.debug("  Night only: {}", Config.NIGHT_ONLY.get());
+        LOGGER.debug("  Debug logging: {}", Config.DEBUG.get());
+
+        // Register debug log listener for wave and day events
+        WaveEvents.register(new DebugLogListener());
     }
 
     // Add the example block item to the building blocks tab
@@ -127,14 +131,8 @@ public class Outbreak {
         // Do something when the server starts
         LOGGER.info("HELLO from server starting");
 
-        // Initialize wave state
-        ServerLevel world = event.getServer().overworld();
-        WaveState waveState = WaveState.get(world);
-        waveState.setDay(0);
-        waveState.setWave(0);
-        waveState.setMadness(false);
-        LOGGER.info("Wave state initialized: day={}, wave={}, madness={}",
-            waveState.getDay(), waveState.getWave(), waveState.isMadness());
+        // Note: Wave state is initialized from saved data, not reset to 0
+        // This allows the state to persist across server restarts
     }
 
     @SubscribeEvent

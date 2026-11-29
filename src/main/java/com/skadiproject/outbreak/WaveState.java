@@ -15,6 +15,7 @@ public class WaveState extends SavedData {
     private int day;
     private int wave;
     private boolean madness;
+    private final java.util.List<WaveEventListener> listeners = new java.util.ArrayList<>();
 
     public WaveState(int day, int wave, boolean madness) {
         this.day = day;
@@ -39,9 +40,12 @@ public class WaveState extends SavedData {
         return wave;
     }
 
-    public void setWave(int wave) {
-        this.wave = wave;
-        this.setDirty();
+    public void setWave(ServerLevel world, int wave) {
+        if (wave != this.wave) {
+            this.wave = wave;
+            this.setDirty();
+            this.notifyWaveStart(world);
+        }
     }
 
     public boolean isMadness() {
@@ -51,6 +55,52 @@ public class WaveState extends SavedData {
     public void setMadness(boolean madness) {
         this.madness = madness;
         this.setDirty();
+    }
+
+    /**
+     * Add a listener to receive wave events.
+     */
+    public void addListener(WaveEventListener listener) {
+        listeners.add(listener);
+    }
+
+    /**
+     * Remove a listener.
+     */
+    public void removeListener(WaveEventListener listener) {
+        listeners.remove(listener);
+    }
+
+    /**
+     * Notify all listeners that a wave has started.
+     * Uses WaveEvents registry to avoid storing listeners in SavedData.
+     */
+    public void notifyWaveStart(ServerLevel world) {
+        WaveEvents.fireWaveStart(world, wave);
+    }
+
+    /**
+     * Notify all listeners that a day has started.
+     * Uses WaveEvents registry to avoid storing listeners in SavedData.
+     * Waves increase every 10 days (240,000 game ticks).
+     */
+    public void notifyDayStart(ServerLevel world) {
+        this.day = (int) (world.getDayTime() / 24000L);
+        if (Config.DEBUG.get()) {
+            Outbreak.LOGGER.info("[WaveState] Day {} started, wave {}", day, wave);
+        }
+        setDirty();
+
+        // Increase wave every 10 days (starting from day 0)
+        if (this.day % 10 == 0) {
+            this.wave++;
+            if (Config.DEBUG.get()) {
+                Outbreak.LOGGER.info("[WaveState] Wave increased to {}", wave);
+            }
+            WaveEvents.fireWaveStart(world, wave);
+        }
+
+        WaveEvents.fireDayStart(world, day);
     }
 
     /**

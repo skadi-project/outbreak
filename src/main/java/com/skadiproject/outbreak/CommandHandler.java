@@ -44,7 +44,7 @@ public class CommandHandler {
 
         // Обновляем wave state
         WaveState waveState = WaveState.get(level);
-        waveState.setWave(value);
+        waveState.setWave(level, value);
         waveState.setDirty(); // Сохраняем
 
         // Отправляем сообщение игроку
