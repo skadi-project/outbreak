@@ -28,7 +28,8 @@ public class WaveStartAnnouncer implements WaveEventListener {
         }
 
         Component title = Component.translatable(
-                Config.FORCED_MADNESS.get() || world.getDayTime() / 24000L >= 100
+                Config.FORCED_MADNESS.get()
+                        || WaveState.get(world.getServer().overworld()).isMadness()
                         ? "outbreak.wave_start.madness"
                         : "outbreak.wave_start",
                 wave);
@@ -44,9 +45,13 @@ public class WaveStartAnnouncer implements WaveEventListener {
             player.connection.send(
                     new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(title));
 
-            // Звуковой сигнал: ванильный звук с изменённым тоном (ниже и медленнее)
-            float pitch = 0.6F;
-            player.playNotifySound(WAVE_SOUND.value(), SoundSource.MASTER, 1.0F, pitch);
+            // Звуковой сигнал: ванильный рог рейда с изменённым тоном (ниже обычного).
+            // Прямой пакет, как в ванильном Raid.playSound: громкость 64 и источник NEUTRAL —
+            // иначе позиционный звук с volume 1.0 почти не слышен.
+            player.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
+                    WAVE_SOUND, SoundSource.NEUTRAL,
+                    player.getX(), player.getY(), player.getZ(),
+                    64.0F, 0.6F, world.random.nextLong()));
 
             if (Config.DEBUG.get()) {
                 Outbreak.LOGGER.info("[WaveStartAnnouncer] Wave {} announced to {}", wave,

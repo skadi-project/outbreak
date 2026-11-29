@@ -2,6 +2,7 @@ package com.skadiproject.outbreak;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.world.level.Level;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -17,6 +18,10 @@ public class WaveHUD {
     public static void onRenderGuiPost(RenderGuiEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null || mc.options.hideGui) {
+            return;
+        }
+        // Индикатор волны — только для Верхнего мира
+        if (mc.level.dimension() != Level.OVERWORLD) {
             return;
         }
         // При открытом экране отладки (F3) HUD не рисуем поверх него

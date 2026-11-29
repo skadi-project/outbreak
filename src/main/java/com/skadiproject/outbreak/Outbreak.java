@@ -156,22 +156,29 @@ public class Outbreak {
     public void onLevelLoad(LevelEvent.Load event) {
         // Send wave sync to all players when world is loaded
         if (event.getLevel() instanceof ServerLevel level) {
+            // Состояние волны общее для мира: всегда берём из Верхнего мира,
+            // иначе загрузка Нижнего мира/Энда перезапишет HUD нулями
+            ServerLevel overworld = level.getServer().overworld();
+            if (overworld == null) {
+                return;
+            }
             if (Config.DEBUG.get()) {
-                LOGGER.info("[Outbreak] World loaded, sending initial sync to players");
+                LOGGER.info("[Outbreak] World loaded ({}), sending initial sync to players",
+                        level.dimension().location());
                 LOGGER.info("[Outbreak] Forced madness: {}", Config.FORCED_MADNESS.get());
                 LOGGER.info("[Outbreak] Wave state: wave={}, day={}, time={}",
-                    WaveState.get(level).getWave(),
-                    WaveState.get(level).getDay(),
-                    WaveState.get(level).getTimeToNextWave()
+                        WaveState.get(overworld).getWave(),
+                        WaveState.get(overworld).getDay(),
+                        WaveState.get(overworld).getTimeToNextWave()
                 );
             }
             for (ServerPlayer player : level.players()) {
                 // Send wave sync packet
                 WaveSyncPacket wavePacket = new WaveSyncPacket(
-                    WaveState.get(level).getWave(),
-                    WaveState.get(level).getDay(),
-                    WaveState.get(level).getTimeToNextWave(),
-                    Config.FORCED_MADNESS.get()
+                        WaveState.get(overworld).getWave(),
+                        WaveState.get(overworld).getDay(),
+                        WaveState.get(overworld).getTimeToNextWave(),
+                        WaveState.get(overworld).isMadness() || Config.FORCED_MADNESS.get()
                 );
                 PacketDistributor.sendToPlayer(player, wavePacket);
 
@@ -192,7 +199,8 @@ public class Outbreak {
      * Вызывается при входе игрока в мир и при изменении волны/суток/безумия.
      */
     public static void sendToClient(ServerPlayer player) {
-        WaveState waveState = WaveState.get(player.serverLevel());
+        // Состояние волны общее для мира: всегда читаем из Верхнего мира
+        WaveState waveState = WaveState.get(player.serverLevel().getServer().overworld());
         WaveSyncPacket packet = new WaveSyncPacket(
             waveState.getWave(),
             waveState.getDay(),
