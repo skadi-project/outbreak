@@ -56,12 +56,12 @@ python3 scripts/progress.py check               # должно быть «Док
 
 | Параметр | Значение |
 |---|---|
-| Обновлено | 2026-11-29 16:26 |
+| Обновлено | 2026-11-29 16:49 |
 | Текущий этап | S1 |
 | Текущая задача | S1.3 |
 | Выполнено задач | 9 из 82 |
 | Последняя успешная сборка | 2026-11-29 16:26 |
-| Последний коммит | 9279225 |
+| Последний коммит | 3aa7be7 |
 | Версия мода | 0.0.0 |
 | Открытых блокеров | 0 |
 
@@ -144,7 +144,7 @@ python3 scripts/progress.py check               # должно быть «Док
 |:---:|---|:---:|:---:|---|
 | S1.1 | Хранение времени и волны в данных мира | ✅ | 6baacaf | WaveState сохраняет данные в world data (outbreak_wave_state.dat). При перезапуске сервера данные загружаются и значения те же: day=1, wave=1, madness=true сохраняются между запусками. Проверено через runServer, проверку содержимого файла WaveState.dat и логи. |
 | S1.2 | Подсчёт суток и формула волн (юнит-тест) | ✅ | 9279225 | runClient: ./gradlew clean test --tests WaveCalculatorTest\nResult: 10/10 tests passed with 100% success rate\nWaveCalculatorTest covers all required values: 0, 9, 10, 29, 30, 99, 100, 110\nday/wave formula: wave = max(0, day / 10) for day >= 10, madness = day >= 100\nFixed test discovery issue by adding useJUnitPlatform() and junit-platform-launcher dependency |
-| S1.3 | Запрет пропуска ночи | ⬜ | | |
+| S1.3 | Запрет пропуска ночи | 🟦 |  |  |
 | S1.4 | События смены суток и волны | ⬜ | | |
 | S1.5 | Синхронизация с клиентом | ⬜ | | |
 
