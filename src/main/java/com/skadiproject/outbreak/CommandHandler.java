@@ -5,10 +5,14 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.suggestion.Suggestion;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import org.slf4j.Logger;
 
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,7 +22,9 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.config.ModConfigs;
+import java.util.Arrays;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 import com.skadiproject.outbreak.WaveSyncPacket;
 import com.skadiproject.outbreak.ZombieSyncPacket;
 
@@ -33,11 +39,32 @@ public class CommandHandler {
      * Регистрирует команды мода.
      */
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+        // Провайдер подсказок для номера волны (0-1000)
+        var waveSuggestionProvider = (com.mojang.brigadier.suggestion.SuggestionProvider<CommandSourceStack>) (context, builder) -> {
+            return SharedSuggestionProvider.suggest(Arrays.stream(waveRange(0, 1000)).mapToObj(String::valueOf), builder);
+        };
+
+        // Провайдер подсказок для номера дней (1-10000)
+        var daySuggestionProvider = (com.mojang.brigadier.suggestion.SuggestionProvider<CommandSourceStack>) (context, builder) -> {
+            return SharedSuggestionProvider.suggest(Arrays.stream(dayRange(1, 10000)).mapToObj(String::valueOf), builder);
+        };
+
+        // Провайдер подсказок для cap (1-100)
+        var capSuggestionProvider = (com.mojang.brigadier.suggestion.SuggestionProvider<CommandSourceStack>) (context, builder) -> {
+            return SharedSuggestionProvider.suggest(Arrays.stream(capRange(1, 100)).mapToObj(String::valueOf), builder);
+        };
+
+        // Провайдер подсказок для madness (on/off, true/false)
+        var madnessSuggestionProvider = (com.mojang.brigadier.suggestion.SuggestionProvider<CommandSourceStack>) (context, builder) -> {
+            return SharedSuggestionProvider.suggest(Arrays.asList("on", "off", "true", "false"), builder);
+        };
+
         // Команда: /outbreak wave <value>
         dispatcher.register(Commands.literal("outbreak")
             .requires(source -> source.hasPermission(2)) // Требует уровень оператора
             .then(Commands.literal("wave")
                 .then(Commands.argument("value", IntegerArgumentType.integer(0))
+                    .suggests(waveSuggestionProvider)
                     .executes(CommandHandler::setWave)
                 )
                 .then(Commands.literal("next")
@@ -46,6 +73,7 @@ public class CommandHandler {
             )
             .then(Commands.literal("day")
                 .then(Commands.argument("value", IntegerArgumentType.integer(1))
+                    .suggests(daySuggestionProvider)
                     .executes(CommandHandler::setDay)
                 )
             )
@@ -57,15 +85,50 @@ public class CommandHandler {
             )
             .then(Commands.literal("cap")
                 .then(Commands.argument("value", IntegerArgumentType.integer(1))
+                    .suggests(capSuggestionProvider)
                     .executes(CommandHandler::cap)
                 )
             )
             .then(Commands.literal("madness")
                 .then(Commands.argument("value", StringArgumentType.word())
+                    .suggests(madnessSuggestionProvider)
                     .executes(CommandHandler::madness)
                 )
             )
         );
+    }
+
+    /**
+     * Генерирует диапазон значений волны (0-max).
+     */
+    private static int[] waveRange(int min, int max) {
+        int[] range = new int[max + 1];
+        for (int i = min; i <= max; i++) {
+            range[i] = i;
+        }
+        return range;
+    }
+
+    /**
+     * Генерирует диапазон значений дней (min-max).
+     */
+    private static int[] dayRange(int min, int max) {
+        int[] range = new int[max - min + 1];
+        for (int i = min; i <= max; i++) {
+            range[i - min] = i;
+        }
+        return range;
+    }
+
+    /**
+     * Генерирует диапазон значений cap (1-100).
+     */
+    private static int[] capRange(int min, int max) {
+        int[] range = new int[max - min + 1];
+        for (int i = min; i <= max; i++) {
+            range[i - min] = i;
+        }
+        return range;
     }
 
     /**
