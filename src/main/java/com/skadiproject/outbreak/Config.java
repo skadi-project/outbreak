@@ -104,6 +104,21 @@ public class Config {
                     List.of("minecraft:ender_dragon", "minecraft:wither"),
                     o -> o instanceof String s && s.contains(":"));
 
+    // S4.2: заражение игрока при ударе (таблица 0.3: infection.hitChance)
+    public static final ModConfigSpec.DoubleValue INFECTION_HIT_CHANCE_WAVE1 = BUILDER
+            .comment("Infection chance on hit by InfectedZombie at wave 1, percent.")
+            .defineInRange("infectionHitChanceWave1", 3.0, 0.0, 100.0);
+    public static final ModConfigSpec.DoubleValue INFECTION_HIT_CHANCE_WAVE9 = BUILDER
+            .comment("Infection chance on hit by InfectedZombie at wave 9 (linear between wave 1 and 9, capped after), percent.")
+            .defineInRange("infectionHitChanceWave9", 20.0, 0.0, 100.0);
+    public static final ModConfigSpec.DoubleValue INFECTION_HIT_CHANCE_MADNESS = BUILDER
+            .comment("Infection chance on hit by InfectedZombie in Madness, percent.")
+            .defineInRange("infectionHitChanceMadness", 30.0, 0.0, 100.0);
+    // S4.4: длительность стадии заражения (таблица 0.3: infection.stageMinutes)
+    public static final ModConfigSpec.IntValue INFECTION_STAGE_MINUTES = BUILDER
+            .comment("Duration of one infection stage in real minutes (3 stages total = 15 minutes).")
+            .defineInRange("infectionStageMinutes", 5, 1, 60);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 
     @SubscribeEvent

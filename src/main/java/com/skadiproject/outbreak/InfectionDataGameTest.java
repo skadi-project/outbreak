@@ -71,4 +71,23 @@ public class InfectionDataGameTest {
         helper.assertTrue(data.getDebuffs().isEmpty(), "Дебаффы должны сняться");
         helper.succeed();
     }
+
+    /**
+     * S4.2: таблица шанса заражения — 3% на волне 1, линейно до 20% на
+     * волне 9, дальше не растёт, в Безумии 30% (таблица 0.3).
+     */
+    @GameTest(template = "empty_test", batch = "s41Data")
+    public static void infectionChanceMatchesTable(GameTestHelper helper) {
+        helper.assertTrue(PlayerInfectionHandler.infectionChance(1, false) == 3.0,
+                "Волна 1: 3% (получено " + PlayerInfectionHandler.infectionChance(1, false) + ")");
+        helper.assertTrue(PlayerInfectionHandler.infectionChance(5, false) == 11.5,
+                "Волна 5: 11.5% (получено " + PlayerInfectionHandler.infectionChance(5, false) + ")");
+        helper.assertTrue(PlayerInfectionHandler.infectionChance(9, false) == 20.0,
+                "Волна 9: 20% (получено " + PlayerInfectionHandler.infectionChance(9, false) + ")");
+        helper.assertTrue(PlayerInfectionHandler.infectionChance(15, false) == 20.0,
+                "Волна 15 не должна расти дальше 20% (получено " + PlayerInfectionHandler.infectionChance(15, false) + ")");
+        helper.assertTrue(PlayerInfectionHandler.infectionChance(1, true) == 30.0,
+                "Безумие: 30% (получено " + PlayerInfectionHandler.infectionChance(1, true) + ")");
+        helper.succeed();
+    }
 }
