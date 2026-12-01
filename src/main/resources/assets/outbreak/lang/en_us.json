@@ -6,6 +6,7 @@
   "hud.outbreak.wave": "Wave %s · Day %s · next in %s days",
   "hud.outbreak.wave_madness": "Madness · Day %s · next in %s days",
   "hud.outbreak.cap": "Zombie limit: %s",
+  "hud.outbreak.infection_stage": "Infection stage: %s",
 
   "entity.outbreak.infected_zombie": "Infected Zombie",
 

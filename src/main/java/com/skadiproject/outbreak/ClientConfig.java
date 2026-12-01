@@ -29,5 +29,16 @@ public class ClientConfig {
             .comment("Show the zombie limit on the HUD")
             .define("hudShowCap", false);
 
+    // S4.6: симптомы заражения
+    public static final ModConfigSpec.BooleanValue HEARTBEAT_ENABLED = BUILDER
+            .comment("Play the infection heartbeat sound (faster and louder per stage)")
+            .define("heartbeatEnabled", true);
+    public static final ModConfigSpec.BooleanValue SCREEN_EFFECTS_ENABLED = BUILDER
+            .comment("Screen darkening pulse while infected (red overlay at stage 3)")
+            .define("screenEffectsEnabled", true);
+    public static final ModConfigSpec.BooleanValue SYMPTOMS_BADGE_ENABLED = BUILDER
+            .comment("Show the infection stage badge in the HUD")
+            .define("symptomsBadgeEnabled", true);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 }

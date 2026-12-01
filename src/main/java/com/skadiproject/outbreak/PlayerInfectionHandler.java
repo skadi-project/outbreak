@@ -58,6 +58,7 @@ public class PlayerInfectionHandler {
         if (infected) {
             data.setStage(1);
             data.setStageTicksLeft(Config.INFECTION_STAGE_MINUTES.get() * 60 * 20);
+            InfectionSyncPacket.send(player, 1);
         }
     }
 
@@ -113,6 +114,7 @@ public class PlayerInfectionHandler {
                 // Таймер только что перезапущен — стадия сменилась
                 player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                         "§cЗаражение: стадия " + data.getStage()));
+                InfectionSyncPacket.send(player, data.getStage());
                 if (Config.DEBUG.get()) {
                     Outbreak.LOGGER.info("[Outbreak] Infection stage advanced to {} for {}",
                             data.getStage(), player.getName().getString());
@@ -151,6 +153,8 @@ public class PlayerInfectionHandler {
 
         level.addFreshEntity(zombie);
         data.clearAll();
+        // Клиент должен убрать симптомы (HUD, звуки, затемнение)
+        InfectionSyncPacket.send(player, 0);
 
         if (Config.DEBUG.get()) {
             Outbreak.LOGGER.info("[Outbreak] Player {} died of infection: zombie double spawned at ({}, {}, {})",

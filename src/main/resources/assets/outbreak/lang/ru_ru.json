@@ -6,6 +6,7 @@
   "hud.outbreak.wave": "Волна %s · Сутки %s · до следующей: %s суток",
   "hud.outbreak.wave_madness": "Безумие · Сутки %s · до следующей: %s суток",
   "hud.outbreak.cap": "Лимит зомби: %s",
+  "hud.outbreak.infection_stage": "Стадия заражения: %s",
 
   "entity.outbreak.infected_zombie": "Заражённый зомби",
 

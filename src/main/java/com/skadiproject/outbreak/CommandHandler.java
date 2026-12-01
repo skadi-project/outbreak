@@ -354,6 +354,7 @@ public class CommandHandler {
 
         player.sendSystemMessage(Component.literal("§aInfection stage set to: " + stage
                 + (stage > 0 ? " §7(перезайди в мир — заражение должно сохраниться)" : "")));
+        InfectionSyncPacket.send(player, infection.getStage());
 
         return 1;
     }

@@ -203,6 +203,8 @@ public class Outbreak {
             // Also send zombie cap
             ZombieSyncPacket zombiePacket = new ZombieSyncPacket(Config.MAX_ZOMBIES_PER_PLAYER.get());
             PacketDistributor.sendToPlayer(player, zombiePacket);
+            // S4.6: текущая стадия заражения для клиентских симптомов
+            InfectionSyncPacket.sendCurrent(player);
         }
     }
 
