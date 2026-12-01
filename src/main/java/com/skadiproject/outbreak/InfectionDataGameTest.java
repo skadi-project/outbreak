@@ -267,4 +267,39 @@ public class InfectionDataGameTest {
             helper.succeed();
         });
     }
+
+    /**
+     * S4.7: счётчик Нижнего мира — растёт в Нижнем, убывает в Верхнем (1:1),
+     * при пороге начинается заражение 1-й стадии.
+     */
+    @GameTest(template = "empty_test", batch = "s41Data")
+    public static void netherCounterGrowsDecaysAndTriggers(GameTestHelper helper) {
+        int threshold = 1200; // 1 минута в тиках (критерий «порог 1 минута»)
+
+        var data = new InfectionData();
+        helper.assertTrue(!PlayerInfectionHandler.advanceNether(data, true, 600, threshold),
+                "Половина порога не должна заражать");
+        helper.assertTrue(data.getNetherTicks() == 600, "Счётчик должен расти в Нижнем мире");
+
+        helper.assertTrue(PlayerInfectionHandler.advanceNether(data, true, 600, threshold),
+                "Счётчик достиг порога — заражение должно начаться");
+        helper.assertTrue(data.getNetherTicks() >= threshold, "Порог должен быть накоплен");
+
+        // После порога заражение включено снаружи (setStage в тикере):
+        // имитируем — счётчик больше не триггерит у заражённого
+        data.setStage(1);
+        data.setStageTicksLeft(6000);
+        helper.assertTrue(!PlayerInfectionHandler.advanceNether(data, true, 1200, threshold),
+                "Уже заражённого счётчик повторно не заражает");
+
+        // Верхний мир: счётчик убывает и доходит до нуля
+        data.clearAll();
+        data.addNetherTicks(1000);
+        PlayerInfectionHandler.advanceNether(data, false, 400, threshold);
+        helper.assertTrue(data.getNetherTicks() == 600, "Счётчик должен убывать в Верхнем мире (1:1)");
+        PlayerInfectionHandler.advanceNether(data, false, 1000, threshold);
+        helper.assertTrue(data.getNetherTicks() == 0, "Счётчик не должен уходить ниже нуля");
+
+        helper.succeed();
+    }
 }

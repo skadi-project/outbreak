@@ -101,6 +101,13 @@ public class InfectionData implements INBTSerializable<CompoundTag> {
         this.netherTicks = 0;
     }
 
+    /** Счётчик убывает в Верхнем мире (1:1 с ростом), но не ниже нуля. */
+    public void decayNetherTicks(int ticks) {
+        if (ticks > 0) {
+            this.netherTicks = Math.max(0, this.netherTicks - ticks);
+        }
+    }
+
     // --- Дебаффы ----------------------------------------------------------
 
     /** Активные дебаффы мода (только чтение). */

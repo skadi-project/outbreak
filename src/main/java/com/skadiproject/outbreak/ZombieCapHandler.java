@@ -148,7 +148,7 @@ public class ZombieCapHandler {
      * Командные и игровые спавны (/summon, яйцо призыва, ведро) лимитом
      * не ограничиваются — иначе невозможно ничего заспавнить для проверки.
      */
-    private static boolean isCappedSpawnType(net.minecraft.world.entity.MobSpawnType type) {
+    static boolean isCappedSpawnType(net.minecraft.world.entity.MobSpawnType type) {
         return switch (type) {
             case NATURAL, CHUNK_GENERATION, SPAWNER, STRUCTURE, PATROL, REINFORCEMENT,
                     EVENT, JOCKEY, BREEDING, TRIGGERED, DISPENSER -> true;

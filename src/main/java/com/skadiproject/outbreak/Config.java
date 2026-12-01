@@ -119,6 +119,11 @@ public class Config {
             .comment("Duration of one infection stage in real minutes (3 stages total = 15 minutes).")
             .defineInRange("infectionStageMinutes", 5, 1, 60);
 
+    // S4.7: заражение от Нижнего мира (таблица 0.3: nether.infectionThresholdMinutes)
+    public static final ModConfigSpec.IntValue NETHER_INFECTION_THRESHOLD_MINUTES = BUILDER
+            .comment("Accumulated real minutes in the Nether before infection stage 1 starts. Counter decays in the Overworld at the same rate.")
+            .defineInRange("netherInfectionThresholdMinutes", 20, 1, 600);
+
     // S4.3: дебаффы от ударов (таблица 0.3: debuff.hitChance)
     public static final ModConfigSpec.DoubleValue DEBUFF_HIT_CHANCE_WAVE1 = BUILDER
             .comment("Debuff chance on hit by InfectedZombie at wave 1, percent.")

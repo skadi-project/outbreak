@@ -70,6 +70,21 @@ public class PlayerInfectionHandler {
     }
 
     /**
+     * S4.7: продвижение счётчика Нижнего мира на decrementTicks реального
+     * времени. В Нижнем мире счётчик растёт, в Верхнем — убывает (1:1).
+     * Возвращает true, когда порог накоплен и нужно начать заражение
+     * (игрок ещё не заражён).
+     */
+    public static boolean advanceNether(InfectionData data, boolean inNether, int decrementTicks, int thresholdTicks) {
+        if (inNether) {
+            data.addNetherTicks(decrementTicks);
+        } else {
+            data.decayNetherTicks(decrementTicks);
+        }
+        return !data.isInfected() && thresholdTicks > 0 && data.getNetherTicks() >= thresholdTicks;
+    }
+
+    /**
      * S4.4: продвигает заражение на decrementTicks реального времени.
      * Возвращает true, когда кончилась 3-я стадия — игрок умирает.
      */
@@ -100,6 +115,24 @@ public class PlayerInfectionHandler {
         }
         for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
             InfectionData data = InfectionData.get(player);
+
+            // S4.7: счётчик Нижнего мира — растёт там, убывает в Верхнем (1:1).
+            // Порог (по умолчанию 20 накопленных минут) — заражение 1-й стадии.
+            boolean netherTrigger = advanceNether(data,
+                    player.level().dimension() == net.minecraft.world.level.Level.NETHER,
+                    20, Config.NETHER_INFECTION_THRESHOLD_MINUTES.get() * 60 * 20);
+            if (netherTrigger) {
+                data.setStage(1);
+                data.setStageTicksLeft(stageDurationTicks());
+                player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                        "§5Заражение: стадия 1 §7(Нижний мир)"));
+                InfectionSyncPacket.send(player, 1);
+                if (Config.DEBUG.get()) {
+                    Outbreak.LOGGER.info("[Outbreak] Nether exposure threshold reached: player={} infected (stage 1)",
+                            player.getName().getString());
+                }
+            }
+
             if (!data.isInfected()) {
                 continue;
             }
