@@ -90,4 +90,66 @@ public class InfectionDataGameTest {
                 "Безумие: 30% (получено " + PlayerInfectionHandler.infectionChance(1, true) + ")");
         helper.succeed();
     }
+
+    /**
+     * S4.3: пул дебаффов и уровни по таблице раздела 7 — на волне 1 только
+     * Слабость/Замедление I, на волне 9 уровень II и Иссушение, в Безумии III.
+     */
+    @GameTest(template = "empty_test", batch = "s41Data")
+    public static void debuffPoolAndLevelsMatchTable(GameTestHelper helper) {
+        helper.assertTrue(PlayerDebuffHandler.debuffChance(1, false) == 5.0,
+                "Волна 1: 5% (получено " + PlayerDebuffHandler.debuffChance(1, false) + ")");
+        helper.assertTrue(PlayerDebuffHandler.debuffChance(9, false) == 50.0,
+                "Волна 9: 50% (получено " + PlayerDebuffHandler.debuffChance(9, false) + ")");
+        helper.assertTrue(PlayerDebuffHandler.debuffChance(12, false) == 50.0,
+                "Волна 12 не растёт дальше 50% (получено " + PlayerDebuffHandler.debuffChance(12, false) + ")");
+        helper.assertTrue(PlayerDebuffHandler.debuffChance(1, true) == 60.0,
+                "Безумие: 60% (получено " + PlayerDebuffHandler.debuffChance(1, true) + ")");
+
+        var random = net.minecraft.util.RandomSource.create(42L);
+
+        // Волна 1: только Слабость/Замедление уровня I
+        var data1 = new InfectionData();
+        for (int i = 0; i < 100; i++) {
+            var e = PlayerDebuffHandler.pickDebuff(1, false, random, data1);
+            boolean base = e.effectId().equals("minecraft:weakness") || e.effectId().equals("minecraft:slowness");
+            helper.assertTrue(base, "На волне 1 пул должен быть Слабость/Замедление, получен " + e.effectId());
+            helper.assertTrue(e.amplifier() == 0, "На волне 1 уровень I (amplifier 0), получен " + e.amplifier());
+        }
+
+        // Волна 9: уровень II, в пуле появляется Иссушение
+        var data9 = new InfectionData();
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (int i = 0; i < 200; i++) {
+            var e = PlayerDebuffHandler.pickDebuff(9, false, random, data9);
+            seen.add(e.effectId());
+            helper.assertTrue(e.amplifier() == 1, "На волне 9 уровень II (amplifier 1), получен " + e.amplifier());
+        }
+        helper.assertTrue(seen.contains("minecraft:wither"), "На волне 9 в пуле должно быть Иссушение (пул: " + seen + ")");
+        helper.assertTrue(seen.contains("minecraft:weakness"), "На волне 9 остаются базовые эффекты (пул: " + seen + ")");
+
+        // Безумие: уровень III, все эффекты
+        var dataM = new InfectionData();
+        for (int i = 0; i < 100; i++) {
+            var e = PlayerDebuffHandler.pickDebuff(1, true, random, dataM);
+            helper.assertTrue(e.amplifier() == 2, "В Безумии уровень III (amplifier 2), получен " + e.amplifier());
+        }
+
+        // Максимум одновременных дебаффов: 7 эффектов в полном пуле, максимум 5
+        var dataMax = new InfectionData();
+        dataMax.setStage(1);
+        var full = new java.util.ArrayList<InfectionData.DebuffEntry>();
+        for (int i = 0; i < 200; i++) {
+            var e = PlayerDebuffHandler.pickDebuff(9, false, random, dataMax);
+            if (e != null) {
+                dataMax.addDebuff(e);
+                full.add(e);
+            }
+        }
+        helper.assertTrue(dataMax.getDebuffs().size() == 5,
+                "Должно быть не больше maxDebuffs=5, накоплено " + dataMax.getDebuffs().size());
+        helper.assertTrue(full.size() > 5, "Часть бросков после лимита должна возвращать null (было " + full.size() + ")");
+
+        helper.succeed();
+    }
 }

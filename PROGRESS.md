@@ -102,7 +102,7 @@ python3 scripts/progress.py report-pack BUG-S3.2-01
 | Текущая задача | S4.3 |
 | Выполнено задач | 27 из 82 |
 | Последняя успешная сборка | 2026-12-01 18:16 |
-| Последний коммит | acabbfd |
+| Последний коммит | f75339d |
 | Версия мода               | 0.0.0            |
 | Открытых блокеров | 0 |
 
@@ -264,7 +264,7 @@ python3 scripts/progress.py report-pack BUG-S3.2-01
 |:------:| ------------------------------------------- |:------:|:------:| ---------------------------- |
 | S4.1 | Данные игрока | ✅ | 624f9b6 | Реализация: InfectionData (Data Attachment, INBTSerializable) на игроке — стадия 0-3, stageTicksLeft, netherTicks, список дебаффов (effect id, amplifier, duration; -1 = постоянный). Регистрация Outbreak.INFECTION_DATA (NeoForgeRegistries.Keys.ATTACHMENT_TYPES), без copyOnDeath (после смерти игрок здоров — PLAN раздел 6). Отладочная команда /outbreak infect <0-3>, /outbreak info показывает стадию. Проверка: ./gradlew build ок; ./gradlew runGameTestServer — 17/17 passed, включая новые infectionDataSurvivesNbtRoundtrip (serializeNBT→deserializeNBT сохраняет стадию/таймеры/дебаффы, битая стадия 99 зажимается) и clearAllHealsPlayer. Перезаход в игру сериализует вложение игрока этим же механизмом; живая проверка перезахода — в проверке этапа S4. |
 | S4.2 | Шанс заражения при ударе | ✅ | acabbfd | PlayerInfectionHandler на LivingDamageEvent.Post: удар InfectedZombie по незаражённому ServerPlayer с уроном >0 — бросок infectionChance(wave, madness): линейно 3% (волна 1) → 20% (волна 9), после 9 не растёт, Безумие 30% (ключи конфига infectionHitChanceWave1/Wave9/Madness). Успех: InfectionData.setStage(1), stageTicksLeft = infectionStageMinutes*60*20. При debug=true каждый бросок пишется в лог: [Outbreak] Infection roll: player, wave, madness, chance, roll, результат. Проверка: ./gradlew build ок; runGameTestServer 18/18 passed (дважды), включая infectionChanceMatchesTable (волна 1=3%, 5=11.5%, 9=20%, 15=20%, Безумие=30%). По пути вылечил флаки S3.7-теста: ванильный isSunBurnTick — случайный бросок ~4%/тик, старое окно 60 тиков давало ~8% сбоя; окно 200 тиков + timeoutTicks=500 + предусловие canSeeSky. Попутно: до 18:01 S3.7-тест падал из-за этого же (isOnFire=false), зафиксировано фикс-коммитом. |
-| S4.3   | Дебаффы от ударов                           | ⬜      |        |                              |
+| S4.3 | Дебаффы от ударов | 🟦 |  |  |
 | S4.4   | Три стадии по 5 реальных минут              | ⬜      |        |                              |
 | S4.5   | Превращение игрока в зомби                  | ⬜      |        |                              |
 | S4.6   | Симптомы (сердцебиение, затемнение, значок) | ⬜      |        |                              |

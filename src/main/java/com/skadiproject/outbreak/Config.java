@@ -119,6 +119,26 @@ public class Config {
             .comment("Duration of one infection stage in real minutes (3 stages total = 15 minutes).")
             .defineInRange("infectionStageMinutes", 5, 1, 60);
 
+    // S4.3: дебаффы от ударов (таблица 0.3: debuff.hitChance)
+    public static final ModConfigSpec.DoubleValue DEBUFF_HIT_CHANCE_WAVE1 = BUILDER
+            .comment("Debuff chance on hit by InfectedZombie at wave 1, percent.")
+            .defineInRange("debuffHitChanceWave1", 5.0, 0.0, 100.0);
+    public static final ModConfigSpec.DoubleValue DEBUFF_HIT_CHANCE_WAVE9 = BUILDER
+            .comment("Debuff chance on hit by InfectedZombie at wave 9 (linear between wave 1 and 9, capped after), percent.")
+            .defineInRange("debuffHitChanceWave9", 50.0, 0.0, 100.0);
+    public static final ModConfigSpec.DoubleValue DEBUFF_HIT_CHANCE_MADNESS = BUILDER
+            .comment("Debuff chance on hit by InfectedZombie in Madness, percent.")
+            .defineInRange("debuffHitChanceMadness", 60.0, 0.0, 100.0);
+    public static final ModConfigSpec.IntValue MAX_DEBUFFS = BUILDER
+            .comment("Maximum concurrent mod debuffs on one player.")
+            .defineInRange("maxDebuffs", 5, 1, 10);
+    public static final ModConfigSpec.IntValue DEBUFF_BLINDNESS_SECONDS = BUILDER
+            .comment("Blindness duration in seconds (permanent effects are unplayable; Blindness is time-limited).")
+            .defineInRange("debuffBlindnessSeconds", 10, 1, 120);
+    public static final ModConfigSpec.IntValue DEBUFF_NAUSEA_SECONDS = BUILDER
+            .comment("Nausea duration in seconds (permanent effects are unplayable; Nausea is time-limited).")
+            .defineInRange("debuffNauseaSeconds", 10, 1, 120);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 
     @SubscribeEvent
