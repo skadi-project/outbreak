@@ -102,7 +102,7 @@ python3 scripts/progress.py report-pack BUG-S3.2-01
 | Текущая задача | S4.5 |
 | Выполнено задач | 29 из 82 |
 | Последняя успешная сборка | 2026-12-01 18:39 |
-| Последний коммит | 33d0f3e |
+| Последний коммит | b72c153 |
 | Версия мода               | 0.0.0            |
 | Открытых блокеров | 0 |
 
@@ -266,7 +266,7 @@ python3 scripts/progress.py report-pack BUG-S3.2-01
 | S4.2 | Шанс заражения при ударе | ✅ | acabbfd | PlayerInfectionHandler на LivingDamageEvent.Post: удар InfectedZombie по незаражённому ServerPlayer с уроном >0 — бросок infectionChance(wave, madness): линейно 3% (волна 1) → 20% (волна 9), после 9 не растёт, Безумие 30% (ключи конфига infectionHitChanceWave1/Wave9/Madness). Успех: InfectionData.setStage(1), stageTicksLeft = infectionStageMinutes*60*20. При debug=true каждый бросок пишется в лог: [Outbreak] Infection roll: player, wave, madness, chance, roll, результат. Проверка: ./gradlew build ок; runGameTestServer 18/18 passed (дважды), включая infectionChanceMatchesTable (волна 1=3%, 5=11.5%, 9=20%, 15=20%, Безумие=30%). По пути вылечил флаки S3.7-теста: ванильный isSunBurnTick — случайный бросок ~4%/тик, старое окно 60 тиков давало ~8% сбоя; окно 200 тиков + timeoutTicks=500 + предусловие canSeeSky. Попутно: до 18:01 S3.7-тест падал из-за этого же (isOnFire=false), зафиксировано фикс-коммитом. |
 | S4.3 | Дебаффы от ударов | ✅ | 6ad5813 | PlayerDebuffHandler на LivingDamageEvent.Post: удар InfectedZombie — бросок debuffChance (debuffHitChanceWave1=5 → Wave9=50 линейно, Madness=60). Пул по волнам (раздел 7): 1-2 Слабость/Замедление, 3-4 +Тошнота/Усталость, 5-6 +Голод/Слепота, 7-9 +Иссушение(Wither), уровень I→II (7-9), Безумие III. Эффекты бесконечные (MobEffectInstance.INFINITE_DURATION), Слепота/Тошнота debuffBlindnessSeconds/debuffNauseaSeconds=10 c. maxDebuffs=5, повторный удар повышает уровень. Дубли в InfectionData для лечения. Debug-лог бросков и применений. Проверка: build ок, runGameTestServer 19/19 (debuffPoolAndLevelsMatchTable: шансы, пул волны 1 только база с I, волна 9 — II + Иссушение, Безумие III, лимит 5). |
 | S4.4 | Три стадии по 5 реальных минут | ✅ | 33d0f3e | Таймер стадий в PlayerInfectionHandler: ServerTickEvent.Post с шагом 20 тиков (1 реальная секунда, тики сервера — не игровые сутки) двигает stageTicksLeft всех игроков; исчерпание — стадия +1 с полным таймером (infectionStageMinutes=5, всего 15 минут); конец стадии 3 — смерть (genericKill, S4.5 подключит превращение). advanceStage(data, decrement, duration) выделен как чистая функция; /outbreak infect N ставит полный таймер стадии; при смене стадии игроку шлётся сообщение, debug-лог. Проверка: build ок; runGameTestServer 20/20 passed 5 прогонов подряд, включая infectionStagesAdvanceAndKill (1→2→3 и смерть на границе, конфи г 1200 тиков = 1 минута). Критерий 'стадии сменяются с коротким таймером в конфиге' подтверждается запуском сервера и проверкой этапа S4 человеком. |
-| S4.5   | Превращение игрока в зомби                  | ⬜      |        |                              |
+| S4.5 | Превращение игрока в зомби | 🟦 |  |  |
 | S4.6   | Симптомы (сердцебиение, затемнение, значок) | ⬜      |        |                              |
 | S4.7   | Заражение в Нижнем мире                     | ⬜      |        |                              |
 | S4.8   | Команды infect и cure                       | ⬜      |        |                              |

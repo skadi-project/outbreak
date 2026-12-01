@@ -380,42 +380,48 @@ public class MobReplacementGameTest {
     }
 
     /**
-     * S3.7: InfectedZombie на волне 2 горит на солнце, а уже горящий гаснет
-     * при наступлении волны 3 (SunRuleHandler гасит солнечный огонь).
+     * S3.7: правило солнца. Фазы (все тесты батчей идут параллельно и сбивают
+     * общую волну, поэтому обе фазы — в одном тесте):
+     * <ul>
+     *   <li>волна 2 — InfectedZombie горит на солнце (ванильный поджиг —
+     *       случайный бросок ~4%/тик при полуденном свете, окно с повторами);</li>
+     *   <li>волна 3 — горящий InfectedZombie гаснет и не загорается снова
+     *       (isSunSensitive=false — детерминированно), зомби-житель
+     *       SunRuleHandler-ом считается защищённым.</li>
+     * </ul>
      */
-    @GameTest(template = "empty_test", batch = "s37Sun", timeoutTicks = 700)
-    public static void infectedZombieBurnsAtWave2ExtinguishedAtWave3(GameTestHelper helper) {
+    @GameTest(template = "empty_test", batch = "s37Sun", timeoutTicks = 900)
+    public static void sunRuleBurnAtWave2ExtinguishedAtWave3(GameTestHelper helper) {
         ServerLevel overworld = helper.getLevel().getServer().overworld();
         forceClearWeather(overworld);
         WaveState.get(overworld).setWave(overworld, 2);
 
         var zombie = helper.spawnWithNoFreeWill(Outbreak.INFECTED_ZOMBIE.get(), new BlockPos(1, 1, 1));
+        var zombieVillager = helper.spawnWithNoFreeWill(EntityType.ZOMBIE_VILLAGER, new BlockPos(1, 1, 1));
+        zombieVillager.igniteForSeconds(600.0F);
 
-        // Ванильный поджиг — случайный бросок каждый тик (1.2/30 ≈ 4%/тик
-        // при полном полуденном свете): 4 попытки по 100 тиков = 400 тиков,
-        // шанс не загореться <0.001%.
         helper.runAfterDelay(1, () -> {
             boolean skyVisible = overworld.canSeeSky(
                     BlockPos.containing(zombie.getX(), zombie.getEyeY(), zombie.getZ()));
             helper.assertTrue(skyVisible,
                     "Предусловие: над зомби должно быть открытое небо (canSeeSky=false — тест невозможен)");
         });
-        retryWhileNot(helper, 4, 100, () -> {
-            // Параллельные тесты меняют общую волну — перед каждой попыткой
-            // возвращаем волну 2 (минимальное окно перед проверкой)
-            WaveState.get(overworld).setWave(overworld, 2);
-            return zombie.isOnFire() || zombie.isDeadOrDying();
-        }, () -> {
-            helper.assertTrue(zombie.isOnFire() || zombie.isDeadOrDying(),
-                    "На волне 2 InfectedZombie должен гореть на солнце (isOnFire=" + zombie.isOnFire()
-                            + ", dead=" + zombie.isDeadOrDying() + ", day=" + overworld.isDay()
-                            + ", rain=" + overworld.isRaining() + ")");
 
-            // Волна 3: горящий зомби гаснет, новые не загораются
+        // Фаза A: волна 2 — оба горят. Повторы с возвратом волны 2 перед
+        // каждой попыткой (параллельные тесты ставят 0/1/2 — совместимо,
+        // 3 — нет). 10 попыток по 20 тиков = 200 тиков горения.
+        retryWhileNot(helper, 10, 20, () -> {
+            WaveState.get(overworld).setWave(overworld, 2);
+            return zombie.isOnFire();
+        }, () -> {
+            helper.assertTrue(zombieVillager.isOnFire(),
+                    "На волне 2 подожжённый зомби-житель не должен гаснуть");
+
+            // Фаза B: волна 3 — InfectedZombie гаснет, новые не загораются
             var zombie2 = helper.spawnWithNoFreeWill(Outbreak.INFECTED_ZOMBIE.get(), new BlockPos(1, 1, 1));
-            retryWhileNot(helper, 6, 5, () -> {
+            retryWhileNot(helper, 30, 3, () -> {
                 WaveState.get(overworld).setWave(overworld, 3);
-                return !zombie.isOnFire();
+                return !zombie.isOnFire() && !zombie2.isOnFire();
             }, () -> {
                 helper.assertTrue(!zombie.isOnFire(),
                         "При наступлении волны 3 горящий InfectedZombie должен погаснуть");
@@ -423,46 +429,14 @@ public class MobReplacementGameTest {
                         "На волне 3 InfectedZombie не должен гореть");
                 helper.assertTrue(zombie2.isAlive(),
                         "На волне 3 InfectedZombie должен оставаться живым");
-                helper.succeed();
-            }, "Волна 3 не удержалась: горящий зомби не гаснет (параллельные тесты сбрасывают волну)");
-        }, "InfectedZombie не загорелся на волне 2 за 4 попытки (isOnFire=" + zombie.isOnFire() + ")");
-    }
-
-    /**
-     * S3.7: ванильные зомби (зомби-житель) тоже гаснут с волны 3 — ветка
-     * SunRuleHandler на EntityTickEvent.Pre (зомби-жители не заменяются,
-     * поэтому в тесте живы дольше тика, в отличие от ванильного зомби).
-     */
-    @GameTest(template = "empty_test", batch = "s37VillagerSun", timeoutTicks = 500)
-    public static void zombieVillagerExtinguishedAtWave3(GameTestHelper helper) {
-        ServerLevel overworld = helper.getLevel().getServer().overworld();
-        forceClearWeather(overworld);
-
-        var zombieVillager = helper.spawnWithNoFreeWill(EntityType.ZOMBIE_VILLAGER, new BlockPos(1, 1, 1));
-        // Волна 2 сразу: предыдущий батч мог оставить волну 3 — тогда
-        // SunRuleHandler погасит огонь до проверки
-        WaveState.get(overworld).setWave(overworld, 2);
-        zombieVillager.igniteForSeconds(60.0F);
-
-        // Механика S3.7 для зомби-жителей — флаг SunRuleHandler.isSunShielded:
-        // сам огонь мерцает (SunRuleHandler гасит на Pre-тике, ваниль в aiStep
-        // тут же поджигает снова), поэтому состояние огня не проверяем.
-        helper.runAfterDelay(5, () -> {
-            helper.assertTrue(!SunRuleHandler.isSunShielded(zombieVillager),
-                    "На волне 2 зомби-житель не защищён от солнца");
-            helper.assertTrue(zombieVillager.isOnFire(),
-                    "Подготовка: зомби-житель должен гореть на волне 2");
-
-            WaveState.get(overworld).setWave(overworld, 3);
-            helper.assertTrue(SunRuleHandler.isSunShielded(zombieVillager),
-                    "С волны 3 зомби-житель должен быть защищён от солнца");
-
-            helper.runAfterDelay(20, () -> {
+                helper.assertTrue(SunRuleHandler.isSunShielded(zombieVillager),
+                        "С волны 3 зомби-житель должен быть защищён от солнца");
                 helper.assertTrue(zombieVillager.isAlive(),
                         "Зомби-житель должен остаться живым");
                 helper.succeed();
-            });
-        });
+            }, "Волна 3 не удержалась ни в одном из 30 окон (isOnFire зомби="
+                    + zombie.isOnFire() + ", нового=" + zombie2.isOnFire() + ")");
+        }, "InfectedZombie не загорелся на волне 2 за 200 тиков (isOnFire=" + zombie.isOnFire() + ")");
     }
 
     /**

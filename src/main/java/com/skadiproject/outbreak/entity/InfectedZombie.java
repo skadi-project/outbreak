@@ -1,15 +1,27 @@
 package com.skadiproject.outbreak.entity;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.loot.LootTable;
 import com.skadiproject.outbreak.SunRuleHandler;
@@ -23,6 +35,11 @@ public class InfectedZombie extends Zombie {
     // Идентификаторы синхронизируемых данных
     private static final EntityDataAccessor<Integer> DATA_ID_VARIANT = SynchedEntityData.defineId(InfectedZombie.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_ID_ORIGIN = SynchedEntityData.defineId(InfectedZombie.class, EntityDataSerializers.INT);
+    // S4.5: игрок, из которого получился этот зомби (для скина в рендерере)
+    private static final EntityDataAccessor<java.util.Optional<UUID>> DATA_ID_PLAYER_UUID =
+            SynchedEntityData.defineId(InfectedZombie.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<String> DATA_ID_PLAYER_NAME =
+            SynchedEntityData.defineId(InfectedZombie.class, EntityDataSerializers.STRING);
 
     // Конструктор для регистрации сущности
     public InfectedZombie(EntityType<? extends InfectedZombie> type, Level level) {
@@ -33,6 +50,9 @@ public class InfectedZombie extends Zombie {
     public InfectedZombie(Level level) {
         super(Outbreak.INFECTED_ZOMBIE.get(), level);
     }
+
+    /** Предметы, которые зомби несёт «в кармане» (инвентарь игрока-двойника). */
+    private final List<ItemStack> carriedItems = new ArrayList<>();
 
     /**
      * Устанавливает вид зомби (variant).
@@ -74,6 +94,8 @@ public class InfectedZombie extends Zombie {
         super.defineSynchedData(builder);
         builder.define(DATA_ID_VARIANT, 0);
         builder.define(DATA_ID_ORIGIN, 0);
+        builder.define(DATA_ID_PLAYER_UUID, java.util.Optional.empty());
+        builder.define(DATA_ID_PLAYER_NAME, "");
     }
 
     @Override
@@ -81,6 +103,17 @@ public class InfectedZombie extends Zombie {
         super.addAdditionalSaveData(tag);
         tag.putInt("Variant", getVariant());
         tag.putInt("Origin", getOrigin());
+        if (getPlayerUuid() != null) {
+            tag.putUUID("SourcePlayer", getPlayerUuid());
+            tag.putString("SourcePlayerName", getPlayerName());
+        }
+        ListTag carried = new ListTag();
+        for (ItemStack stack : this.carriedItems) {
+            if (!stack.isEmpty()) {
+                carried.add(stack.save(this.registryAccess()));
+            }
+        }
+        tag.put("CarriedItems", carried);
     }
 
     @Override
@@ -92,6 +125,97 @@ public class InfectedZombie extends Zombie {
         if (tag.contains("Origin")) {
             this.entityData.set(DATA_ID_ORIGIN, tag.getInt("Origin"));
         }
+        if (tag.hasUUID("SourcePlayer")) {
+            UUID uuid = tag.getUUID("SourcePlayer");
+            String name = tag.contains("SourcePlayerName") ? tag.getString("SourcePlayerName") : "";
+            this.entityData.set(DATA_ID_PLAYER_UUID, java.util.Optional.of(uuid));
+            this.entityData.set(DATA_ID_PLAYER_NAME, name);
+        }
+        this.carriedItems.clear();
+        ListTag carried = tag.getList("CarriedItems", Tag.TAG_COMPOUND);
+        for (int i = 0; i < carried.size(); i++) {
+            ItemStack.parse(this.registryAccess(), carried.getCompound(i)).ifPresent(this.carriedItems::add);
+        }
+    }
+
+    // --- S4.5: зомби-двойник игрока ---------------------------------------
+
+    /** UUID игрока, из которого получился зомби (null — обычный зомби мода). */
+    public UUID getPlayerUuid() {
+        return this.entityData.get(DATA_ID_PLAYER_UUID).orElse(null);
+    }
+
+    public String getPlayerName() {
+        return this.entityData.get(DATA_ID_PLAYER_NAME);
+    }
+
+    public void setPlayerOwner(UUID uuid, String name) {
+        this.entityData.set(DATA_ID_PLAYER_UUID, java.util.Optional.ofNullable(uuid));
+        this.entityData.set(DATA_ID_PLAYER_NAME, name == null ? "" : name);
+    }
+
+    /** Забирает все предметы игрока: броня/руки надеваются, остальное носится с собой. */
+    public void takePlayerItems(Player player) {
+        // Броня и руки — на зомби (видно визуально)
+        for (EquipmentSlot slot : new EquipmentSlot[] {
+                EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET,
+                EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND }) {
+            ItemStack stack = player.getItemBySlot(slot);
+            if (!stack.isEmpty()) {
+                this.setItemSlot(slot, stack.copy());
+            }
+        }
+        // Остальное (инвентарь) — с собой, выпадет при убийстве зомби
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            ItemStack stack = player.getInventory().getItem(i);
+            if (!stack.isEmpty() && !isEquippedCopy(stack)) {
+                this.carriedItems.add(stack.copy());
+            }
+        }
+        player.getInventory().clearContent();
+    }
+
+    /** true, если стак — копия того, что уже надет на зомби. */
+    private boolean isEquippedCopy(ItemStack stack) {
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            if (ItemStack.isSameItemSameComponents(getItemBySlot(slot), stack)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Смерть зомби-двойника: выпадает всё, что он нёс — и надетое (броня,
+     * оружие игрока), и «в кармане» (инвентарь). Вызывается до ванильного
+     * dropEquipment, поэтому очищенные слоты не выпадут второй раз.
+     */
+    @Override
+    protected void dropCustomDeathLoot(ServerLevel level, DamageSource damageSource, boolean recentlyHit) {
+        super.dropCustomDeathLoot(level, damageSource, recentlyHit);
+        for (ItemStack stack : this.carriedItems) {
+            if (!stack.isEmpty()) {
+                this.spawnAtLocation(stack.copy());
+            }
+        }
+        this.carriedItems.clear();
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            ItemStack equipped = this.getItemBySlot(slot);
+            if (!equipped.isEmpty()) {
+                this.spawnAtLocation(equipped.copy());
+                this.setItemSlot(slot, ItemStack.EMPTY);
+            }
+        }
+    }
+
+    /** Список ItemEntity с выпавшими предметами вокруг зомби (для тестов). */
+    public static List<ItemEntity> droppedItems(net.minecraft.world.level.Level level, double x, double y, double z, double radius) {
+        List<ItemEntity> result = new ArrayList<>();
+        for (var entity : level.getEntitiesOfClass(ItemEntity.class,
+                new net.minecraft.world.phys.AABB(x - radius, y - radius, z - radius, x + radius, y + radius, z + radius))) {
+            result.add(entity);
+        }
+        return result;
     }
 
     /**

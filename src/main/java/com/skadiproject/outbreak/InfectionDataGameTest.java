@@ -1,8 +1,16 @@
 package com.skadiproject.outbreak;
 
+import com.skadiproject.outbreak.entity.InfectedZombie;
+
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -151,5 +159,112 @@ public class InfectionDataGameTest {
         helper.assertTrue(full.size() > 5, "Часть бросков после лимита должна возвращать null (было " + full.size() + ")");
 
         helper.succeed();
+    }
+
+    /**
+     * S4.4: таймер стадий — 1 → 2 → 3 по исчерпании времени стадии,
+     * по окончании 3-й стадии наступает смерть.
+     */
+    @GameTest(template = "empty_test", batch = "s41Data")
+    public static void infectionStagesAdvanceAndKill(GameTestHelper helper) {
+        int dur = 6000; // 5 минут в тиках (конфиг по умолчанию)
+
+        var data = new InfectionData();
+        data.setStage(1);
+        data.setStageTicksLeft(dur);
+
+        helper.assertTrue(!PlayerInfectionHandler.advanceStage(data, 100, dur),
+                "Полная стадия не должна продвинуться сразу");
+        helper.assertTrue(data.getStage() == 1 && data.getStageTicksLeft() == dur - 100,
+                "Таймер должен уменьшиться на decrement");
+
+        helper.assertTrue(!PlayerInfectionHandler.advanceStage(data, dur - 101, dur),
+                "Стадия 1 держится, пока таймер не исчерпан (остаток 1 тик)");
+        helper.assertTrue(data.getStage() == 1, "На границе стадия ещё 1");
+
+        helper.assertTrue(!PlayerInfectionHandler.advanceStage(data, 1, dur),
+                "Исчерпание таймера стадии 1 переводит на стадию 2");
+        helper.assertTrue(data.getStage() == 2 && data.getStageTicksLeft() == dur,
+                "После стадии 1 — стадия 2 с полным таймером (получено " + data.getStage()
+                        + "/" + data.getStageTicksLeft() + ")");
+
+        helper.assertTrue(!PlayerInfectionHandler.advanceStage(data, dur, dur), "Стадия 2 сменяется на 3");
+        helper.assertTrue(data.getStage() == 3 && data.getStageTicksLeft() == dur,
+                "После стадии 2 — стадия 3 с полным таймером");
+
+        helper.assertTrue(!PlayerInfectionHandler.advanceStage(data, dur - 1, dur),
+                "Стадия 3 отсчитывает своё время до смерти");
+        helper.assertTrue(PlayerInfectionHandler.advanceStage(data, 1, dur),
+                "По окончании 3-й стадии игрок должен умереть (advanceStage == true)");
+        helper.assertTrue(data.getStage() == 3, "Стадия не может быть больше 3");
+
+        // Конфиг 1 минута = 1200 тиков: стадия проходит за 60 реальных секунд
+        data.setStage(1);
+        data.setStageTicksLeft(1200);
+        helper.assertTrue(!PlayerInfectionHandler.advanceStage(data, 1200, 1200), "Ровно на границе стадия ещё 1");
+        helper.assertTrue(data.getStage() == 2, "Сразу после границы — стадия 2");
+
+        helper.succeed();
+    }
+
+    /**
+     * S4.5: InfectedZombie-двойник забирает все предметы игрока (броня и руки
+     * надеваются, инвентарь носит с собой) и при убийстве всё выбрасывает.
+     */
+    @GameTest(template = "empty_test", batch = "s41Data", timeoutTicks = 200)
+    public static void zombieDoubleCarriesAndDropsPlayerItems(GameTestHelper helper) {
+        Player mockPlayer = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        mockPlayer.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.DIAMOND_HELMET));
+        mockPlayer.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
+        mockPlayer.getInventory().add(new ItemStack(Items.APPLE, 5));
+        mockPlayer.getInventory().add(new ItemStack(Items.OAK_LOG, 3));
+
+        var zombie = new InfectedZombie(helper.getLevel());
+        zombie.setPos(helper.absolutePos(new BlockPos(1, 1, 1)).getCenter());
+        zombie.setPlayerOwner(mockPlayer.getUUID(), mockPlayer.getName().getString());
+        zombie.takePlayerItems(mockPlayer);
+
+        helper.assertTrue(mockPlayer.getInventory().isEmpty(),
+                "Инвентарь игрока должен опустеть (вещи у зомби)");
+        helper.assertTrue(ItemStack.isSameItemSameComponents(
+                        zombie.getItemBySlot(EquipmentSlot.HEAD), new ItemStack(Items.DIAMOND_HELMET)),
+                "Шлем игрока должен быть надет на зомби");
+        helper.assertTrue(ItemStack.isSameItemSameComponents(
+                        zombie.getItemBySlot(EquipmentSlot.CHEST), new ItemStack(Items.IRON_CHESTPLATE)),
+                "Нагрудник игрока должен быть надет на зомби");
+        helper.assertTrue(zombie.getPlayerUuid() != null, "Двойник должен знать своего игрока");
+
+        helper.getLevel().addFreshEntity(zombie);
+        zombie.kill();
+
+        helper.runAfterDelay(10, () -> {
+            boolean helmetDropped = false;
+            boolean chestDropped = false;
+            boolean appleDropped = false;
+            boolean logsDropped = false;
+            double x = helper.absolutePos(new BlockPos(1, 1, 1)).getX();
+            double y = helper.absolutePos(new BlockPos(1, 1, 1)).getY();
+            double z = helper.absolutePos(new BlockPos(1, 1, 1)).getZ();
+            for (ItemEntity item : InfectedZombie.droppedItems(helper.getLevel(), x, y, z, 5.0)) {
+                ItemStack stack = item.getItem();
+                if (stack.is(Items.DIAMOND_HELMET)) {
+                    helmetDropped = true;
+                }
+                if (stack.is(Items.IRON_CHESTPLATE)) {
+                    chestDropped = true;
+                }
+                if (stack.is(Items.APPLE)) {
+                    appleDropped = true;
+                }
+                if (stack.is(Items.OAK_LOG) && stack.getCount() == 3) {
+                    logsDropped = true;
+                }
+            }
+            helper.assertTrue(helmetDropped, "Убийство двойника должно выбросить шлем игрока");
+            helper.assertTrue(chestDropped, "Убийство двойника должно выбросить нагрудник игрока");
+            helper.assertTrue(appleDropped, "Убийство двойника должно выбросить инвентарь (яблоки)");
+            helper.assertTrue(logsDropped, "Убийство двойника должно выбросить инвентарь (брёвна)");
+            helper.succeed();
+        });
     }
 }

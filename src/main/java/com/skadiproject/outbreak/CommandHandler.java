@@ -346,7 +346,8 @@ public class CommandHandler {
         InfectionData infection = InfectionData.get(player);
         infection.setStage(stage);
         if (stage > 0) {
-            infection.setStageTicksLeft(0);
+            // Полный таймер текущей стадии, чтобы заражение не «проматывалось»
+            infection.setStageTicksLeft(PlayerInfectionHandler.stageDurationTicks());
         } else {
             infection.clearAll();
         }

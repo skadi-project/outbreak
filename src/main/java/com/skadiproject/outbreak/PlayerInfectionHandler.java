@@ -62,6 +62,103 @@ public class PlayerInfectionHandler {
     }
 
     /**
+     * Длительность одной стадии в тиках реального серверного времени.
+     */
+    public static int stageDurationTicks() {
+        return Config.INFECTION_STAGE_MINUTES.get() * 60 * 20;
+    }
+
+    /**
+     * S4.4: продвигает заражение на decrementTicks реального времени.
+     * Возвращает true, когда кончилась 3-я стадия — игрок умирает.
+     */
+    public static boolean advanceStage(InfectionData data, int decrementTicks, int stageDurationTicks) {
+        int left = data.getStageTicksLeft() - decrementTicks;
+        if (left > 0) {
+            data.setStageTicksLeft(left);
+            return false;
+        }
+        if (data.getStage() < InfectionData.MAX_STAGE) {
+            data.setStage(data.getStage() + 1);
+            data.setStageTicksLeft(stageDurationTicks);
+            return false;
+        }
+        // Кончилась 3-я стадия
+        return true;
+    }
+
+    /**
+     * S4.4: тикер стадий — раз в 20 тиков (1 реальная секунда) двигает
+     * таймер заражения у всех игроков. По окончании 3-й стадии игрок умирает
+     * (превращение в зомби подключается в S4.5).
+     */
+    @SubscribeEvent
+    public static void onServerTickPost(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
+        if (event.getServer().getTickCount() % 20 != 0) {
+            return;
+        }
+        for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
+            InfectionData data = InfectionData.get(player);
+            if (!data.isInfected()) {
+                continue;
+            }
+            boolean died = advanceStage(data, 20, stageDurationTicks());
+            if (died) {
+                if (Config.DEBUG.get()) {
+                    Outbreak.LOGGER.info("[Outbreak] Infection stage 3 ended: player={} dies",
+                            player.getName().getString());
+                }
+                player.hurt(player.damageSources().genericKill(), Float.MAX_VALUE);
+            } else if (data.getStageTicksLeft() == stageDurationTicks()) {
+                // Таймер только что перезапущен — стадия сменилась
+                player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                        "§cЗаражение: стадия " + data.getStage()));
+                if (Config.DEBUG.get()) {
+                    Outbreak.LOGGER.info("[Outbreak] Infection stage advanced to {} for {}",
+                            data.getStage(), player.getName().getString());
+                }
+            }
+        }
+    }
+
+    /**
+     * S4.5: смерть от заражения (кончилась 3-я стадия — genericKill из
+     * тикера стадий). Вместо игрока появляется InfectedZombie-двойник со
+     * скином и всеми предметами игрока (PLAN.md раздел 6). Инвентарь игрока
+     * очищается, поэтому ваниль ничего не выпадает — вещи несёт зомби.
+     */
+    @SubscribeEvent
+    public static void onLivingDeath(net.neoforged.neoforge.event.entity.living.LivingDeathEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        InfectionData data = InfectionData.get(player);
+        if (!data.isInfected()) {
+            return;
+        }
+        if (!event.getSource().is(net.minecraft.world.damagesource.DamageTypes.GENERIC_KILL)) {
+            return;
+        }
+
+        ServerLevel level = player.serverLevel();
+        var zombie = new com.skadiproject.outbreak.entity.InfectedZombie(level);
+        zombie.moveTo(player.getX(), player.getY(), player.getZ(), player.getYRot(), 0.0F);
+        zombie.setPlayerOwner(player.getUUID(), player.getName().getString());
+        zombie.takePlayerItems(player);
+
+        // Двойник не должен сгорать на солнце до того, как его найдут
+        // (правило волны применяем как обычному InfectedZombie)
+
+        level.addFreshEntity(zombie);
+        data.clearAll();
+
+        if (Config.DEBUG.get()) {
+            Outbreak.LOGGER.info("[Outbreak] Player {} died of infection: zombie double spawned at ({}, {}, {})",
+                    player.getName().getString(), player.getX(), player.getY(), player.getZ());
+        }
+    }
+
+    /**
      * Шанс заражения при ударе, проценты: линейно от волны 1 к волне 9,
      * дальше ограничен сверху значением волны 9; в Безумии — своё значение.
      */
