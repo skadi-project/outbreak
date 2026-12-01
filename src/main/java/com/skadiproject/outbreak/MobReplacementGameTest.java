@@ -49,6 +49,14 @@ public class MobReplacementGameTest {
     }
 
     /**
+     * Убирает дождь: в дождь зомби не горят на солнце и S3.7-тесты
+     * становятся недетерминированными (погода в тестовом мире случайна).
+     */
+    private static void forceClearWeather(ServerLevel overworld) {
+        overworld.setWeatherParameters(6000, 6000, false, false);
+    }
+
+    /**
      * На волне 1 враждебный моб (крипер) не остаётся живым:
      * при добавлении в мир он отменяется и заменяется на InfectedZombie
      * с origin крипера и его характеристиками.
@@ -350,6 +358,7 @@ public class MobReplacementGameTest {
     @GameTest(template = "empty_test", batch = "s37Sun")
     public static void infectedZombieBurnsAtWave2ExtinguishedAtWave3(GameTestHelper helper) {
         ServerLevel overworld = helper.getLevel().getServer().overworld();
+        forceClearWeather(overworld);
         WaveState.get(overworld).setWave(overworld, 2);
 
         var zombie = helper.spawnWithNoFreeWill(Outbreak.INFECTED_ZOMBIE.get(), new BlockPos(1, 1, 1));
@@ -383,6 +392,7 @@ public class MobReplacementGameTest {
     @GameTest(template = "empty_test", batch = "s37VillagerSun")
     public static void zombieVillagerExtinguishedAtWave3(GameTestHelper helper) {
         ServerLevel overworld = helper.getLevel().getServer().overworld();
+        forceClearWeather(overworld);
         WaveState.get(overworld).setWave(overworld, 2);
 
         // Зомби-житель не заменяется (S3.4), поджигаем "солнечно":
