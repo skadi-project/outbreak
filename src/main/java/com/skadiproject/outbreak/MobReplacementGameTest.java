@@ -355,7 +355,7 @@ public class MobReplacementGameTest {
      * S3.7: InfectedZombie на волне 2 горит на солнце, а уже горящий гаснет
      * при наступлении волны 3 (SunRuleHandler гасит солнечный огонь).
      */
-    @GameTest(template = "empty_test", batch = "s37Sun")
+    @GameTest(template = "empty_test", batch = "s37Sun", timeoutTicks = 500)
     public static void infectedZombieBurnsAtWave2ExtinguishedAtWave3(GameTestHelper helper) {
         ServerLevel overworld = helper.getLevel().getServer().overworld();
         forceClearWeather(overworld);
@@ -363,10 +363,25 @@ public class MobReplacementGameTest {
 
         var zombie = helper.spawnWithNoFreeWill(Outbreak.INFECTED_ZOMBIE.get(), new BlockPos(1, 1, 1));
 
-        helper.runAfterDelay(60, () -> {
+        // Ванильный поджиг — случайный бросок каждый тик (~4%/тик при полном
+        // свете), поэтому окно 200 тиков: шанс не загореться <0.1%.
+        // Параллельные тесты меняют общую волну, каждые 50 тиков возвращаем 2.
+        for (int i = 1; i <= 3; i++) {
+            helper.runAfterDelay(i * 50, () -> WaveState.get(overworld).setWave(overworld, 2));
+        }
+
+        helper.runAfterDelay(1, () -> {
+            boolean skyVisible = overworld.canSeeSky(
+                    BlockPos.containing(zombie.getX(), zombie.getEyeY(), zombie.getZ()));
+            helper.assertTrue(skyVisible,
+                    "Предусловие: над зомби должно быть открытое небо (canSeeSky=false — тест невозможен)");
+        });
+
+        helper.runAfterDelay(200, () -> {
             helper.assertTrue(zombie.isOnFire() || zombie.isDeadOrDying(),
                     "На волне 2 InfectedZombie должен гореть на солнце (isOnFire=" + zombie.isOnFire()
-                            + ", dead=" + zombie.isDeadOrDying() + ", day=" + overworld.isDay() + ")");
+                            + ", dead=" + zombie.isDeadOrDying() + ", day=" + overworld.isDay()
+                            + ", rain=" + overworld.isRaining() + ")");
 
             // Волна 3: горящий зомби гаснет, новые не загораются
             WaveState.get(overworld).setWave(overworld, 3);
