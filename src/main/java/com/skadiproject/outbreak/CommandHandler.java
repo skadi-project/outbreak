@@ -13,6 +13,7 @@ import org.slf4j.Logger;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
@@ -96,10 +97,18 @@ public class CommandHandler {
                     .executes(CommandHandler::madness)
                 )
             )
-            // S4.1: отладка заражения игрока (сами механизмы заражения — S4.2+)
+            // S4.8: заражение/излечение целевого игрока
             .then(Commands.literal("infect")
-                .then(Commands.argument("stage", IntegerArgumentType.integer(0, InfectionData.MAX_STAGE))
-                    .executes(CommandHandler::infect)
+                .then(Commands.argument("player", EntityArgument.player())
+                    .executes(ctx -> CommandHandler.infect(ctx, 1))
+                    .then(Commands.argument("stage", IntegerArgumentType.integer(0, InfectionData.MAX_STAGE))
+                        .executes(ctx -> CommandHandler.infect(ctx, IntegerArgumentType.getInteger(ctx, "stage")))
+                    )
+                )
+            )
+            .then(Commands.literal("cure")
+                .then(Commands.argument("player", EntityArgument.player())
+                    .executes(CommandHandler::cure)
                 )
             )
         );
@@ -335,28 +344,59 @@ public class CommandHandler {
     }
 
     /**
-     * S4.1: отладочная установка стадии заражения на себе.
-     * Механизмы заражения (удары, еда, Нижний мир) подключаются в S4.2+.
+     * S4.8: заражает целевого игрока указанной стадией (по умолчанию 1).
+     * Механизмы заражения (удары, еда, Нижний мир) — S4.2+.
      */
-    private static int infect(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+    private static int infect(CommandContext<CommandSourceStack> context, int stage) throws CommandSyntaxException {
         CommandSourceStack source = context.getSource();
-        ServerPlayer player = source.getPlayerOrException();
+        ServerPlayer target = EntityArgument.getPlayer(context, "player");
 
-        int stage = IntegerArgumentType.getInteger(context, "stage");
-        InfectionData infection = InfectionData.get(player);
+        InfectionData infection = InfectionData.get(target);
         infection.setStage(stage);
         if (stage > 0) {
             // Полный таймер текущей стадии, чтобы заражение не «проматывалось»
             infection.setStageTicksLeft(PlayerInfectionHandler.stageDurationTicks());
         } else {
-            infection.clearAll();
+            curePlayerData(target);
         }
+        InfectionSyncPacket.send(target, infection.getStage());
 
-        player.sendSystemMessage(Component.literal("§aInfection stage set to: " + stage
-                + (stage > 0 ? " §7(перезайди в мир — заражение должно сохраниться)" : "")));
-        InfectionSyncPacket.send(player, infection.getStage());
+        source.sendSuccess(() -> Component.literal("§aInfection stage " + infection.getStage()
+                + " set for " + target.getName().getString()), true);
 
         return 1;
+    }
+
+    /**
+     * S4.8: полностью излечивает игрока — стадия, таймеры, счётчик Нижнего
+     * мира и все дебаффы мода (включая наложенные ванильные эффекты).
+     */
+    private static int cure(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        CommandSourceStack source = context.getSource();
+        ServerPlayer target = EntityArgument.getPlayer(context, "player");
+
+        curePlayerData(target);
+        InfectionSyncPacket.send(target, 0);
+
+        source.sendSuccess(() -> Component.literal("§a" + target.getName().getString() + " cured"), true);
+
+        return 1;
+    }
+
+    /**
+     * Снимает заражение целиком: записанные дебаффы мода убираются из
+     * ванильных эффектов игрока, данные очищаются.
+     */
+    private static void curePlayerData(ServerPlayer target) {
+        InfectionData infection = InfectionData.get(target);
+        for (InfectionData.DebuffEntry debuff : infection.getDebuffs()) {
+            var effect = net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.get(
+                    net.minecraft.resources.ResourceLocation.parse(debuff.effectId()));
+            if (effect != null) {
+                target.removeEffect(net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.wrapAsHolder(effect));
+            }
+        }
+        infection.clearAll();
     }
 
     /**

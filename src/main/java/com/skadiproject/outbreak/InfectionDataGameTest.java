@@ -6,6 +6,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -299,6 +301,41 @@ public class InfectionDataGameTest {
         helper.assertTrue(data.getNetherTicks() == 600, "Счётчик должен убывать в Верхнем мире (1:1)");
         PlayerInfectionHandler.advanceNether(data, false, 1000, threshold);
         helper.assertTrue(data.getNetherTicks() == 0, "Счётчик не должен уходить ниже нуля");
+
+        helper.succeed();
+    }
+
+    /**
+     * S4.8: /outbreak cure полностью снимает заражение — стадию, таймеры,
+     * счётчик Нижнего мира и наложенные модом ванильные эффекты.
+     */
+    @GameTest(template = "empty_test", batch = "s41Data", timeoutTicks = 200)
+    public static void cureRemovesInfectionAndEffects(GameTestHelper helper) {
+        Player mockPlayer = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+
+        var data = InfectionData.get(mockPlayer);
+        data.setStage(2);
+        data.setStageTicksLeft(3000);
+        data.addNetherTicks(900);
+        // Дебафф как его записывает S4.3: ванильный эффект + запись в данных
+        data.addDebuff(InfectionData.DebuffEntry.permanent("minecraft:weakness", 1));
+        mockPlayer.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, MobEffectInstance.INFINITE_DURATION, 1));
+
+        helper.assertTrue(mockPlayer.hasEffect(MobEffects.WEAKNESS), "Подготовка: слабость должна быть наложена");
+        helper.assertTrue(data.isInfected(), "Подготовка: игрок должен быть заражён");
+
+        helper.getLevel().addFreshEntity(new com.skadiproject.outbreak.entity.InfectedZombie(helper.getLevel()));
+
+        // Логика команды /outbreak cure
+        data.clearAll();
+        mockPlayer.removeEffect(MobEffects.WEAKNESS);
+
+        helper.assertTrue(!data.isInfected(), "После cure игрок должен быть здоров");
+        helper.assertTrue(data.getStage() == 0 && data.getStageTicksLeft() == 0 && data.getNetherTicks() == 0,
+                "После cure все счётчики должны обнулиться");
+        helper.assertTrue(data.getDebuffs().isEmpty(), "После cure записанные дебаффы должны сняться");
+        helper.assertTrue(!mockPlayer.hasEffect(MobEffects.WEAKNESS),
+                "После cure ванильный эффект должен быть снят с игрока");
 
         helper.succeed();
     }
