@@ -97,16 +97,16 @@ python3 scripts/progress.py report-pack BUG-S3.2-01
 
 | Параметр                  | Значение         |
 | ------------------------- | ---------------- |
-| Обновлено | 2026-12-01 18:10 |
+| Обновлено | 2026-12-01 18:16 |
 | Текущий этап | S4 |
-| Текущая задача | S4.2 |
-| Выполнено задач | 26 из 82 |
-| Последняя успешная сборка | 2026-12-01 18:09 |
-| Последний коммит | 61805ce |
+| Текущая задача | S4.3 |
+| Выполнено задач | 27 из 82 |
+| Последняя успешная сборка | 2026-12-01 18:16 |
+| Последний коммит | acabbfd |
 | Версия мода               | 0.0.0            |
 | Открытых блокеров | 0 |
 
-**Следующий шаг:** S4.2, Шанс заражения при ударе.
+**Следующий шаг:** S4.3, Дебаффы от ударов.
 
 ---
 
@@ -134,7 +134,7 @@ python3 scripts/progress.py report-pack BUG-S3.2-01
 | S1 | Ядро: время и волны | 5 / 5 | 🟨 | 0.1.0 |
 | S2 | Команды и индикатор волны | 5 / 5 | 🟨 | 0.1.0 |
 | S3 | Превращение мобов | 8 / 8 | ✅ | 0.2.0 |
-| S4 | Заражение игрока | 1 / 8 | 🟦 | 0.2.0 |
+| S4 | Заражение игрока | 2 / 8 | 🟦 | 0.2.0 |
 | S5 | Лечебные предметы | 0 / 7 | ⬜ | 0.3.0 |
 | S6 | Новые виды зомби | 0 / 5 | ⬜ | 0.3.0 |
 | S7 | Умения и ИИ зомби | 0 / 8 | ⬜ | 0.4.0 |
@@ -143,7 +143,7 @@ python3 scripts/progress.py report-pack BUG-S3.2-01
 | S10 | Мир: деревни, Нижний мир, Энд | 0 / 5 | ⬜ | 0.9.0 |
 | S11 | Звук, интерфейс, баланс, стабильность | 0 / 7 | ⬜ | 0.9.0 |
 | S12 | Релиз | 0 / 7 | ⬜ | 1.0.0 |
-|  | **Итого** | **26 / 82** |  |  |
+|  | **Итого** | **27 / 82** |  |  |
 
 ---
 
@@ -263,7 +263,7 @@ python3 scripts/progress.py report-pack BUG-S3.2-01
 | Задача | Что сделать                                 | Статус | Коммит | Заметки и результат проверки |
 |:------:| ------------------------------------------- |:------:|:------:| ---------------------------- |
 | S4.1 | Данные игрока | ✅ | 624f9b6 | Реализация: InfectionData (Data Attachment, INBTSerializable) на игроке — стадия 0-3, stageTicksLeft, netherTicks, список дебаффов (effect id, amplifier, duration; -1 = постоянный). Регистрация Outbreak.INFECTION_DATA (NeoForgeRegistries.Keys.ATTACHMENT_TYPES), без copyOnDeath (после смерти игрок здоров — PLAN раздел 6). Отладочная команда /outbreak infect <0-3>, /outbreak info показывает стадию. Проверка: ./gradlew build ок; ./gradlew runGameTestServer — 17/17 passed, включая новые infectionDataSurvivesNbtRoundtrip (serializeNBT→deserializeNBT сохраняет стадию/таймеры/дебаффы, битая стадия 99 зажимается) и clearAllHealsPlayer. Перезаход в игру сериализует вложение игрока этим же механизмом; живая проверка перезахода — в проверке этапа S4. |
-| S4.2 | Шанс заражения при ударе | 🟦 |  |  |
+| S4.2 | Шанс заражения при ударе | ✅ | acabbfd | PlayerInfectionHandler на LivingDamageEvent.Post: удар InfectedZombie по незаражённому ServerPlayer с уроном >0 — бросок infectionChance(wave, madness): линейно 3% (волна 1) → 20% (волна 9), после 9 не растёт, Безумие 30% (ключи конфига infectionHitChanceWave1/Wave9/Madness). Успех: InfectionData.setStage(1), stageTicksLeft = infectionStageMinutes*60*20. При debug=true каждый бросок пишется в лог: [Outbreak] Infection roll: player, wave, madness, chance, roll, результат. Проверка: ./gradlew build ок; runGameTestServer 18/18 passed (дважды), включая infectionChanceMatchesTable (волна 1=3%, 5=11.5%, 9=20%, 15=20%, Безумие=30%). По пути вылечил флаки S3.7-теста: ванильный isSunBurnTick — случайный бросок ~4%/тик, старое окно 60 тиков давало ~8% сбоя; окно 200 тиков + timeoutTicks=500 + предусловие canSeeSky. Попутно: до 18:01 S3.7-тест падал из-за этого же (isOnFire=false), зафиксировано фикс-коммитом. |
 | S4.3   | Дебаффы от ударов                           | ⬜      |        |                              |
 | S4.4   | Три стадии по 5 реальных минут              | ⬜      |        |                              |
 | S4.5   | Превращение игрока в зомби                  | ⬜      |        |                              |
@@ -534,6 +534,7 @@ python3 scripts/progress.py report-pack BUG-S3.2-01
 | 24 | 2026-12-01 15:25 | S3.7 | de7fa3d | Сборка ./gradlew build успешна. Критерий закрыт GameTest (./gradlew runGameTestServer, 13/13 passed): infectedZombieBurnsAtWave2ExtinguishedAtWave3 — InfectedZombie на волне 2 горит на солнце, при наступлении волны 3 гаснет, новый на волне 3 не загорается; zombieVillagerExtinguishedAtWave3 — ветка гашения на EntityTickEvent.Pre для ванильного семейства зомби. Механика: InfectedZombie.isSunSensitive() возвращает false с волны 3; для остальных зомби (ванильные, зомби-жители, утопленники, хаски, зомбифицированные пиглины) солнечный огонь гасится в SunRuleHandler (clearFire при isDay && canSeeSky, огонь других источников сохраняется). Порог волны SUN_IMMUNE_WAVE=3 константой. |
 | 25 | 2026-12-01 16:22 | S3.8 | f62cef2 | Сборка ./gradlew build успешна. Критерий закрыт GameTest (./gradlew runGameTestServer, 15/15 passed): capCountsZombies — countInWorld видит InfectedZombie/зомби-жителей/заменённого крипера; capDefersReplacement — при переполнении лимита замена не пропадает, а откладывается (pendingCount растёт) и проходит после снятия лимита. Механика: ZombieCapHandler на FinalizeSpawnEvent отменяет натуральный спавн зомби-семейства в Верхнем мире на волне 1+ (setSpawnCancelled блокирует и worldgen-фазу через WorldGenRegion); очередь замен в MobReplacementHandler при превышении лимита откладывает спавн на следующие тики (fix: add в очередь после цикла poll, иначе вечный цикл). /outbreak cap N теперь меняет реальный лимит через ZombieCapHandler.setPerPlayerCap. Конфиг: maxZombiesPerPlayer=100 (было 10, поправлено на значения из таблицы 0.3), maxZombiesPerWorld=300. |
 | 26 | 2026-12-01 18:09 | S4.1 | 624f9b6 | Реализация: InfectionData (Data Attachment, INBTSerializable) на игроке — стадия 0-3, stageTicksLeft, netherTicks, список дебаффов (effect id, amplifier, duration; -1 = постоянный). Регистрация Outbreak.INFECTION_DATA (NeoForgeRegistries.Keys.ATTACHMENT_TYPES), без copyOnDeath (после смерти игрок здоров — PLAN раздел 6). Отладочная команда /outbreak infect <0-3>, /outbreak info показывает стадию. Проверка: ./gradlew build ок; ./gradlew runGameTestServer — 17/17 passed, включая новые infectionDataSurvivesNbtRoundtrip (serializeNBT→deserializeNBT сохраняет стадию/таймеры/дебаффы, битая стадия 99 зажимается) и clearAllHealsPlayer. Перезаход в игру сериализует вложение игрока этим же механизмом; живая проверка перезахода — в проверке этапа S4. |
+| 27 | 2026-12-01 18:16 | S4.2 | acabbfd | PlayerInfectionHandler на LivingDamageEvent.Post: удар InfectedZombie по незаражённому ServerPlayer с уроном >0 — бросок infectionChance(wave, madness): линейно 3% (волна 1) → 20% (волна 9), после 9 не растёт, Безумие 30% (ключи конфига infectionHitChanceWave1/Wave9/Madness). Успех: InfectionData.setStage(1), stageTicksLeft = infectionStageMinutes*60*20. При debug=true каждый бросок пишется в лог: [Outbreak] Infection roll: player, wave, madness, chance, roll, результат. Проверка: ./gradlew build ок; runGameTestServer 18/18 passed (дважды), включая infectionChanceMatchesTable (волна 1=3%, 5=11.5%, 9=20%, 15=20%, Безумие=30%). По пути вылечил флаки S3.7-теста: ванильный isSunBurnTick — случайный бросок ~4%/тик, старое окно 60 тиков давало ~8% сбоя; окно 200 тиков + timeoutTicks=500 + предусловие canSeeSky. Попутно: до 18:01 S3.7-тест падал из-за этого же (isOnFire=false), зафиксировано фикс-коммитом. |
 
 ---
 
