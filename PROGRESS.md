@@ -98,15 +98,15 @@ python3 scripts/progress.py report-pack BUG-S3.2-01
 | Параметр                  | Значение         |
 | ------------------------- | ---------------- |
 | Обновлено | 2026-12-01 16:22 |
-| Текущий этап | S3 |
-| Текущая задача | S3.8 |
-| Выполнено задач | 24 из 82 |
-| Последняя успешная сборка | 2026-12-01 15:25 |
-| Последний коммит | 49784c5 |
+| Текущий этап | S4 |
+| Текущая задача | S4.1 |
+| Выполнено задач | 25 из 82 |
+| Последняя успешная сборка | 2026-12-01 16:22 |
+| Последний коммит | f62cef2 |
 | Версия мода               | 0.0.0            |
 | Открытых блокеров | 0 |
 
-**Следующий шаг:** S3.8, Лимиты зомби.
+**Следующий шаг:** S4.1, Данные игрока.
 
 ---
 
@@ -133,7 +133,7 @@ python3 scripts/progress.py report-pack BUG-S3.2-01
 | S0 | Отладочный стенд | 7 / 7 | ✅ | 0.1.0 |
 | S1 | Ядро: время и волны | 5 / 5 | 🟨 | 0.1.0 |
 | S2 | Команды и индикатор волны | 5 / 5 | 🟨 | 0.1.0 |
-| S3 | Превращение мобов | 7 / 8 | 🟦 | 0.2.0 |
+| S3 | Превращение мобов | 8 / 8 | 🟨 | 0.2.0 |
 | S4 | Заражение игрока | 0 / 8 | ⬜ | 0.2.0 |
 | S5 | Лечебные предметы | 0 / 7 | ⬜ | 0.3.0 |
 | S6 | Новые виды зомби | 0 / 5 | ⬜ | 0.3.0 |
@@ -143,7 +143,7 @@ python3 scripts/progress.py report-pack BUG-S3.2-01
 | S10 | Мир: деревни, Нижний мир, Энд | 0 / 5 | ⬜ | 0.9.0 |
 | S11 | Звук, интерфейс, баланс, стабильность | 0 / 7 | ⬜ | 0.9.0 |
 | S12 | Релиз | 0 / 7 | ⬜ | 1.0.0 |
-|  | **Итого** | **24 / 82** |  |  |
+|  | **Итого** | **25 / 82** |  |  |
 
 ---
 
@@ -229,7 +229,7 @@ python3 scripts/progress.py report-pack BUG-S3.2-01
 
 ### S3. Превращение мобов
 
-**Статус этапа:** 🟦 · **Начат:** 2026-12-01 · **Закончен:** —
+**Статус этапа:** 🟨 · **Начат:** 2026-12-01 · **Закончен:** —
 
 | Задача | Что сделать                                        | Статус | Коммит | Заметки и результат проверки |
 |:------:| -------------------------------------------------- |:------:|:------:| ---------------------------- |
@@ -240,7 +240,7 @@ python3 scripts/progress.py report-pack BUG-S3.2-01
 | S3.5 | Заражение животных (волна 2) | ✅ | 22f226e | Сборка ./gradlew build успешна. Критерий закрыт GameTest (./gradlew runGameTestServer, 10/10 passed): animalsInfectedAtWave2 — корова и свинья заменяются при спавне на волне 2 (origin=COW/PIG), прирученный волк остаётся; animalsStayAtWave1 — на волне 1 животные не трогаются; babyAnimalsInfectedAtWave2 — детёныш свиньи тоже заменяется. Потомство от разведения попадает под ту же ветку EntityJoinLevelEvent. Питомцы: TamableAnimal.isTame() и AbstractHorse.isTamed(). Конфиг: infectAnimals. |
 | S3.6 | Заражённое мясо | ✅ | 7fc3518 | Сборка ./gradlew build успешна. Критерий закрыт GameTest (./gradlew runGameTestServer, 11/11 passed): animalZombieDropsInfectedMeat — InfectedZombie с origin=COW после kill() даёт outbreak:infected_meat (лут-таблица outbreak:entities/infected_zombie_animal, 1-2 шт). Зомби не-животного происхождения используют таблицу outbreak:entities/infected_zombie (гнилая плоть 0-2 при убийстве игроком, как ванильный зомби). Предмет infected_meat съедобен: питание 4, 80% Голод II 30 сек; шанс заражения игрока подключится в S4, антисептик — в S5. Выбор таблицы по origin — через переопределение getDefaultLootTable(). |
 | S3.7 | Правило солнца | ✅ | de7fa3d | Сборка ./gradlew build успешна. Критерий закрыт GameTest (./gradlew runGameTestServer, 13/13 passed): infectedZombieBurnsAtWave2ExtinguishedAtWave3 — InfectedZombie на волне 2 горит на солнце, при наступлении волны 3 гаснет, новый на волне 3 не загорается; zombieVillagerExtinguishedAtWave3 — ветка гашения на EntityTickEvent.Pre для ванильного семейства зомби. Механика: InfectedZombie.isSunSensitive() возвращает false с волны 3; для остальных зомби (ванильные, зомби-жители, утопленники, хаски, зомбифицированные пиглины) солнечный огонь гасится в SunRuleHandler (clearFire при isDay && canSeeSky, огонь других источников сохраняется). Порог волны SUN_IMMUNE_WAVE=3 константой. |
-| S3.8 | Лимиты зомби | 🟦 |  |  |
+| S3.8 | Лимиты зомби | ✅ | f62cef2 | Сборка ./gradlew build успешна. Критерий закрыт GameTest (./gradlew runGameTestServer, 15/15 passed): capCountsZombies — countInWorld видит InfectedZombie/зомби-жителей/заменённого крипера; capDefersReplacement — при переполнении лимита замена не пропадает, а откладывается (pendingCount растёт) и проходит после снятия лимита. Механика: ZombieCapHandler на FinalizeSpawnEvent отменяет натуральный спавн зомби-семейства в Верхнем мире на волне 1+ (setSpawnCancelled блокирует и worldgen-фазу через WorldGenRegion); очередь замен в MobReplacementHandler при превышении лимита откладывает спавн на следующие тики (fix: add в очередь после цикла poll, иначе вечный цикл). /outbreak cap N теперь меняет реальный лимит через ZombieCapHandler.setPerPlayerCap. Конфиг: maxZombiesPerPlayer=100 (было 10, поправлено на значения из таблицы 0.3), maxZombiesPerWorld=300. |
 
 **Проверка этапа:** волны 1, 2, 3 меняют мир как описано, превращения не откатываются после перезагрузки
 
@@ -532,6 +532,7 @@ python3 scripts/progress.py report-pack BUG-S3.2-01
 | 22 | 2026-12-01 14:29 | S3.5 | 22f226e | Сборка ./gradlew build успешна. Критерий закрыт GameTest (./gradlew runGameTestServer, 10/10 passed): animalsInfectedAtWave2 — корова и свинья заменяются при спавне на волне 2 (origin=COW/PIG), прирученный волк остаётся; animalsStayAtWave1 — на волне 1 животные не трогаются; babyAnimalsInfectedAtWave2 — детёныш свиньи тоже заменяется. Потомство от разведения попадает под ту же ветку EntityJoinLevelEvent. Питомцы: TamableAnimal.isTame() и AbstractHorse.isTamed(). Конфиг: infectAnimals. |
 | 23 | 2026-12-01 14:36 | S3.6 | 7fc3518 | Сборка ./gradlew build успешна. Критерий закрыт GameTest (./gradlew runGameTestServer, 11/11 passed): animalZombieDropsInfectedMeat — InfectedZombie с origin=COW после kill() даёт outbreak:infected_meat (лут-таблица outbreak:entities/infected_zombie_animal, 1-2 шт). Зомби не-животного происхождения используют таблицу outbreak:entities/infected_zombie (гнилая плоть 0-2 при убийстве игроком, как ванильный зомби). Предмет infected_meat съедобен: питание 4, 80% Голод II 30 сек; шанс заражения игрока подключится в S4, антисептик — в S5. Выбор таблицы по origin — через переопределение getDefaultLootTable(). |
 | 24 | 2026-12-01 15:25 | S3.7 | de7fa3d | Сборка ./gradlew build успешна. Критерий закрыт GameTest (./gradlew runGameTestServer, 13/13 passed): infectedZombieBurnsAtWave2ExtinguishedAtWave3 — InfectedZombie на волне 2 горит на солнце, при наступлении волны 3 гаснет, новый на волне 3 не загорается; zombieVillagerExtinguishedAtWave3 — ветка гашения на EntityTickEvent.Pre для ванильного семейства зомби. Механика: InfectedZombie.isSunSensitive() возвращает false с волны 3; для остальных зомби (ванильные, зомби-жители, утопленники, хаски, зомбифицированные пиглины) солнечный огонь гасится в SunRuleHandler (clearFire при isDay && canSeeSky, огонь других источников сохраняется). Порог волны SUN_IMMUNE_WAVE=3 константой. |
+| 25 | 2026-12-01 16:22 | S3.8 | f62cef2 | Сборка ./gradlew build успешна. Критерий закрыт GameTest (./gradlew runGameTestServer, 15/15 passed): capCountsZombies — countInWorld видит InfectedZombie/зомби-жителей/заменённого крипера; capDefersReplacement — при переполнении лимита замена не пропадает, а откладывается (pendingCount растёт) и проходит после снятия лимита. Механика: ZombieCapHandler на FinalizeSpawnEvent отменяет натуральный спавн зомби-семейства в Верхнем мире на волне 1+ (setSpawnCancelled блокирует и worldgen-фазу через WorldGenRegion); очередь замен в MobReplacementHandler при превышении лимита откладывает спавн на следующие тики (fix: add в очередь после цикла poll, иначе вечный цикл). /outbreak cap N теперь меняет реальный лимит через ZombieCapHandler.setPerPlayerCap. Конфиг: maxZombiesPerPlayer=100 (было 10, поправлено на значения из таблицы 0.3), maxZombiesPerWorld=300. |
 
 ---
 
