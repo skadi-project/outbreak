@@ -99,14 +99,14 @@ python3 scripts/progress.py report-pack BUG-S3.2-01
 | ------------------------- | ---------------- |
 | Обновлено | 2026-12-01 15:25 |
 | Текущий этап | S3 |
-| Текущая задача | S3.7 |
-| Выполнено задач | 23 из 82 |
-| Последняя успешная сборка | 2026-12-01 14:36 |
-| Последний коммит | a5209e0 |
+| Текущая задача | S3.8 |
+| Выполнено задач | 24 из 82 |
+| Последняя успешная сборка | 2026-12-01 15:25 |
+| Последний коммит | de7fa3d |
 | Версия мода               | 0.0.0            |
 | Открытых блокеров | 0 |
 
-**Следующий шаг:** S3.7, Правило солнца.
+**Следующий шаг:** S3.8, Лимиты зомби.
 
 ---
 
@@ -133,7 +133,7 @@ python3 scripts/progress.py report-pack BUG-S3.2-01
 | S0 | Отладочный стенд | 7 / 7 | ✅ | 0.1.0 |
 | S1 | Ядро: время и волны | 5 / 5 | 🟨 | 0.1.0 |
 | S2 | Команды и индикатор волны | 5 / 5 | 🟨 | 0.1.0 |
-| S3 | Превращение мобов | 6 / 8 | 🟦 | 0.2.0 |
+| S3 | Превращение мобов | 7 / 8 | 🟦 | 0.2.0 |
 | S4 | Заражение игрока | 0 / 8 | ⬜ | 0.2.0 |
 | S5 | Лечебные предметы | 0 / 7 | ⬜ | 0.3.0 |
 | S6 | Новые виды зомби | 0 / 5 | ⬜ | 0.3.0 |
@@ -143,7 +143,7 @@ python3 scripts/progress.py report-pack BUG-S3.2-01
 | S10 | Мир: деревни, Нижний мир, Энд | 0 / 5 | ⬜ | 0.9.0 |
 | S11 | Звук, интерфейс, баланс, стабильность | 0 / 7 | ⬜ | 0.9.0 |
 | S12 | Релиз | 0 / 7 | ⬜ | 1.0.0 |
-|  | **Итого** | **23 / 82** |  |  |
+|  | **Итого** | **24 / 82** |  |  |
 
 ---
 
@@ -239,7 +239,7 @@ python3 scripts/progress.py report-pack BUG-S3.2-01
 | S3.4 | Жители → зомби-жители, ванильное лечение отключено | ✅ | d0945ca | Сборка ./gradlew build успешна. Критерий закрыт GameTest (./gradlew runGameTestServer, 7/7 passed): villagerBecomesZombieVillager — житель (фермер, ур.1) превращается в ZombieVillager с сохранением профессии и здоровья; vanillaCuringBlocked — interactOn с золотым яблоком на зомби-жителе заблокирован событием EntityInteract, isConverting=false. Жители заменяются и при спавне, и при загрузке чанка (EntityJoinLevelEvent), и при старте волны (ExistingMobReplacer). Ванильные зомби-жители исключены из замены (нужны для антидота S5.5). Конфиг: infectVillagers. |
 | S3.5 | Заражение животных (волна 2) | ✅ | 22f226e | Сборка ./gradlew build успешна. Критерий закрыт GameTest (./gradlew runGameTestServer, 10/10 passed): animalsInfectedAtWave2 — корова и свинья заменяются при спавне на волне 2 (origin=COW/PIG), прирученный волк остаётся; animalsStayAtWave1 — на волне 1 животные не трогаются; babyAnimalsInfectedAtWave2 — детёныш свиньи тоже заменяется. Потомство от разведения попадает под ту же ветку EntityJoinLevelEvent. Питомцы: TamableAnimal.isTame() и AbstractHorse.isTamed(). Конфиг: infectAnimals. |
 | S3.6 | Заражённое мясо | ✅ | 7fc3518 | Сборка ./gradlew build успешна. Критерий закрыт GameTest (./gradlew runGameTestServer, 11/11 passed): animalZombieDropsInfectedMeat — InfectedZombie с origin=COW после kill() даёт outbreak:infected_meat (лут-таблица outbreak:entities/infected_zombie_animal, 1-2 шт). Зомби не-животного происхождения используют таблицу outbreak:entities/infected_zombie (гнилая плоть 0-2 при убийстве игроком, как ванильный зомби). Предмет infected_meat съедобен: питание 4, 80% Голод II 30 сек; шанс заражения игрока подключится в S4, антисептик — в S5. Выбор таблицы по origin — через переопределение getDefaultLootTable(). |
-| S3.7 | Правило солнца | 🟦 |  |  |
+| S3.7 | Правило солнца | ✅ | de7fa3d | Сборка ./gradlew build успешна. Критерий закрыт GameTest (./gradlew runGameTestServer, 13/13 passed): infectedZombieBurnsAtWave2ExtinguishedAtWave3 — InfectedZombie на волне 2 горит на солнце, при наступлении волны 3 гаснет, новый на волне 3 не загорается; zombieVillagerExtinguishedAtWave3 — ветка гашения на EntityTickEvent.Pre для ванильного семейства зомби. Механика: InfectedZombie.isSunSensitive() возвращает false с волны 3; для остальных зомби (ванильные, зомби-жители, утопленники, хаски, зомбифицированные пиглины) солнечный огонь гасится в SunRuleHandler (clearFire при isDay && canSeeSky, огонь других источников сохраняется). Порог волны SUN_IMMUNE_WAVE=3 константой. |
 | S3.8   | Лимиты зомби                                       | ⬜      |        |                              |
 
 **Проверка этапа:** волны 1, 2, 3 меняют мир как описано, превращения не откатываются после перезагрузки
@@ -531,6 +531,7 @@ python3 scripts/progress.py report-pack BUG-S3.2-01
 | 21 | 2026-12-01 14:21 | S3.4 | d0945ca | Сборка ./gradlew build успешна. Критерий закрыт GameTest (./gradlew runGameTestServer, 7/7 passed): villagerBecomesZombieVillager — житель (фермер, ур.1) превращается в ZombieVillager с сохранением профессии и здоровья; vanillaCuringBlocked — interactOn с золотым яблоком на зомби-жителе заблокирован событием EntityInteract, isConverting=false. Жители заменяются и при спавне, и при загрузке чанка (EntityJoinLevelEvent), и при старте волны (ExistingMobReplacer). Ванильные зомби-жители исключены из замены (нужны для антидота S5.5). Конфиг: infectVillagers. |
 | 22 | 2026-12-01 14:29 | S3.5 | 22f226e | Сборка ./gradlew build успешна. Критерий закрыт GameTest (./gradlew runGameTestServer, 10/10 passed): animalsInfectedAtWave2 — корова и свинья заменяются при спавне на волне 2 (origin=COW/PIG), прирученный волк остаётся; animalsStayAtWave1 — на волне 1 животные не трогаются; babyAnimalsInfectedAtWave2 — детёныш свиньи тоже заменяется. Потомство от разведения попадает под ту же ветку EntityJoinLevelEvent. Питомцы: TamableAnimal.isTame() и AbstractHorse.isTamed(). Конфиг: infectAnimals. |
 | 23 | 2026-12-01 14:36 | S3.6 | 7fc3518 | Сборка ./gradlew build успешна. Критерий закрыт GameTest (./gradlew runGameTestServer, 11/11 passed): animalZombieDropsInfectedMeat — InfectedZombie с origin=COW после kill() даёт outbreak:infected_meat (лут-таблица outbreak:entities/infected_zombie_animal, 1-2 шт). Зомби не-животного происхождения используют таблицу outbreak:entities/infected_zombie (гнилая плоть 0-2 при убийстве игроком, как ванильный зомби). Предмет infected_meat съедобен: питание 4, 80% Голод II 30 сек; шанс заражения игрока подключится в S4, антисептик — в S5. Выбор таблицы по origin — через переопределение getDefaultLootTable(). |
+| 24 | 2026-12-01 15:25 | S3.7 | de7fa3d | Сборка ./gradlew build успешна. Критерий закрыт GameTest (./gradlew runGameTestServer, 13/13 passed): infectedZombieBurnsAtWave2ExtinguishedAtWave3 — InfectedZombie на волне 2 горит на солнце, при наступлении волны 3 гаснет, новый на волне 3 не загорается; zombieVillagerExtinguishedAtWave3 — ветка гашения на EntityTickEvent.Pre для ванильного семейства зомби. Механика: InfectedZombie.isSunSensitive() возвращает false с волны 3; для остальных зомби (ванильные, зомби-жители, утопленники, хаски, зомбифицированные пиглины) солнечный огонь гасится в SunRuleHandler (clearFire при isDay && canSeeSky, огонь других источников сохраняется). Порог волны SUN_IMMUNE_WAVE=3 константой. |
 
 ---
 
