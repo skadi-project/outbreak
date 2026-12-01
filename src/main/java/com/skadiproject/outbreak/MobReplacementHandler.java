@@ -1,6 +1,5 @@
 package com.skadiproject.outbreak;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
@@ -100,6 +99,11 @@ public class MobReplacementHandler {
         if (entity instanceof Animal && Config.INFECT_ANIMALS.get()) {
             WaveState waveState = WaveState.get(level.getServer().overworld());
             if (waveState.getWave() >= 2 && !isTamed(entity)) {
+                // Лимит зомби (S3.8): при переполнении моб остаётся ванильным,
+                // а не исчезает — замена пройдёт при следующем триггере
+                if (ZombieCapHandler.capReached(level, entity.getX(), entity.getY(), entity.getZ())) {
+                    return;
+                }
                 event.setCanceled(true);
                 PENDING.add(snapshot((LivingEntity) entity, level));
                 if (Config.DEBUG.get()) {
@@ -114,6 +118,10 @@ public class MobReplacementHandler {
         if (entity instanceof Villager && Config.INFECT_VILLAGERS.get()) {
             WaveState waveState = WaveState.get(level.getServer().overworld());
             if (waveState.getWave() >= 1) {
+                // Лимит зомби: при переполнении житель остаётся обычным
+                if (ZombieCapHandler.capReached(level, entity.getX(), entity.getY(), entity.getZ())) {
+                    return;
+                }
                 event.setCanceled(true);
                 PENDING.add(snapshot((LivingEntity) entity, level));
                 if (Config.DEBUG.get()) {
@@ -143,6 +151,11 @@ public class MobReplacementHandler {
         }
 
         if (!(entity instanceof LivingEntity living)) {
+            return;
+        }
+
+        // Лимит зомби: при переполнении моб остаётся ванильным (не исчезает)
+        if (ZombieCapHandler.capReached(level, entity.getX(), entity.getY(), entity.getZ())) {
             return;
         }
 
@@ -189,9 +202,6 @@ public class MobReplacementHandler {
         }
         MinecraftServer server = event.getServer();
         Replacement r;
-        // Отложенные по лимиту возвращаются в очередь после цикла:
-        // add внутри while(poll()) привёл бы к вечному циклу
-        List<Replacement> deferredByCap = new ArrayList<>();
         while ((r = PENDING.poll()) != null) {
             ServerLevel level = server.getLevel(r.dimension());
             if (level == null) {
@@ -202,18 +212,6 @@ public class MobReplacementHandler {
                 continue;
             }
             spawned.moveTo(r.x(), r.y(), r.z(), r.yRot(), 0.0F);
-
-            // Лимит зомби (S3.8): замена откладывается, а не отменяется —
-            // моб уже удалён из мира, бросить его нельзя
-            if (spawned instanceof Mob mob && ZombieCapHandler.capExceeded(level, mob)) {
-                mob.discard();
-                deferredByCap.add(r);
-                if (Config.DEBUG.get()) {
-                    Outbreak.LOGGER.info("[Outbreak] Cap: deferred replacement at ({}, {}, {})",
-                            r.x(), r.y(), r.z());
-                }
-                continue;
-            }
 
             if (spawned instanceof InfectedZombie zombie) {
                 zombie.setOrigin(r.origin());
@@ -243,7 +241,6 @@ public class MobReplacementHandler {
                         r.kind().toShortString(), r.origin(), r.x(), r.y(), r.z());
             }
         }
-        PENDING.addAll(deferredByCap);
     }
 
     /**

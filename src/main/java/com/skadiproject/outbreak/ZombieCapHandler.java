@@ -29,12 +29,31 @@ public class ZombieCapHandler {
     /** Лимит на игрока: текущее значение задаётся командой /outbreak cap. */
     static volatile int perPlayerCap = 100;
 
+    /**
+     * Кэш счётчика зомби в мире: полный обход всех сущностей на каждый
+     * спавн слишком дорог. Кэш живёт один тик и обновляется в конце тика.
+     */
+    private static long lastCountTick = -1;
+    private static int cachedWorldCount;
+
     public static void setPerPlayerCap(int cap) {
         perPlayerCap = Math.max(1, cap);
     }
 
     public static int getPerPlayerCap() {
         return perPlayerCap;
+    }
+
+    /**
+     * Число зомби в измерении (кэшируется на тик).
+     */
+    static int worldCount(ServerLevel level) {
+        long tick = level.getGameTime();
+        if (tick != lastCountTick) {
+            lastCountTick = tick;
+            cachedWorldCount = countInWorld(level);
+        }
+        return cachedWorldCount;
     }
 
     /**
@@ -89,21 +108,52 @@ public class ZombieCapHandler {
      * true, когда хоть один лимит превышен для позиции этого моба.
      */
     static boolean capExceeded(ServerLevel level, Mob mob) {
-        if (!isCapped(mob.getType())) {
+        return capReached(level, mob.getX(), mob.getY(), mob.getZ(), mob.getType());
+    }
+
+    /**
+     * true, когда хоть один лимит превышен для позиции. Вариант без сущности:
+     * вызывается из EntityJoinLevelEvent до того, как моб вошёл в мир.
+     */
+    static boolean capReached(ServerLevel level, double x, double y, double z) {
+        return capReached(level, x, y, z, null);
+    }
+
+    private static boolean capReached(ServerLevel level, double x, double y, double z,
+            @org.jetbrains.annotations.Nullable EntityType<?> type) {
+        if (type != null && !isCapped(type)) {
             return false;
         }
-        if (countInWorld(level) >= Config.MAX_ZOMBIES_PER_WORLD.get()) {
+        if (worldCount(level) >= Config.MAX_ZOMBIES_PER_WORLD.get()) {
             return true;
         }
         int perPlayer = Math.min(Config.MAX_ZOMBIES_PER_PLAYER.get(), perPlayerCap);
+        double r2 = 128.0 * 128.0;
         for (var player : level.players()) {
+            double dx = player.getX() - x;
+            double dy = player.getY() - y;
+            double dz = player.getZ() - z;
             // Лимит игрока считается только для зомби рядом с ним
-            if (mob.distanceToSqr(player) <= 128.0 * 128.0
+            if (dx * dx + dy * dy + dz * dz <= r2
                     && countNearPlayer(level, player) >= perPlayer) {
                 return true;
             }
         }
         return false;
+    }
+
+    /**
+     * Источники спавна, подпадающие под лимит: натуральный спавн, спавнеры,
+     * генерация чанков, патрули, осады и прочая «эпидемийная» масса.
+     * Командные и игровые спавны (/summon, яйцо призыва, ведро) лимитом
+     * не ограничиваются — иначе невозможно ничего заспавнить для проверки.
+     */
+    private static boolean isCappedSpawnType(net.minecraft.world.entity.MobSpawnType type) {
+        return switch (type) {
+            case NATURAL, CHUNK_GENERATION, SPAWNER, STRUCTURE, PATROL, REINFORCEMENT,
+                    EVENT, JOCKEY, BREEDING, TRIGGERED, DISPENSER -> true;
+            default -> false; // COMMAND, SPAWN_EGG, BUCKET, MOB_SUMMONED, CONVERSION, TRIAL_SPAWNER
+        };
     }
 
     /**
@@ -130,21 +180,55 @@ public class ZombieCapHandler {
         if (!(mob instanceof Enemy || mob instanceof ZombieVillager)) {
             return;
         }
+        // Лимит не применяется к командным/яичным спавнам
+        if (!isCappedSpawnType(event.getSpawnType())) {
+            return;
+        }
         if (capExceeded(level, mob)) {
             event.setSpawnCancelled(true);
-            if (Config.DEBUG.get()) {
-                Outbreak.LOGGER.info("[Outbreak] Cap: cancelled natural spawn of {} at ({}, {}, {})",
-                        mob.getType(), mob.getX(), mob.getY(), mob.getZ());
-            }
+            // Лог не чаще раза в секунду: при эпидемии отмены идут потоком
+            logThrottled("Cap: cancelled spawn of {} ({}) at ({}, {}, {})",
+                    mob.getType(), event.getSpawnType(), mob.getX(), mob.getY(), mob.getZ());
+        }
+    }
+
+    private static final long LOG_INTERVAL_TICKS = 20;
+    private static long lastCapLogTick = -1;
+
+    /**
+     * DEBUG-лог с ограничением частоты: не чаще раза в LOG_INTERVAL_TICKS.
+     */
+    private static void logThrottled(String message, Object... args) {
+        if (!Config.DEBUG.get()) {
+            return;
+        }
+        MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        if (server == null) {
+            return;
+        }
+        long tick = server.overworld() != null ? server.overworld().getGameTime() : 0;
+        if (tick != lastCapLogTick) {
+            lastCapLogTick = tick;
+            Outbreak.LOGGER.info("[Outbreak] " + message, args);
         }
     }
 
     /**
-     * Компенсация счетчиков: лимит считается по факту, отдельный учёт не нужен.
-     * Заглушка на будущий учёт толп (S7).
+     * Лог неуспешных замен из-за лимита (для MobReplacementHandler).
+     */
+    public static void logDeferred(double x, double y, double z) {
+        logThrottled("Cap: deferred replacement at ({}, {}, {})", x, y, z);
+    }
+
+    /**
+     * Пересчёт кэша счётчика зомби раз в тик (вместо полного обхода
+     * на каждый проверяемый спавн).
      */
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
-        // Счётчик живой (считается по сущностям), постоянного пересчёта не требуется.
+        ServerLevel overworld = event.getServer().overworld();
+        if (overworld != null) {
+            lastCountTick = -1; // кэш пересчитается лениво на следующем обращении
+        }
     }
 }

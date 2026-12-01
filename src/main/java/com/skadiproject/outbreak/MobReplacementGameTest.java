@@ -8,6 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.monster.Creeper;
@@ -428,36 +429,25 @@ public class MobReplacementGameTest {
     }
 
     /**
-     * S3.8: замена при переполнении лимита откладывается (зомби не появляется,
-     * крипер удалён, но очередь жива): после сброса лимита замена происходит.
+     * S3.8: при переполнении лимита враждебный моб остаётся ванильным
+     * (не исчезает), замена не ставится в очередь.
      */
     @GameTest(template = "empty_test", batch = "s38Defer")
-    public static void capDefersReplacement(GameTestHelper helper) {
+    public static void capKeepsVanillaMobAtLimit(GameTestHelper helper) {
         ServerLevel overworld = helper.getLevel().getServer().overworld();
         WaveState.get(overworld).setWave(overworld, 1);
 
-        int pendingBefore = MobReplacementHandler.pendingCount();
-
-        // Крипер отменяется и ставится в очередь замены
-        helper.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(1, 1, 1));
-        // Лимит 1: в мире уже есть зомби других тестов, спавн замены отложится
+        // Лимит 1: в мире уже есть зомби других тестов -> замена не пройдёт
         Config.MAX_ZOMBIES_PER_WORLD.set(1);
+        Entity creeper = helper.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(1, 1, 1));
 
-        helper.runAfterDelay(5, () -> {
-            int pendingNow = MobReplacementHandler.pendingCount();
+        helper.runAfterDelay(10, () -> {
             // Лимит восстанавливается ДО проверок: ассерты не должны
             // оставлять глобальный лимит заблокированным для других тестов
             Config.MAX_ZOMBIES_PER_WORLD.set(300);
-            helper.assertTrue(pendingNow > pendingBefore,
-                    "Замена должна отложиться при превышении лимита (было " + pendingBefore
-                            + ", стало " + pendingNow + ")");
-
-            helper.runAfterDelay(10, () -> {
-                helper.assertTrue(MobReplacementHandler.pendingCount() <= pendingBefore,
-                        "После снятия лимита очередь должна опустеть (осталось "
-                                + MobReplacementHandler.pendingCount() + ")");
-                helper.succeed();
-            });
+            helper.assertTrue(creeper.isAlive(),
+                    "При переполнении лимита крипер должен остаться живым (ванильным)");
+            helper.succeed();
         });
     }
 }

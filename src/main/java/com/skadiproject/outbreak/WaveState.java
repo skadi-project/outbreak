@@ -99,14 +99,22 @@ public class WaveState extends SavedData {
      * Waves increase every 10 days (240,000 game ticks).
      */
     public void notifyDayStart(ServerLevel world) {
-        this.day = (int) (world.getDayTime() / 24000L);
+        // Смена суток: если день не изменился (повторный вызов в тот же день,
+        // например перезаход в мир), волна не пересчитывается. Иначе каждый
+        // перезапуск мира в день, кратный 10, накручивал волну ещё раз.
+        int newDay = (int) (world.getDayTime() / 24000L);
+        if (newDay == this.day) {
+            WaveEvents.fireDayStart(world, day);
+            return;
+        }
+        this.day = newDay;
         if (Config.DEBUG.get()) {
             Outbreak.LOGGER.info("[WaveState] Day {} started, wave {}", day, wave);
         }
         setDirty();
 
         // Increase wave every 10 days (starting from day 0)
-        if (this.day % 10 == 0) {
+        if (this.day % 10 == 0 && this.day > 0) {
             this.wave++;
             if (Config.DEBUG.get()) {
                 Outbreak.LOGGER.info("[WaveState] Wave increased to {}", wave);

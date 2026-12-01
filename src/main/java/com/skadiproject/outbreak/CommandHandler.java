@@ -323,22 +323,26 @@ public class CommandHandler {
         String valueStr = StringArgumentType.getString(context, "value");
         boolean value = valueStr.equalsIgnoreCase("on") || valueStr.equalsIgnoreCase("true");
 
-        Config.FORCED_MADNESS.set(value);
+        // Безумие — состояние мира, а не глобальный конфиг: флаг сохраняется
+        // в данных мира и не переносится в другие миры. Конфиг forcedMadness
+        // остаётся глобальным переопределением для отладки.
+        WaveState waveState = WaveState.get(player.serverLevel());
+        waveState.setMadness(value);
 
-        // Сохраняем конфиг на диск
-        saveConfig();
+        boolean effective = waveState.isMadness() || Config.FORCED_MADNESS.get();
 
         // Отправляем пакет на сервер для синхронизации со всеми игроками
         WaveSyncPacket packet = new WaveSyncPacket(
-            WaveState.get(player.serverLevel()).getWave(),
-            WaveState.get(player.serverLevel()).getDay(),
-            WaveState.get(player.serverLevel()).getTimeToNextWave(),
-            value
+            waveState.getWave(),
+            waveState.getDay(),
+            waveState.getTimeToNextWave(),
+            effective
         );
         PacketDistributor.sendToAllPlayers(packet);
 
         // Отправляем сообщение игроку
-        player.sendSystemMessage(Component.literal("§aForced madness set to: " + value));
+        player.sendSystemMessage(Component.literal("§aMadness " + (value ? "enabled" : "disabled")
+                + " for this world"));
 
         return 1;
     }
