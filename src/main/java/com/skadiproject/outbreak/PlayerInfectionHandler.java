@@ -57,7 +57,7 @@ public class PlayerInfectionHandler {
 
         if (infected) {
             data.setStage(1);
-            data.setStageTicksLeft(Config.INFECTION_STAGE_MINUTES.get() * 60 * 20);
+            data.setStageTicksLeft(Config.INFECTION_STAGE_SECONDS.get() * 20);
             InfectionSyncPacket.send(player, 1);
         }
     }
@@ -66,7 +66,7 @@ public class PlayerInfectionHandler {
      * Длительность одной стадии в тиках реального серверного времени.
      */
     public static int stageDurationTicks() {
-        return Config.INFECTION_STAGE_MINUTES.get() * 60 * 20;
+        return Config.INFECTION_STAGE_SECONDS.get() * 20;
     }
 
     /**

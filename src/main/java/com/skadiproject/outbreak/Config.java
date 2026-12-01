@@ -114,10 +114,10 @@ public class Config {
     public static final ModConfigSpec.DoubleValue INFECTION_HIT_CHANCE_MADNESS = BUILDER
             .comment("Infection chance on hit by InfectedZombie in Madness, percent.")
             .defineInRange("infectionHitChanceMadness", 30.0, 0.0, 100.0);
-    // S4.4: длительность стадии заражения (таблица 0.3: infection.stageMinutes)
-    public static final ModConfigSpec.IntValue INFECTION_STAGE_MINUTES = BUILDER
-            .comment("Duration of one infection stage in real minutes (3 stages total = 15 minutes).")
-            .defineInRange("infectionStageMinutes", 5, 1, 60);
+    // S4.4: длительность стадии заражения (таблица 0.3: infection.stageMinutes = 5 минут = 300 секунд)
+    public static final ModConfigSpec.IntValue INFECTION_STAGE_SECONDS = BUILDER
+            .comment("Duration of one infection stage in real seconds (default 300 = 5 minutes, 3 stages total = 15 minutes).")
+            .defineInRange("infectionStageSeconds", 300, 5, 7200);
 
     // S4.7: заражение от Нижнего мира (таблица 0.3: nether.infectionThresholdMinutes)
     public static final ModConfigSpec.IntValue NETHER_INFECTION_THRESHOLD_MINUTES = BUILDER
