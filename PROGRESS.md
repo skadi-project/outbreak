@@ -97,16 +97,16 @@ python3 scripts/progress.py report-pack BUG-S3.2-01
 
 | Параметр                  | Значение         |
 | ------------------------- | ---------------- |
-| Обновлено | 2026-12-01 18:21 |
+| Обновлено | 2026-12-01 18:39 |
 | Текущий этап | S4 |
-| Текущая задача | S4.4 |
-| Выполнено задач | 28 из 82 |
-| Последняя успешная сборка | 2026-12-01 18:21 |
-| Последний коммит | 6ad5813 |
+| Текущая задача | S4.5 |
+| Выполнено задач | 29 из 82 |
+| Последняя успешная сборка | 2026-12-01 18:39 |
+| Последний коммит | 33d0f3e |
 | Версия мода               | 0.0.0            |
 | Открытых блокеров | 0 |
 
-**Следующий шаг:** S4.4, Три стадии по 5 реальных минут.
+**Следующий шаг:** S4.5, Превращение игрока в зомби.
 
 ---
 
@@ -134,7 +134,7 @@ python3 scripts/progress.py report-pack BUG-S3.2-01
 | S1 | Ядро: время и волны | 5 / 5 | 🟨 | 0.1.0 |
 | S2 | Команды и индикатор волны | 5 / 5 | 🟨 | 0.1.0 |
 | S3 | Превращение мобов | 8 / 8 | ✅ | 0.2.0 |
-| S4 | Заражение игрока | 3 / 8 | 🟦 | 0.2.0 |
+| S4 | Заражение игрока | 4 / 8 | 🟦 | 0.2.0 |
 | S5 | Лечебные предметы | 0 / 7 | ⬜ | 0.3.0 |
 | S6 | Новые виды зомби | 0 / 5 | ⬜ | 0.3.0 |
 | S7 | Умения и ИИ зомби | 0 / 8 | ⬜ | 0.4.0 |
@@ -143,7 +143,7 @@ python3 scripts/progress.py report-pack BUG-S3.2-01
 | S10 | Мир: деревни, Нижний мир, Энд | 0 / 5 | ⬜ | 0.9.0 |
 | S11 | Звук, интерфейс, баланс, стабильность | 0 / 7 | ⬜ | 0.9.0 |
 | S12 | Релиз | 0 / 7 | ⬜ | 1.0.0 |
-|  | **Итого** | **28 / 82** |  |  |
+|  | **Итого** | **29 / 82** |  |  |
 
 ---
 
@@ -265,7 +265,7 @@ python3 scripts/progress.py report-pack BUG-S3.2-01
 | S4.1 | Данные игрока | ✅ | 624f9b6 | Реализация: InfectionData (Data Attachment, INBTSerializable) на игроке — стадия 0-3, stageTicksLeft, netherTicks, список дебаффов (effect id, amplifier, duration; -1 = постоянный). Регистрация Outbreak.INFECTION_DATA (NeoForgeRegistries.Keys.ATTACHMENT_TYPES), без copyOnDeath (после смерти игрок здоров — PLAN раздел 6). Отладочная команда /outbreak infect <0-3>, /outbreak info показывает стадию. Проверка: ./gradlew build ок; ./gradlew runGameTestServer — 17/17 passed, включая новые infectionDataSurvivesNbtRoundtrip (serializeNBT→deserializeNBT сохраняет стадию/таймеры/дебаффы, битая стадия 99 зажимается) и clearAllHealsPlayer. Перезаход в игру сериализует вложение игрока этим же механизмом; живая проверка перезахода — в проверке этапа S4. |
 | S4.2 | Шанс заражения при ударе | ✅ | acabbfd | PlayerInfectionHandler на LivingDamageEvent.Post: удар InfectedZombie по незаражённому ServerPlayer с уроном >0 — бросок infectionChance(wave, madness): линейно 3% (волна 1) → 20% (волна 9), после 9 не растёт, Безумие 30% (ключи конфига infectionHitChanceWave1/Wave9/Madness). Успех: InfectionData.setStage(1), stageTicksLeft = infectionStageMinutes*60*20. При debug=true каждый бросок пишется в лог: [Outbreak] Infection roll: player, wave, madness, chance, roll, результат. Проверка: ./gradlew build ок; runGameTestServer 18/18 passed (дважды), включая infectionChanceMatchesTable (волна 1=3%, 5=11.5%, 9=20%, 15=20%, Безумие=30%). По пути вылечил флаки S3.7-теста: ванильный isSunBurnTick — случайный бросок ~4%/тик, старое окно 60 тиков давало ~8% сбоя; окно 200 тиков + timeoutTicks=500 + предусловие canSeeSky. Попутно: до 18:01 S3.7-тест падал из-за этого же (isOnFire=false), зафиксировано фикс-коммитом. |
 | S4.3 | Дебаффы от ударов | ✅ | 6ad5813 | PlayerDebuffHandler на LivingDamageEvent.Post: удар InfectedZombie — бросок debuffChance (debuffHitChanceWave1=5 → Wave9=50 линейно, Madness=60). Пул по волнам (раздел 7): 1-2 Слабость/Замедление, 3-4 +Тошнота/Усталость, 5-6 +Голод/Слепота, 7-9 +Иссушение(Wither), уровень I→II (7-9), Безумие III. Эффекты бесконечные (MobEffectInstance.INFINITE_DURATION), Слепота/Тошнота debuffBlindnessSeconds/debuffNauseaSeconds=10 c. maxDebuffs=5, повторный удар повышает уровень. Дубли в InfectionData для лечения. Debug-лог бросков и применений. Проверка: build ок, runGameTestServer 19/19 (debuffPoolAndLevelsMatchTable: шансы, пул волны 1 только база с I, волна 9 — II + Иссушение, Безумие III, лимит 5). |
-| S4.4   | Три стадии по 5 реальных минут              | ⬜      |        |                              |
+| S4.4 | Три стадии по 5 реальных минут | ✅ | 33d0f3e | Таймер стадий в PlayerInfectionHandler: ServerTickEvent.Post с шагом 20 тиков (1 реальная секунда, тики сервера — не игровые сутки) двигает stageTicksLeft всех игроков; исчерпание — стадия +1 с полным таймером (infectionStageMinutes=5, всего 15 минут); конец стадии 3 — смерть (genericKill, S4.5 подключит превращение). advanceStage(data, decrement, duration) выделен как чистая функция; /outbreak infect N ставит полный таймер стадии; при смене стадии игроку шлётся сообщение, debug-лог. Проверка: build ок; runGameTestServer 20/20 passed 5 прогонов подряд, включая infectionStagesAdvanceAndKill (1→2→3 и смерть на границе, конфи г 1200 тиков = 1 минута). Критерий 'стадии сменяются с коротким таймером в конфиге' подтверждается запуском сервера и проверкой этапа S4 человеком. |
 | S4.5   | Превращение игрока в зомби                  | ⬜      |        |                              |
 | S4.6   | Симптомы (сердцебиение, затемнение, значок) | ⬜      |        |                              |
 | S4.7   | Заражение в Нижнем мире                     | ⬜      |        |                              |
@@ -536,6 +536,7 @@ python3 scripts/progress.py report-pack BUG-S3.2-01
 | 26 | 2026-12-01 18:09 | S4.1 | 624f9b6 | Реализация: InfectionData (Data Attachment, INBTSerializable) на игроке — стадия 0-3, stageTicksLeft, netherTicks, список дебаффов (effect id, amplifier, duration; -1 = постоянный). Регистрация Outbreak.INFECTION_DATA (NeoForgeRegistries.Keys.ATTACHMENT_TYPES), без copyOnDeath (после смерти игрок здоров — PLAN раздел 6). Отладочная команда /outbreak infect <0-3>, /outbreak info показывает стадию. Проверка: ./gradlew build ок; ./gradlew runGameTestServer — 17/17 passed, включая новые infectionDataSurvivesNbtRoundtrip (serializeNBT→deserializeNBT сохраняет стадию/таймеры/дебаффы, битая стадия 99 зажимается) и clearAllHealsPlayer. Перезаход в игру сериализует вложение игрока этим же механизмом; живая проверка перезахода — в проверке этапа S4. |
 | 27 | 2026-12-01 18:16 | S4.2 | acabbfd | PlayerInfectionHandler на LivingDamageEvent.Post: удар InfectedZombie по незаражённому ServerPlayer с уроном >0 — бросок infectionChance(wave, madness): линейно 3% (волна 1) → 20% (волна 9), после 9 не растёт, Безумие 30% (ключи конфига infectionHitChanceWave1/Wave9/Madness). Успех: InfectionData.setStage(1), stageTicksLeft = infectionStageMinutes*60*20. При debug=true каждый бросок пишется в лог: [Outbreak] Infection roll: player, wave, madness, chance, roll, результат. Проверка: ./gradlew build ок; runGameTestServer 18/18 passed (дважды), включая infectionChanceMatchesTable (волна 1=3%, 5=11.5%, 9=20%, 15=20%, Безумие=30%). По пути вылечил флаки S3.7-теста: ванильный isSunBurnTick — случайный бросок ~4%/тик, старое окно 60 тиков давало ~8% сбоя; окно 200 тиков + timeoutTicks=500 + предусловие canSeeSky. Попутно: до 18:01 S3.7-тест падал из-за этого же (isOnFire=false), зафиксировано фикс-коммитом. |
 | 28 | 2026-12-01 18:21 | S4.3 | 6ad5813 | PlayerDebuffHandler на LivingDamageEvent.Post: удар InfectedZombie — бросок debuffChance (debuffHitChanceWave1=5 → Wave9=50 линейно, Madness=60). Пул по волнам (раздел 7): 1-2 Слабость/Замедление, 3-4 +Тошнота/Усталость, 5-6 +Голод/Слепота, 7-9 +Иссушение(Wither), уровень I→II (7-9), Безумие III. Эффекты бесконечные (MobEffectInstance.INFINITE_DURATION), Слепота/Тошнота debuffBlindnessSeconds/debuffNauseaSeconds=10 c. maxDebuffs=5, повторный удар повышает уровень. Дубли в InfectionData для лечения. Debug-лог бросков и применений. Проверка: build ок, runGameTestServer 19/19 (debuffPoolAndLevelsMatchTable: шансы, пул волны 1 только база с I, волна 9 — II + Иссушение, Безумие III, лимит 5). |
+| 29 | 2026-12-01 18:39 | S4.4 | 33d0f3e | Таймер стадий в PlayerInfectionHandler: ServerTickEvent.Post с шагом 20 тиков (1 реальная секунда, тики сервера — не игровые сутки) двигает stageTicksLeft всех игроков; исчерпание — стадия +1 с полным таймером (infectionStageMinutes=5, всего 15 минут); конец стадии 3 — смерть (genericKill, S4.5 подключит превращение). advanceStage(data, decrement, duration) выделен как чистая функция; /outbreak infect N ставит полный таймер стадии; при смене стадии игроку шлётся сообщение, debug-лог. Проверка: build ок; runGameTestServer 20/20 passed 5 прогонов подряд, включая infectionStagesAdvanceAndKill (1→2→3 и смерть на границе, конфи г 1200 тиков = 1 минута). Критерий 'стадии сменяются с коротким таймером в конфиге' подтверждается запуском сервера и проверкой этапа S4 человеком. |
 
 ---
 
