@@ -9,6 +9,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.monster.ZombieVillager;
+import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.level.Level;
 
 /**
@@ -34,10 +36,18 @@ public class ExistingMobReplacer implements WaveEventListener {
         // Сначала собираем цели: discard() во время итерации меняет набор сущностей
         List<LivingEntity> targets = new ArrayList<>();
         for (Entity entity : world.getEntities().getAll()) {
-            if (entity instanceof InfectedZombie || !(entity instanceof Enemy) || !(entity instanceof LivingEntity living)) {
+            // Наши зомби и ванильные зомби-жители не заменяются
+            // (зомби-жители нужны для антидота в S5.5)
+            if (entity instanceof InfectedZombie || entity instanceof ZombieVillager) {
                 continue;
             }
-            targets.add(living);
+            // Заменяются враждебные мобы (Enemy) и жители (S3.4)
+            boolean target = (entity instanceof Enemy || entity instanceof Villager)
+                    && entity instanceof LivingEntity living;
+            if (!target) {
+                continue;
+            }
+            targets.add((LivingEntity) entity);
         }
         for (LivingEntity living : targets) {
             MobReplacementHandler.queueExisting(living, world);

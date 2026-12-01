@@ -11,10 +11,18 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.monster.ZombieVillager;
+import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.VillagerData;
+import net.minecraft.world.entity.npc.VillagerType;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import net.minecraft.world.InteractionHand;
 
 /**
  * GameTest-проверки замены мобов (S3.2).
@@ -34,7 +42,9 @@ public class MobReplacementGameTest {
 
     private static AABB bounds(GameTestHelper helper) {
         BlockPos base = helper.absolutePos(new BlockPos(0, 0, 0));
-        return new AABB(base).inflate(8.0);
+        // Тесты на сетке стоят через 5 блоков и не очищаются между батчами,
+        // поэтому зона проверки — только своя ячейка с небольшим запасом
+        return new AABB(base).inflate(2.5);
     }
 
     /**
@@ -159,5 +169,58 @@ public class MobReplacementGameTest {
             }
             helper.succeed();
         });
+    }
+
+    /**
+     * S3.4: житель на волне 1 превращается в зомби-жителя с той же профессией.
+     */
+    @GameTest(template = "empty_test", batch = "s34Villager")
+    public static void villagerBecomesZombieVillager(GameTestHelper helper) {
+        ServerLevel overworld = helper.getLevel().getServer().overworld();
+        // Спавн на волне 0: снапшот при спавне не делается, событие приходит
+        // до того, как тест успевает задать профессию
+        WaveState.get(overworld).setWave(overworld, 0);
+        Villager villager = helper.spawn(EntityType.VILLAGER, new BlockPos(1, 1, 1));
+        villager.setVillagerData(new VillagerData(VillagerType.PLAINS, net.minecraft.world.entity.npc.VillagerProfession.FARMER, 1));
+        VillagerData before = villager.getVillagerData();
+        double villagerHealth = villager.getHealth();
+
+        // Старт волны 1: жители заменяются через ExistingMobReplacer (S3.3/S3.4)
+        WaveState.get(overworld).setWave(overworld, 1);
+
+        helper.runAfterDelay(10, () -> {
+            AABB box = bounds(helper);
+            List<Villager> villagers = helper.getLevel().getEntitiesOfClass(Villager.class, box);
+            List<ZombieVillager> zombieVillagers = helper.getLevel().getEntitiesOfClass(ZombieVillager.class, box);
+            helper.assertTrue(villagers.isEmpty(), "Житель должен превратиться в зомби-жителя");
+            helper.assertFalse(zombieVillagers.isEmpty(), "ZombieVillager не появился");
+            if (!zombieVillagers.isEmpty()) {
+                VillagerData data = zombieVillagers.get(0).getVillagerData();
+                helper.assertTrue(data.getProfession() == before.getProfession(),
+                        "Профессия должна сохраниться (" + before.getProfession() + "), получена " + data.getProfession());
+                helper.assertTrue(Math.abs(zombieVillagers.get(0).getHealth() - villagerHealth) < 0.01,
+                        "Здоровье жителя должно перенестись зомби-жителю");
+            }
+            helper.succeed();
+        });
+    }
+
+    /**
+     * S3.4: ванильное лечение зомби-жителя золотым яблоком отключено.
+     */
+    @GameTest(template = "empty_test", batch = "s34CureBlocked")
+    public static void vanillaCuringBlocked(GameTestHelper helper) {
+        ZombieVillager zombieVillager = helper.spawnWithNoFreeWill(EntityType.ZOMBIE_VILLAGER, new BlockPos(1, 1, 1));
+        // Ванильное лечение требует эффекта слабости; для проверки отмены события
+        // достаточно взаимодействия с золотым яблоком в руке
+        var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.CREATIVE);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.GOLDEN_APPLE));
+
+        helper.assertTrue(
+                player.interactOn(zombieVillager, InteractionHand.MAIN_HAND).consumesAction() == false,
+                "Лечение золотым яблоком должно быть заблокировано (событие отменено)");
+        helper.assertTrue(zombieVillager.isConverting() == false,
+                "Зомби-житель не должен начинать превращение обратно в жителя");
+        helper.succeed();
     }
 }

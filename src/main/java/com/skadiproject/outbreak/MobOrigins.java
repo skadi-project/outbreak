@@ -28,6 +28,9 @@ public final class MobOrigins {
     public static final int STRAY = 9;
     public static final int CAVE_SPIDER = 10;
 
+    // 11-20: жители и торговцы
+    public static final int VILLAGER = 11;
+
     private static final Map<ResourceLocation, Integer> CODES = Map.ofEntries(
             Map.entry(ResourceLocation.withDefaultNamespace("zombie"), ZOMBIE),
             Map.entry(ResourceLocation.withDefaultNamespace("skeleton"), SKELETON),
@@ -38,7 +41,8 @@ public final class MobOrigins {
             Map.entry(ResourceLocation.withDefaultNamespace("drowned"), DROWNED),
             Map.entry(ResourceLocation.withDefaultNamespace("husk"), HUSK),
             Map.entry(ResourceLocation.withDefaultNamespace("stray"), STRAY),
-            Map.entry(ResourceLocation.withDefaultNamespace("cave_spider"), CAVE_SPIDER));
+            Map.entry(ResourceLocation.withDefaultNamespace("cave_spider"), CAVE_SPIDER),
+            Map.entry(ResourceLocation.withDefaultNamespace("villager"), VILLAGER));
 
     private MobOrigins() {
     }

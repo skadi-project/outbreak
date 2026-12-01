@@ -86,6 +86,10 @@ public class Config {
             .comment("At wave 1+ replace vanilla hostile mobs in the Overworld with InfectedZombie.")
             .define("replaceHostileMobs", true);
 
+    public static final ModConfigSpec.BooleanValue INFECT_VILLAGERS = BUILDER
+            .comment("At wave 1+ villagers become zombie villagers (S3.4).")
+            .define("infectVillagers", true);
+
     public static final ModConfigSpec.ConfigValue<List<? extends String>> REMOVED_BOSSES = BUILDER
             .comment("Entity type IDs that are removed from the world and blocked from spawning at any wave.")
             .defineListAllowEmpty("removedBosses",

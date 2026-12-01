@@ -11,39 +11,52 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.monster.ZombieVillager;
+import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.VillagerProfession;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
- * Замена враждебных мобов на InfectedZombie (волна 1+) и удаление боссов (S3.2).
+ * Замена враждебных мобов и жителей на зомби (S3.2, S3.4) и блокировка
+ * ванильного лечения зомби-жителей золотым яблоком.
  *
  * <p>Механика: на {@link EntityJoinLevelEvent} (срабатывает и при спавне,
- * и при загрузке сущности из чанка) враждебный моб Верхнего мира отменяется
- * и ставится в очередь замены. Очередь обрабатывается в конце тика сервера:
- * во время загрузки чанка событие может прийти до статуса FULL, и трогать
- * мир в этот момент нельзя (риск дедлока загрузки чанков).
+ * и при загрузке сущности из чанка) враждебный моб/житель Верхнего мира
+ * отменяется и ставится в очередь замены. Очередь обрабатывается в конце
+ * тика сервера: во время загрузки чанка событие может прийти до статуса
+ * FULL, и трогать мир в этот момент нельзя (риск дедлока загрузки чанков).
  */
 @EventBusSubscriber(modid = Outbreak.MODID)
 public class MobReplacementHandler {
 
     /**
-     * Отложенная замена: снимок исходного моба для спавна InfectedZombie в конце тика.
+     * Отложенная замена: снимок исходного моба для спавна в конце тика.
+     * kind — какая сущность будет создана: InfectedZombie или ZombieVillager.
      */
     private record Replacement(
             ResourceKey<Level> dimension,
             double x, double y, double z,
             float yRot,
+            EntityType<? extends LivingEntity> kind,
             int origin,
             double maxHealth, double health,
             double speed,
-            double attackDamage) {
+            double attackDamage,
+            VillagerProfession profession,
+            int villagerLevel,
+            boolean baby) {
     }
 
     private static final Queue<Replacement> PENDING = new ConcurrentLinkedQueue<>();
@@ -61,6 +74,26 @@ public class MobReplacementHandler {
             if (Config.DEBUG.get()) {
                 Outbreak.LOGGER.info("[Outbreak] Removed boss {} (loadedFromDisk={})",
                         entity.getType(), event.loadedFromDisk());
+            }
+            return;
+        }
+
+        // Ванильный зомби-житель остаётся как есть: он нужен для антидота (S5.5)
+        if (entity instanceof ZombieVillager) {
+            return;
+        }
+
+        // Житель (волна 1+): превращается в зомби-жителя (S3.4)
+        if (entity instanceof Villager && Config.INFECT_VILLAGERS.get()) {
+            WaveState waveState = WaveState.get(level.getServer().overworld());
+            if (waveState.getWave() >= 1) {
+                event.setCanceled(true);
+                PENDING.add(snapshot((LivingEntity) entity, level));
+                if (Config.DEBUG.get()) {
+                    Outbreak.LOGGER.info("[Outbreak] Queued villager conversion at ({}, {}, {})",
+                            entity.getX(), entity.getY(), entity.getZ());
+                }
+                return;
             }
             return;
         }
@@ -95,6 +128,29 @@ public class MobReplacementHandler {
     }
 
     /**
+     * Блокировка ванильного лечения зомби-жителя золотым яблоком (S3.4).
+     * Лечение зомби-жителей в этом моде делает антидот (S5.5).
+     */
+    @SubscribeEvent
+    public static void onEntityInteract(PlayerInteractEvent.EntityInteract event) {
+        if (event.getLevel().isClientSide()) {
+            return;
+        }
+        if (!(event.getTarget() instanceof ZombieVillager)) {
+            return;
+        }
+        ItemStack held = event.getItemStack();
+        if (!held.is(Items.GOLDEN_APPLE)) {
+            return;
+        }
+        event.setCanceled(true);
+        if (Config.DEBUG.get()) {
+            Outbreak.LOGGER.info("[Outbreak] Blocked vanilla curing attempt on ZombieVillager by {}",
+                    event.getEntity().getName().getString());
+        }
+    }
+
+    /**
      * Обработка очереди замен в конце тика сервера.
      */
     @SubscribeEvent
@@ -109,36 +165,84 @@ public class MobReplacementHandler {
             if (level == null) {
                 continue;
             }
-            InfectedZombie zombie = new InfectedZombie(level);
-            zombie.moveTo(r.x(), r.y(), r.z(), r.yRot(), 0.0F);
-            zombie.setOrigin(r.origin());
+            LivingEntity spawned = r.kind().create(level);
+            if (spawned == null) {
+                continue;
+            }
+            spawned.moveTo(r.x(), r.y(), r.z(), r.yRot(), 0.0F);
 
-            copyAttribute(zombie.getAttribute(Attributes.MAX_HEALTH), r.maxHealth());
-            zombie.setHealth((float) Math.min(r.maxHealth(), r.health()));
-            copyAttribute(zombie.getAttribute(Attributes.MOVEMENT_SPEED), r.speed());
-            if (r.attackDamage() > 0.0) {
-                copyAttribute(zombie.getAttribute(Attributes.ATTACK_DAMAGE), r.attackDamage());
+            if (spawned instanceof InfectedZombie zombie) {
+                zombie.setOrigin(r.origin());
+                // Базовые характеристики оригинала (S3.2): здоровье, скорость, урон
+                copyAttribute(zombie.getAttribute(Attributes.MAX_HEALTH), r.maxHealth());
+                zombie.setHealth((float) Math.min(r.maxHealth(), r.health()));
+                copyAttribute(zombie.getAttribute(Attributes.MOVEMENT_SPEED), r.speed());
+                if (r.attackDamage() > 0.0) {
+                    copyAttribute(zombie.getAttribute(Attributes.ATTACK_DAMAGE), r.attackDamage());
+                }
+            } else if (spawned instanceof ZombieVillager zombieVillager) {
+                // Профессия, уровень и возраст сохраняются; здоровье переносится.
+                // Скорость и урон остаются ванильными для зомби-жителя.
+                if (r.profession() != null) {
+                    zombieVillager.setVillagerData(zombieVillager.getVillagerData()
+                            .setProfession(r.profession())
+                            .setLevel(r.villagerLevel()));
+                }
+                zombieVillager.setBaby(r.baby());
+                double maxHealth = zombieVillager.getAttribute(Attributes.MAX_HEALTH).getValue();
+                zombieVillager.setHealth((float) Math.min(maxHealth, r.health()));
             }
 
-            level.addFreshEntity(zombie);
+            level.addFreshEntity(spawned);
             if (Config.DEBUG.get()) {
-                Outbreak.LOGGER.info("[Outbreak] Spawned InfectedZombie (origin={}) replacing mob at ({}, {}, {})",
-                        r.origin(), r.x(), r.y(), r.z());
+                Outbreak.LOGGER.info("[Outbreak] Spawned {} (origin={}) replacing mob at ({}, {}, {})",
+                        r.kind().toShortString(), r.origin(), r.x(), r.y(), r.z());
             }
         }
     }
 
+    /**
+     * Снимок характеристик исходного моба. Для жителя — превращение в зомби-жителя
+     * с сохранением профессии; для остальных — InfectedZombie.
+     */
     private static Replacement snapshot(LivingEntity original, ServerLevel level) {
+        EntityType<? extends LivingEntity> kind = Outbreak.INFECTED_ZOMBIE.get();
+        int origin = MobOrigins.codeFor(original.getType());
         double maxHealth = valueOf(original.getAttribute(Attributes.MAX_HEALTH));
+        double health = Math.min(original.getHealth(), maxHealth);
+        double speed = valueOf(original.getAttribute(Attributes.MOVEMENT_SPEED));
+        double attackDamage = valueOf(original.getAttribute(Attributes.ATTACK_DAMAGE));
+        VillagerProfession profession = null;
+        int villagerLevel = 0;
+
+        if (original instanceof Villager villager) {
+            kind = EntityType.ZOMBIE_VILLAGER;
+            origin = MobOrigins.VILLAGER;
+            profession = villager.getVillagerData().getProfession();
+            villagerLevel = villager.getVillagerData().getLevel();
+            // Скорость/урон/макс. здоровье остаются ванильными для зомби-жителя
+            maxHealth = 0.0;
+            speed = 0.0;
+            attackDamage = 0.0;
+        }
+
         return new Replacement(
                 level.dimension(),
                 original.getX(), original.getY(), original.getZ(),
                 original.getYRot(),
-                MobOrigins.codeFor(original.getType()),
+                kind,
+                origin,
                 maxHealth,
-                Math.min(original.getHealth(), maxHealth),
-                valueOf(original.getAttribute(Attributes.MOVEMENT_SPEED)),
-                valueOf(original.getAttribute(Attributes.ATTACK_DAMAGE)));
+                health,
+                speed,
+                attackDamage,
+                profession,
+                villagerLevel,
+                original.isBaby());
+    }
+
+    private static double valueOf(AttributeInstance attribute) {
+        return attribute == null ? 0.0 : attribute.getValue();
     }
 
     /**
@@ -148,10 +252,6 @@ public class MobReplacementHandler {
     static void queueExisting(LivingEntity original, ServerLevel level) {
         PENDING.add(snapshot(original, level));
         original.discard();
-    }
-
-    private static double valueOf(AttributeInstance attribute) {
-        return attribute == null ? 0.0 : attribute.getValue();
     }
 
     private static void copyAttribute(AttributeInstance target, double value) {
