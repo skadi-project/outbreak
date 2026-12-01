@@ -9,6 +9,8 @@
 
   "entity.outbreak.infected_zombie": "Заражённый зомби",
 
+  "item.outbreak.infected_meat": "Заражённое мясо",
+
   "outbreak.wave_start": "ВОЛНА %s",
   "outbreak.wave_start.madness": "БЕЗУМИЕ",
   "outbreak.wave_start.subtitle": "Эпидемия усиливается…",

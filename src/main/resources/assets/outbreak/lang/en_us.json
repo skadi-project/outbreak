@@ -9,6 +9,8 @@
 
   "entity.outbreak.infected_zombie": "Infected Zombie",
 
+  "item.outbreak.infected_meat": "Infected Meat",
+
   "outbreak.wave_start": "WAVE %s",
   "outbreak.wave_start.madness": "MADNESS",
   "outbreak.wave_start.subtitle": "The outbreak intensifies…",

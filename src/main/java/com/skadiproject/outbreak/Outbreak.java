@@ -7,6 +7,8 @@ import com.mojang.logging.LogUtils;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
@@ -78,6 +80,14 @@ public class Outbreak {
     // Creates a new food item with the id "outbreak:example_id", nutrition 1 and saturation 2
     public static final DeferredItem<Item> EXAMPLE_ITEM = ITEMS.registerSimpleItem("example_item", new Item.Properties().food(new FoodProperties.Builder()
             .alwaysEdible().nutrition(1).saturationModifier(2f).build()));
+
+    // S3.6: заражённое мясо — падает с зомби-версий животных, в сыром виде вредно
+    // (шанс заражения игрока подключается в S4, очистка антисептиком — в S5)
+    public static final DeferredItem<Item> INFECTED_MEAT = ITEMS.registerSimpleItem("infected_meat",
+            new Item.Properties().food(new FoodProperties.Builder()
+                    .nutrition(4).saturationModifier(0.1F)
+                    .effect(() -> new MobEffectInstance(MobEffects.HUNGER, 600, 1), 0.8F)
+                    .build()));
 
     // Creates a creative tab with the id "outbreak:example_tab" for the example item, that is placed after the combat tab
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> EXAMPLE_TAB = CREATIVE_MODE_TABS.register("example_tab", () -> CreativeModeTab.builder()

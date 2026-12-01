@@ -97,16 +97,16 @@ python3 scripts/progress.py report-pack BUG-S3.2-01
 
 | Параметр                  | Значение         |
 | ------------------------- | ---------------- |
-| Обновлено | 2026-12-01 14:29 |
+| Обновлено | 2026-12-01 14:36 |
 | Текущий этап | S3 |
-| Текущая задача | S3.6 |
-| Выполнено задач | 22 из 82 |
-| Последняя успешная сборка | 2026-12-01 14:29 |
-| Последний коммит | 22f226e |
+| Текущая задача | S3.7 |
+| Выполнено задач | 23 из 82 |
+| Последняя успешная сборка | 2026-12-01 14:36 |
+| Последний коммит | 7fc3518 |
 | Версия мода               | 0.0.0            |
 | Открытых блокеров | 0 |
 
-**Следующий шаг:** S3.6, Заражённое мясо.
+**Следующий шаг:** S3.7, Правило солнца.
 
 ---
 
@@ -133,7 +133,7 @@ python3 scripts/progress.py report-pack BUG-S3.2-01
 | S0 | Отладочный стенд | 7 / 7 | ✅ | 0.1.0 |
 | S1 | Ядро: время и волны | 5 / 5 | 🟨 | 0.1.0 |
 | S2 | Команды и индикатор волны | 5 / 5 | 🟨 | 0.1.0 |
-| S3 | Превращение мобов | 5 / 8 | 🟦 | 0.2.0 |
+| S3 | Превращение мобов | 6 / 8 | 🟦 | 0.2.0 |
 | S4 | Заражение игрока | 0 / 8 | ⬜ | 0.2.0 |
 | S5 | Лечебные предметы | 0 / 7 | ⬜ | 0.3.0 |
 | S6 | Новые виды зомби | 0 / 5 | ⬜ | 0.3.0 |
@@ -143,7 +143,7 @@ python3 scripts/progress.py report-pack BUG-S3.2-01
 | S10 | Мир: деревни, Нижний мир, Энд | 0 / 5 | ⬜ | 0.9.0 |
 | S11 | Звук, интерфейс, баланс, стабильность | 0 / 7 | ⬜ | 0.9.0 |
 | S12 | Релиз | 0 / 7 | ⬜ | 1.0.0 |
-|  | **Итого** | **22 / 82** |  |  |
+|  | **Итого** | **23 / 82** |  |  |
 
 ---
 
@@ -238,7 +238,7 @@ python3 scripts/progress.py report-pack BUG-S3.2-01
 | S3.3 | Замена существующих мобов и мобов в новых чанках | ✅ | 278d46a | Сборка ./gradlew build успешна. Критерий закрыт GameTest (./gradlew runGameTestServer, 5/5 passed): existingMobReplacedOnWaveStart — крипер, заспавненный на волне 0, заменяется на InfectedZombie при переходе к волне 1 (origin=CREEPER, здоровье и скорость скопированы). Мобы в новых чанках заменяются при загрузке через EntityJoinLevelEvent (S3.2, loadedFromDisk). Уникальные batch у тестов — чтобы глобальная замена на старте волны не мешала параллельным тестам. |
 | S3.4 | Жители → зомби-жители, ванильное лечение отключено | ✅ | d0945ca | Сборка ./gradlew build успешна. Критерий закрыт GameTest (./gradlew runGameTestServer, 7/7 passed): villagerBecomesZombieVillager — житель (фермер, ур.1) превращается в ZombieVillager с сохранением профессии и здоровья; vanillaCuringBlocked — interactOn с золотым яблоком на зомби-жителе заблокирован событием EntityInteract, isConverting=false. Жители заменяются и при спавне, и при загрузке чанка (EntityJoinLevelEvent), и при старте волны (ExistingMobReplacer). Ванильные зомби-жители исключены из замены (нужны для антидота S5.5). Конфиг: infectVillagers. |
 | S3.5 | Заражение животных (волна 2) | ✅ | 22f226e | Сборка ./gradlew build успешна. Критерий закрыт GameTest (./gradlew runGameTestServer, 10/10 passed): animalsInfectedAtWave2 — корова и свинья заменяются при спавне на волне 2 (origin=COW/PIG), прирученный волк остаётся; animalsStayAtWave1 — на волне 1 животные не трогаются; babyAnimalsInfectedAtWave2 — детёныш свиньи тоже заменяется. Потомство от разведения попадает под ту же ветку EntityJoinLevelEvent. Питомцы: TamableAnimal.isTame() и AbstractHorse.isTamed(). Конфиг: infectAnimals. |
-| S3.6   | Заражённое мясо                                    | ⬜      |        |                              |
+| S3.6 | Заражённое мясо | ✅ | 7fc3518 | Сборка ./gradlew build успешна. Критерий закрыт GameTest (./gradlew runGameTestServer, 11/11 passed): animalZombieDropsInfectedMeat — InfectedZombie с origin=COW после kill() даёт outbreak:infected_meat (лут-таблица outbreak:entities/infected_zombie_animal, 1-2 шт). Зомби не-животного происхождения используют таблицу outbreak:entities/infected_zombie (гнилая плоть 0-2 при убийстве игроком, как ванильный зомби). Предмет infected_meat съедобен: питание 4, 80% Голод II 30 сек; шанс заражения игрока подключится в S4, антисептик — в S5. Выбор таблицы по origin — через переопределение getDefaultLootTable(). |
 | S3.7   | Правило солнца                                     | ⬜      |        |                              |
 | S3.8   | Лимиты зомби                                       | ⬜      |        |                              |
 
@@ -530,6 +530,7 @@ python3 scripts/progress.py report-pack BUG-S3.2-01
 | 20 | 2026-12-01 14:07 | S3.3 | 278d46a | Сборка ./gradlew build успешна. Критерий закрыт GameTest (./gradlew runGameTestServer, 5/5 passed): existingMobReplacedOnWaveStart — крипер, заспавненный на волне 0, заменяется на InfectedZombie при переходе к волне 1 (origin=CREEPER, здоровье и скорость скопированы). Мобы в новых чанках заменяются при загрузке через EntityJoinLevelEvent (S3.2, loadedFromDisk). Уникальные batch у тестов — чтобы глобальная замена на старте волны не мешала параллельным тестам. |
 | 21 | 2026-12-01 14:21 | S3.4 | d0945ca | Сборка ./gradlew build успешна. Критерий закрыт GameTest (./gradlew runGameTestServer, 7/7 passed): villagerBecomesZombieVillager — житель (фермер, ур.1) превращается в ZombieVillager с сохранением профессии и здоровья; vanillaCuringBlocked — interactOn с золотым яблоком на зомби-жителе заблокирован событием EntityInteract, isConverting=false. Жители заменяются и при спавне, и при загрузке чанка (EntityJoinLevelEvent), и при старте волны (ExistingMobReplacer). Ванильные зомби-жители исключены из замены (нужны для антидота S5.5). Конфиг: infectVillagers. |
 | 22 | 2026-12-01 14:29 | S3.5 | 22f226e | Сборка ./gradlew build успешна. Критерий закрыт GameTest (./gradlew runGameTestServer, 10/10 passed): animalsInfectedAtWave2 — корова и свинья заменяются при спавне на волне 2 (origin=COW/PIG), прирученный волк остаётся; animalsStayAtWave1 — на волне 1 животные не трогаются; babyAnimalsInfectedAtWave2 — детёныш свиньи тоже заменяется. Потомство от разведения попадает под ту же ветку EntityJoinLevelEvent. Питомцы: TamableAnimal.isTame() и AbstractHorse.isTamed(). Конфиг: infectAnimals. |
+| 23 | 2026-12-01 14:36 | S3.6 | 7fc3518 | Сборка ./gradlew build успешна. Критерий закрыт GameTest (./gradlew runGameTestServer, 11/11 passed): animalZombieDropsInfectedMeat — InfectedZombie с origin=COW после kill() даёт outbreak:infected_meat (лут-таблица outbreak:entities/infected_zombie_animal, 1-2 шт). Зомби не-животного происхождения используют таблицу outbreak:entities/infected_zombie (гнилая плоть 0-2 при убийстве игроком, как ванильный зомби). Предмет infected_meat съедобен: питание 4, 80% Голод II 30 сек; шанс заражения игрока подключится в S4, антисептик — в S5. Выбор таблицы по origin — через переопределение getDefaultLootTable(). |
 
 ---
 

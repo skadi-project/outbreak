@@ -1,13 +1,17 @@
 package com.skadiproject.outbreak.entity;
 
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.loot.LootTable;
 import com.skadiproject.outbreak.Outbreak;
 
 /**
@@ -87,5 +91,26 @@ public class InfectedZombie extends Zombie {
         if (tag.contains("Origin")) {
             this.entityData.set(DATA_ID_ORIGIN, tag.getInt("Origin"));
         }
+    }
+
+    /**
+     * Происхождение — животное (S3.5): диапason кодов 21-30.
+     * Такие зомби дают заражённое мясо (S3.6).
+     */
+    public boolean isAnimalOrigin() {
+        return getOrigin() >= 21 && getOrigin() <= 30;
+    }
+
+    /**
+     * Зомби-версии животных дают заражённое мясо вместо гнилой плоти (S3.6),
+     * остальные — ванильную таблицу зомби (гнилая плоть).
+     */
+    @Override
+    protected ResourceKey<LootTable> getDefaultLootTable() {
+        if (isAnimalOrigin()) {
+            return ResourceKey.create(Registries.LOOT_TABLE,
+                    ResourceLocation.fromNamespaceAndPath(Outbreak.MODID, "entities/infected_zombie_animal"));
+        }
+        return super.getDefaultLootTable();
     }
 }

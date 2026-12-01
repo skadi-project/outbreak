@@ -294,9 +294,6 @@ public class MobReplacementGameTest {
         });
     }
 
-    /**
-     * S3.5: детёныши животных (в том числе от разведения) тоже заражаются на волне 2.
-     */
     @GameTest(template = "empty_test", batch = "s35Baby")
     public static void babyAnimalsInfectedAtWave2(GameTestHelper helper) {
         ServerLevel overworld = helper.getLevel().getServer().overworld();
@@ -315,6 +312,30 @@ public class MobReplacementGameTest {
                 helper.assertTrue(zombies.get(0).getOrigin() == MobOrigins.PIG,
                         "origin должен быть PIG, получен " + zombies.get(0).getOrigin());
             }
+            helper.succeed();
+        });
+    }
+
+    /**
+     * S3.6: зомби-версия животного (origin=COW) даёт заражённое мясо вместо
+     * гнилой плоти.
+     */
+    @GameTest(template = "empty_test", batch = "s36Meat")
+    public static void animalZombieDropsInfectedMeat(GameTestHelper helper) {
+        ServerLevel overworld = helper.getLevel().getServer().overworld();
+        WaveState.get(overworld).setWave(overworld, 2);
+
+        InfectedZombie zombie = helper.spawnWithNoFreeWill(Outbreak.INFECTED_ZOMBIE.get(), new BlockPos(1, 1, 1));
+        zombie.setOrigin(MobOrigins.COW);
+        zombie.kill();
+
+        helper.runAfterDelay(5, () -> {
+            AABB box = bounds(helper);
+            List<net.minecraft.world.entity.item.ItemEntity> items =
+                    helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, box);
+            boolean hasMeat = items.stream().anyMatch(e -> e.getItem().is(Outbreak.INFECTED_MEAT.get()));
+            helper.assertTrue(hasMeat,
+                    "Зомби-животное должно дать заражённое мясо (предметов в зоне: " + items.size() + ")");
             helper.succeed();
         });
     }
