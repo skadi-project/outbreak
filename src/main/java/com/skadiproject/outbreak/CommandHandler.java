@@ -298,6 +298,7 @@ public class CommandHandler {
 
         // Обновляем конфиг
         Config.MAX_ZOMBIES_PER_PLAYER.set(value);
+        ZombieCapHandler.setPerPlayerCap(value);
 
         // Сохраняем конфиг на диск
         saveConfig();

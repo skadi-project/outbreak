@@ -185,10 +185,12 @@ public class MobReplacementGameTest {
         VillagerData before = villager.getVillagerData();
         double villagerHealth = villager.getHealth();
 
-        // Старт волны 1: жители заменяются через ExistingMobReplacer (S3.3/S3.4)
+        // Старт волны 1: жители заменяются через ExistingMobReplacer (S3.3/S3.4).
+        // Окно 60 тиков: если параллельный тест держит лимит зомби, спавн
+        // зомби-жителя откладывается и проходит после снятия лимита
         WaveState.get(overworld).setWave(overworld, 1);
 
-        helper.runAfterDelay(10, () -> {
+        helper.runAfterDelay(60, () -> {
             AABB box = bounds(helper);
             List<Villager> villagers = helper.getLevel().getEntitiesOfClass(Villager.class, box);
             List<ZombieVillager> zombieVillagers = helper.getLevel().getEntitiesOfClass(ZombieVillager.class, box);
@@ -397,6 +399,63 @@ public class MobReplacementGameTest {
                         "С волны 3 зомби-житель не должен гореть на солнце");
                 helper.assertTrue(zombieVillager.isAlive(),
                         "Зомби-житель должен остаться живым");
+                helper.succeed();
+            });
+        });
+    }
+
+    /**
+     * S3.8: подсчёт зомби видит InfectedZombie и ванильных зомби.
+     */
+    @GameTest(template = "empty_test", batch = "s38Count")
+    public static void capCountsZombies(GameTestHelper helper) {
+        ServerLevel overworld = helper.getLevel().getServer().overworld();
+        WaveState.get(overworld).setWave(overworld, 1);
+
+        helper.spawnWithNoFreeWill(Outbreak.INFECTED_ZOMBIE.get(), new BlockPos(1, 1, 1));
+        helper.spawnWithNoFreeWill(EntityType.ZOMBIE_VILLAGER, new BlockPos(1, 1, 1));
+        // Крипер заменится на InfectedZombie в конце тика
+        helper.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(1, 1, 1));
+
+        helper.runAfterDelay(10, () -> {
+            // Считаем только зомби своей ячейки: параллельные тесты живут рядом
+            AABB box = bounds(helper);
+            int count = ZombieCapHandler.countInWorld(overworld, box);
+            helper.assertTrue(count >= 3,
+                    "Должно быть >= 3 зомби в ячейке (2 InfectedZombie + зомби-житель), найдено " + count);
+            helper.succeed();
+        });
+    }
+
+    /**
+     * S3.8: замена при переполнении лимита откладывается (зомби не появляется,
+     * крипер удалён, но очередь жива): после сброса лимита замена происходит.
+     */
+    @GameTest(template = "empty_test", batch = "s38Defer")
+    public static void capDefersReplacement(GameTestHelper helper) {
+        ServerLevel overworld = helper.getLevel().getServer().overworld();
+        WaveState.get(overworld).setWave(overworld, 1);
+
+        int pendingBefore = MobReplacementHandler.pendingCount();
+
+        // Крипер отменяется и ставится в очередь замены
+        helper.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(1, 1, 1));
+        // Лимит 1: в мире уже есть зомби других тестов, спавн замены отложится
+        Config.MAX_ZOMBIES_PER_WORLD.set(1);
+
+        helper.runAfterDelay(5, () -> {
+            int pendingNow = MobReplacementHandler.pendingCount();
+            // Лимит восстанавливается ДО проверок: ассерты не должны
+            // оставлять глобальный лимит заблокированным для других тестов
+            Config.MAX_ZOMBIES_PER_WORLD.set(300);
+            helper.assertTrue(pendingNow > pendingBefore,
+                    "Замена должна отложиться при превышении лимита (было " + pendingBefore
+                            + ", стало " + pendingNow + ")");
+
+            helper.runAfterDelay(10, () -> {
+                helper.assertTrue(MobReplacementHandler.pendingCount() <= pendingBefore,
+                        "После снятия лимита очередь должна опустеть (осталось "
+                                + MobReplacementHandler.pendingCount() + ")");
                 helper.succeed();
             });
         });

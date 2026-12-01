@@ -25,7 +25,11 @@ public class Config {
 
     public static final ModConfigSpec.IntValue MAX_ZOMBIES_PER_PLAYER = BUILDER
             .comment("Maximum number of zombies allowed per player. Range: 1-100")
-            .defineInRange("maxZombiesPerPlayer", 10, 1, 100);
+            .defineInRange("maxZombiesPerPlayer", 100, 1, 1000);
+
+    public static final ModConfigSpec.IntValue MAX_ZOMBIES_PER_WORLD = BUILDER
+            .comment("Maximum number of zombies allowed in the world. Range: 1-1000")
+            .defineInRange("maxZombiesPerWorld", 300, 1, 1000);
 
     public static final ModConfigSpec.BooleanValue FORCED_MADNESS = BUILDER
             .comment("Force madness mode (overrides natural progression).")

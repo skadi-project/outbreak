@@ -1,5 +1,6 @@
 package com.skadiproject.outbreak;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
@@ -13,6 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.TamableAnimal;
@@ -63,6 +65,13 @@ public class MobReplacementHandler {
     }
 
     private static final Queue<Replacement> PENDING = new ConcurrentLinkedQueue<>();
+
+    /**
+     * Число замен в очереди (для тестов лимита S3.8).
+     */
+    public static int pendingCount() {
+        return PENDING.size();
+    }
 
     @SubscribeEvent
     public static void onEntityJoin(EntityJoinLevelEvent event) {
@@ -170,6 +179,8 @@ public class MobReplacementHandler {
 
     /**
      * Обработка очереди замен в конце тика сервера.
+     * Замены, заблокированные лимитом зомби (S3.8), возвращаются в очередь
+     * и повторяются на следующих тиках.
      */
     @SubscribeEvent
     public static void onServerTickPost(ServerTickEvent.Post event) {
@@ -178,6 +189,9 @@ public class MobReplacementHandler {
         }
         MinecraftServer server = event.getServer();
         Replacement r;
+        // Отложенные по лимиту возвращаются в очередь после цикла:
+        // add внутри while(poll()) привёл бы к вечному циклу
+        List<Replacement> deferredByCap = new ArrayList<>();
         while ((r = PENDING.poll()) != null) {
             ServerLevel level = server.getLevel(r.dimension());
             if (level == null) {
@@ -188,6 +202,18 @@ public class MobReplacementHandler {
                 continue;
             }
             spawned.moveTo(r.x(), r.y(), r.z(), r.yRot(), 0.0F);
+
+            // Лимит зомби (S3.8): замена откладывается, а не отменяется —
+            // моб уже удалён из мира, бросить его нельзя
+            if (spawned instanceof Mob mob && ZombieCapHandler.capExceeded(level, mob)) {
+                mob.discard();
+                deferredByCap.add(r);
+                if (Config.DEBUG.get()) {
+                    Outbreak.LOGGER.info("[Outbreak] Cap: deferred replacement at ({}, {}, {})",
+                            r.x(), r.y(), r.z());
+                }
+                continue;
+            }
 
             if (spawned instanceof InfectedZombie zombie) {
                 zombie.setOrigin(r.origin());
@@ -217,6 +243,7 @@ public class MobReplacementHandler {
                         r.kind().toShortString(), r.origin(), r.x(), r.y(), r.z());
             }
         }
+        PENDING.addAll(deferredByCap);
     }
 
     /**
