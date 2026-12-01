@@ -339,4 +339,66 @@ public class MobReplacementGameTest {
             helper.succeed();
         });
     }
+
+    /**
+     * S3.7: InfectedZombie на волне 2 горит на солнце, а уже горящий гаснет
+     * при наступлении волны 3 (SunRuleHandler гасит солнечный огонь).
+     */
+    @GameTest(template = "empty_test", batch = "s37Sun")
+    public static void infectedZombieBurnsAtWave2ExtinguishedAtWave3(GameTestHelper helper) {
+        ServerLevel overworld = helper.getLevel().getServer().overworld();
+        WaveState.get(overworld).setWave(overworld, 2);
+
+        var zombie = helper.spawnWithNoFreeWill(Outbreak.INFECTED_ZOMBIE.get(), new BlockPos(1, 1, 1));
+
+        helper.runAfterDelay(60, () -> {
+            helper.assertTrue(zombie.isOnFire() || zombie.isDeadOrDying(),
+                    "На волне 2 InfectedZombie должен гореть на солнце (isOnFire=" + zombie.isOnFire()
+                            + ", dead=" + zombie.isDeadOrDying() + ", day=" + overworld.isDay() + ")");
+
+            // Волна 3: горящий зомби гаснет, новые не загораются
+            WaveState.get(overworld).setWave(overworld, 3);
+            var zombie2 = helper.spawnWithNoFreeWill(Outbreak.INFECTED_ZOMBIE.get(), new BlockPos(1, 1, 1));
+
+            helper.runAfterDelay(30, () -> {
+                helper.assertTrue(!zombie.isOnFire(),
+                        "При наступлении волны 3 горящий InfectedZombie должен погаснуть");
+                helper.assertTrue(!zombie2.isOnFire(),
+                        "На волне 3 InfectedZombie не должен гореть");
+                helper.assertTrue(zombie2.isAlive(),
+                        "На волне 3 InfectedZombie должен оставаться живым");
+                helper.succeed();
+            });
+        });
+    }
+
+    /**
+     * S3.7: ванильные зомби (зомби-житель) тоже гаснут с волны 3 — ветка
+     * SunRuleHandler на EntityTickEvent.Pre (зомби-жители не заменяются,
+     * поэтому в тесте живы дольше тика, в отличие от ванильного зомби).
+     */
+    @GameTest(template = "empty_test", batch = "s37VillagerSun")
+    public static void zombieVillagerExtinguishedAtWave3(GameTestHelper helper) {
+        ServerLevel overworld = helper.getLevel().getServer().overworld();
+        WaveState.get(overworld).setWave(overworld, 2);
+
+        // Зомби-житель не заменяется (S3.4), поджигаем "солнечно":
+        // днём под открытым небом — условия clearFire в SunRuleHandler
+        var zombieVillager = helper.spawnWithNoFreeWill(EntityType.ZOMBIE_VILLAGER, new BlockPos(1, 1, 1));
+        zombieVillager.igniteForSeconds(8.0F);
+
+        helper.runAfterDelay(5, () -> {
+            helper.assertTrue(zombieVillager.isOnFire(), "Подготовка: зомби-житель должен гореть");
+
+            WaveState.get(overworld).setWave(overworld, 3);
+
+            helper.runAfterDelay(20, () -> {
+                helper.assertTrue(!zombieVillager.isOnFire(),
+                        "С волны 3 зомби-житель не должен гореть на солнце");
+                helper.assertTrue(zombieVillager.isAlive(),
+                        "Зомби-житель должен остаться живым");
+                helper.succeed();
+            });
+        });
+    }
 }

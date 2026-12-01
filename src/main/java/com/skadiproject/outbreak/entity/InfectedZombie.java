@@ -12,6 +12,7 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.loot.LootTable;
+import com.skadiproject.outbreak.SunRuleHandler;
 import com.skadiproject.outbreak.Outbreak;
 
 /**
@@ -112,5 +113,17 @@ public class InfectedZombie extends Zombie {
                     ResourceLocation.fromNamespaceAndPath(Outbreak.MODID, "entities/infected_zombie_animal"));
         }
         return super.getDefaultLootTable();
+    }
+
+    /**
+     * Правило солнца (S3.7): с волны 3 не горят. Пока волна меньше,
+     * горят как ванильные зомби.
+     */
+    @Override
+    protected boolean isSunSensitive() {
+        if (level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+            return !SunRuleHandler.isSunShielded(this);
+        }
+        return super.isSunSensitive();
     }
 }
