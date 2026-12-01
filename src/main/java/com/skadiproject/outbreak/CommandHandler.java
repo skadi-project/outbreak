@@ -291,6 +291,11 @@ public class CommandHandler {
         } else {
             message.append(Component.literal("\n§fInfection: §anone"));
         }
+        // S4.7: счётчик Нижнего мира — рост в Нижнем, спад в Верхнем (1:1)
+        double netherMinutes = infection.getNetherTicks() / 1200.0;
+        double netherThreshold = Config.NETHER_INFECTION_THRESHOLD_MINUTES.get();
+        message.append(Component.literal("\n§fNether exposure: §d"
+                + String.format("%.1f", netherMinutes) + " / " + String.format("%.0f", netherThreshold) + " min"));
 
         // Отправляем сообщение игроку
         player.sendSystemMessage(message);

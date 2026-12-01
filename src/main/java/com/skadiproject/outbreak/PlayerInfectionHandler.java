@@ -114,6 +114,11 @@ public class PlayerInfectionHandler {
             return;
         }
         for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
+            // Мёртвый игрок (экран смерти) не тикает ни счётчик Нижнего мира,
+            // ни таймер стадий
+            if (!player.isAlive() || player.isDeadOrDying()) {
+                continue;
+            }
             InfectionData data = InfectionData.get(player);
 
             // S4.7: счётчик Нижнего мира — растёт там, убывает в Верхнем (1:1).
@@ -142,7 +147,19 @@ public class PlayerInfectionHandler {
                     Outbreak.LOGGER.info("[Outbreak] Infection stage 3 ended: player={} dies",
                             player.getName().getString());
                 }
-                player.hurt(player.damageSources().genericKill(), Float.MAX_VALUE);
+                boolean killed = player.hurt(player.damageSources().genericKill(), Float.MAX_VALUE);
+                if (!killed) {
+                    // Урон не применился (креатив/неуязвимость): смерть невозможна,
+                    // иначе стадия 3 застревает навсегда — снимаем заражение
+                    data.clearAll();
+                    InfectionSyncPacket.send(player, 0);
+                    player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                            "§7Заражение завершено (вы неуязвимы — смерть не сработала)"));
+                    if (Config.DEBUG.get()) {
+                        Outbreak.LOGGER.info("[Outbreak] Infection death skipped for {} (invulnerable) — infection cleared",
+                                player.getName().getString());
+                    }
+                }
             } else if (data.getStageTicksLeft() == stageDurationTicks()) {
                 // Таймер только что перезапущен — стадия сменилась
                 player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
@@ -172,6 +189,10 @@ public class PlayerInfectionHandler {
             return;
         }
         if (!event.getSource().is(net.minecraft.world.damagesource.DamageTypes.GENERIC_KILL)) {
+            // Смерть от другой причины (моб, лава и т.д.): двойник не появляется,
+            // но заражение обязано сброситься — игрок возрождается здоровым
+            data.clearAll();
+            InfectionSyncPacket.send(player, 0);
             return;
         }
 
