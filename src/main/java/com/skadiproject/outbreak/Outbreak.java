@@ -2,6 +2,8 @@ package com.skadiproject.outbreak;
 
 import org.slf4j.Logger;
 
+import java.util.function.Supplier;
+
 import com.mojang.logging.LogUtils;
 
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -40,6 +42,8 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.RegistryBuilder;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraft.server.level.ServerPlayer;
@@ -65,6 +69,20 @@ public class Outbreak {
 
     // Create a Deferred Register to hold EntityTypes which will all be registered under the "outbreak" namespace
     public static final DeferredRegister<EntityType<?>> ENTITY_TYPES = DeferredRegister.create(Registries.ENTITY_TYPE, MODID);
+
+    // S4.1: вложения данных (данные заражения игрока)
+    public static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES =
+            DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, MODID);
+
+    /**
+     * S4.1: данные заражения на игроке (стадия, таймеры, счётчик Нижнего мира,
+     * дебаффы). Сериализуется автоматически, поэтому заражение переживает
+     * выход из мира. Без copyOnDeath: после смерти игрок возрождается здоровым
+     * (PLAN.md раздел 6).
+     */
+    public static final Supplier<AttachmentType<InfectionData>> INFECTION_DATA =
+            ATTACHMENT_TYPES.register("infection_data",
+                    () -> AttachmentType.serializable(InfectionData::new).build());
     
     // Register the InfectedZombie entity
     public static final DeferredHolder<EntityType<?>, EntityType<InfectedZombie>> INFECTED_ZOMBIE = ENTITY_TYPES.register("infected_zombie", 
@@ -112,6 +130,8 @@ public class Outbreak {
         CREATIVE_MODE_TABS.register(modEventBus);
         // Register the Deferred Register to the mod event bus so entity types get registered
         ENTITY_TYPES.register(modEventBus);
+        // S4.1: вложения данных (заражение игрока)
+        ATTACHMENT_TYPES.register(modEventBus);
         // Атрибуты сущности (здоровье, скорость и т. д.) — как у ванильного зомби
         modEventBus.addListener((EntityAttributeCreationEvent event) -> {
             event.put(INFECTED_ZOMBIE.get(), createZombieAttributes());

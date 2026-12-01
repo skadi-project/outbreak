@@ -14,6 +14,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
@@ -93,6 +94,12 @@ public class CommandHandler {
                 .then(Commands.argument("value", StringArgumentType.word())
                     .suggests(madnessSuggestionProvider)
                     .executes(CommandHandler::madness)
+                )
+            )
+            // S4.1: отладка заражения игрока (сами механизмы заражения — S4.2+)
+            .then(Commands.literal("infect")
+                .then(Commands.argument("stage", IntegerArgumentType.integer(0, InfectionData.MAX_STAGE))
+                    .executes(CommandHandler::infect)
                 )
             )
         );
@@ -252,7 +259,7 @@ public class CommandHandler {
         boolean madness = waveState.isMadness();
 
         // Формируем сообщение
-        Component message = Component.literal("")
+        MutableComponent message = Component.literal("")
             .append(Component.literal("§eOutbreak Info:\n"))
             .append(Component.literal("§fWave: §a" + wave + "\n"))
             .append(Component.literal("§fDay: §b" + day + "\n"))
@@ -261,6 +268,20 @@ public class CommandHandler {
             .append(Component.literal("§fForced madness: " + (Config.FORCED_MADNESS.get() ? "§cON" : "§aOFF")))
             .append(Component.literal("\n"))
             .append(Component.literal("§fMadness: " + (madness ? "§cON" : "§aOFF")));
+
+        // S4.1: состояние заражения игрока
+        InfectionData infection = InfectionData.get(player);
+        if (infection.isInfected()) {
+            message.append(Component.literal("\n"))
+                .append(Component.literal("§fInfection: §cstage " + infection.getStage()
+                        + "§f, " + (infection.getStageTicksLeft() / 1200) + " min left"));
+            int debuffs = infection.getDebuffs().size();
+            if (debuffs > 0) {
+                message.append(Component.literal("\n§fMod debuffs: " + debuffs));
+            }
+        } else {
+            message.append(Component.literal("\n§fInfection: §anone"));
+        }
 
         // Отправляем сообщение игроку
         player.sendSystemMessage(message);
@@ -309,6 +330,29 @@ public class CommandHandler {
 
         // Отправляем сообщение игроку
         player.sendSystemMessage(Component.literal("§aMax zombies per player set to: " + value));
+
+        return 1;
+    }
+
+    /**
+     * S4.1: отладочная установка стадии заражения на себе.
+     * Механизмы заражения (удары, еда, Нижний мир) подключаются в S4.2+.
+     */
+    private static int infect(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        CommandSourceStack source = context.getSource();
+        ServerPlayer player = source.getPlayerOrException();
+
+        int stage = IntegerArgumentType.getInteger(context, "stage");
+        InfectionData infection = InfectionData.get(player);
+        infection.setStage(stage);
+        if (stage > 0) {
+            infection.setStageTicksLeft(0);
+        } else {
+            infection.clearAll();
+        }
+
+        player.sendSystemMessage(Component.literal("§aInfection stage set to: " + stage
+                + (stage > 0 ? " §7(перезайди в мир — заражение должно сохраниться)" : "")));
 
         return 1;
     }
