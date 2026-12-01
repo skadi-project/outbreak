@@ -31,6 +31,14 @@ public final class MobOrigins {
     // 11-20: жители и торговцы
     public static final int VILLAGER = 11;
 
+    // 21-30: животные (S3.5)
+    public static final int COW = 21;
+    public static final int PIG = 22;
+    public static final int SHEEP = 23;
+    public static final int CHICKEN = 24;
+    public static final int HORSE = 25;
+    public static final int RABBIT = 26;
+
     private static final Map<ResourceLocation, Integer> CODES = Map.ofEntries(
             Map.entry(ResourceLocation.withDefaultNamespace("zombie"), ZOMBIE),
             Map.entry(ResourceLocation.withDefaultNamespace("skeleton"), SKELETON),
@@ -42,7 +50,13 @@ public final class MobOrigins {
             Map.entry(ResourceLocation.withDefaultNamespace("husk"), HUSK),
             Map.entry(ResourceLocation.withDefaultNamespace("stray"), STRAY),
             Map.entry(ResourceLocation.withDefaultNamespace("cave_spider"), CAVE_SPIDER),
-            Map.entry(ResourceLocation.withDefaultNamespace("villager"), VILLAGER));
+            Map.entry(ResourceLocation.withDefaultNamespace("villager"), VILLAGER),
+            Map.entry(ResourceLocation.withDefaultNamespace("cow"), COW),
+            Map.entry(ResourceLocation.withDefaultNamespace("pig"), PIG),
+            Map.entry(ResourceLocation.withDefaultNamespace("sheep"), SHEEP),
+            Map.entry(ResourceLocation.withDefaultNamespace("chicken"), CHICKEN),
+            Map.entry(ResourceLocation.withDefaultNamespace("horse"), HORSE),
+            Map.entry(ResourceLocation.withDefaultNamespace("rabbit"), RABBIT));
 
     private MobOrigins() {
     }

@@ -8,6 +8,7 @@ import com.skadiproject.outbreak.entity.InfectedZombie;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.ZombieVillager;
 import net.minecraft.world.entity.npc.Villager;
@@ -35,14 +36,17 @@ public class ExistingMobReplacer implements WaveEventListener {
 
         // Сначала собираем цели: discard() во время итерации меняет набор сущностей
         List<LivingEntity> targets = new ArrayList<>();
+        WaveState waveState = WaveState.get(world.getServer().overworld());
+        boolean animals = waveState.getWave() >= 2 && Config.INFECT_ANIMALS.get();
         for (Entity entity : world.getEntities().getAll()) {
             // Наши зомби и ванильные зомби-жители не заменяются
             // (зомби-жители нужны для антидота в S5.5)
             if (entity instanceof InfectedZombie || entity instanceof ZombieVillager) {
                 continue;
             }
-            // Заменяются враждебные мобы (Enemy) и жители (S3.4)
-            boolean target = (entity instanceof Enemy || entity instanceof Villager)
+            // Враждебные мобы и жители — с волны 1, животные кроме прирученных — с волны 2
+            boolean target = (entity instanceof Enemy || entity instanceof Villager
+                    || (animals && entity instanceof Animal && !MobReplacementHandler.isTamed(entity)))
                     && entity instanceof LivingEntity living;
             if (!target) {
                 continue;

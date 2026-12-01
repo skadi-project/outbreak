@@ -15,6 +15,9 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.ZombieVillager;
 import net.minecraft.world.entity.npc.Villager;
@@ -80,6 +83,21 @@ public class MobReplacementHandler {
 
         // Ванильный зомби-житель остаётся как есть: он нужен для антидота (S5.5)
         if (entity instanceof ZombieVillager) {
+            return;
+        }
+
+        // Животные (волна 2+): мирные и нейтральные, кроме прирученных (S3.5).
+        // Новые детёныши и потомство попадают сюда же при спавне.
+        if (entity instanceof Animal && Config.INFECT_ANIMALS.get()) {
+            WaveState waveState = WaveState.get(level.getServer().overworld());
+            if (waveState.getWave() >= 2 && !isTamed(entity)) {
+                event.setCanceled(true);
+                PENDING.add(snapshot((LivingEntity) entity, level));
+                if (Config.DEBUG.get()) {
+                    Outbreak.LOGGER.info("[Outbreak] Queued animal infection ({}) at ({}, {}, {})",
+                            entity.getType(), entity.getX(), entity.getY(), entity.getZ());
+                }
+            }
             return;
         }
 
@@ -252,6 +270,19 @@ public class MobReplacementHandler {
     static void queueExisting(LivingEntity original, ServerLevel level) {
         PENDING.add(snapshot(original, level));
         original.discard();
+    }
+
+    /**
+     * Приручённое животное (волк, кот, попугай, лошадь) остаётся обычным.
+     */
+    static boolean isTamed(Entity entity) {
+        if (entity instanceof TamableAnimal tamable) {
+            return tamable.isTame();
+        }
+        if (entity instanceof AbstractHorse horse) {
+            return horse.isTamed();
+        }
+        return false;
     }
 
     private static void copyAttribute(AttributeInstance target, double value) {
