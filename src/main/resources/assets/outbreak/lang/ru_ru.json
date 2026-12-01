@@ -7,6 +7,8 @@
   "hud.outbreak.wave_madness": "Безумие · Сутки %s · до следующей: %s суток",
   "hud.outbreak.cap": "Лимит зомби: %s",
 
+  "entity.outbreak.infected_zombie": "Заражённый зомби",
+
   "outbreak.wave_start": "ВОЛНА %s",
   "outbreak.wave_start.madness": "БЕЗУМИЕ",
   "outbreak.wave_start.subtitle": "Эпидемия усиливается…",

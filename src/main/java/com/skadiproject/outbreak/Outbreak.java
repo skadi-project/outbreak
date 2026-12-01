@@ -35,10 +35,17 @@ import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.registries.DeferredBlock;
-import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.RegistryBuilder;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import com.skadiproject.outbreak.entity.InfectedZombie;
 
 // The value here should match an entry in the META-INF/neoforge.mods.toml file
 @Mod(Outbreak.MODID)
@@ -53,6 +60,15 @@ public class Outbreak {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MODID);
     // Create a Deferred Register to hold CreativeModeTabs which will all be registered under the "outbreak" namespace
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
+
+    // Create a Deferred Register to hold EntityTypes which will all be registered under the "outbreak" namespace
+    public static final DeferredRegister<EntityType<?>> ENTITY_TYPES = DeferredRegister.create(Registries.ENTITY_TYPE, MODID);
+    
+    // Register the InfectedZombie entity
+    public static final DeferredHolder<EntityType<?>, EntityType<InfectedZombie>> INFECTED_ZOMBIE = ENTITY_TYPES.register("infected_zombie", 
+        () -> EntityType.Builder.<InfectedZombie>of(InfectedZombie::new, MobCategory.MONSTER)
+            .sized(0.6F, 1.95F)
+            .build("infected_zombie"));
 
     // Creates a new Block with the id "outbreak:example_block", combining the namespace and path
     public static final DeferredBlock<Block> EXAMPLE_BLOCK = BLOCKS.registerSimpleBlock("example_block", BlockBehaviour.Properties.of().mapColor(MapColor.STONE));
@@ -84,6 +100,12 @@ public class Outbreak {
         ITEMS.register(modEventBus);
         // Register the Deferred Register to the mod event bus so tabs get registered
         CREATIVE_MODE_TABS.register(modEventBus);
+        // Register the Deferred Register to the mod event bus so entity types get registered
+        ENTITY_TYPES.register(modEventBus);
+        // Атрибуты сущности (здоровье, скорость и т. д.) — как у ванильного зомби
+        modEventBus.addListener((EntityAttributeCreationEvent event) -> {
+            event.put(INFECTED_ZOMBIE.get(), createZombieAttributes());
+        });
 
         // Register ourselves for server and other game events we are interested in.
         // Note that this is necessary if and only if we want *this* class (Outbreak) to respond directly to events.
@@ -208,5 +230,12 @@ public class Outbreak {
             waveState.isMadness() || Config.FORCED_MADNESS.get()
         );
         PacketDistributor.sendToPlayer(player, packet);
+    }
+
+    /**
+     * Атрибуты InfectedZombie — те же, что у ванильного зомби.
+     */
+    private static AttributeSupplier createZombieAttributes() {
+        return net.minecraft.world.entity.monster.Zombie.createAttributes().build();
     }
 }
