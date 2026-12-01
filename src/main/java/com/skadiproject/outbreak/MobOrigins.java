@@ -1,0 +1,53 @@
+package com.skadiproject.outbreak;
+
+import java.util.Map;
+
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EntityType;
+
+/**
+ * Реестр кодов origin — из какого моба появился InfectedZombie.
+ * Диапазоны по AGENT_PLAN.md:
+ *   0     — неизвестно / тип без кода
+ *   1-10  — ванильные враждебные мобы
+ *   11-20 — жители и торговцы
+ *   21-30 — животные (заполняется в S3.5)
+ */
+public final class MobOrigins {
+
+    // 1-10: враждебные мобы
+    public static final int ZOMBIE = 1;
+    public static final int SKELETON = 2;
+    public static final int CREEPER = 3;
+    public static final int SPIDER = 4;
+    public static final int ENDERMAN = 5;
+    public static final int WITCH = 6;
+    public static final int DROWNED = 7;
+    public static final int HUSK = 8;
+    public static final int STRAY = 9;
+    public static final int CAVE_SPIDER = 10;
+
+    private static final Map<ResourceLocation, Integer> CODES = Map.ofEntries(
+            Map.entry(ResourceLocation.withDefaultNamespace("zombie"), ZOMBIE),
+            Map.entry(ResourceLocation.withDefaultNamespace("skeleton"), SKELETON),
+            Map.entry(ResourceLocation.withDefaultNamespace("creeper"), CREEPER),
+            Map.entry(ResourceLocation.withDefaultNamespace("spider"), SPIDER),
+            Map.entry(ResourceLocation.withDefaultNamespace("enderman"), ENDERMAN),
+            Map.entry(ResourceLocation.withDefaultNamespace("witch"), WITCH),
+            Map.entry(ResourceLocation.withDefaultNamespace("drowned"), DROWNED),
+            Map.entry(ResourceLocation.withDefaultNamespace("husk"), HUSK),
+            Map.entry(ResourceLocation.withDefaultNamespace("stray"), STRAY),
+            Map.entry(ResourceLocation.withDefaultNamespace("cave_spider"), CAVE_SPIDER));
+
+    private MobOrigins() {
+    }
+
+    /**
+     * Код origin для типа сущности; 0, если типу не назначен код.
+     */
+    public static int codeFor(EntityType<?> type) {
+        ResourceLocation key = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+        return key == null ? 0 : CODES.getOrDefault(key, 0);
+    }
+}

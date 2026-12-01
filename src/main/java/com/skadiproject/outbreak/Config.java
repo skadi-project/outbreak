@@ -1,5 +1,7 @@
 package com.skadiproject.outbreak;
 
+import java.util.List;
+
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.config.ModConfigEvent;
@@ -78,6 +80,17 @@ public class Config {
     public static final ModConfigSpec.BooleanValue NIGHT_ONLY = BUILDER
             .comment("Should infection spread only at night?")
             .define("nightOnly", false);
+
+    // ===== Mob Replacement (S3.2) =====
+    public static final ModConfigSpec.BooleanValue REPLACE_HOSTILE_MOBS = BUILDER
+            .comment("At wave 1+ replace vanilla hostile mobs in the Overworld with InfectedZombie.")
+            .define("replaceHostileMobs", true);
+
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> REMOVED_BOSSES = BUILDER
+            .comment("Entity type IDs that are removed from the world and blocked from spawning at any wave.")
+            .defineListAllowEmpty("removedBosses",
+                    List.of("minecraft:ender_dragon", "minecraft:wither"),
+                    o -> o instanceof String s && s.contains(":"));
 
     static final ModConfigSpec SPEC = BUILDER.build();
 
