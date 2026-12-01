@@ -148,6 +148,8 @@ public class Outbreak {
         WaveEvents.register(new DebugLogListener());
         // Анонс начала волны: title + звук для игроков Верхнего мира (S2.4)
         WaveEvents.register(new WaveStartAnnouncer());
+        // S3.3: замена уже существующих мобов при старте волны
+        WaveEvents.register(new ExistingMobReplacer());
     }
 
     // Add the example block item to the building blocks tab

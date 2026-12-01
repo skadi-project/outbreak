@@ -141,6 +141,15 @@ public class MobReplacementHandler {
                 valueOf(original.getAttribute(Attributes.ATTACK_DAMAGE)));
     }
 
+    /**
+     * Замена уже существующего моба в загруженном чанке (S3.3, старт волны):
+     * снимок характеристик, постановка в очередь, удаление оригинала.
+     */
+    static void queueExisting(LivingEntity original, ServerLevel level) {
+        PENDING.add(snapshot(original, level));
+        original.discard();
+    }
+
     private static double valueOf(AttributeInstance attribute) {
         return attribute == null ? 0.0 : attribute.getValue();
     }

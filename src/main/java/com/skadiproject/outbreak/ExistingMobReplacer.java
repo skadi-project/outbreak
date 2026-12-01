@@ -1,0 +1,54 @@
+package com.skadiproject.outbreak;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import com.skadiproject.outbreak.entity.InfectedZombie;
+
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.level.Level;
+
+/**
+ * S3.3: при начале волны >= 1 заменяет уже существующих враждебных мобов
+ * в загруженных чанках Верхнего мира (первое срабатывание — переход к волне 1).
+ *
+ * <p>Мобы в ещё не загруженных чанках заменяются при их загрузке —
+ * это делает {@link MobReplacementHandler} (S3.2) на EntityJoinLevelEvent,
+ * который срабатывает и для сущностей, читаемых с диска.
+ */
+public class ExistingMobReplacer implements WaveEventListener {
+
+    @Override
+    public void onWaveStart(ServerLevel world, int wave) {
+        if (wave < 1 || !Config.REPLACE_HOSTILE_MOBS.get()) {
+            return;
+        }
+        // Замена — только Верхний мир
+        if (world.dimension() != Level.OVERWORLD) {
+            return;
+        }
+
+        // Сначала собираем цели: discard() во время итерации меняет набор сущностей
+        List<LivingEntity> targets = new ArrayList<>();
+        for (Entity entity : world.getEntities().getAll()) {
+            if (entity instanceof InfectedZombie || !(entity instanceof Enemy) || !(entity instanceof LivingEntity living)) {
+                continue;
+            }
+            targets.add(living);
+        }
+        for (LivingEntity living : targets) {
+            MobReplacementHandler.queueExisting(living, world);
+        }
+        if (!targets.isEmpty() && Config.DEBUG.get()) {
+            Outbreak.LOGGER.info("[Outbreak] Wave start {}: queued replacement of {} existing hostile mobs",
+                    wave, targets.size());
+        }
+    }
+
+    @Override
+    public void onDayStart(ServerLevel world, int day) {
+    }
+}
