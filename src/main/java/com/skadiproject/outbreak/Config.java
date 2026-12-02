@@ -242,6 +242,9 @@ public class Config {
     public static final ModConfigSpec.IntValue QUEEN_SPAWN_INTERVAL_TICKS = BUILDER
             .comment("Interval between baby zombie spawns by Queen, in ticks.")
             .defineInRange("queenSpawnIntervalTicks", 200, 20, 12000);
+    public static final ModConfigSpec.IntValue QUEEN_MAX_BABIES = BUILDER
+            .comment("Maximum number of baby zombies a Queen can spawn in her lifetime.")
+            .defineInRange("queenMaxBabies", 4, 1, 64);
 
     static final ModConfigSpec SPEC = BUILDER.build();
 

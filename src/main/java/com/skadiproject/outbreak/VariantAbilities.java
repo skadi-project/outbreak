@@ -194,7 +194,8 @@ public final class VariantAbilities {
     }
 
     /**
-     * Матка рождает мелкого (детёныша) зомби с паузой.
+     * Матка рождает мелкого (детёныша) зомби с паузой и лимитом численности:
+     * без лимита матка при живой цели рождает бесконечно (проверка S6, шаг 10).
      */
     public static void onQueenTick(InfectedZombie queen) {
         if (!"queen".equals(queen.getVariantId()) || queen.level().isClientSide()
@@ -208,6 +209,16 @@ public final class VariantAbilities {
         if (!cooldownReady(queen, Config.QUEEN_SPAWN_INTERVAL_TICKS.get())) {
             return;
         }
+        // Лимит рождений за жизнь матки (счётчик в persistent data, переживает
+        // перезапуск) — детёныши остаются в мире навсегда, без лимита их
+        // становится неограниченно много
+        var data = queen.getPersistentData();
+        String key = "outbreak_queen_babies";
+        int spawned = data.getInt(key);
+        if (spawned >= Config.QUEEN_MAX_BABIES.get()) {
+            return;
+        }
+        data.putInt(key, spawned + 1);
         var baby = new InfectedZombie(level);
         baby.setBaby(true);
         baby.setVariantId(queen.getVariantId());
@@ -215,7 +226,8 @@ public final class VariantAbilities {
         baby.setTarget(queen.getTarget());
         level.addFreshEntity(baby);
         if (Config.DEBUG.get()) {
-            Outbreak.LOGGER.info("[Outbreak] Queen {} spawned a baby zombie", queen.getId());
+            Outbreak.LOGGER.info("[Outbreak] Queen {} spawned baby {}/{}",
+                    queen.getId(), spawned + 1, Config.QUEEN_MAX_BABIES.get());
         }
     }
 

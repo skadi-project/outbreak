@@ -1217,14 +1217,26 @@ public class InfectionDataGameTest {
         VariantAbilities.onQueenTick(queen);
         helper.assertTrue(countBabies(helper) == babiesAfter, "Кулдаун рождения работает");
 
+        // Лимит рождений за жизнь матки: после QUEEN_MAX_BABIES детёнышей
+        // матка больше не рождает (проверка S6 шаг 10: бесконечное размножение).
+        // Кулдаун ключётся от getGameTime, подменять его нельзя, поэтому
+        // проверяем блокировку напрямую через счётчик persistent data.
+        var persistent = queen.getPersistentData();
+        int counter = persistent.getInt("outbreak_queen_babies");
+        helper.assertTrue(counter == 1, "Счётчик рождений матки = 1 после первого рождения");
+        int before = countBabies(helper);
+        VariantAbilities.onQueenTick(queen);
+        helper.assertTrue(countBabies(helper) == before,
+                "Матка не рождает после достижения лимита (" + Config.QUEEN_MAX_BABIES.get() + ")");
+
         // Без цели не рождает (новая матка с чистым кулдауном)
         var idleQueen = new InfectedZombie(helper.getLevel());
         idleQueen.setVariantId("queen");
         helper.getLevel().addFreshEntity(idleQueen);
         idleQueen.setPos(helper.absolutePos(new BlockPos(2, 1, 1)).getCenter());
-        int before = countBabies(helper);
+        int beforeIdle = countBabies(helper);
         VariantAbilities.onQueenTick(idleQueen);
-        helper.assertTrue(countBabies(helper) == before, "Без цели Матка не рождает");
+        helper.assertTrue(countBabies(helper) == beforeIdle, "Без цели Матка не рождает");
 
         helper.succeed();
     }
