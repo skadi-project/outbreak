@@ -190,6 +190,20 @@ public class Config {
             .comment("Chance for a structure chest to contain medical loot, percent.")
             .defineInRange("chestMedicalLootChance", 40.0, 0.0, 100.0);
 
+    // S6.1: настройка атрибутов и весов видов зомби (множители поверх JSON-описаний)
+    public static final ModConfigSpec.DoubleValue VARIANT_HEALTH_SCALE = BUILDER
+            .comment("Multiplier applied to every zombie variant's maxHealth.")
+            .defineInRange("variantHealthScale", 1.0, 0.1, 10.0);
+    public static final ModConfigSpec.DoubleValue VARIANT_SPEED_SCALE = BUILDER
+            .comment("Multiplier applied to every zombie variant's speed.")
+            .defineInRange("variantSpeedScale", 1.0, 0.1, 10.0);
+    public static final ModConfigSpec.DoubleValue VARIANT_DAMAGE_SCALE = BUILDER
+            .comment("Multiplier applied to every zombie variant's attackDamage.")
+            .defineInRange("variantDamageScale", 1.0, 0.0, 10.0);
+    public static final ModConfigSpec.DoubleValue VARIANT_WEIGHT_SCALE = BUILDER
+            .comment("Multiplier applied to every zombie variant's spawn weight.")
+            .defineInRange("variantWeightScale", 1.0, 0.0, 10.0);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 
     @SubscribeEvent

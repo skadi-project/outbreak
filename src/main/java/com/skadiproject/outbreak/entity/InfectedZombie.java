@@ -34,6 +34,8 @@ import com.skadiproject.outbreak.Outbreak;
 public class InfectedZombie extends Zombie {
     // Идентификаторы синхронизируемых данных
     private static final EntityDataAccessor<Integer> DATA_ID_VARIANT = SynchedEntityData.defineId(InfectedZombie.class, EntityDataSerializers.INT);
+    // S6.1: идентификатор вида из реестра ZombieVariants ("base" — базовый вид)
+    private static final EntityDataAccessor<String> DATA_ID_VARIANT_ID = SynchedEntityData.defineId(InfectedZombie.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Integer> DATA_ID_ORIGIN = SynchedEntityData.defineId(InfectedZombie.class, EntityDataSerializers.INT);
     // S4.5: игрок, из которого получился этот зомби (для скина в рендерере)
     private static final EntityDataAccessor<java.util.Optional<UUID>> DATA_ID_PLAYER_UUID =
@@ -71,6 +73,47 @@ public class InfectedZombie extends Zombie {
     }
 
     /**
+     * Идентификатор вида из реестра (S6.1); "base" — базовый вид.
+     */
+    public String getVariantId() {
+        return this.entityData.get(DATA_ID_VARIANT_ID);
+    }
+
+    /**
+     * Устанавливает вид по идентификатору реестра (S6.1).
+     * Существующий числовой variant (origin-заглушка) не трогается.
+     */
+    public void setVariantId(String variantId) {
+        this.entityData.set(DATA_ID_VARIANT_ID,
+                variantId == null || variantId.isEmpty() ? com.skadiproject.outbreak.ZombieVariants.BASE_ID : variantId);
+    }
+
+    /**
+     * Применяет атрибуты вида (S6.1): здоровье, скорость, урон — с
+     * конфиг-множителями. Вызывается при спавне; текущее здоровье
+     * выставляется на максимум вида.
+     */
+    public void applyVariant(com.skadiproject.outbreak.ZombieVariant variant) {
+        if (variant == null) {
+            return;
+        }
+        var maxHealth = getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+        var speed = getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+        var damage = getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
+        if (maxHealth != null) {
+            double health = variant.maxHealth() * com.skadiproject.outbreak.Config.VARIANT_HEALTH_SCALE.get();
+            maxHealth.setBaseValue(health);
+            setHealth((float) health);
+        }
+        if (speed != null) {
+            speed.setBaseValue(variant.speed() * com.skadiproject.outbreak.Config.VARIANT_SPEED_SCALE.get());
+        }
+        if (damage != null && variant.attackDamage() > 0.0) {
+            damage.setBaseValue(variant.attackDamage() * com.skadiproject.outbreak.Config.VARIANT_DAMAGE_SCALE.get());
+        }
+    }
+
+    /**
      * Устанавливает исходный моб (origin).
      * Origin кодирует тип моба, из которого был создан зомби:
      * 0: неизвестно
@@ -93,6 +136,7 @@ public class InfectedZombie extends Zombie {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(DATA_ID_VARIANT, 0);
+        builder.define(DATA_ID_VARIANT_ID, com.skadiproject.outbreak.ZombieVariants.BASE_ID);
         builder.define(DATA_ID_ORIGIN, 0);
         builder.define(DATA_ID_PLAYER_UUID, java.util.Optional.empty());
         builder.define(DATA_ID_PLAYER_NAME, "");
@@ -102,6 +146,7 @@ public class InfectedZombie extends Zombie {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putInt("Variant", getVariant());
+        tag.putString("VariantId", getVariantId());
         tag.putInt("Origin", getOrigin());
         if (getPlayerUuid() != null) {
             tag.putUUID("SourcePlayer", getPlayerUuid());
@@ -121,6 +166,9 @@ public class InfectedZombie extends Zombie {
         super.readAdditionalSaveData(tag);
         if (tag.contains("Variant")) {
             this.entityData.set(DATA_ID_VARIANT, tag.getInt("Variant"));
+        }
+        if (tag.contains("VariantId")) {
+            this.entityData.set(DATA_ID_VARIANT_ID, tag.getString("VariantId"));
         }
         if (tag.contains("Origin")) {
             this.entityData.set(DATA_ID_ORIGIN, tag.getInt("Origin"));

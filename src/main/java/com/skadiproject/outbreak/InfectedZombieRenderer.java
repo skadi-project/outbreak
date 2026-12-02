@@ -36,6 +36,16 @@ public class InfectedZombieRenderer extends ZombieRenderer {
         if (entity instanceof InfectedZombie zombie && zombie.getPlayerUuid() != null) {
             return playerSkinTexture(zombie.getPlayerUuid(), zombie.getPlayerName());
         }
+        // S6.1: текстура вида из реестра; без своей текстуры — стандартная
+        if (entity instanceof InfectedZombie zombie) {
+            var variant = com.skadiproject.outbreak.ZombieVariants.byId(zombie.getVariantId());
+            if (variant != null) {
+                ResourceLocation texture = variant.textureLocation();
+                if (texture != null) {
+                    return texture;
+                }
+            }
+        }
         return INFECTED_ZOMBIE_LOCATION;
     }
 

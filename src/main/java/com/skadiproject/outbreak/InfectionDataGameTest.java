@@ -848,4 +848,74 @@ public class InfectionDataGameTest {
 
         helper.succeed();
     }
+
+    /**
+     * S6.1: реестр видов зомби загружен из data/outbreak/zombie_variants/
+     * (data-driven, 14 видов из таблицы 5.2 PLAN.md), вид доступен с волны
+     * своего появления, взвешенный выбор уважает волну, атрибуты применяются
+     * с конфиг-множителями.
+     */
+    @GameTest(template = "empty_test", batch = "s41Data", timeoutTicks = 200)
+    public static void zombieVariantsRegistryLoadedAndApplies(GameTestHelper helper) {
+        // Ресурсы загружены: все 14 видов из JSON в реестре
+        var all = ZombieVariants.all();
+        helper.assertTrue(all.size() == 14, "В реестре 14 видов из JSON, а загружено " + all.size());
+        var runner = ZombieVariants.byId("runner");
+        var brute = ZombieVariants.byId("brute");
+        helper.assertTrue(runner != null && brute != null, "Виды runner и brute не найдены");
+        helper.assertTrue(runner.wave() == 3 && brute.wave() == 3, "Бегун и Тяжеловес — волна 3");
+        helper.assertTrue(runner.maxHealth() < 20.0 && runner.speed() > 0.23,
+                "Бегун: быстрый и хрупкий (HP=" + runner.maxHealth() + ", speed=" + runner.speed() + ")");
+        helper.assertTrue(brute.maxHealth() > 20.0, "Тяжеловес: много здоровья (HP=" + brute.maxHealth() + ")");
+
+        // Доступность по волнам: до волны 3 специальных видов нет
+        helper.assertTrue(ZombieVariants.availableAt(2).isEmpty(), "До волны 3 специальных видов нет");
+        helper.assertTrue(ZombieVariants.availableAt(3).size() == 2, "На волне 3 — ровно 2 вида");
+        helper.assertTrue(ZombieVariants.availableAt(9).size() == 14, "С волны 9 доступны все 14 видов");
+
+        // Взвешенный выбор уважает волну: на волне 2 вида нет, на волне 3 —
+        // только runner/brute; статистика 200 бросков на волне 3
+        var random = helper.getLevel().getRandom();
+        helper.assertTrue(ZombieVariants.pick(2, random) == null, "На волне 2 pick не должен давать вид");
+        int runnerCount = 0;
+        int bruteCount = 0;
+        for (int i = 0; i < 200; i++) {
+            var picked = ZombieVariants.pick(3, random);
+            helper.assertTrue(picked != null && (picked == runner || picked == brute),
+                    "pick(3) даёт только Бегуна и Тяжеловеса, а дал " + (picked == null ? "null" : picked.id()));
+            if (picked == runner) {
+                runnerCount++;
+            } else {
+                bruteCount++;
+            }
+        }
+        helper.assertTrue(runnerCount > 0 && bruteCount > 0,
+                "Оба вида волны 3 выпадают: runner=" + runnerCount + ", brute=" + bruteCount);
+
+        // Применение атрибутов вида к сущности с конфиг-множителями
+        var zombie = new InfectedZombie(helper.getLevel());
+        zombie.applyVariant(brute);
+        double healthScale = Config.VARIANT_HEALTH_SCALE.get();
+        var maxHealthAttr = zombie.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+        var speedAttr = zombie.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+        helper.assertTrue(maxHealthAttr != null
+                && Math.abs(maxHealthAttr.getBaseValue() - brute.maxHealth() * healthScale) < 0.001,
+                "Тяжеловес: maxHealth применён с множителем (" + maxHealthAttr.getBaseValue() + ")");
+        helper.assertTrue(speedAttr != null
+                && Math.abs(speedAttr.getBaseValue() - brute.speed() * Config.VARIANT_SPEED_SCALE.get()) < 0.0001,
+                "Тяжеловес: скорость применена с множителем");
+
+        // Новый вид добавляется описанием без изменения ядра: декодирование
+        // нового JSON-описания через тот же кодек, что использует реестр
+        var json = com.google.gson.JsonParser.parseString(
+                "{\"wave\": 15, \"maxHealth\": 30.0, \"speed\": 0.25, \"weight\": 5}");
+        var ops = new net.neoforged.neoforge.common.conditions.ConditionalOps<com.google.gson.JsonElement>(
+                helper.getLevel().registryAccess().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE),
+                net.neoforged.neoforge.common.conditions.ICondition.IContext.TAGS_INVALID);
+        var parsed = ZombieVariant.CODEC.parse(ops, json);
+        helper.assertTrue(parsed.result().isPresent(),
+                "Новое JSON-описание декодируется тем же кодеком: " + parsed.error().map(Object::toString).orElse(""));
+
+        helper.succeed();
+    }
 }

@@ -1,0 +1,7 @@
+{
+  "wave": 9,
+  "maxHealth": 40.0,
+  "speed": 0.18,
+  "weight": 6,
+  "texture": "textures/entity/infected_zombie/queen"
+}

@@ -1,0 +1,7 @@
+{
+  "wave": 8,
+  "maxHealth": 40.0,
+  "speed": 0.2,
+  "weight": 8,
+  "texture": "textures/entity/infected_zombie/armadillo"
+}

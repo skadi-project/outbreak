@@ -1,0 +1,7 @@
+{
+  "wave": 3,
+  "maxHealth": 10.0,
+  "speed": 0.4,
+  "weight": 10,
+  "texture": "textures/entity/infected_zombie/runner"
+}

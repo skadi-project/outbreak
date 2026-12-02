@@ -1,0 +1,6 @@
+{
+  "wave": 5,
+  "maxHealth": 24.0,
+  "weight": 8,
+  "texture": "textures/entity/infected_zombie/foreman"
+}

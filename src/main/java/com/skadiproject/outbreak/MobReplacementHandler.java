@@ -222,6 +222,16 @@ public class MobReplacementHandler {
                 if (r.attackDamage() > 0.0) {
                     copyAttribute(zombie.getAttribute(Attributes.ATTACK_DAMAGE), r.attackDamage());
                 }
+                // S6.1: вид из реестра — только для зомби «ванильного» происхождения
+                // (мобы-носители 1-10); атрибуты вида поверх базовых
+                if (r.origin() >= 1 && r.origin() <= 10) {
+                    int wave = WaveState.get(level.getServer().overworld()).getWave();
+                    var variant = ZombieVariants.pick(wave, level.getRandom());
+                    if (variant != null) {
+                        zombie.setVariantId(variant.id());
+                        zombie.applyVariant(variant);
+                    }
+                }
             } else if (spawned instanceof ZombieVillager zombieVillager) {
                 // Профессия, уровень и возраст сохраняются; здоровье переносится.
                 // Скорость и урон остаются ванильными для зомби-жителя.

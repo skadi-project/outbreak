@@ -1,0 +1,6 @@
+{
+  "wave": 8,
+  "maxHealth": 18.0,
+  "weight": 8,
+  "texture": "textures/entity/infected_zombie/toxic"
+}

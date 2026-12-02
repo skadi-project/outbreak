@@ -1,0 +1,7 @@
+{
+  "wave": 9,
+  "maxHealth": 50.0,
+  "attackDamage": 8.0,
+  "weight": 8,
+  "texture": "textures/entity/infected_zombie/mutant"
+}

@@ -1,0 +1,6 @@
+{
+  "wave": 4,
+  "maxHealth": 16.0,
+  "weight": 8,
+  "texture": "textures/entity/infected_zombie/spitter"
+}

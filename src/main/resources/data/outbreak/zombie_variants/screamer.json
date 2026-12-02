@@ -1,0 +1,7 @@
+{
+  "wave": 5,
+  "maxHealth": 14.0,
+  "speed": 0.26,
+  "weight": 8,
+  "texture": "textures/entity/infected_zombie/screamer"
+}

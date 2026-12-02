@@ -1,0 +1,6 @@
+{
+  "wave": 6,
+  "maxHealth": 20.0,
+  "weight": 8,
+  "texture": "textures/entity/infected_zombie/tracker"
+}

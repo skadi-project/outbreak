@@ -31,6 +31,7 @@ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.neoforged.neoforge.network.registration.HandlerThread;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
@@ -238,6 +239,12 @@ public class Outbreak {
     public void onRegisterCommands(RegisterCommandsEvent event) {
         // Register mod commands
         CommandHandler.register(event.getDispatcher());
+    }
+
+    @SubscribeEvent
+    public void onAddReloadListeners(AddReloadListenerEvent event) {
+        // S6.1: data-driven реестр видов зомби (data/outbreak/zombie_variants/)
+        ZombieVariants.register(event);
     }
 
     @SubscribeEvent
