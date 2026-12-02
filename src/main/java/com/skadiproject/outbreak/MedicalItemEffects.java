@@ -105,6 +105,18 @@ public final class MedicalItemEffects {
         return new InfectionData();
     }
 
+    /**
+     * Снимает все дебаффы из данных заражения и соответствующие ванильные
+     * эффекты (без очистки самих данных — их очищает вызывающий). Публично:
+     * используется антидотом (S5.5) и командой /outbreak cure.
+     */
+    public static void removeAllDebuffEffects(LivingEntity entity, InfectionData data) {
+        for (String id : new ArrayList<>(data.getDebuffs().stream()
+                .map(InfectionData.DebuffEntry::effectId).toList())) {
+            removeDebuff(entity, data, id);
+        }
+    }
+
     /** Снимает один дебафф из данных и из ванильных эффектов. 1 — снят, 0 — не было. */
     private static int removeDebuff(LivingEntity entity, InfectionData data, String effectId) {
         boolean inData = data.getDebuffs().stream()

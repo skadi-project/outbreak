@@ -7,6 +7,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -17,6 +18,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.monster.ZombieVillager;
 
 /**
  * S5.1/S5.3: предметы лечения (PLAN.md раздел 8).
@@ -72,6 +75,39 @@ public class MedicalItem extends Item {
     }
 
     /**
+     * S5.5: применение шприца на другого игрока или зомби-жителя.
+     * На игрока — как на себя: цель начинает анимацию применения,
+     * эффект и расход — по её завершении (finishUsingItem цели получает
+     * стак применяющего через sharedUsing). На зомби-жителя — мгновенная
+     * конвертация в жителя с расходом шприца.
+     */
+    @Override
+    public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity target,
+            InteractionHand usedHand) {
+        if (!(player instanceof net.minecraft.server.level.ServerPlayer serverPlayer)
+                || player.level().isClientSide) {
+            return InteractionResult.PASS;
+        }
+        if (target instanceof Player targetPlayer && targetPlayer != player) {
+            // Цель сама проигрывает анимацию (у неё в руке тот же стак шприца
+            // через startUsingItem(hand)); расход и лечение — в её finishUsingItem
+            targetPlayer.setItemInHand(usedHand, stack.copy());
+            targetPlayer.startUsingItem(usedHand);
+            // У применяющего предмет забирается сразу, чтобы не дублировать расход
+            player.setItemInHand(usedHand, ItemStack.EMPTY);
+            return InteractionResult.SUCCESS;
+        }
+        if (target instanceof ZombieVillager zombieVillager) {
+            Villager villager = AntidoteHandler.cureZombieVillager(zombieVillager);
+            if (villager != null) {
+                stack.consume(1, player);
+                return InteractionResult.SUCCESS;
+            }
+        }
+        return InteractionResult.PASS;
+    }
+
+    /**
      * Эффект применяется только по завершении анимации (критерий S5.3).
      * Эффекты лечения — S5.4: бинт/таблетки/аптечка снимают свои дебаффы
      * ({@link MedicalItemEffects}); расход: антисептик — durability,
@@ -117,10 +153,14 @@ public class MedicalItem extends Item {
         MEDKIT(UseAnim.EAT, Config.USE_TIME_MEDKIT_SECONDS,
                 SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundEvents.ARMOR_EQUIP_LEATHER.value(),
                 MedicalItemEffects::applyMedkit),
-        /** Шприц: 3 с — анимация питья, звук стекла. Эффект антидота — S5.5. */
+        /** Шприц: 3 с — анимация питья, звук стекла. Антидот — {@link AntidoteHandler}. */
         SYRINGE(UseAnim.DRINK, Config.USE_TIME_ANTIDOTE_SECONDS,
                 SoundEvents.GLASS_PLACE, SoundEvents.BOTTLE_FILL,
-                player -> new MedicalItemEffects.Result(0, false, 0.0F));
+                entity -> {
+                    if (entity instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+                        AntidoteHandler.tryCurePlayer(serverPlayer);
+                    }
+                });
 
         final UseAnim anim;
         final net.neoforged.neoforge.common.ModConfigSpec.IntValue durationSeconds;

@@ -169,6 +169,17 @@ public class Config {
             .comment("Health restored by medkit, in half-hearts (2.0 = one heart).")
             .defineInRange("medkitHealAmount", 6.0, 0.0, 20.0);
 
+    // S5.5: шансы антидота по стадиям (таблица 0.3: infection.cureChance = [1.00, 0.75, 0.50])
+    public static final ModConfigSpec.DoubleValue CURE_CHANCE_STAGE1 = BUILDER
+            .comment("Antidote cure chance at infection stage 1, percent.")
+            .defineInRange("cureChanceStage1", 100.0, 0.0, 100.0);
+    public static final ModConfigSpec.DoubleValue CURE_CHANCE_STAGE2 = BUILDER
+            .comment("Antidote cure chance at infection stage 2, percent.")
+            .defineInRange("cureChanceStage2", 75.0, 0.0, 100.0);
+    public static final ModConfigSpec.DoubleValue CURE_CHANCE_STAGE3 = BUILDER
+            .comment("Antidote cure chance at infection stage 3, percent.")
+            .defineInRange("cureChanceStage3", 50.0, 0.0, 100.0);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 
     @SubscribeEvent

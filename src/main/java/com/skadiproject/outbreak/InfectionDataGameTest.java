@@ -12,8 +12,10 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -579,6 +581,89 @@ public class InfectionDataGameTest {
         float healed = player.getHealth() - before;
         helper.assertTrue(healed == Config.MEDKIT_HEAL_AMOUNT.get().floatValue(),
                 "Аптечка должна лечить " + Config.MEDKIT_HEAL_AMOUNT.get() + " ед., вылечено " + healed);
+
+        helper.succeed();
+    }
+
+    /**
+     * S5.5: антидот — статистика по 100 применений на каждую стадию.
+     * При успехе заражение снято целиком (стадия 0, таймеры, дебаффы);
+     * при неудаче стадия и таймеры не меняются. Допуск: биномиальный
+     * разброс, проверяем шанс в широких границах (±20 п.п. от 3σ).
+     */
+    @GameTest(template = "empty_test", batch = "s41Data", timeoutTicks = 200)
+    public static void antidoteCuresByStageChance(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        var level = helper.getLevel();
+
+        record StageCase(int stage, double expectedPercent) {}
+        var cases = List.of(
+                new StageCase(1, Config.CURE_CHANCE_STAGE1.get()),
+                new StageCase(2, Config.CURE_CHANCE_STAGE2.get()),
+                new StageCase(3, Config.CURE_CHANCE_STAGE3.get()));
+
+        for (var c : cases) {
+            int cured = 0;
+            final int trials = 100;
+            for (int i = 0; i < trials; i++) {
+                // Свежее заражение на стадию c: стадия + остаток таймера
+                var data = InfectionData.get(player);
+                data.clearAll();
+                data.setStage(c.stage());
+                data.setStageTicksLeft(3000);
+                data.addDebuff(InfectionData.DebuffEntry.permanent("minecraft:weakness", 0));
+                player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS,
+                        MobEffectInstance.INFINITE_DURATION, 0));
+
+                boolean ok = AntidoteHandler.tryCure(data, player.getRandom());
+                // Ванильный эффект снимает вызывающий (см. tryCurePlayer)
+                if (ok) {
+                    player.removeEffect(MobEffects.WEAKNESS);
+                    cured++;
+                    helper.assertTrue(data.getStage() == 0 && data.getStageTicksLeft() == 0,
+                            "Успех: стадия и таймер должны сброситься (стадия " + c.stage() + ")");
+                    helper.assertTrue(data.getDebuffs().isEmpty()
+                                    && !player.hasEffect(MobEffects.WEAKNESS),
+                            "Успех: дебаффы должны сняться (стадия " + c.stage() + ")");
+                } else {
+                    helper.assertTrue(data.getStage() == c.stage() && data.getStageTicksLeft() == 3000,
+                            "Неудача: стадия и таймер не должны меняться (стадия " + c.stage() + ")");
+                    helper.assertTrue(data.getDebuffs().size() == 1,
+                            "Неудача: дебафф должен остаться (стадия " + c.stage() + ")");
+                }
+            }
+            double actual = cured * 100.0 / trials;
+            double tol = Math.max(20.0, 3.0 * Math.sqrt(trials * c.expectedPercent() / 100.0
+                    * (1.0 - c.expectedPercent() / 100.0)) * 100.0 / trials);
+            helper.assertTrue(Math.abs(actual - c.expectedPercent()) <= tol,
+                    "Стадия " + c.stage() + ": вылечено " + cured + "/" + trials + " (" + actual
+                            + "%), ожидалось около " + c.expectedPercent() + "% (допуск ±" + tol + ")");
+        }
+
+        helper.succeed();
+    }
+
+    /**
+     * S5.5: антидот лечит зомби-жителя — сущность становится жителем
+     * с сохранением профессии и здоровья.
+     */
+    @GameTest(template = "empty_test", batch = "s41Data", timeoutTicks = 200)
+    public static void antidoteCuresZombieVillager(GameTestHelper helper) {
+        var zombieVillager = helper.spawnWithNoFreeWill(EntityType.ZOMBIE_VILLAGER, new BlockPos(1, 1, 1));
+        zombieVillager.setVillagerData(zombieVillager.getVillagerData()
+                .setProfession(net.minecraft.world.entity.npc.VillagerProfession.FARMER));
+        zombieVillager.setHealth(10.0F);
+
+        Villager villager = AntidoteHandler.cureZombieVillager(zombieVillager);
+        helper.assertTrue(villager != null, "Антидот должен конвертировать зомби-жителя в жителя");
+        if (villager != null) {
+            helper.assertTrue(villager.isAlive(), "Житель должен быть жив");
+            helper.assertTrue(zombieVillager.isRemoved(), "Зомби-житель должен исчезнуть после конвертации");
+            helper.assertTrue(villager.getVillagerData().getProfession() == net.minecraft.world.entity.npc.VillagerProfession.FARMER,
+                    "Профессия (фермер) должна сохраниться");
+            helper.assertTrue(Math.abs(villager.getHealth() - 10.0F) < 0.01F,
+                    "Здоровье должно перенестись, было 10.0, стало " + villager.getHealth());
+        }
 
         helper.succeed();
     }
