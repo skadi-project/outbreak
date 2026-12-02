@@ -1252,4 +1252,89 @@ public class InfectionDataGameTest {
         }
         return count;
     }
+
+    /**
+     * S7.1: реестр умений — на волне 1 у зомби нет умений, с каждой волной
+     * набор растёт (двери 2, прыжки 3, ломка 4, стройка 5, лазание 6,
+     * толпа 7, хранилища 8).
+     */
+    @GameTest(template = "empty_test", batch = "s41Data", timeoutTicks = 200)
+    public static void skillRegistryGrowsWithWave(GameTestHelper helper) {
+        // Волна 1: умений нет
+        helper.assertTrue(ZombieSkill.enabledAt(1).isEmpty(), "На волне 1 нет умений");
+
+        // Волна 2: только двери
+        var wave2 = ZombieSkill.enabledAt(2);
+        helper.assertTrue(wave2.size() == 1 && wave2.contains(ZombieSkill.DOORS),
+                "На волне 2 только двери: " + wave2);
+
+        // Волна 4: двери, прыжки, ломка
+        var wave4 = ZombieSkill.enabledAt(4);
+        helper.assertTrue(wave4.containsAll(List.of(
+                ZombieSkill.DOORS, ZombieSkill.JUMP, ZombieSkill.BREAK_BLOCKS))
+                && wave4.size() == 3, "На волне 4 двери+прыжки+ломка: " + wave4);
+
+        // Волна 9: полный набор
+        helper.assertTrue(ZombieSkill.enabledAt(9).size() == ZombieSkill.values().length,
+                "На волне 9 полный набор умений");
+
+        // Пороги из конфига: смена порога меняет набор
+        int defaultDoors = Config.SKILL_DOORS_WAVE.get();
+        helper.assertTrue(defaultDoors == 2, "Порог дверей по умолчанию — волна 2");
+
+        helper.succeed();
+    }
+
+    /**
+     * S7.1: умения применяются зомби по волне — на волне 1 цель дверей нет,
+     * на волне 2+ появляется, при возврате на волну 1 снимается.
+     */
+    @GameTest(template = "empty_test", batch = "s41Data", timeoutTicks = 200)
+    public static void skillsAppliedByWave(GameTestHelper helper) {
+        var zombie = new InfectedZombie(helper.getLevel());
+        helper.getLevel().addFreshEntity(zombie);
+        zombie.setPos(helper.absolutePos(new BlockPos(1, 1, 1)).getCenter());
+
+        // Волна 1: цель дверей нет
+        ZombieSkillManager.applySkills(zombie, 1);
+        helper.assertFalse(zombie.canOpenDoors(), "На волне 1 зомби не открывает двери");
+        helper.assertTrue(ZombieSkillManager.appliedWave(zombie) == 1,
+                "Волна умений записана (1)");
+
+        // Волна 2: цель дверей появляется
+        ZombieSkillManager.applySkills(zombie, 2);
+        helper.assertTrue(zombie.canOpenDoors(), "На волне 2 зомби открывает двери");
+        helper.assertTrue(ZombieSkillManager.appliedWave(zombie) == 2, "Волна умений записана (2)");
+
+        // Возврат на волну 1: цель снимается
+        ZombieSkillManager.applySkills(zombie, 1);
+        helper.assertFalse(zombie.canOpenDoors(), "Возврат на волну 1 снимает умение дверей");
+
+        helper.succeed();
+    }
+
+    /**
+     * S7.1: умения применяются автоматически на первом тике зомби
+     * (спавн при волне 4 — дверей и ломки путь включён; ломка — в S7.3,
+     * здесь проверяем волну в persistent data).
+     */
+    @GameTest(template = "empty_test", batch = "s41Data", timeoutTicks = 200)
+    public static void skillsAppliedOnFirstTick(GameTestHelper helper) {
+        var overworld = helper.getLevel().getServer().overworld();
+        WaveState.get(overworld).setWave(overworld, 4);
+
+        var zombie = new InfectedZombie(helper.getLevel());
+        helper.getLevel().addFreshEntity(zombie);
+        zombie.setPos(helper.absolutePos(new BlockPos(1, 1, 1)).getCenter());
+
+        // Первый тик: умения применяются автоматически
+        zombie.tick();
+
+        helper.assertTrue(ZombieSkillManager.appliedWave(zombie) == 4,
+                "После первого тика умения применены по волне 4 (записано "
+                        + ZombieSkillManager.appliedWave(zombie) + ")");
+        helper.assertTrue(zombie.canOpenDoors(), "На волне 4 двери включены");
+
+        helper.succeed();
+    }
 }

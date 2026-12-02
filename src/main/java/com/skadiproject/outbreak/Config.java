@@ -246,6 +246,29 @@ public class Config {
             .comment("Maximum number of baby zombies a Queen can spawn in her lifetime.")
             .defineInRange("queenMaxBabies", 4, 1, 64);
 
+    // S7.1: пороговые волны умений зомби (PLAN.md раздел 4)
+    public static final ModConfigSpec.IntValue SKILL_DOORS_WAVE = BUILDER
+            .comment("Wave from which zombies can open doors.")
+            .defineInRange("skillDoorsWave", 2, 1, 999);
+    public static final ModConfigSpec.IntValue SKILL_JUMP_WAVE = BUILDER
+            .comment("Wave from which zombies can jump over 1-block obstacles.")
+            .defineInRange("skillJumpWave", 3, 1, 999);
+    public static final ModConfigSpec.IntValue SKILL_BREAK_WAVE = BUILDER
+            .comment("Wave from which zombies can break blocks (break level 1).")
+            .defineInRange("skillBreakWave", 4, 1, 999);
+    public static final ModConfigSpec.IntValue SKILL_BUILD_WAVE = BUILDER
+            .comment("Wave from which zombies can place blocks (stairs, bridges).")
+            .defineInRange("skillBuildWave", 5, 1, 999);
+    public static final ModConfigSpec.IntValue SKILL_CLIMB_WAVE = BUILDER
+            .comment("Wave from which zombies can climb walls (spider-like).")
+            .defineInRange("skillClimbWave", 6, 1, 999);
+    public static final ModConfigSpec.IntValue SKILL_CROWD_WAVE = BUILDER
+            .comment("Wave from which zombies gather in crowds and flank fortifications.")
+            .defineInRange("skillCrowdWave", 7, 1, 999);
+    public static final ModConfigSpec.IntValue SKILL_STORAGE_WAVE = BUILDER
+            .comment("Wave from which zombies prioritize storage blocks when player is far.")
+            .defineInRange("skillStorageWave", 8, 1, 999);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 
     @SubscribeEvent

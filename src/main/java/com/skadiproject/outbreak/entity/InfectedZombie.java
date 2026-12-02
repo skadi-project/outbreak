@@ -56,6 +56,33 @@ public class InfectedZombie extends Zombie {
     /** Предметы, которые зомби несёт «в кармане» (инвентарь игрока-двойника). */
     private final List<ItemStack> carriedItems = new ArrayList<>();
 
+    /** S7.1: цель открывания дверей (умение DOORS, волна 2+); null, пока не включена. */
+    private net.minecraft.world.entity.ai.goal.OpenDoorGoal openDoorGoal;
+
+    /**
+     * S7.1: умение DOORS — зомби открывает двери. Включает прокладывание
+     * пути через двери и добавляет/снимает цель OpenDoorGoal.
+     */
+    public void setCanOpenDoors(boolean canOpenDoors) {
+        if (this.getNavigation() instanceof net.minecraft.world.entity.ai.navigation.GroundPathNavigation nav) {
+            nav.setCanOpenDoors(canOpenDoors);
+        }
+        if (canOpenDoors && this.openDoorGoal == null) {
+            this.openDoorGoal = new net.minecraft.world.entity.ai.goal.OpenDoorGoal(this, true);
+            this.goalSelector.addGoal(3, this.openDoorGoal);
+        } else if (!canOpenDoors && this.openDoorGoal != null) {
+            this.goalSelector.removeGoal(this.openDoorGoal);
+            this.openDoorGoal = null;
+        }
+    }
+
+    /**
+     * S7.1: включена ли цель открывания дверей (для тестов).
+     */
+    public boolean canOpenDoors() {
+        return this.openDoorGoal != null;
+    }
+
     /**
      * Устанавливает вид зомби (variant).
      * Variant = 0: стандартный зомби (базовый вид)
@@ -120,11 +147,21 @@ public class InfectedZombie extends Zombie {
     @Override
     public void tick() {
         super.tick();
-        // S6.3: тиковые особенности вида (Плевун, Крикун)
         if (!this.level().isClientSide()) {
+            // S7.1: умения применяются один раз после спавна (волна уже
+            // известна — виды и умения выбираются в момент спавна)
+            if (this.level() instanceof ServerLevel serverLevel && !this.skillsApplied) {
+                this.skillsApplied = true;
+                com.skadiproject.outbreak.ZombieSkillManager.applySkills(this,
+                        com.skadiproject.outbreak.WaveState.get(serverLevel).getWave());
+            }
+            // S6.3: тиковые особенности вида (Плевун, Крикун)
             com.skadiproject.outbreak.VariantAbilities.onZombieTick(this);
         }
     }
+
+    /** S7.1: применены ли умения после спавна (не сохраняется — повторное применение идемпотентно). */
+    private boolean skillsApplied;
 
     @Override
     public boolean doHurtTarget(net.minecraft.world.entity.Entity target) {

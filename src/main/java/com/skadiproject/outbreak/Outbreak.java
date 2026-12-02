@@ -216,6 +216,18 @@ public class Outbreak {
         WaveEvents.register(new WaveStartAnnouncer());
         // S3.3: замена уже существующих мобов при старте волны
         WaveEvents.register(new ExistingMobReplacer());
+        // S7.1: при смене волны обновлять умения живых зомби
+        WaveEvents.register(new WaveEventListener() {
+            @Override
+            public void onWaveStart(ServerLevel world, int wave) {
+                ZombieSkillManager.onWaveStart(world, wave);
+            }
+
+            @Override
+            public void onDayStart(ServerLevel world, int day) {
+                // Умения меняются только с волнами
+            }
+        });
     }
 
     // Add the example block item to the building blocks tab
