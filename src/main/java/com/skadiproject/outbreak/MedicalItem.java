@@ -4,25 +4,42 @@ import java.util.List;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.level.Level;
 
 /**
- * S5.1: предметы лечения (PLAN.md раздел 8).
+ * S5.1/S5.3: предметы лечения (PLAN.md раздел 8).
  *
- * <p>Пока только регистрация, названия и описания в тултипе; механики
- * применения подключаются в S5.3–S5.6. Антисептик — многоразовый
- * (4 применения по PLAN.md), поэтому durability вместо стака.
+ * <p>Применение с анимацией (S5.3): удержание ПКМ играет ванильную анимацию
+ * использования (поза руки + звук), эффект применяется только по завершении
+ * ({@link #finishUsingItem}). Прерывание при уроне/движении —
+ * {@link MedicalInterruptHandler} (конфиг: по умолчанию только урон).
+ *
+ * <p>Антисептик — многоразовый (4 применения по PLAN.md), поэтому durability
+ * вместо стака; остальным предметам расход задан в S5.4.
  */
 public class MedicalItem extends Item {
 
     /** Ключ описания: "item.outbreak.<name>.desc" (две строки в lang). */
     private final String descriptionKey;
 
-    public MedicalItem(Properties properties, String descriptionKey) {
+    /** Анимация использования и длительность (конфиг, таблица 0.3). */
+    private final UseKind useKind;
+
+    public MedicalItem(Properties properties, String descriptionKey, UseKind useKind) {
         super(properties);
         this.descriptionKey = descriptionKey;
+        this.useKind = useKind;
     }
 
     @Override
@@ -30,5 +47,85 @@ public class MedicalItem extends Item {
         // Описание — серым, как у ванильных особых предметов
         tooltip.add(Component.translatable(descriptionKey).withStyle(ChatFormatting.GRAY));
         super.appendHoverText(stack, context, tooltip, flag);
+    }
+
+    /** Длительность применения в тиках из конфига (таблица 0.3: items.useTime). */
+    @Override
+    public int getUseDuration(ItemStack stack, LivingEntity entity) {
+        return useKind.useDurationSeconds(stack) * 20;
+    }
+
+    /** Ванильная анимация использования (поза руки, звуки, частицы). */
+    @Override
+    public UseAnim getUseAnimation(ItemStack stack) {
+        return useKind.anim;
+    }
+
+    @Override
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand) {
+        player.startUsingItem(usedHand);
+        level.playSound(null, player.getX(), player.getY(), player.getZ(),
+                useKind.startSound, SoundSource.PLAYERS, 0.8F,
+                1.0F + (level.random.nextFloat() - level.random.nextFloat()) * 0.2F);
+        return InteractionResultHolder.consume(player.getItemInHand(usedHand));
+    }
+
+    /**
+     * Эффект применяется только по завершении анимации (критерий S5.3).
+     * Само лечение — S5.4; здесь общий каркас: звук завершения и расход
+     * предмета (не для антисептика — он тратит durability в рецепте S5.6).
+     * {@code finishUsingItem} вызывается ванилью также при применении
+     * шприца на другого игрока (S5.5) через {@code MobInteract}.
+     */
+    @Override
+    public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity livingEntity) {
+        level.playSound(null, livingEntity.getX(), livingEntity.getY(), livingEntity.getZ(),
+                useKind.finishSound, SoundSource.PLAYERS, 0.9F, 1.0F);
+        if (!livingEntity.hasInfiniteMaterials() && !(livingEntity instanceof Player player && player.isCreative())) {
+            // расход: антисептик — durability, остальные — по 1 штуке
+            if (stack.getMaxDamage() > 0) {
+                if (livingEntity.level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+                    stack.hurtAndBreak(1, serverLevel, livingEntity,
+                            item -> livingEntity.onEquippedItemBroken(item,
+                                    LivingEntity.getSlotForHand(InteractionHand.MAIN_HAND)));
+                }
+            } else {
+                stack.consume(1, livingEntity);
+            }
+        }
+        return stack;
+    }
+
+    /** Вид применения: анимация, длительность (конфиг), звуки. */
+    public enum UseKind {
+        /** Бинт: 2 с, наматывается — анимация еды, звук бумаги. */
+        BANDAGE(UseAnim.EAT, Config.USE_TIME_BANDAGE_SECONDS,
+                SoundEvents.ARMOR_EQUIP_ELYTRA.value(), SoundEvents.WOOL_PLACE),
+        /** Таблетки: 1 с, глотаются — анимация еды. */
+        PILLS(UseAnim.EAT, Config.USE_TIME_PILLS_SECONDS,
+                SoundEvents.ARMOR_EQUIP_GENERIC.value(), SoundEvents.HONEY_DRINK),
+        /** Аптечка: 5 с — анимация еды, звук открытия. */
+        MEDKIT(UseAnim.EAT, Config.USE_TIME_MEDKIT_SECONDS,
+                SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundEvents.ARMOR_EQUIP_LEATHER.value()),
+        /** Шприц: 3 с — анимация питья, звук стекла. */
+        SYRINGE(UseAnim.DRINK, Config.USE_TIME_ANTIDOTE_SECONDS,
+                SoundEvents.GLASS_PLACE, SoundEvents.BOTTLE_FILL);
+
+        final UseAnim anim;
+        final net.neoforged.neoforge.common.ModConfigSpec.IntValue durationSeconds;
+        final net.minecraft.sounds.SoundEvent startSound;
+        final net.minecraft.sounds.SoundEvent finishSound;
+
+        UseKind(UseAnim anim, net.neoforged.neoforge.common.ModConfigSpec.IntValue durationSeconds,
+                net.minecraft.sounds.SoundEvent startSound, net.minecraft.sounds.SoundEvent finishSound) {
+            this.anim = anim;
+            this.durationSeconds = durationSeconds;
+            this.startSound = startSound;
+            this.finishSound = finishSound;
+        }
+
+        int useDurationSeconds(ItemStack stack) {
+            return Math.max(1, durationSeconds.get());
+        }
     }
 }

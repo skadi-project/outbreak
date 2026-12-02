@@ -9,6 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -449,6 +450,67 @@ public class InfectionDataGameTest {
                         "Ачивка " + advId + " не награждает рецептом outbreak:" + c.id);
             }
         }
+
+        helper.succeed();
+    }
+
+    /**
+     * S5.3: применение с анимацией — эффект только по завершении.
+     * Серверная часть ванильного механизма: startUsingItem запускает отсчёт
+     * (поза и звук — клиентская анимация, подтверждается человеком),
+     * finishUsingItem вызывается ванилью при исчерпании useItemRemaining.
+     * Прерывание уроном: MedicalInterruptHandler.stopUsingItem() —
+     * finishUsingItem не вызывается, предмет не тратится.
+     */
+    @GameTest(template = "empty_test", batch = "s41Data", timeoutTicks = 200)
+    public static void medicalUseAppliesOnlyAfterAnimationAndInterruptsOnDamage(GameTestHelper helper) {
+        var level = helper.getLevel();
+        Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        // Вне барьерной клетки структуры: удушье (inWall) каждый тик срывало
+        // применение до прерывания уроном из теста
+        player.setPos(helper.absolutePos(new BlockPos(1, 0, 1)).getCenter());
+        player.setInvulnerable(true);
+
+        ItemStack pills = new ItemStack(Outbreak.PILLS.get());
+
+        // Длительность применения из конфига (1 с = 20 тиков для таблеток)
+        int duration = pills.getUseDuration(player);
+        helper.assertTrue(duration == Config.USE_TIME_PILLS_SECONDS.get() * 20,
+                "Длительность таблеток должна быть из конфига (1 с = 20 тиков), а не " + duration);
+
+        // Запуск использования: isUsingItem включается, до завершения — предмет цел
+        player.setItemInHand(InteractionHand.MAIN_HAND, pills);
+        var result = Outbreak.PILLS.get().use(level, player, InteractionHand.MAIN_HAND);
+        helper.assertTrue(result.getResult().consumesAction(), "use() должен начать применение");
+        helper.assertTrue(player.isUsingItem(), "После use() игрок должен использовать предмет (анимация запущена)");
+        helper.assertTrue(player.getUseItem() == pills, "Использоваться должен предмет из основной руки");
+
+        // Тикаем половину длительности вручную (серверная механика использования)
+        for (int i = 0; i < duration / 2; i++) {
+            player.tick();
+        }
+        helper.assertTrue(player.isUsingItem(), "На середине анимации применение должно продолжаться");
+
+        // Прерывание уроном (конфиг по умолчанию interruptUseOnDamage=true):
+        // неуязвимость снимается, чтобы hurt() дошёл до события прерывания
+        player.setInvulnerable(false);
+        int countBefore = pills.getCount();
+        player.hurt(player.damageSources().generic(), 1.0F);
+        helper.assertTrue(!player.isUsingItem(), "Урон должен прервать использование");
+        helper.assertTrue(pills.getCount() == countBefore,
+                "Прерванное применение не должно тратить предмет");
+
+        // Полное применение без урона: использовать заново и протикать до конца
+        player.setInvulnerable(true);
+        var result2 = Outbreak.PILLS.get().use(level, player, InteractionHand.MAIN_HAND);
+        helper.assertTrue(result2.getResult().consumesAction() && player.isUsingItem(),
+                "Повторное применение должно запускаться");
+        for (int i = 0; i < duration + 2; i++) {
+            player.tick();
+        }
+        helper.assertTrue(!player.isUsingItem(), "После полной анимации использование должно завершиться");
+        helper.assertTrue(pills.getCount() == countBefore - 1 || pills.isEmpty(),
+                "Завершённое применение должно тратить предмет, было " + countBefore + ", стало " + pills.getCount());
 
         helper.succeed();
     }

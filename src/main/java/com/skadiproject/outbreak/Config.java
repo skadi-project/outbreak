@@ -144,6 +144,27 @@ public class Config {
             .comment("Nausea duration in seconds (permanent effects are unplayable; Nausea is time-limited).")
             .defineInRange("debuffNauseaSeconds", 10, 1, 120);
 
+    // S5.3: время применения лекарств (таблица 0.3: items.useTime)
+    public static final ModConfigSpec.IntValue USE_TIME_BANDAGE_SECONDS = BUILDER
+            .comment("Bandage use duration in seconds.")
+            .defineInRange("useTimeBandageSeconds", 2, 1, 60);
+    public static final ModConfigSpec.IntValue USE_TIME_PILLS_SECONDS = BUILDER
+            .comment("Pills use duration in seconds.")
+            .defineInRange("useTimePillsSeconds", 1, 1, 60);
+    public static final ModConfigSpec.IntValue USE_TIME_MEDKIT_SECONDS = BUILDER
+            .comment("Medkit use duration in seconds.")
+            .defineInRange("useTimeMedkitSeconds", 5, 1, 60);
+    public static final ModConfigSpec.IntValue USE_TIME_ANTIDOTE_SECONDS = BUILDER
+            .comment("Antidote syringe use duration in seconds.")
+            .defineInRange("useTimeAntidoteSeconds", 3, 1, 60);
+    // Прерывание применения (PLAN.md S5.3: «прерывается при движении или уроне (по умолчанию: при уроне)»)
+    public static final ModConfigSpec.BooleanValue USE_INTERRUPT_ON_DAMAGE = BUILDER
+            .comment("Using a medical item is interrupted when the user takes damage.")
+            .define("interruptUseOnDamage", true);
+    public static final ModConfigSpec.BooleanValue USE_INTERRUPT_ON_MOVEMENT = BUILDER
+            .comment("Using a medical item is interrupted when the user moves (extra restriction, off by default).")
+            .define("interruptUseOnMovement", false);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 
     @SubscribeEvent

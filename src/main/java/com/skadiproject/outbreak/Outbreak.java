@@ -110,19 +110,24 @@ public class Outbreak {
     // --- S5.1: предметы лечения (PLAN.md раздел 8) --------------------------
 
     public static final DeferredItem<Item> BANDAGE = ITEMS.registerItem("bandage",
-            props -> new MedicalItem(props, "item.outbreak.bandage.desc"), new Item.Properties().stacksTo(16));
+            props -> new MedicalItem(props, "item.outbreak.bandage.desc", MedicalItem.UseKind.BANDAGE),
+            new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> PILLS = ITEMS.registerItem("pills",
-            props -> new MedicalItem(props, "item.outbreak.pills.desc"), new Item.Properties().stacksTo(16));
+            props -> new MedicalItem(props, "item.outbreak.pills.desc", MedicalItem.UseKind.PILLS),
+            new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> MEDKIT = ITEMS.registerItem("medkit",
-            props -> new MedicalItem(props, "item.outbreak.medkit.desc"), new Item.Properties().stacksTo(4));
+            props -> new MedicalItem(props, "item.outbreak.medkit.desc", MedicalItem.UseKind.MEDKIT),
+            new Item.Properties().stacksTo(4));
     // Пустой шприц — заготовка для антидота
     public static final DeferredItem<Item> EMPTY_SYRINGE = ITEMS.registerItem("empty_syringe",
-            props -> new MedicalItem(props, "item.outbreak.empty_syringe.desc"), new Item.Properties().stacksTo(16));
+            props -> new MedicalItem(props, "item.outbreak.empty_syringe.desc", MedicalItem.UseKind.SYRINGE),
+            new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> ANTIDOTE_SYRINGE = ITEMS.registerItem("antidote_syringe",
-            props -> new MedicalItem(props, "item.outbreak.antidote_syringe.desc"), new Item.Properties().stacksTo(16));
+            props -> new MedicalItem(props, "item.outbreak.antidote_syringe.desc", MedicalItem.UseKind.SYRINGE),
+            new Item.Properties().stacksTo(16));
     // Антисептик — 4 применения (S5.6): durability вместо стака
     public static final DeferredItem<Item> ANTISEPTIC = ITEMS.registerItem("antiseptic",
-            props -> new MedicalItem(props, "item.outbreak.antiseptic.desc"),
+            props -> new MedicalItem(props, "item.outbreak.antiseptic.desc", MedicalItem.UseKind.SYRINGE),
             new Item.Properties().durability(4).setNoRepair());
 
     // Creates a creative tab with the id "outbreak:example_tab" for the example item, that is placed after the combat tab
