@@ -146,8 +146,14 @@ public class MobReplacementGameTest {
             List<InfectedZombie> zombies = helper.getLevel().getEntitiesOfClass(InfectedZombie.class, box);
             helper.assertTrue(creepers.isEmpty(), "Крипер остался жив — замена не сработала");
             helper.assertFalse(zombies.isEmpty(), "InfectedZombie не появился после замены");
-            if (!zombies.isEmpty()) {
-                InfectedZombie zombie = zombies.get(0);
+            // Ищем зомби-заменитель по origin: чужие зомби параллельных
+            // батчей могут забрести в ячейку (bounds не отгорожен)
+            InfectedZombie zombie = zombies.stream()
+                    .filter(z -> z.getOrigin() == MobOrigins.CREEPER)
+                    .findFirst().orElse(null);
+            helper.assertTrue(zombie != null,
+                    "InfectedZombie с origin CREEPER не появился (найдено зомби: " + zombies.size() + ")");
+            if (zombie != null) {
                 helper.assertTrue(zombie.getOrigin() == MobOrigins.CREEPER,
                         "origin должен быть CREEPER (" + MobOrigins.CREEPER + "), получен " + zombie.getOrigin());
                 helper.assertTrue(Math.abs(zombie.getMaxHealth() - creeperHealth) < 0.001,
@@ -239,8 +245,14 @@ public class MobReplacementGameTest {
             List<InfectedZombie> zombies = helper.getLevel().getEntitiesOfClass(InfectedZombie.class, box);
             helper.assertTrue(creepers.isEmpty(), "Существующий крипер должен быть заменён при старте волны 1");
             helper.assertFalse(zombies.isEmpty(), "InfectedZombie не появился при старте волны 1");
-            if (!zombies.isEmpty()) {
-                InfectedZombie zombie = zombies.get(0);
+            // Зомби-заменитель ищем по origin: чужие зомби параллельных
+            // батчей могут забрести в ячейку (bounds не отгорожен)
+            InfectedZombie zombie = zombies.stream()
+                    .filter(z -> z.getOrigin() == MobOrigins.CREEPER)
+                    .findFirst().orElse(null);
+            helper.assertTrue(zombie != null,
+                    "InfectedZombie с origin CREEPER не появился при старте волны 1");
+            if (zombie != null) {
                 helper.assertTrue(zombie.getOrigin() == MobOrigins.CREEPER,
                         "origin должен быть CREEPER, получен " + zombie.getOrigin());
                 helper.assertTrue(Math.abs(zombie.getMaxHealth() - creeperHealth) < 0.001,
@@ -379,7 +391,12 @@ public class MobReplacementGameTest {
             List<net.minecraft.world.entity.animal.Cow> cows = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.animal.Cow.class, box);
             List<InfectedZombie> zombies = helper.getLevel().getEntitiesOfClass(InfectedZombie.class, box);
             helper.assertTrue(!cows.isEmpty(), "На волне 1 корова должна остаться");
-            helper.assertTrue(zombies.isEmpty(), "На волне 1 животные не должны превращаться");
+            // Заражение коровы = зомби с origin COW. Чужие зомби параллельных
+            // батчей могут забрести в ячейку (bounds не отгорожен) — они не
+            // относятся к этому критерию
+            boolean cowZombie = zombies.stream()
+                    .anyMatch(z -> z.getOrigin() == MobOrigins.COW);
+            helper.assertTrue(!cowZombie, "На волне 1 животные не должны превращаться");
             helper.succeed();
         });
     }
@@ -515,14 +532,19 @@ public class MobReplacementGameTest {
         ServerLevel overworld = helper.getLevel().getServer().overworld();
         WaveState.get(overworld).setWave(overworld, 1);
 
-        // Лимит 1: в мире уже есть зомби других тестов -> замена не пройдёт
+        // Гарантированный зомби в мире: без него worldCount=0 и замена
+        // прошла бы даже с лимитом 1
+        helper.spawnWithNoFreeWill(Outbreak.INFECTED_ZOMBIE.get(), new BlockPos(2, 1, 2));
+
+        // Лимит 1: в мире есть зомби -> замена не пройдёт.
+        // Лимит действует в момент спавна (EntityJoinLevelEvent), поэтому
+        // восстанавливаем 300 сразу же: параллельные батчи не должны
+        // попасть в окно лимита (иначе их замены молча пропускаются)
         Config.MAX_ZOMBIES_PER_WORLD.set(1);
         Entity creeper = helper.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(1, 1, 1));
+        Config.MAX_ZOMBIES_PER_WORLD.set(300);
 
         helper.runAfterDelay(10, () -> {
-            // Лимит восстанавливается ДО проверок: ассерты не должны
-            // оставлять глобальный лимит заблокированным для других тестов
-            Config.MAX_ZOMBIES_PER_WORLD.set(300);
             helper.assertTrue(creeper.isAlive(),
                     "При переполнении лимита крипер должен остаться живым (ванильным)");
             helper.succeed();

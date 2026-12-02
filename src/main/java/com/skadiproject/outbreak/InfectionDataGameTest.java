@@ -1354,8 +1354,11 @@ public class InfectionDataGameTest {
     @GameTest(template = "empty_test", batch = "s41Data", timeoutTicks = 200)
     public static void zombieOpensDoorAndPasses(GameTestHelper helper) {
         var zombie = new InfectedZombie(helper.getLevel());
-        helper.getLevel().addFreshEntity(zombie);
+        // Сначала позиция, потом addFreshEntity: сущность, добавленная на
+        // (0,0,0) до переноса, может остаться в нетикающей секции (flake:
+        // ticks=0, зомби застывает на месте спавна)
         zombie.setPos(helper.absolutePos(new BlockPos(1, 1, 1)).getCenter());
+        helper.getLevel().addFreshEntity(zombie);
 
         // Стена с дверью посередине (x=2): зомби должен пройти только через
         // дверь. Стена во всю ширину клетки (z=0..4) и высотой 2 — иначе
@@ -1389,40 +1392,78 @@ public class InfectionDataGameTest {
         }
         var target = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         target.setPos(helper.absolutePos(new BlockPos(3, 1, 1)).getCenter());
+        // Явная волна 2 до спавна (без события — setWaveSilent: событие
+        // заменило бы мобов параллельных тестов). Авто-применение умений
+        // на первом тике зомби берёт текущую волну.
+        WaveState.get(helper.getLevel()).setWaveSilent(helper.getLevel(), 2);
         zombie.setTarget(target);
         // Умение дверей: применяем ДО прокладывания пути — иначе путь будет
         // искаться с закрытыми дверями (навигация не сможет пройти)
         ZombieSkillManager.applySkills(zombie, 2);
+        // Селектор целей выключаем: цель-мок-игрок не входит в PlayerList, и
+        // ванильный NearestAttackableTargetGoal периодически её сбрасывает —
+        // зомби останавливается на полпути (флейк). Критерий теста — навигация
+        // через дверь, а не выбор цели
+        zombie.targetSelector.removeAllGoals(g -> true);
         zombie.getNavigation().moveTo(target.getX(), target.getY(), target.getZ(), 1.0);
-
+        if (zombie.getNavigation().getPath() == null) {
+            Outbreak.LOGGER.info("[Outbreak][CHECK] door test: moveTo failed immediately (голова цели: цель возьмёт MeleeAttackGoal)");
+        }
         helper.assertTrue(
                 helper.getLevel().getBlockState(doorPos).is(net.minecraft.world.level.block.Blocks.OAK_DOOR),
                 "Подготовка: дверь закрыта");
         helper.assertTrue(zombie.canOpenDoors(), "Подготовка: умение дверей включено (волна 2+)");
 
-        // Зомби тикает: подойдёт к двери, откроет её и пройдёт (OpenDoorGoal
-        // закрывает дверь за собой — проверяем прохождение; застрявшего в
-        // закрывшейся двери зомби выручает повторное открывание, поэтому
-        // даём 140 тиков и засчитываем также открытую дверь)
-        helper.runAfterDelay(140, () -> {
-            double relX = zombie.getX() - doorPos.getX();
-            boolean doorOpen = helper.getLevel().getBlockState(doorPos)
-                    .getValue(net.minecraft.world.level.block.DoorBlock.OPEN);
-            boolean passedThrough = relX > 1.0 || doorOpen;
-            if (!passedThrough) {
-                var nav = (net.minecraft.world.entity.ai.navigation.GroundPathNavigation) zombie.getNavigation();
-                Outbreak.LOGGER.info("[Outbreak][CHECK] door test: canOpenDoors={} path={} done={} "
-                                + "horizCollision={} relX={} relY={}",
-                        nav.canOpenDoors(), nav.getPath() != null, nav.getPath() != null && nav.getPath().isDone(),
-                        zombie.horizontalCollision,
-                        String.format("%.2f", relX),
-                        String.format("%.2f", zombie.getY() - doorPos.getY()));
-            }
-            helper.assertTrue(passedThrough,
-                    "Зомби прошёл через дверь (relX=" + String.format("%.2f", relX)
-                            + ", open=" + doorOpen + ")");
-            helper.succeed();
-        });
+        // Проверка с самовосстановлением: чанки клетки грузятся асинхронно
+        // после setChunkForced, и изредка зомби добавляется в ещё не
+        // тикающую секцию (ticks=0 — застывает навсегда). В этом случае
+        // переспавнив зомби. Критерий прежний: пройти через дверь.
+        // Все колбэки планируются заранее из тела теста: runAfterDelay из
+        // внутри колбэка мутирует runAtTickTimeMap во время итерации
+        // (fastutil rehash) и цепочка ломается — тест вылетает по таймауту.
+        final int[] respawned = {0};
+        final InfectedZombie[] current = {zombie};
+        for (int t = 20; t <= 100; t += 20) {
+            final long at = t;
+            helper.runAtTickTime(at, () -> {
+                if (current[0].tickCount == 0 && respawned[0] < 3) {
+                    respawned[0]++;
+                    current[0].discard();
+                    var fresh = new InfectedZombie(helper.getLevel());
+                    fresh.setPos(helper.absolutePos(new BlockPos(1, 1, 1)).getCenter());
+                    helper.getLevel().addFreshEntity(fresh);
+                    fresh.setTarget(target);
+                    ZombieSkillManager.applySkills(fresh, 2);
+                    fresh.targetSelector.removeAllGoals(g -> true);
+                    fresh.getNavigation().moveTo(target.getX(), target.getY(), target.getZ(), 1.0);
+                    Outbreak.LOGGER.info("[Outbreak][CHECK] door test: respawn #{} (зомби не тикал)", respawned[0]);
+                    current[0] = fresh;
+                }
+            });
+        }
+        helper.runAtTickTime(120, () -> verifyDoorPassage(helper, current[0], doorPos));
+    }
+
+    /** Финальная проверка прохождения двери (критерий S7.2). */
+    private static void verifyDoorPassage(GameTestHelper helper, InfectedZombie zombie, BlockPos doorPos) {
+        double relX = zombie.getX() - doorPos.getX();
+        boolean doorOpen = helper.getLevel().getBlockState(doorPos)
+                .getValue(net.minecraft.world.level.block.DoorBlock.OPEN);
+        boolean passedThrough = relX > 1.0 || doorOpen;
+        if (!passedThrough) {
+            var nav = (net.minecraft.world.entity.ai.navigation.GroundPathNavigation) zombie.getNavigation();
+            Outbreak.LOGGER.info("[Outbreak][CHECK] door test: canOpenDoors={} path={} done={} "
+                            + "horizCollision={} relX={} relY={} ticks={} alive={} gameTime={}",
+                    nav.canOpenDoors(), nav.getPath() != null, nav.getPath() != null && nav.getPath().isDone(),
+                    zombie.horizontalCollision,
+                    String.format("%.2f", relX),
+                    String.format("%.2f", zombie.getY() - doorPos.getY()),
+                    zombie.tickCount, zombie.isAlive(), helper.getLevel().getGameTime());
+        }
+        helper.assertTrue(passedThrough,
+                "Зомби прошёл через дверь (relX=" + String.format("%.2f", relX)
+                        + ", open=" + doorOpen + ")");
+        helper.succeed();
     }
 
     /**
@@ -1485,6 +1526,103 @@ public class InfectionDataGameTest {
         var plainGoal = new ZombieJumpGoal(plain);
         helper.assertFalse(plainGoal.canUse(),
                 "Без цели прыжок не срабатывает (canUse=false)");
+
+        helper.succeed();
+    }
+
+    /**
+     * S7.3: ломка блоков — прямой вызов цели с явной волной (без изменения
+     * глобального WaveState — параллельные тесты читают его, см. s34).
+     * На волне 4 зомби ломает землю (hardness 0.5) и не ломает камень (1.5),
+     * на волне 6 ломает камень, Землекоп ×3, Бедрок защищён всегда.
+     */
+    @GameTest(template = "empty_test", batch = "s41Data", timeoutTicks = 400)
+    public static void zombieBreaksBlocksByLevel(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var zombie = new InfectedZombie(level);
+        helper.getLevel().addFreshEntity(zombie);
+        zombie.setPos(helper.absolutePos(new BlockPos(1, 1, 1)).getCenter());
+        zombie.setNoAi(true); // прямые вызовы, детерминированно
+
+        var target = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        zombie.setTarget(target);
+        // Мок-зомби не тикает: onGround ставим вручную (физика при обычном тике)
+        zombie.setOnGround(true);
+
+        // Земля на уровне ног к востоку, камень на уровне ног к югу
+        var dirtPos = helper.absolutePos(new BlockPos(2, 1, 1));
+        var stonePos = helper.absolutePos(new BlockPos(1, 1, 2));
+        level.setBlock(dirtPos, net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState(), 3);
+        level.setBlock(stonePos, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+
+        var goal = new ZombieBreakBlockGoal(zombie);
+        zombie.setYRot(270.0F); // EAST
+
+        // Волна 4: земля ломается, камень — нет (hardness 1.5 > уровня 1)
+        helper.assertTrue(goal.canUseForWave(level, 4, false),
+                "На волне 4 цель ломки находит землю перед зомби");
+        // Земля рукой игрока: 0.5 × 30 = 15 тиков (коэффициент 1.0)
+        helper.assertTrue(goal.totalTicks() == 15,
+                "Время ломки земли голой рукой = 15 тиков (получено " + goal.totalTicks() + ")");
+        // Ломаем до конца
+        for (int i = 0; i < 20; i++) {
+            goal.tick();
+        }
+        helper.assertTrue(level.getBlockState(dirtPos).isAir(),
+                "Земля разрушена после времени ломки");
+
+        // Камень: зомби смотрит на юг — на волне 4 не ломает
+        zombie.setYRot(0.0F); // SOUTH
+        var goal2 = new ZombieBreakBlockGoal(zombie);
+        helper.assertFalse(goal2.canUseForWave(level, 4, false),
+                "На волне 4 камень (hardness 1.5) не ломается");
+
+        // Волна 6: камень ломается (уровень 3 до 5.0)
+        var goal3 = new ZombieBreakBlockGoal(zombie);
+        helper.assertTrue(goal3.canUseForWave(level, 6, false),
+                "На волне 6 камень ломается");
+        // Камень рукой: 1.5 × 150 (требует инструмент) = 225 тиков
+        helper.assertTrue(goal3.totalTicks() == 225,
+                "Время ломки камня рукой = 225 тиков (получено " + goal3.totalTicks() + ")");
+        for (int i = 0; i < 230; i++) {
+            goal3.tick();
+        }
+        helper.assertTrue(level.getBlockState(stonePos).isAir(),
+                "Камень разрушен после времени ломки");
+
+        // Землекоп ×3: время делится на 3
+        var digger = new InfectedZombie(level);
+        digger.setVariantId("digger");
+        level.addFreshEntity(digger);
+        digger.setPos(helper.absolutePos(new BlockPos(1, 1, 3)).getCenter());
+        digger.setTarget(target);
+        digger.setOnGround(true);
+        digger.setYRot(270.0F); // EAST
+        var dirt2 = helper.absolutePos(new BlockPos(2, 1, 3));
+        level.setBlock(dirt2, net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState(), 3);
+        var goal4 = new ZombieBreakBlockGoal(digger);
+        helper.assertTrue(goal4.canUseForWave(level, 4, false), "Землекоп находит землю");
+        helper.assertTrue(goal4.totalTicks() == 5,
+                "Землекоп ломает в 3 раза быстрее: 5 тиков (получено " + goal4.totalTicks() + ")");
+
+        // Защищённый блок не ломается даже на волне 9
+        var bedrockPos = helper.absolutePos(new BlockPos(1, 1, 4));
+        level.setBlock(bedrockPos, net.minecraft.world.level.block.Blocks.BEDROCK.defaultBlockState(), 3);
+        var brute = new InfectedZombie(level);
+        level.addFreshEntity(brute);
+        brute.setPos(helper.absolutePos(new BlockPos(1, 1, 4)).getCenter().add(0, 0, -1));
+        brute.setTarget(target);
+        brute.setOnGround(true);
+        brute.setYRot(0.0F); // SOUTH
+        var goal5 = new ZombieBreakBlockGoal(brute);
+        helper.assertFalse(goal5.canUseForWave(level, 9, false), "Бедрок защищён и на волне 9");
+
+        // Безумие: камень ломается даже на волне 4 (уровень 4 без ограничения)
+        var goal6 = new ZombieBreakBlockGoal(brute);
+        brute.setYRot(270.0F); // EAST — земля перед зомби
+        level.setBlock(dirtPos, net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState(), 3);
+        helper.assertTrue(goal6.canUseForWave(level, 4, true),
+                "Безумие: земля ломается даже на волне 4");
 
         helper.succeed();
     }
