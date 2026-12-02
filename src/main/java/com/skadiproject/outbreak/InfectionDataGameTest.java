@@ -2,6 +2,7 @@ package com.skadiproject.outbreak;
 
 import com.skadiproject.outbreak.entity.InfectedZombie;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.core.BlockPos;
@@ -15,6 +16,8 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -363,6 +366,90 @@ public class InfectionDataGameTest {
                 "Антисептик должен иметь 4 применения (maxDamage=4)");
         helper.assertTrue(Outbreak.BANDAGE.get().getDefaultMaxStackSize() == 16,
                 "Бинт должен стакаться по 16");
+        helper.succeed();
+    }
+
+    /**
+     * S5.2: рецепты работают. Каждый рецепт проверяется через RecipeManager —
+     * серверный эквивалент скрафчивания в верстаке (matches + assemble).
+     * Бесформенные собираются как 3x3-плитка с предметами подряд; шприц —
+     * вертикальный паттерн (самородок / панель / палка).
+     * Связь с книгой рецептов: ачивка recipes/misc/&lt;имя&gt; существует, загружена
+     * сервером и награждает этим рецептом.
+     */
+    @GameTest(template = "empty_test", batch = "s41Data")
+    public static void medicalRecipesWorkAndShownInRecipeBook(GameTestHelper helper) {
+        var manager = helper.getLevel().getRecipeManager();
+        var registries = helper.getLevel().registryAccess();
+
+        // --- бесформенные: 3x3, предметы вплотную с начала списка ---
+        record ShapelessCase(String id, List<net.minecraft.world.item.Item> ingredients,
+                net.minecraft.world.item.Item result, int count) {}
+        var shapeless = List.of(
+            new ShapelessCase("bandage",
+                List.of(Items.PAPER, Items.PAPER, Items.STRING), Outbreak.BANDAGE.get(), 2),
+            new ShapelessCase("pills",
+                List.of(Items.SUGAR, Items.SUGAR, Items.BONE_MEAL, Items.PUMPKIN_SEEDS), Outbreak.PILLS.get(), 4),
+            new ShapelessCase("medkit",
+                List.of(Outbreak.BANDAGE.get(), Outbreak.BANDAGE.get(), Outbreak.BANDAGE.get(),
+                        Items.HONEY_BOTTLE, Items.IRON_INGOT, Items.RED_DYE), Outbreak.MEDKIT.get(), 1),
+            new ShapelessCase("antidote_syringe",
+                List.of(Outbreak.EMPTY_SYRINGE.get(), Items.GOLDEN_APPLE, Items.FERMENTED_SPIDER_EYE),
+                Outbreak.ANTIDOTE_SYRINGE.get(), 1),
+            new ShapelessCase("antiseptic",
+                List.of(Items.GLASS_BOTTLE, Items.SUGAR, Items.COAL), Outbreak.ANTISEPTIC.get(), 1));
+
+        for (var c : shapeless) {
+            var stacks = new ArrayList<ItemStack>();
+            for (var item : c.ingredients) {
+                stacks.add(new ItemStack(item));
+            }
+            while (stacks.size() < 9) {
+                stacks.add(ItemStack.EMPTY);
+            }
+            CraftingInput input = CraftingInput.of(3, 3, stacks);
+            var recipe = manager.getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel())
+                    .filter(r -> r.id().getNamespace().equals(Outbreak.MODID) && r.id().getPath().equals(c.id));
+            helper.assertTrue(recipe.isPresent(), "Рецепт outbreak:" + c.id + " не найден или не совпадает");
+            if (recipe.isPresent()) {
+                ItemStack assembled = recipe.get().value().assemble(input, registries);
+                helper.assertTrue(assembled.is(c.result.asItem()),
+                        "Рецепт outbreak:" + c.id + " даёт не тот предмет: " + assembled.getItem());
+                helper.assertTrue(assembled.getCount() == c.count,
+                        "Рецепт outbreak:" + c.id + " даёт " + assembled.getCount() + " шт., ожидалось " + c.count);
+            }
+        }
+
+        // --- вертикальный шприц: N/G/S сверху вниз ---
+        var syringeStacks = List.of(
+                new ItemStack(Items.IRON_NUGGET), ItemStack.EMPTY, ItemStack.EMPTY,
+                new ItemStack(Items.GLASS_PANE), ItemStack.EMPTY, ItemStack.EMPTY,
+                new ItemStack(Items.STICK), ItemStack.EMPTY, ItemStack.EMPTY);
+        CraftingInput syringeInput = CraftingInput.of(3, 3, syringeStacks);
+        var syringeRecipe = manager.getRecipeFor(RecipeType.CRAFTING, syringeInput, helper.getLevel())
+                .filter(r -> r.id().equals(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Outbreak.MODID, "empty_syringe")));
+        helper.assertTrue(syringeRecipe.isPresent(),
+                "Вертикальный рецепт пустого шприца (N/G/S) не найден или не совпадает");
+        if (syringeRecipe.isPresent()) {
+            ItemStack assembled = syringeRecipe.get().value().assemble(syringeInput, registries);
+            helper.assertTrue(assembled.is(Outbreak.EMPTY_SYRINGE.get().asItem()),
+                    "Рецепт шприца даёт не тот предмет: " + assembled.getItem());
+        }
+
+        // --- книга рецептов: ачивка существует, загружена и награждает рецептом ---
+        var advancements = helper.getLevel().getServer().getAdvancements();
+        for (var c : shapeless) {
+            var advId = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Outbreak.MODID,
+                    "recipes/misc/" + c.id);
+            var adv = advancements.get(advId);
+            helper.assertTrue(adv != null, "Ачивка " + advId + " (разлок книги рецептов) не загружена сервером");
+            if (adv != null) {
+                helper.assertTrue(adv.value().rewards().recipes().contains(
+                                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Outbreak.MODID, c.id)),
+                        "Ачивка " + advId + " не награждает рецептом outbreak:" + c.id);
+            }
+        }
+
         helper.succeed();
     }
 }
