@@ -125,9 +125,10 @@ public class Outbreak {
     public static final DeferredItem<Item> ANTIDOTE_SYRINGE = ITEMS.registerItem("antidote_syringe",
             props -> new MedicalItem(props, "item.outbreak.antidote_syringe.desc", MedicalItem.UseKind.SYRINGE),
             new Item.Properties().stacksTo(16));
-    // Антисептик — 4 применения (S5.6): durability вместо стака
+    // Антисептик — 4 применения (S5.6): durability вместо стака;
+    // в крафте очистки возвращает себя с прочностью на 1 меньше
     public static final DeferredItem<Item> ANTISEPTIC = ITEMS.registerItem("antiseptic",
-            props -> new MedicalItem(props, "item.outbreak.antiseptic.desc", MedicalItem.UseKind.SYRINGE),
+            props -> new AntisepticItem(props, "item.outbreak.antiseptic.desc"),
             new Item.Properties().durability(4).setNoRepair());
 
     // Creates a creative tab with the id "outbreak:example_tab" for the example item, that is placed after the combat tab

@@ -70,6 +70,39 @@ public class PlayerInfectionHandler {
     }
 
     /**
+     * S5.6: сырое заражённое мясо при употреблении даёт шанс заражения
+     * (PLAN.md раздел 8). Бросок по завершении поедания; уже заражённого
+     * не заражает повторно. Обработчик на Finish — эффект после съедания.
+     */
+    @SubscribeEvent
+    public static void onEatInfectedMeat(net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent.Finish event) {
+        if (event.getEntity().level().isClientSide()
+                || !(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        if (!event.getItem().is(Outbreak.INFECTED_MEAT.get())) {
+            return;
+        }
+        InfectionData data = InfectionData.get(player);
+        if (data.isInfected()) {
+            return;
+        }
+        double chance = Config.INFECTED_MEAT_INFECTION_CHANCE.get();
+        if (player.getRandom().nextDouble() * 100.0 < chance) {
+            data.setStage(1);
+            data.setStageTicksLeft(stageDurationTicks());
+            InfectionSyncPacket.send(player, 1);
+            if (Config.DEBUG.get()) {
+                Outbreak.LOGGER.info("[Outbreak] Infected meat eaten: {} got infected (chance {}%)",
+                        player.getName().getString(), chance);
+            }
+        } else if (Config.DEBUG.get()) {
+            Outbreak.LOGGER.info("[Outbreak] Infected meat eaten: {} resisted (chance {}%)",
+                    player.getName().getString(), chance);
+        }
+    }
+
+    /**
      * S4.7: продвижение счётчика Нижнего мира на decrementTicks реального
      * времени. В Нижнем мире счётчик растёт, в Верхнем — убывает (1:1).
      * Возвращает true, когда порог накоплен и нужно начать заражение

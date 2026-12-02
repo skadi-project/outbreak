@@ -180,6 +180,11 @@ public class Config {
             .comment("Antidote cure chance at infection stage 3, percent.")
             .defineInRange("cureChanceStage3", 50.0, 0.0, 100.0);
 
+    // S5.6: заражение при употреблении сырого заражённого мяса (PLAN.md: «даёт шанс заражения»)
+    public static final ModConfigSpec.DoubleValue INFECTED_MEAT_INFECTION_CHANCE = BUILDER
+            .comment("Chance of infection when eating raw infected meat, percent.")
+            .defineInRange("infectedMeatInfectionChance", 50.0, 0.0, 100.0);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 
     @SubscribeEvent
