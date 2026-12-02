@@ -204,6 +204,14 @@ public class Config {
             .comment("Multiplier applied to every zombie variant's spawn weight.")
             .defineInRange("variantWeightScale", 1.0, 0.0, 10.0);
 
+    // S6.3: отбрасывание Тяжеловеса (PLAN.md: «отбрасывает игрока»)
+    public static final ModConfigSpec.DoubleValue BRUTE_KNOCKBACK_STRENGTH = BUILDER
+            .comment("Horizontal knockback strength applied by Brute's attack.")
+            .defineInRange("bruteKnockbackStrength", 1.2, 0.0, 5.0);
+    public static final ModConfigSpec.DoubleValue BRUTE_KNOCKBACK_UP = BUILDER
+            .comment("Vertical knockback applied by Brute's attack.")
+            .defineInRange("bruteKnockbackUp", 0.5, 0.0, 3.0);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 
     @SubscribeEvent

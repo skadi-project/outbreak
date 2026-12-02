@@ -113,6 +113,25 @@ public class InfectedZombie extends Zombie {
         }
     }
 
+    @Override
+    public void tick() {
+        super.tick();
+        // S6.3: тиковые особенности вида (Плевун, Крикун)
+        if (!this.level().isClientSide()) {
+            com.skadiproject.outbreak.VariantAbilities.onZombieTick(this);
+        }
+    }
+
+    @Override
+    public boolean doHurtTarget(net.minecraft.world.entity.Entity target) {
+        boolean hurt = super.doHurtTarget(target);
+        // S6.3: отбрасывание Тяжеловеса при ударе по игроку
+        if (hurt && target instanceof net.minecraft.world.entity.player.Player player) {
+            com.skadiproject.outbreak.VariantAbilities.onZombieAttack(this, player);
+        }
+        return hurt;
+    }
+
     /**
      * Устанавливает исходный моб (origin).
      * Origin кодирует тип моба, из которого был создан зомби:

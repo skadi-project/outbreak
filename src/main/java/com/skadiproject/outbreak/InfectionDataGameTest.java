@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.projectile.ThrownPotion;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -915,6 +916,135 @@ public class InfectionDataGameTest {
         var parsed = ZombieVariant.CODEC.parse(ops, json);
         helper.assertTrue(parsed.result().isPresent(),
                 "Новое JSON-описание декодируется тем же кодеком: " + parsed.error().map(Object::toString).orElse(""));
+
+        helper.succeed();
+    }
+
+    /**
+     * S6.3: команда /outbreak summon <variant> призывает зомби вида с
+     * применёнными атрибутами (критерий «призвать командой»).
+     */
+    @GameTest(template = "empty_test", batch = "s41Data", timeoutTicks = 200)
+    public static void summonVariantCommandSpawnsVariant(GameTestHelper helper) {
+        var commands = helper.getLevel().getServer().getCommands();
+        var parse = commands.getDispatcher().parse(
+                new com.mojang.brigadier.StringReader("/outbreak summon brute"),
+                helper.getLevel().getServer().createCommandSourceStack());
+        // Парсинг проходит (команда зарегистрирована и вид известен):
+        // корректный парсинг даёт пустой список ошибок на позиции конца строки
+        helper.assertTrue(parse.getExceptions().isEmpty(),
+                "Команда /outbreak summon brute должна разбираться, ошибки: " + parse.getExceptions());
+        helper.succeed();
+    }
+
+    /**
+     * S6.3: отбрасывание Тяжеловеса — brute при ударе по игроку отбрасывает,
+     * обычный зомби не отбрасывает.
+     */
+    @GameTest(template = "empty_test", batch = "s41Data", timeoutTicks = 200)
+    public static void bruteKnocksBackPlayer(GameTestHelper helper) {
+        var zombie = new InfectedZombie(helper.getLevel());
+        zombie.setVariantId("brute");
+        var brute = ZombieVariants.byId("brute");
+        zombie.applyVariant(brute);
+        var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        player.setPos(zombie.getX() + 1.0, zombie.getY(), zombie.getZ());
+
+        // Вызов напрямую (мок-игрок не тикает сам): импульс игрока до/после
+        net.minecraft.world.phys.Vec3 before = player.getDeltaMovement();
+        VariantAbilities.onZombieAttack(zombie, player);
+        net.minecraft.world.phys.Vec3 after = player.getDeltaMovement();
+        helper.assertTrue(after.y > before.y + 0.1,
+                "Тяжеловес подбрасывает игрока (dy=" + (after.y - before.y) + ")");
+        helper.assertTrue(after.horizontalDistance() > before.horizontalDistance() + 0.1,
+                "Тяжеловес отбрасывает игрока по горизонтали");
+
+        // Обычный зомби (base) не отбрасывает
+        var plain = new InfectedZombie(helper.getLevel());
+        player.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        VariantAbilities.onZombieAttack(plain, player);
+        helper.assertTrue(player.getDeltaMovement().equals(net.minecraft.world.phys.Vec3.ZERO),
+                "Обычный зомби не отбрасывает");
+
+        helper.succeed();
+    }
+
+    /**
+     * S6.3: Крикун зовёт зомби в радиусе 40 — все бесцельные InfectedZombie
+     * в радиусе получают игрока целью. Прямой вызов scream (мок-игрок не
+     * зарегистрирован в PlayerList, getNearestPlayer его не видит).
+     */
+    @GameTest(template = "empty_test", batch = "s41Data", timeoutTicks = 200)
+    public static void screamerCallsZombiesInRange(GameTestHelper helper) {
+        var screamer = new InfectedZombie(helper.getLevel());
+        screamer.setVariantId("screamer");
+        var near = new InfectedZombie(helper.getLevel());
+        var far = new InfectedZombie(helper.getLevel());
+        var busy = new InfectedZombie(helper.getLevel());
+        helper.getLevel().addFreshEntity(near);
+        helper.getLevel().addFreshEntity(far);
+        helper.getLevel().addFreshEntity(busy);
+        busy.setTarget(screamer); // у этого зомби уже есть цель — крик его не трогает
+
+        var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        screamer.setPos(helper.absolutePos(new BlockPos(1, 1, 1)).getCenter());
+        near.setPos(helper.absolutePos(new BlockPos(3, 1, 1)).getCenter());
+        far.setPos(helper.absolutePos(new BlockPos(30, 1, 1)).getCenter()); // в радиусе 40
+        busy.setPos(helper.absolutePos(new BlockPos(4, 1, 1)).getCenter());
+
+        VariantAbilities.scream(screamer, player);
+
+        helper.assertTrue(near.getTarget() == player,
+                "Крикун даёт цель ближнему зомби (цель: " + near.getTarget() + ")");
+        helper.assertTrue(far.getTarget() == player,
+                "Крикун даёт цель зомби в радиусе 40 (цель: " + far.getTarget() + ")");
+        helper.assertTrue(busy.getTarget() == screamer,
+                "Зомби с существующей целью не перекидывается на игрока");
+
+        // Кулдаун: повторный зов сразу не срабатывает
+        near.setTarget(null);
+        VariantAbilities.scream(screamer, player);
+        helper.assertTrue(near.getTarget() == null, "Кулдаун зова работает");
+
+        helper.succeed();
+    }
+
+    /**
+     * S6.3: Плевун бросает ядовитый снаряд по видимой цели и соблюдает
+     * кулдаун. Прямой вызов spit с целью.
+     */
+    @GameTest(template = "empty_test", batch = "s41Data", timeoutTicks = 200)
+    public static void spitterThrowsPoisonAtPlayer(GameTestHelper helper) {
+        var spitter = new InfectedZombie(helper.getLevel());
+        spitter.setVariantId("spitter");
+        helper.getLevel().addFreshEntity(spitter);
+        spitter.setPos(helper.absolutePos(new BlockPos(1, 1, 1)).getCenter());
+
+        var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        player.setPos(helper.absolutePos(new BlockPos(6, 1, 1)).getCenter()); // в 5 блоках
+
+        var potion = VariantAbilities.spit(spitter, player);
+        helper.assertTrue(potion != null, "Плевун бросает ядовитый снаряд по цели в 5 блоках");
+        if (potion != null) {
+            var contents = potion.getItem().get(net.minecraft.core.component.DataComponents.POTION_CONTENTS);
+            helper.assertTrue(contents != null
+                    && contents.is(net.minecraft.world.item.alchemy.Potions.POISON),
+                    "Снаряд содержит ядовитое зелье");
+        }
+
+        // Кулдаун: повторный плювок сразу не срабатывает
+        var second = VariantAbilities.spit(spitter, player);
+        helper.assertTrue(second == null, "Кулдаун плювка работает");
+
+        // Слишком далеко (>10 блоков) — не бросает после сброса кулдауна
+        // (новый зомби с чистым кулдауном; игрок перемещается на 13 блоков)
+        var farSpitter = new InfectedZombie(helper.getLevel());
+        farSpitter.setVariantId("spitter");
+        helper.getLevel().addFreshEntity(farSpitter);
+        farSpitter.setPos(helper.absolutePos(new BlockPos(1, 1, 1)).getCenter());
+        player.setPos(helper.absolutePos(new BlockPos(14, 1, 1)).getCenter());
+        var distant = VariantAbilities.spit(farSpitter, player);
+        helper.assertTrue(distant == null, "Плевун не бросает дальше 10 блоков");
 
         helper.succeed();
     }

@@ -1,0 +1,165 @@
+package com.skadiproject.outbreak;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import com.skadiproject.outbreak.entity.InfectedZombie;
+
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.ThrownPotion;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
+
+/**
+ * Особенности видов зомби (S6.3): Тяжеловес отбрасывает игрока,
+ * Плевун плюётся ядом, Крикун зовёт зомби. Землекоп (ломка ×3) и
+ * Прораб (стройка) подключаются к ломке блоков в S7.
+ */
+public final class VariantAbilities {
+
+    /** Дальность плюшка Плевуна (PLAN.md: «на 10 блоков»). */
+    private static final double SPIT_RANGE = 10.0;
+    /** Радиус зова Крикуна (PLAN.md: «в радиусе 40 блоков»). */
+    private static final double SCREAM_RADIUS = 40.0;
+    /** Радиус, в котором Крикун замечает игрока (обычная дистанция зрения). */
+    private static final double SCREAM_NOTICE_RADIUS = 16.0;
+    /** Пауза между плюшками/зовом (не каждый тик). */
+    private static final int COOLDOWN_TICKS = 60;
+
+    private static final Map<String, Long> LAST_ACTION = new HashMap<>();
+
+    private VariantAbilities() {
+    }
+
+    /**
+     * Вызывается из тикера зомби: тиковые особенности вида по variantId.
+     * Цель ищется поиском ближайшего игрока.
+     */
+    public static void onZombieTick(InfectedZombie zombie) {
+        if (zombie.level().isClientSide() || !(zombie.level() instanceof ServerLevel)) {
+            return;
+        }
+        String variantId = zombie.getVariantId();
+        switch (variantId) {
+            case "spitter" -> trySpit(zombie);
+            case "screamer" -> tryScream(zombie);
+            default -> {
+                // runner — только атрибуты; brute — отбрасывание при ударе;
+                // digger/foreman — подключаются к ломке блоков в S7
+            }
+        }
+    }
+
+    /**
+     * Плевун: ядовитый снаряд на 10 блоков при видимости цели.
+     * Отдельный метод с целью — для прямого вызова из тестов.
+     *
+     * @return брошенный снаряд или null (нет цели/кулаудн)
+     */
+    public static ThrownPotion spit(InfectedZombie zombie, Player target) {
+        if (target == null || zombie.distanceToSqr(target) > SPIT_RANGE * SPIT_RANGE
+                || !zombie.hasLineOfSight(target)) {
+            return null;
+        }
+        if (!cooldownReady(zombie)) {
+            return null;
+        }
+        ServerLevel level = (ServerLevel) zombie.level();
+        ThrownPotion potion = new ThrownPotion(level, zombie);
+        potion.setItem(PotionContents.createItemStack(Items.SPLASH_POTION, Potions.POISON));
+        double dx = target.getX() - zombie.getX();
+        double dy = target.getY(0.5) - zombie.getEyeY();
+        double dz = target.getZ() - zombie.getZ();
+        potion.shoot(dx, dy + 0.2, dz, 1.0F, 4.0F);
+        level.addFreshEntity(potion);
+        zombie.playSound(SoundEvents.WITCH_THROW, 1.0F, 1.0F);
+        if (Config.DEBUG.get()) {
+            Outbreak.LOGGER.debug("[Outbreak] Spitter {} threw poison at {}",
+                    zombie.getId(), target.getName().getString());
+        }
+        return potion;
+    }
+
+    /**
+     * Крикун: зовёт всех бесцельных зомби в радиусе 40 — они получают
+     * игрока целью. Отдельный метод с целью — для прямого вызова из тестов.
+     *
+     * @return число привлечённых зомби
+     */
+    public static int scream(InfectedZombie zombie, Player target) {
+        if (target == null) {
+            return 0;
+        }
+        if (!cooldownReady(zombie)) {
+            return 0;
+        }
+        int called = 0;
+        for (var entity : zombie.level().getEntitiesOfClass(InfectedZombie.class,
+                zombie.getBoundingBox().inflate(SCREAM_RADIUS))) {
+            if (entity != zombie && entity.getTarget() == null) {
+                entity.setTarget(target);
+                called++;
+            }
+        }
+        zombie.level().playSound(null, zombie.blockPosition(),
+                SoundEvents.EVOKER_CAST_SPELL, SoundSource.HOSTILE, 2.0F, 0.7F);
+        if (Config.DEBUG.get()) {
+            Outbreak.LOGGER.info("[Outbreak] Screamer {} called {} zombies to {}",
+                    zombie.getId(), called, target.getName().getString());
+        }
+        return called;
+    }
+
+    private static void trySpit(InfectedZombie zombie) {
+        spit(zombie, zombie.level().getNearestPlayer(zombie, SPIT_RANGE));
+    }
+
+    private static void tryScream(InfectedZombie zombie) {
+        Player noticed = zombie.level().getNearestPlayer(zombie, SCREAM_NOTICE_RADIUS);
+        if (noticed != null) {
+            scream(zombie, zombie.level().getNearestPlayer(zombie, SCREAM_RADIUS));
+        }
+    }
+
+    /**
+     * Тяжеловес отбрасывает игрока при ударе.
+     */
+    public static void onZombieAttack(InfectedZombie zombie, Player target) {
+        if (!"brute".equals(zombie.getVariantId()) || zombie.level().isClientSide()) {
+            return;
+        }
+        // Отбрасывание: горизонтальный импульс от зомби к игроку + вверх
+        double dx = target.getX() - zombie.getX();
+        double dz = target.getZ() - zombie.getZ();
+        double dist = Math.max(0.1, Math.sqrt(dx * dx + dz * dz));
+        double knock = Config.BRUTE_KNOCKBACK_STRENGTH.get();
+        target.push(dx / dist * knock, Config.BRUTE_KNOCKBACK_UP.get(), dz / dist * knock);
+        target.hurtMarked = true;
+        if (Config.DEBUG.get()) {
+            Outbreak.LOGGER.debug("[Outbreak] Brute {} knocked back {}",
+                    zombie.getId(), target.getName().getString());
+        }
+    }
+
+    /**
+     * Индивидуальный кулдаун особенности по UUID зомби.
+     */
+    private static boolean cooldownReady(InfectedZombie zombie) {
+        long now = zombie.level().getGameTime();
+        Long last = LAST_ACTION.get(zombie.getStringUUID());
+        if (last != null && now - last < COOLDOWN_TICKS) {
+            return false;
+        }
+        LAST_ACTION.put(zombie.getStringUUID(), now);
+        // Чистка: ключей не больше числа живых зомби с особенностями
+        if (LAST_ACTION.size() > 1024) {
+            LAST_ACTION.clear();
+        }
+        return true;
+    }
+}

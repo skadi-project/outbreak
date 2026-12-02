@@ -111,6 +111,19 @@ public class CommandHandler {
                     .executes(CommandHandler::cure)
                 )
             )
+            // S6.3: призыв зомби конкретного вида рядом с игроком
+            .then(Commands.literal("summon")
+                .then(Commands.argument("variant", StringArgumentType.word())
+                    .suggests((context, builder) -> {
+                        java.util.List<String> ids = new java.util.ArrayList<>(java.util.List.of(ZombieVariants.BASE_ID));
+                        for (ZombieVariant variant : ZombieVariants.all()) {
+                            ids.add(variant.id());
+                        }
+                        return SharedSuggestionProvider.suggest(ids, builder);
+                    })
+                    .executes(CommandHandler::summonVariant)
+                )
+            )
         );
     }
 
@@ -385,6 +398,43 @@ public class CommandHandler {
 
         source.sendSuccess(() -> Component.literal("§a" + target.getName().getString() + " cured"), true);
 
+        return 1;
+    }
+
+    /**
+     * S6.3: призыв зомби вида в 5 блоках от игрока (для проверки особенностей).
+     * /outbreak summon base — обычный заражённый зомби.
+     */
+    private static int summonVariant(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        CommandSourceStack source = context.getSource();
+        ServerPlayer player = source.getPlayerOrException();
+        String variantId = StringArgumentType.getString(context, "variant");
+
+        ZombieVariant variant = ZombieVariants.byId(variantId);
+        if (variant == null && !ZombieVariants.BASE_ID.equals(variantId)) {
+            source.sendFailure(Component.literal("§cUnknown variant: " + variantId));
+            return 0;
+        }
+
+        ServerLevel level = source.getLevel();
+        var zombie = new com.skadiproject.outbreak.entity.InfectedZombie(level);
+        double x = player.getX() + 5.0;
+        double y = player.getY();
+        double z = player.getZ();
+        zombie.moveTo(x, y, z, player.getYRot(), 0.0F);
+        zombie.setOrigin(MobOrigins.ZOMBIE);
+        if (variant != null) {
+            zombie.setVariantId(variant.id());
+            zombie.applyVariant(variant);
+        }
+        level.addFreshEntity(zombie);
+
+        String shown = variant == null ? ZombieVariants.BASE_ID : variant.id();
+        source.sendSuccess(() -> Component.literal("§aSummoned zombie variant: §f" + shown), true);
+        if (Config.DEBUG.get()) {
+            Outbreak.LOGGER.info("[Outbreak] Summoned variant {} at ({}, {}, {}) by {}",
+                    shown, x, y, z, player.getName().getString());
+        }
         return 1;
     }
 
