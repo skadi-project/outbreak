@@ -59,6 +59,75 @@ public class MobReplacementGameTest {
         overworld.setWeatherParameters(6000, 6000, false, false);
     }
 
+    private static void setWave(ServerLevel overworld, int wave) {
+        WaveState.get(overworld).setWave(overworld, wave);
+    }
+
+    /**
+     * S6.2: вид определяется волной в момент появления (обработка очереди
+     * замен в конце тика), а не в момент постановки в очередь. Тест
+     * запускается в отдельном прогоне GameTest-сервера от других батчей,
+     * чтобы параллельные тесты не меняли волну между постановкой в
+     * очередь и спавном. Здесь: волна 2 -> только base.
+     */
+    @GameTest(template = "empty_test", batch = "s62aBeforeWave")
+    public static void noVariantBeforeItsWave(GameTestHelper helper) {
+        ServerLevel overworld = helper.getLevel().getServer().overworld();
+        setWave(overworld, 2);
+        helper.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(1, 1, 1));
+
+        helper.runAfterDelay(10, () -> {
+            AABB box = bounds(helper);
+            List<InfectedZombie> zombies = helper.getLevel().getEntitiesOfClass(InfectedZombie.class, box);
+            helper.assertFalse(zombies.isEmpty(), "Замена не сработала");
+            for (InfectedZombie zombie : zombies) {
+                helper.assertTrue(zombie.getVariantId().equals(ZombieVariants.BASE_ID),
+                        "До волны 3 вид должен быть base, а не " + zombie.getVariantId());
+            }
+            helper.succeed();
+        });
+    }
+
+    /**
+     * S6.2: с волны 3 заменённые мобы получают только виды этой волны
+     * или раньше (Бегун и Тяжеловес), виды волн 4+ не появляются.
+     */
+    @GameTest(template = "empty_test", batch = "s62bWave3")
+    public static void variantSpawnRespectsWave(GameTestHelper helper) {
+        ServerLevel overworld = helper.getLevel().getServer().overworld();
+        setWave(overworld, 3);
+        // 4 замены: статистики достаточно, чтобы при весах runner=10/brute=8
+        // оба вида имели шанс; виды digger (волна 4) и позже — нет
+        helper.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(1, 1, 1));
+        helper.spawnWithNoFreeWill(EntityType.SKELETON, new BlockPos(2, 1, 2));
+
+        helper.runAfterDelay(10, () -> {
+            AABB box = bounds(helper);
+            List<InfectedZombie> zombies = helper.getLevel().getEntitiesOfClass(InfectedZombie.class, box);
+            helper.assertFalse(zombies.isEmpty(), "Замена не сработала");
+            for (InfectedZombie zombie : zombies) {
+                String id = zombie.getVariantId();
+                boolean allowed = id.equals(ZombieVariants.BASE_ID)
+                        || id.equals("runner") || id.equals("brute");
+                helper.assertTrue(allowed,
+                        "На волне 3 допустимы base/runner/brute, а получен " + id);
+                if (!id.equals(ZombieVariants.BASE_ID)) {
+                    var variant = ZombieVariants.byId(id);
+                    helper.assertTrue(variant != null && variant.wave() <= 3,
+                            "Вид " + id + " не из волны <= 3");
+                    // Атрибуты вида применены (замена копирует характеристики
+                    // оригинала, applyVariant поверх — проверяем здоровье вида)
+                    var attr = zombie.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+                    helper.assertTrue(attr.getBaseValue() == variant.maxHealth()
+                            || Math.abs(attr.getBaseValue() - variant.maxHealth()
+                                    * Config.VARIANT_HEALTH_SCALE.get()) < 0.001,
+                            "Атрибуты вида " + id + " не применены");
+                }
+            }
+            helper.succeed();
+        });
+    }
+
     /**
      * На волне 1 враждебный моб (крипер) не остаётся живым:
      * при добавлении в мир он отменяется и заменяется на InfectedZombie
