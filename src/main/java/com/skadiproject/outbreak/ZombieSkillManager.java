@@ -42,7 +42,9 @@ public final class ZombieSkillManager {
         zombie.setCanJump(enabled.contains(ZombieSkill.JUMP));
         // Волна 4: ломка блоков (уровни прочности проверяет сама цель)
         zombie.setCanBreakBlocks(enabled.contains(ZombieSkill.BREAK_BLOCKS));
-        // BUILD/CLIMB/CROWD/STORAGE получают свои цели в S7.4-S7.7
+        // Волна 5: строительство — ступеньки и мосты (цель проверяет геометрию)
+        zombie.setCanBuild(enabled.contains(ZombieSkill.BUILD));
+        // CLIMB/CROWD/STORAGE получают свои цели в S7.5-S7.7
 
         // Волна запоминается в persistent data — для отладки и тестов
         zombie.getPersistentData().putInt(SKILLS_WAVE_KEY, wave);

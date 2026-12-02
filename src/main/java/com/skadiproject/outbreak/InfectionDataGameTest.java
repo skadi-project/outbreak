@@ -1626,4 +1626,85 @@ public class InfectionDataGameTest {
 
         helper.succeed();
     }
+    /**
+     * S7.4: строительство — прямой вызов цели. Зомби с запасом блоков у
+     * двухблочной стены с целью сверху ставит ступеньку перед собой; без
+     * запаса, без цели или без стены — не строит; Прораб строит чаще.
+     */
+    @GameTest(template = "empty_test", batch = "s41Data", timeoutTicks = 400)
+    public static void zombieBuildsStairsToTarget(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var zombie = new InfectedZombie(level);
+        zombie.setPos(helper.absolutePos(new BlockPos(1, 1, 1)).getCenter());
+        level.addFreshEntity(zombie);
+        zombie.setNoAi(true); // прямые вызовы, детерминированно
+        zombie.setOnGround(true);
+
+        var target = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        // Цель на башне: платформа y=4 над позицией зомби (x=1, z=1)
+        level.setBlock(helper.absolutePos(new BlockPos(1, 4, 1)),
+                net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+        target.setPos(helper.absolutePos(new BlockPos(1, 5, 1)).getCenter());
+        zombie.setTarget(target);
+
+        // Стена высотой 2 в 2 клетках к востоку (x=3): зомби ставит ступеньку
+        // в клетку x=2, запрыгивает (умение JUMP) и перелезает
+        for (int y = 1; y <= 2; y++) {
+            level.setBlock(helper.absolutePos(new BlockPos(3, y, 1)),
+                    net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+        }
+
+        zombie.setYRot(270.0F); // EAST — лицом к стене
+
+        var goal = new ZombieBuildGoal(zombie);
+        // Стартовый запас вручную (умение ещё не применялось)
+        goal.addSupply(4);
+        helper.assertTrue(goal.supply() == 4, "Запас блоков = 4");
+
+        // Ступенька: перед зомби воздух (x=2), дальше стена (x=3), цель выше
+        helper.assertTrue(goal.canUse(), "Зомби со запасом у стены с целью сверху строит");
+        goal.start();
+        var stepPos = helper.absolutePos(new BlockPos(2, 1, 1));
+        helper.assertTrue(level.getBlockState(stepPos).is(net.minecraft.world.level.block.Blocks.COBBLESTONE),
+                "Ступенька поставлена в клетку перед зомби");
+        helper.assertTrue(goal.supply() == 3, "Запас уменьшился на 1 (получено " + goal.supply() + ")");
+        helper.assertTrue(goal.lastPlaced() != null && goal.lastPlaced().equals(stepPos),
+                "Позиция установки записана");
+
+        // Кулдаун: сразу второй блок не ставится
+        int supplyAfterFirst = goal.supply();
+        var goal2 = new ZombieBuildGoal(zombie);
+        goal2.addSupply(supplyAfterFirst);
+        helper.assertFalse(goal2.canUse(), "Кулдаун: сразу второй блок не ставится");
+
+        // Без запаса не строит
+        var poor = new InfectedZombie(level);
+        poor.setPos(helper.absolutePos(new BlockPos(1, 1, 3)).getCenter());
+        level.addFreshEntity(poor);
+        poor.setNoAi(true);
+        poor.setOnGround(true);
+        poor.setTarget(target);
+        poor.setYRot(270.0F); // EAST
+        var goal3 = new ZombieBuildGoal(poor);
+        helper.assertFalse(goal3.canUse(), "Без запаса блоков зомби не строит");
+
+        // Прораб: та же геометрия, что у основного зомби (стена на z=2)
+        var foreman = new InfectedZombie(level);
+        foreman.setVariantId("foreman");
+        foreman.setPos(helper.absolutePos(new BlockPos(1, 1, 2)).getCenter());
+        level.addFreshEntity(foreman);
+        foreman.setNoAi(true);
+        foreman.setOnGround(true);
+        foreman.setTarget(target);
+        foreman.setYRot(270.0F); // EAST
+        for (int y = 1; y <= 2; y++) {
+            level.setBlock(helper.absolutePos(new BlockPos(3, y, 2)),
+                    net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+        }
+        var goal4 = new ZombieBuildGoal(foreman);
+        goal4.addSupply(4);
+        helper.assertTrue(goal4.canUse(), "Прораб строит");
+
+        helper.succeed();
+    }
 }

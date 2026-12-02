@@ -299,6 +299,23 @@ public class Config {
                             "minecraft:barrier", "minecraft:portal"),
                     o -> true);
 
+    // S7.4: строительство (PLAN.md раздел 4, волна 5: ступеньки и мосты)
+    public static final ModConfigSpec.IntValue BUILD_COOLDOWN_TICKS = BUILDER
+            .comment("Ticks between block placements by a building zombie (foreman divides this by his multiplier).")
+            .defineInRange("buildCooldownTicks", 20, 1, 200);
+    public static final ModConfigSpec.DoubleValue FOREMAN_BUILD_SPEED_MULTIPLIER = BUILDER
+            .comment("Foreman variant builds this many times faster (cooldown divided by this).")
+            .defineInRange("foremanBuildSpeedMultiplier", 3.0, 1.0, 20.0);
+    public static final ModConfigSpec.IntValue BUILD_START_SUPPLY = BUILDER
+            .comment("Starting block supply for zombies with the building skill (they also pick up BlockItems from the ground).")
+            .defineInRange("buildStartSupply", 8, 0, 64);
+    public static final ModConfigSpec.IntValue BUILD_MAX_SUPPLY = BUILDER
+            .comment("Maximum block supply a building zombie can carry.")
+            .defineInRange("buildMaxSupply", 16, 1, 128);
+    public static final ModConfigSpec.ConfigValue<String> BUILD_BLOCK_ID = BUILDER
+            .comment("Block id zombies place when building stairs and bridges.")
+            .define("buildBlockId", "minecraft:cobblestone");
+
     static final ModConfigSpec SPEC = BUILDER.build();
 
     @SubscribeEvent

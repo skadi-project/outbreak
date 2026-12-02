@@ -130,6 +130,77 @@ public class InfectedZombie extends Zombie {
         return this.breakBlockGoal != null;
     }
 
+    /** S7.4: цель строительства (умение BUILD, волна 5+); null, пока не включена. */
+    private com.skadiproject.outbreak.ZombieBuildGoal buildGoal;
+
+    /**
+     * S7.4: умение BUILD — зомби ставит блоки (ступеньки, мосты) и подбирает
+     * BlockItem с земли в запас.
+     */
+    public void setCanBuild(boolean canBuild) {
+        if (canBuild && this.buildGoal == null) {
+            this.buildGoal = new com.skadiproject.outbreak.ZombieBuildGoal(this);
+            this.buildGoal.addSupply(com.skadiproject.outbreak.Config.BUILD_START_SUPPLY.get());
+            this.goalSelector.addGoal(3, this.buildGoal);
+            this.setCanPickUpLoot(true);
+        } else if (!canBuild && this.buildGoal != null) {
+            this.goalSelector.removeGoal(this.buildGoal);
+            this.buildGoal = null;
+            this.setCanPickUpLoot(false);
+        }
+    }
+
+    /**
+     * S7.4: включена ли цель строительства (для тестов).
+     */
+    public boolean canBuild() {
+        return this.buildGoal != null;
+    }
+
+    /**
+     * S7.4: цель строительства (для тестов и подбора блоков).
+     */
+    public com.skadiproject.outbreak.ZombieBuildGoal buildGoal() {
+        return this.buildGoal;
+    }
+
+    /**
+     * S7.4: зомби со строительством подбирает с земли только блоки
+     * (BlockItem) и только пока есть место в запасе.
+     */
+    @Override
+    public boolean wantsToPickUp(net.minecraft.world.item.ItemStack stack) {
+        if (this.buildGoal != null) {
+            return com.skadiproject.outbreak.ZombieBuildGoal.isBuildableItem(stack)
+                    && this.buildGoal.supply() < com.skadiproject.outbreak.Config.BUILD_MAX_SUPPLY.get();
+        }
+        return super.wantsToPickUp(stack);
+    }
+
+    /**
+     * S7.4: подобранный блок идёт в запас строительства (не в руки).
+     */
+    @Override
+    protected void pickUpItem(net.minecraft.world.entity.item.ItemEntity itemEntity) {
+        if (this.buildGoal != null
+                && com.skadiproject.outbreak.ZombieBuildGoal.isBuildableItem(itemEntity.getItem())) {
+            ItemStack stack = itemEntity.getItem();
+            int taken = Math.min(stack.getCount(),
+                    com.skadiproject.outbreak.Config.BUILD_MAX_SUPPLY.get() - this.buildGoal.supply());
+            if (taken > 0) {
+                this.buildGoal.addSupply(taken);
+                this.onItemPickup(itemEntity);
+                this.take(itemEntity, taken);
+                stack.shrink(taken);
+                if (stack.isEmpty()) {
+                    itemEntity.discard();
+                }
+            }
+            return;
+        }
+        super.pickUpItem(itemEntity);
+    }
+
     /**
      * Устанавливает вид зомби (variant).
      * Variant = 0: стандартный зомби (базовый вид)
