@@ -38,8 +38,10 @@ public final class ZombieSkillManager {
         // Волна 2: открывание дверей (S7.2): навигация может прокладывать
         // путь через двери + цель OpenDoorGoal
         zombie.setCanOpenDoors(enabled.contains(ZombieSkill.DOORS));
-        // JUMP/BREAK_BLOCKS/BUILD/CLIMB/CROWD/STORAGE получают свои цели
-        // в S7.2-S7.7; их включённость видна в реестре ZombieSkill
+        // Волна 3: прыжок через препятствие в 1 блок
+        zombie.setCanJump(enabled.contains(ZombieSkill.JUMP));
+        // BREAK_BLOCKS/BUILD/CLIMB/CROWD/STORAGE получают свои цели
+        // в S7.3-S7.7; их включённость видна в реестре ZombieSkill
 
         // Волна запоминается в persistent data — для отладки и тестов
         zombie.getPersistentData().putInt(SKILLS_WAVE_KEY, wave);

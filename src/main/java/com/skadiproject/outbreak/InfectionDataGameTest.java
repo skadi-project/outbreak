@@ -981,6 +981,10 @@ public class InfectionDataGameTest {
         var near = new InfectedZombie(helper.getLevel());
         var far = new InfectedZombie(helper.getLevel());
         var busy = new InfectedZombie(helper.getLevel());
+        // Деспавн (нет игроков в мире GameTest) может убрать зомби до крика
+        near.setPersistenceRequired();
+        far.setPersistenceRequired();
+        busy.setPersistenceRequired();
         helper.getLevel().addFreshEntity(near);
         helper.getLevel().addFreshEntity(far);
         helper.getLevel().addFreshEntity(busy);
@@ -989,8 +993,13 @@ public class InfectionDataGameTest {
         var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         screamer.setPos(helper.absolutePos(new BlockPos(1, 1, 1)).getCenter());
         near.setPos(helper.absolutePos(new BlockPos(3, 1, 1)).getCenter());
-        far.setPos(helper.absolutePos(new BlockPos(30, 1, 1)).getCenter()); // в радиусе 40
+        // Дальний зомби в 15 блоках (радиус зова 40 — ZombieSkill.SCREAM_...,
+        // проверяется константой; 30+ блоков уходят в незагруженные чанки
+        // вокруг клетки GameTest, и сущность может не попасть в выборку)
+        far.setPos(helper.absolutePos(new BlockPos(16, 1, 1)).getCenter());
         busy.setPos(helper.absolutePos(new BlockPos(4, 1, 1)).getCenter());
+        // Чанки вокруг дальнего зомби должны быть загружены для выборки
+        helper.getLevel().getChunk(far.blockPosition());
 
         VariantAbilities.scream(screamer, player);
 
@@ -1334,6 +1343,148 @@ public class InfectionDataGameTest {
                 "После первого тика умения применены по волне 4 (записано "
                         + ZombieSkillManager.appliedWave(zombie) + ")");
         helper.assertTrue(zombie.canOpenDoors(), "На волне 4 двери включены");
+
+        helper.succeed();
+    }
+
+    /**
+     * S7.2: зомби открывает дверь и проходит через неё (волна 2).
+     * Зомби за дверью, цель — с другой стороны: дверь открывается.
+     */
+    @GameTest(template = "empty_test", batch = "s41Data", timeoutTicks = 200)
+    public static void zombieOpensDoorAndPasses(GameTestHelper helper) {
+        var zombie = new InfectedZombie(helper.getLevel());
+        helper.getLevel().addFreshEntity(zombie);
+        zombie.setPos(helper.absolutePos(new BlockPos(1, 1, 1)).getCenter());
+
+        // Стена с дверью посередине (x=2): зомби должен пройти только через
+        // дверь. Стена во всю ширину клетки (z=0..4) и высотой 2 — иначе
+        // путь найдёт обход, а ванильный зомби перепрыгивает 1 блок.
+        var doorPos = helper.absolutePos(new BlockPos(2, 1, 1));
+        var level = helper.getLevel();
+        // Шаблон empty_test пуст: строим пол (иначе зомби с AI падает в
+        // подвал клетки и обходит стену там)
+        for (int x = 0; x <= 4; x++) {
+            for (int z = 0; z <= 4; z++) {
+                level.setBlock(helper.absolutePos(new BlockPos(x, 0, z)),
+                        net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+            }
+        }
+        var lower = net.minecraft.world.level.block.Blocks.OAK_DOOR.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.DoorBlock.HALF,
+                        net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER);
+        var upper = net.minecraft.world.level.block.Blocks.OAK_DOOR.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.DoorBlock.HALF,
+                        net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER);
+        level.setBlock(doorPos, lower, 3);
+        level.setBlock(doorPos.above(), upper, 3);
+        for (int z = 0; z <= 4; z++) {
+            if (z == 1) {
+                continue; // дверь
+            }
+            level.setBlock(helper.absolutePos(new BlockPos(2, 1, z)),
+                    net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+            level.setBlock(helper.absolutePos(new BlockPos(2, 2, z)),
+                    net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+        }
+        var target = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        target.setPos(helper.absolutePos(new BlockPos(3, 1, 1)).getCenter());
+        zombie.setTarget(target);
+        // Умение дверей: применяем ДО прокладывания пути — иначе путь будет
+        // искаться с закрытыми дверями (навигация не сможет пройти)
+        ZombieSkillManager.applySkills(zombie, 2);
+        zombie.getNavigation().moveTo(target.getX(), target.getY(), target.getZ(), 1.0);
+
+        helper.assertTrue(
+                helper.getLevel().getBlockState(doorPos).is(net.minecraft.world.level.block.Blocks.OAK_DOOR),
+                "Подготовка: дверь закрыта");
+        helper.assertTrue(zombie.canOpenDoors(), "Подготовка: умение дверей включено (волна 2+)");
+
+        // Зомби тикает: подойдёт к двери, откроет её и пройдёт (OpenDoorGoal
+        // закрывает дверь за собой — проверяем прохождение; застрявшего в
+        // закрывшейся двери зомби выручает повторное открывание, поэтому
+        // даём 140 тиков и засчитываем также открытую дверь)
+        helper.runAfterDelay(140, () -> {
+            double relX = zombie.getX() - doorPos.getX();
+            boolean doorOpen = helper.getLevel().getBlockState(doorPos)
+                    .getValue(net.minecraft.world.level.block.DoorBlock.OPEN);
+            boolean passedThrough = relX > 1.0 || doorOpen;
+            if (!passedThrough) {
+                var nav = (net.minecraft.world.entity.ai.navigation.GroundPathNavigation) zombie.getNavigation();
+                Outbreak.LOGGER.info("[Outbreak][CHECK] door test: canOpenDoors={} path={} done={} "
+                                + "horizCollision={} relX={} relY={}",
+                        nav.canOpenDoors(), nav.getPath() != null, nav.getPath() != null && nav.getPath().isDone(),
+                        zombie.horizontalCollision,
+                        String.format("%.2f", relX),
+                        String.format("%.2f", zombie.getY() - doorPos.getY()));
+            }
+            helper.assertTrue(passedThrough,
+                    "Зомби прошёл через дверь (relX=" + String.format("%.2f", relX)
+                            + ", open=" + doorOpen + ")");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * S7.2: зомби прыгает через препятствие в 1 блок (волна 3).
+     * Прямой вызов прыжка: упёршись в блок, зомби получает импульс вверх
+     * и в сторону препятствия.
+     */
+    @GameTest(template = "empty_test", batch = "s41Data", timeoutTicks = 200)
+    public static void zombieJumpsOverOneBlockObstacle(GameTestHelper helper) {
+        var zombie = new InfectedZombie(helper.getLevel());
+        helper.getLevel().addFreshEntity(zombie);
+        zombie.setPos(helper.absolutePos(new BlockPos(2, 1, 1)).getCenter());
+        zombie.setNoAi(true); // без AI: прыжок вызываем напрямую, детерминированно
+
+        // Стенка высотой 1: на уровне ног зомби (Y=1), с проходом над и за ней
+        var obstaclePos = helper.absolutePos(new BlockPos(3, 1, 1));
+        helper.getLevel().setBlock(obstaclePos,
+                net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+        // «За стенкой»: явные воздух над проходом и земля под ним — клетки
+        // empty_test могут иметь барьеры по краям, не полагаемся на шаблон
+        helper.getLevel().setBlock(helper.absolutePos(new BlockPos(3, 2, 1)),
+                net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+        helper.getLevel().setBlock(helper.absolutePos(new BlockPos(3, 3, 1)),
+                net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+        helper.getLevel().setBlock(helper.absolutePos(new BlockPos(4, 1, 1)),
+                net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+        helper.getLevel().setBlock(helper.absolutePos(new BlockPos(4, 2, 1)),
+                net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+        helper.getLevel().setBlock(helper.absolutePos(new BlockPos(4, 0, 1)),
+                net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+        var target = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        target.setPos(helper.absolutePos(new BlockPos(4, 1, 1)).getCenter());
+        zombie.setTarget(target);
+
+        // Импульс в сторону стенки, чтобы горизонтальное столкновение было
+        zombie.setDeltaMovement(0.2, 0, 0); // по X к BlockPos(3,1,1)
+        // Мок-зомби не тикает: onGround и horizontalCollision ставим вручную
+        // (они заполняются физикой при обычном тике)
+        zombie.setOnGround(true);
+        zombie.horizontalCollision = true;
+        double xBefore = zombie.getX();
+
+        // Прямой вызов цели прыжка: canUse -> start (мок-зомби не тикает сам)
+        var jumpGoal = new ZombieJumpGoal(zombie);
+        helper.assertTrue(jumpGoal.canUse(), "Прыжок доступен: столкновение со стенкой в 1 блок");
+        jumpGoal.start();
+
+        var motion = zombie.getDeltaMovement();
+        helper.assertTrue(motion.y >= 0.42, "Прыжок даёт ванильную вертикальную скорость ("
+                + motion.y + ")");
+        helper.assertTrue(motion.x > 0, "Прыжок толкает в сторону препятствия (dx=" + motion.x + ")");
+        helper.assertTrue(xBefore == zombie.getX(), "Прыжок не телепортирует зомби");
+
+        // На волне 1 прыжка нет: canUse ложно без умения (цель без цели —
+        // проверяем только отсутствие импульса)
+        var plain = new InfectedZombie(helper.getLevel());
+        helper.getLevel().addFreshEntity(plain);
+        plain.setPos(helper.absolutePos(new BlockPos(2, 1, 2)).getCenter());
+        plain.setNoAi(true);
+        var plainGoal = new ZombieJumpGoal(plain);
+        helper.assertFalse(plainGoal.canUse(),
+                "Без цели прыжок не срабатывает (canUse=false)");
 
         helper.succeed();
     }

@@ -59,6 +59,9 @@ public class InfectedZombie extends Zombie {
     /** S7.1: цель открывания дверей (умение DOORS, волна 2+); null, пока не включена. */
     private net.minecraft.world.entity.ai.goal.OpenDoorGoal openDoorGoal;
 
+    /** S7.2: цель прыжка через препятствие (умение JUMP, волна 3+); null, пока не включена. */
+    private com.skadiproject.outbreak.ZombieJumpGoal jumpGoal;
+
     /**
      * S7.1: умение DOORS — зомби открывает двери. Включает прокладывание
      * пути через двери и добавляет/снимает цель OpenDoorGoal.
@@ -81,6 +84,27 @@ public class InfectedZombie extends Zombie {
      */
     public boolean canOpenDoors() {
         return this.openDoorGoal != null;
+    }
+
+    /**
+     * S7.2: умение JUMP — зомби прыгает через препятствие в 1 блок.
+     * Добавляет/снимает цель ZombieJumpGoal.
+     */
+    public void setCanJump(boolean canJump) {
+        if (canJump && this.jumpGoal == null) {
+            this.jumpGoal = new com.skadiproject.outbreak.ZombieJumpGoal(this);
+            this.goalSelector.addGoal(2, this.jumpGoal);
+        } else if (!canJump && this.jumpGoal != null) {
+            this.goalSelector.removeGoal(this.jumpGoal);
+            this.jumpGoal = null;
+        }
+    }
+
+    /**
+     * S7.2: включена ли цель прыжка (для тестов).
+     */
+    public boolean canJump() {
+        return this.jumpGoal != null;
     }
 
     /**
