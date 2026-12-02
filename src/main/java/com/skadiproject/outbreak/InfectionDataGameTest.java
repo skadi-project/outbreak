@@ -1862,4 +1862,76 @@ public class InfectionDataGameTest {
 
         helper.succeed();
     }
+    /**
+     * S7.7: приоритет хранилищ — прямые вызовы цели. Индекс находит сундук
+     * (ленивое сканирование чанка и через событие установки); цель ведёт
+     * зомби к сундуку и ломает его — содержимое выпадает на пол.
+     */
+    @GameTest(template = "empty_test", batch = "s41Data", timeoutTicks = 400)
+    public static void zombieRaidsStorageWhenPlayerFar(GameTestHelper helper) {
+        var level = helper.getLevel();
+        StorageIndex.clear();
+
+        // Пол + сундук с предметом
+        for (int x = 0; x <= 4; x++) {
+            for (int z = 0; z <= 4; z++) {
+                level.setBlock(helper.absolutePos(new BlockPos(x, 0, z)),
+                        net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+            }
+        }
+        var chestPos = helper.absolutePos(new BlockPos(3, 1, 1));
+        level.setBlock(chestPos,
+                net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState(), 3);
+        var chest = (net.minecraft.world.level.block.entity.ChestBlockEntity) level.getBlockEntity(chestPos);
+        chest.setItem(0, new net.minecraft.world.item.ItemStack(
+                net.minecraft.world.item.Items.DIAMOND, 3));
+
+        // Индекс находит сундук ленивым сканированием
+        var zombie = new InfectedZombie(level);
+        zombie.setPos(helper.absolutePos(new BlockPos(1, 1, 1)).getCenter());
+        level.addFreshEntity(zombie);
+        zombie.setNoAi(true); // прямые вызовы, детерминированно
+        zombie.setOnGround(true);
+        var found = StorageIndex.near(level, zombie.blockPosition(),
+                Config.STORAGE_SEARCH_RADIUS.get());
+        helper.assertTrue(found.contains(chestPos),
+                "Индекс находит сундук в радиусе (найдено " + found.size() + ")");
+
+        // Цель: волна 8+ и игрок далеко (мок-игрок не в PlayerList —
+        // getNearestPlayer возвращает null = «далеко»)
+        WaveState.get(level).setWaveSilent(level, 8);
+        var goal = new ZombieStorageGoal(zombie);
+        helper.assertTrue(goal.canUse(), "На волне 8 без игроков рядом цель хранилищ активна");
+
+        // Зомби идёт к сундуку и ломает его: тикаем цель до разрушения
+        goal.start();
+        int guard = 0;
+        while (level.getBlockState(chestPos).getBlock()
+                == net.minecraft.world.level.block.Blocks.CHEST && guard < 500) {
+            // Имитируем подход: если далеко, телепортируем ближе (навигация
+            // мок-зомби не тикает), затем ломаем
+            if (chestPos.distSqr(zombie.blockPosition()) > 4.0) {
+                zombie.setPos(chestPos.getX() - 0.5, chestPos.getY(), chestPos.getZ() + 0.5);
+            }
+            goal.tick();
+            guard++;
+        }
+        helper.assertTrue(level.getBlockState(chestPos).isAir(),
+                "Сундук разрушен зомби (тиков цели: " + guard + ")");
+
+        // Содержимое выпало на пол: предмет-алмаз лежит рядом
+        var drops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                new net.minecraft.world.phys.AABB(helper.absolutePos(new BlockPos(0, 0, 0)).getCenter(),
+                        helper.absolutePos(new BlockPos(5, 4, 3)).getCenter()));
+        boolean diamondOnFloor = drops.stream().anyMatch(e -> e.getItem().is(net.minecraft.world.item.Items.DIAMOND));
+        helper.assertTrue(diamondOnFloor, "Содержимое сундука (алмазы) лежит на полу");
+
+        // На низкой волне цель не активна
+        WaveState.get(level).setWaveSilent(level, 4);
+        var goal2 = new ZombieStorageGoal(zombie);
+        helper.assertFalse(goal2.canUse(), "На волне 4 хранилища не приоритетны");
+
+        StorageIndex.clear();
+        helper.succeed();
+    }
 }

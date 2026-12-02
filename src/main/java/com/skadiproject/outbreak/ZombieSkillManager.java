@@ -48,7 +48,8 @@ public final class ZombieSkillManager {
         zombie.setCanClimb(enabled.contains(ZombieSkill.CLIMB));
         // Волна 7: толпы и обход укреплений
         zombie.setCanCrowd(enabled.contains(ZombieSkill.CROWD));
-        // STORAGE получает свои цели в S7.7
+        // Волна 8: приоритет хранилищ, когда игрок далеко
+        zombie.setCanRaidStorages(enabled.contains(ZombieSkill.STORAGE));
 
         // Волна запоминается в persistent data — для отладки и тестов
         zombie.getPersistentData().putInt(SKILLS_WAVE_KEY, wave);

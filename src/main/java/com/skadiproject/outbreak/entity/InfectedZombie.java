@@ -273,6 +273,29 @@ public class InfectedZombie extends Zombie {
         return this.crowdGoal != null;
     }
 
+    /** S7.7: цель приоритета хранилищ (умение STORAGE, волна 8+); null, пока не включена. */
+    private com.skadiproject.outbreak.ZombieStorageGoal storageGoal;
+
+    /**
+     * S7.7: умение STORAGE — зомби идут ломать хранилища, когда игрок далеко.
+     */
+    public void setCanRaidStorages(boolean canRaidStorages) {
+        if (canRaidStorages && this.storageGoal == null) {
+            this.storageGoal = new com.skadiproject.outbreak.ZombieStorageGoal(this);
+            this.goalSelector.addGoal(3, this.storageGoal);
+        } else if (!canRaidStorages && this.storageGoal != null) {
+            this.goalSelector.removeGoal(this.storageGoal);
+            this.storageGoal = null;
+        }
+    }
+
+    /**
+     * S7.7: включена ли цель хранилищ (для тестов).
+     */
+    public boolean canRaidStorages() {
+        return this.storageGoal != null;
+    }
+
     /**
      * Устанавливает вид зомби (variant).
      * Variant = 0: стандартный зомби (базовый вид)

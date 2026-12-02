@@ -335,6 +335,34 @@ public class Config {
             .comment("Max sideways distance (blocks) a zombie probes when looking for a detour around fortifications.")
             .defineInRange("detourDistance", 6, 1, 32);
 
+    // S7.7: приоритет хранилищ (PLAN.md раздел 10, волна 8)
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> STORAGE_BLOCKS = BUILDER
+            .comment("Blocks zombies treat as storages (full ids or '#tag' entries).",
+                    "Only blocks with an inventory (Container block entities) count.")
+            .defineList("storageBlocks",
+                    java.util.List.of("minecraft:chest", "minecraft:trapped_chest",
+                            "minecraft:barrel", "minecraft:shulker_box",
+                            "minecraft:white_shulker_box", "minecraft:orange_shulker_box",
+                            "minecraft:magenta_shulker_box", "minecraft:light_blue_shulker_box",
+                            "minecraft:yellow_shulker_box", "minecraft:lime_shulker_box",
+                            "minecraft:pink_shulker_box", "minecraft:gray_shulker_box",
+                            "minecraft:light_gray_shulker_box", "minecraft:cyan_shulker_box",
+                            "minecraft:purple_shulker_box", "minecraft:blue_shulker_box",
+                            "minecraft:brown_shulker_box", "minecraft:green_shulker_box",
+                            "minecraft:red_shulker_box", "minecraft:black_shulker_box",
+                            "minecraft:hopper", "minecraft:dispenser", "minecraft:dropper",
+                            "minecraft:furnace", "minecraft:blast_furnace", "minecraft:smoker"),
+                    o -> true);
+    public static final ModConfigSpec.IntValue STORAGE_SEARCH_RADIUS = BUILDER
+            .comment("Radius (blocks) in which zombies on wave 8+ look for storages when the player is far.")
+            .defineInRange("storageSearchRadius", 24, 2, 64);
+    public static final ModConfigSpec.IntValue STORAGE_PLAYER_FAR_DISTANCE = BUILDER
+            .comment("The player must be farther than this (blocks) for zombies to prioritize storages.")
+            .defineInRange("storagePlayerFarDistance", 32, 1, 256);
+    public static final ModConfigSpec.IntValue STORAGE_REPATH_TICKS = BUILDER
+            .comment("Ticks between storage searches per zombie (performance budget, rule 6).")
+            .defineInRange("storageRepathTicks", 60, 1, 400);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 
     @SubscribeEvent
