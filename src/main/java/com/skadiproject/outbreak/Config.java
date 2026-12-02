@@ -164,6 +164,10 @@ public class Config {
     public static final ModConfigSpec.BooleanValue USE_INTERRUPT_ON_MOVEMENT = BUILDER
             .comment("Using a medical item is interrupted when the user moves (extra restriction, off by default).")
             .define("interruptUseOnMovement", false);
+    // S5.4: лечение аптечкой (PLAN.md: «снимает все дебаффы и немного здоровья»)
+    public static final ModConfigSpec.DoubleValue MEDKIT_HEAL_AMOUNT = BUILDER
+            .comment("Health restored by medkit, in half-hearts (2.0 = one heart).")
+            .defineInRange("medkitHealAmount", 6.0, 0.0, 20.0);
 
     static final ModConfigSpec SPEC = BUILDER.build();
 

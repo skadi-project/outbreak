@@ -11,6 +11,7 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -72,8 +73,9 @@ public class MedicalItem extends Item {
 
     /**
      * Эффект применяется только по завершении анимации (критерий S5.3).
-     * Само лечение — S5.4; здесь общий каркас: звук завершения и расход
-     * предмета (не для антисептика — он тратит durability в рецепте S5.6).
+     * Эффекты лечения — S5.4: бинт/таблетки/аптечка снимают свои дебаффы
+     * ({@link MedicalItemEffects}); расход: антисептик — durability,
+     * остальные — по 1 штуке.
      * {@code finishUsingItem} вызывается ванилью также при применении
      * шприца на другого игрока (S5.5) через {@code MobInteract}.
      */
@@ -81,6 +83,11 @@ public class MedicalItem extends Item {
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity livingEntity) {
         level.playSound(null, livingEntity.getX(), livingEntity.getY(), livingEntity.getZ(),
                 useKind.finishSound, SoundSource.PLAYERS, 0.9F, 1.0F);
+        // Эффекты применяются на сервере (finishUsingItem вызывается ванилью
+        // только на серверной стороне); уровень-клиент в GameTest-сервере тоже серверный
+        if (!level.isClientSide) {
+            useKind.applyEffect(livingEntity);
+        }
         if (!livingEntity.hasInfiniteMaterials() && !(livingEntity instanceof Player player && player.isCreative())) {
             // расход: антисептик — durability, остальные — по 1 штуке
             if (stack.getMaxDamage() > 0) {
@@ -96,36 +103,47 @@ public class MedicalItem extends Item {
         return stack;
     }
 
-    /** Вид применения: анимация, длительность (конфиг), звуки. */
+    /** Вид применения: анимация, длительность (конфиг), звуки, эффект S5.4. */
     public enum UseKind {
         /** Бинт: 2 с, наматывается — анимация еды, звук бумаги. */
         BANDAGE(UseAnim.EAT, Config.USE_TIME_BANDAGE_SECONDS,
-                SoundEvents.ARMOR_EQUIP_ELYTRA.value(), SoundEvents.WOOL_PLACE),
+                SoundEvents.ARMOR_EQUIP_ELYTRA.value(), SoundEvents.WOOL_PLACE,
+                MedicalItemEffects::applyBandage),
         /** Таблетки: 1 с, глотаются — анимация еды. */
         PILLS(UseAnim.EAT, Config.USE_TIME_PILLS_SECONDS,
-                SoundEvents.ARMOR_EQUIP_GENERIC.value(), SoundEvents.HONEY_DRINK),
+                SoundEvents.ARMOR_EQUIP_GENERIC.value(), SoundEvents.HONEY_DRINK,
+                MedicalItemEffects::applyPills),
         /** Аптечка: 5 с — анимация еды, звук открытия. */
         MEDKIT(UseAnim.EAT, Config.USE_TIME_MEDKIT_SECONDS,
-                SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundEvents.ARMOR_EQUIP_LEATHER.value()),
-        /** Шприц: 3 с — анимация питья, звук стекла. */
+                SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundEvents.ARMOR_EQUIP_LEATHER.value(),
+                MedicalItemEffects::applyMedkit),
+        /** Шприц: 3 с — анимация питья, звук стекла. Эффект антидота — S5.5. */
         SYRINGE(UseAnim.DRINK, Config.USE_TIME_ANTIDOTE_SECONDS,
-                SoundEvents.GLASS_PLACE, SoundEvents.BOTTLE_FILL);
+                SoundEvents.GLASS_PLACE, SoundEvents.BOTTLE_FILL,
+                player -> new MedicalItemEffects.Result(0, false, 0.0F));
 
         final UseAnim anim;
         final net.neoforged.neoforge.common.ModConfigSpec.IntValue durationSeconds;
         final net.minecraft.sounds.SoundEvent startSound;
         final net.minecraft.sounds.SoundEvent finishSound;
+        final java.util.function.Consumer<LivingEntity> effect;
 
         UseKind(UseAnim anim, net.neoforged.neoforge.common.ModConfigSpec.IntValue durationSeconds,
-                net.minecraft.sounds.SoundEvent startSound, net.minecraft.sounds.SoundEvent finishSound) {
+                net.minecraft.sounds.SoundEvent startSound, net.minecraft.sounds.SoundEvent finishSound,
+                java.util.function.Consumer<LivingEntity> effect) {
             this.anim = anim;
             this.durationSeconds = durationSeconds;
             this.startSound = startSound;
             this.finishSound = finishSound;
+            this.effect = effect;
         }
 
         int useDurationSeconds(ItemStack stack) {
             return Math.max(1, durationSeconds.get());
+        }
+
+        void applyEffect(LivingEntity entity) {
+            effect.accept(entity);
         }
     }
 }

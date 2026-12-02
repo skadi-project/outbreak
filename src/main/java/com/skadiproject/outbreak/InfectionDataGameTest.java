@@ -14,6 +14,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -511,6 +512,73 @@ public class InfectionDataGameTest {
         helper.assertTrue(!player.isUsingItem(), "После полной анимации использование должно завершиться");
         helper.assertTrue(pills.getCount() == countBefore - 1 || pills.isEmpty(),
                 "Завершённое применение должно тратить предмет, было " + countBefore + ", стало " + pills.getCount());
+
+        helper.succeed();
+    }
+
+    /**
+     * S5.4: каждый предмет снимает только указанные дебаффы.
+     * Юнит-стиль (как S3.7): логика эффектов вызывается напрямую из
+     * {@link MedicalItemEffects}, мок-игрок обычный (Player) —
+     * серверный мок-игрок регистрируется в PlayerList и триггерит
+     * рассылку пакетов в канал без клиента.
+     */
+    @GameTest(template = "empty_test", batch = "s41Data", timeoutTicks = 200)
+    public static void medicalItemsRemoveOnlyTheirOwnDebuffs(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+
+        var data = InfectionData.get(player);
+
+        // Подготовка: все лёгкие дебаффы + Иссушение, как их записывает S4.3
+        record Debuff(net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> effect, String id) {}
+        var all = List.of(
+                new Debuff(MobEffects.WEAKNESS, "minecraft:weakness"),
+                new Debuff(MobEffects.MOVEMENT_SLOWDOWN, "minecraft:slowness"),
+                new Debuff(MobEffects.CONFUSION, "minecraft:nausea"),
+                new Debuff(MobEffects.DIG_SLOWDOWN, "minecraft:mining_fatigue"),
+                new Debuff(MobEffects.HUNGER, "minecraft:hunger"),
+                new Debuff(MobEffects.BLINDNESS, "minecraft:blindness"),
+                new Debuff(MobEffects.WITHER, "minecraft:wither"));
+        for (var d : all) {
+            data.addDebuff(InfectionData.DebuffEntry.permanent(d.id, 0));
+            player.addEffect(new MobEffectInstance(d.effect, MobEffectInstance.INFINITE_DURATION, 0));
+        }
+        helper.assertTrue(data.getDebuffs().size() == all.size(), "Подготовка: все дебаффы должны быть записаны");
+
+        // --- Таблетки: снимают ровно Тошноту, Голод, Слепоту ---
+        MedicalItemEffects.applyPills(player);
+        for (var d : all) {
+            boolean expected = !(d.id().equals("minecraft:nausea") || d.id().equals("minecraft:hunger")
+                    || d.id().equals("minecraft:blindness"));
+            helper.assertTrue(player.hasEffect(d.effect) == expected,
+                    "Таблетки: после применения " + d.id() + (expected ? " должен остаться" : " должен быть снят"));
+            helper.assertTrue(data.getDebuffs().stream().anyMatch(e -> e.effectId().equals(d.id())) == expected,
+                    "Таблетки: запись " + d.id() + (expected ? " должна остаться" : " должна быть снята"));
+        }
+
+        // --- Бинт: один лёгкий дебафф (первый из записанных — Слабость) + Иссушение ---
+        MedicalItemEffects.applyBandage(player);
+        helper.assertTrue(!player.hasEffect(MobEffects.WEAKNESS) && !player.hasEffect(MobEffects.WITHER),
+                "Бинт должен снять Слабость (первый лёгкий) и Иссушение");
+        helper.assertTrue(player.hasEffect(MobEffects.MOVEMENT_SLOWDOWN) && player.hasEffect(MobEffects.DIG_SLOWDOWN),
+                "Бинт не должен снимать остальные лёгкие дебаффы");
+        helper.assertTrue(data.getDebuffs().stream().noneMatch(e -> e.effectId().equals("minecraft:wither")),
+                "Бинт: запись Иссушения должна сняться");
+        helper.assertTrue(data.getDebuffs().size() == 2,
+                "Бинт снимает ровно 2 из 4 оставшихся, осталось " + data.getDebuffs().size());
+
+        // --- Аптечка: все дебаффы и немного здоровья ---
+        player.hurt(player.damageSources().generic(), 10.0F);
+        float before = player.getHealth();
+        helper.assertTrue(before < player.getMaxHealth(), "Подготовка: игрок должен быть ранен");
+        MedicalItemEffects.applyMedkit(player);
+        helper.assertTrue(data.getDebuffs().isEmpty(), "Аптечка должна снять все дебаффы");
+        for (var d : all) {
+            helper.assertTrue(!player.hasEffect(d.effect), "Аптечка должна снять " + d.id());
+        }
+        float healed = player.getHealth() - before;
+        helper.assertTrue(healed == Config.MEDKIT_HEAL_AMOUNT.get().floatValue(),
+                "Аптечка должна лечить " + Config.MEDKIT_HEAL_AMOUNT.get() + " ед., вылечено " + healed);
 
         helper.succeed();
     }
