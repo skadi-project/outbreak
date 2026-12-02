@@ -2,6 +2,8 @@ package com.skadiproject.outbreak;
 
 import com.skadiproject.outbreak.entity.InfectedZombie;
 
+import java.util.List;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -337,6 +339,30 @@ public class InfectionDataGameTest {
         helper.assertTrue(!mockPlayer.hasEffect(MobEffects.WEAKNESS),
                 "После cure ванильный эффект должен быть снят с игрока");
 
+        helper.succeed();
+    }
+
+    /**
+     * S5.1: предметы лечения зарегистрированы и выдаются (эквивалент /give —
+     * ItemStack из реестра). У антисептика durability=4, стак 1.
+     */
+    @GameTest(template = "empty_test", batch = "s41Data")
+    public static void medicalItemsRegisteredAndGiveable(GameTestHelper helper) {
+        var items = List.of(
+                Outbreak.BANDAGE, Outbreak.PILLS, Outbreak.MEDKIT,
+                Outbreak.EMPTY_SYRINGE, Outbreak.ANTIDOTE_SYRINGE, Outbreak.ANTISEPTIC);
+        for (var item : items) {
+            ItemStack stack = new ItemStack(item.get());
+            helper.assertTrue(!stack.isEmpty(),
+                    "Предмет " + item.getId() + " должен выдаваться (не пустой ItemStack)");
+            helper.assertTrue(net.minecraft.core.registries.BuiltInRegistries.ITEM
+                            .getKey(item.get()).getNamespace().equals(Outbreak.MODID),
+                    "Предмет " + item.getId() + " должен быть в реестре под outbreak:");
+        }
+        helper.assertTrue(Outbreak.ANTISEPTIC.get().getMaxDamage(Outbreak.ANTISEPTIC.get().getDefaultInstance()) == 4,
+                "Антисептик должен иметь 4 применения (maxDamage=4)");
+        helper.assertTrue(Outbreak.BANDAGE.get().getDefaultMaxStackSize() == 16,
+                "Бинт должен стакаться по 16");
         helper.succeed();
     }
 }

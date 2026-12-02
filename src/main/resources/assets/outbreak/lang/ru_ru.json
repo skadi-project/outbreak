@@ -12,6 +12,19 @@
 
   "item.outbreak.infected_meat": "Заражённое мясо",
 
+  "item.outbreak.bandage": "Бинт",
+  "item.outbreak.bandage.desc": "Снимает один лёгкий дебафф и Иссушение",
+  "item.outbreak.pills": "Таблетки",
+  "item.outbreak.pills.desc": "Снимают Тошноту, Голод и Слепоту",
+  "item.outbreak.medkit": "Аптечка",
+  "item.outbreak.medkit.desc": "Снимает все дебаффы, немного лечит",
+  "item.outbreak.empty_syringe": "Пустой шприц",
+  "item.outbreak.empty_syringe.desc": "Заготовка для шприца с антидотом",
+  "item.outbreak.antidote_syringe": "Шприц с антидотом",
+  "item.outbreak.antidote_syringe.desc": "Лечит заражение с шансом по стадии. Можно применить к другому игроку",
+  "item.outbreak.antiseptic": "Антисептик",
+  "item.outbreak.antiseptic.desc": "Очищает заражённое мясо (4 применения)",
+
   "outbreak.wave_start": "ВОЛНА %s",
   "outbreak.wave_start.madness": "БЕЗУМИЕ",
   "outbreak.wave_start.subtitle": "Эпидемия усиливается…",

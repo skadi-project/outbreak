@@ -12,6 +12,19 @@
 
   "item.outbreak.infected_meat": "Infected Meat",
 
+  "item.outbreak.bandage": "Bandage",
+  "item.outbreak.bandage.desc": "Removes one light debuff and Wither",
+  "item.outbreak.pills": "Pills",
+  "item.outbreak.pills.desc": "Removes Nausea, Hunger and Blindness",
+  "item.outbreak.medkit": "Medkit",
+  "item.outbreak.medkit.desc": "Removes all debuffs and heals a bit",
+  "item.outbreak.empty_syringe": "Empty Syringe",
+  "item.outbreak.empty_syringe.desc": "Crafting part for the antidote syringe",
+  "item.outbreak.antidote_syringe": "Antidote Syringe",
+  "item.outbreak.antidote_syringe.desc": "Cures infection with a stage-based chance. Can be used on another player",
+  "item.outbreak.antiseptic": "Antiseptic",
+  "item.outbreak.antiseptic.desc": "Cleans infected meat (4 uses)",
+
   "outbreak.wave_start": "WAVE %s",
   "outbreak.wave_start.madness": "MADNESS",
   "outbreak.wave_start.subtitle": "The outbreak intensifies…",

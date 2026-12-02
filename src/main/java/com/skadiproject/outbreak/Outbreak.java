@@ -107,6 +107,24 @@ public class Outbreak {
                     .effect(() -> new MobEffectInstance(MobEffects.HUNGER, 600, 1), 0.8F)
                     .build()));
 
+    // --- S5.1: предметы лечения (PLAN.md раздел 8) --------------------------
+
+    public static final DeferredItem<Item> BANDAGE = ITEMS.registerItem("bandage",
+            props -> new MedicalItem(props, "item.outbreak.bandage.desc"), new Item.Properties().stacksTo(16));
+    public static final DeferredItem<Item> PILLS = ITEMS.registerItem("pills",
+            props -> new MedicalItem(props, "item.outbreak.pills.desc"), new Item.Properties().stacksTo(16));
+    public static final DeferredItem<Item> MEDKIT = ITEMS.registerItem("medkit",
+            props -> new MedicalItem(props, "item.outbreak.medkit.desc"), new Item.Properties().stacksTo(4));
+    // Пустой шприц — заготовка для антидота
+    public static final DeferredItem<Item> EMPTY_SYRINGE = ITEMS.registerItem("empty_syringe",
+            props -> new MedicalItem(props, "item.outbreak.empty_syringe.desc"), new Item.Properties().stacksTo(16));
+    public static final DeferredItem<Item> ANTIDOTE_SYRINGE = ITEMS.registerItem("antidote_syringe",
+            props -> new MedicalItem(props, "item.outbreak.antidote_syringe.desc"), new Item.Properties().stacksTo(16));
+    // Антисептик — 4 применения (S5.6): durability вместо стака
+    public static final DeferredItem<Item> ANTISEPTIC = ITEMS.registerItem("antiseptic",
+            props -> new MedicalItem(props, "item.outbreak.antiseptic.desc"),
+            new Item.Properties().durability(4).setNoRepair());
+
     // Creates a creative tab with the id "outbreak:example_tab" for the example item, that is placed after the combat tab
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> EXAMPLE_TAB = CREATIVE_MODE_TABS.register("example_tab", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.outbreak")) //The language key for the title of your CreativeModeTab
@@ -186,6 +204,16 @@ public class Outbreak {
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) {
             event.accept(EXAMPLE_BLOCK_ITEM);
+        }
+        // S5.1: предметы лечения — во вкладку инструментов и боеприпасов
+        if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
+            event.accept(BANDAGE);
+            event.accept(PILLS);
+            event.accept(MEDKIT);
+            event.accept(EMPTY_SYRINGE);
+            event.accept(ANTIDOTE_SYRINGE);
+            event.accept(ANTISEPTIC);
+            event.accept(INFECTED_MEAT);
         }
     }
 
