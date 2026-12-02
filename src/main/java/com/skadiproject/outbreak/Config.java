@@ -324,6 +324,17 @@ public class Config {
             .comment("Climber variant climbs this many times faster.")
             .defineInRange("climberSpeedMultiplier", 2.0, 1.0, 10.0);
 
+    // S7.6: групповое поведение (PLAN.md раздел 4, волна 7: толпы и обход укреплений)
+    public static final ModConfigSpec.DoubleValue CROWD_RADIUS = BUILDER
+            .comment("Radius (blocks) in which a zombie looks for fellow zombies moving to the same target.")
+            .defineInRange("crowdRadius", 16.0, 2.0, 64.0);
+    public static final ModConfigSpec.IntValue CROWD_REPATH_TICKS = BUILDER
+            .comment("Ticks between crowd/detour path recalculations (performance budget, rule 6).")
+            .defineInRange("crowdRepathTicks", 20, 1, 200);
+    public static final ModConfigSpec.IntValue DETOUR_DISTANCE = BUILDER
+            .comment("Max sideways distance (blocks) a zombie probes when looking for a detour around fortifications.")
+            .defineInRange("detourDistance", 6, 1, 32);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 
     @SubscribeEvent

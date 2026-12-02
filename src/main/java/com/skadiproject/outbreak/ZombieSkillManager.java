@@ -46,7 +46,9 @@ public final class ZombieSkillManager {
         zombie.setCanBuild(enabled.contains(ZombieSkill.BUILD));
         // Волна 6: лазание по стенам (поведение паука)
         zombie.setCanClimb(enabled.contains(ZombieSkill.CLIMB));
-        // CROWD/STORAGE получают свои цели в S7.6-S7.7
+        // Волна 7: толпы и обход укреплений
+        zombie.setCanCrowd(enabled.contains(ZombieSkill.CROWD));
+        // STORAGE получает свои цели в S7.7
 
         // Волна запоминается в persistent data — для отладки и тестов
         zombie.getPersistentData().putInt(SKILLS_WAVE_KEY, wave);

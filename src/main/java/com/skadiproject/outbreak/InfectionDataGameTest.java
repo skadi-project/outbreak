@@ -1792,4 +1792,74 @@ public class InfectionDataGameTest {
 
         helper.succeed();
     }
+    /**
+     * S7.6: групповое поведение — прямые вызовы цели. Замурованному зомби
+     * (прямой путь к цели не прокладывается в узком кармане) цель ищет
+     * боковую точку обхода (перпендикуляр к цели); зомби без пути, но
+     * рядом с идущим к цели соседом, использует CROWD (толпа); зомби без
+     * цели CROWD не использует.
+     */
+    @GameTest(template = "empty_test", batch = "s41Data", timeoutTicks = 400)
+    public static void zombieCrowdDetoursAroundWall(GameTestHelper helper) {
+        var level = helper.getLevel();
+        // Пол: шаблон empty_test пуст
+        for (int x = 0; x <= 4; x++) {
+            for (int z = 0; z <= 4; z++) {
+                level.setBlock(helper.absolutePos(new BlockPos(x, 0, z)),
+                        net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+            }
+        }
+        // Цель за стеной
+        var target = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        target.setPos(helper.absolutePos(new BlockPos(3, 1, 1)).getCenter());
+
+        // Зомби в кармане: стены с юга и севера не дают прямого пути —
+        // замкнутый карман у западной стены клетки (открыт только запад,
+        // но цель на востоке)
+        for (int x = 2; x <= 4; x++) {
+            level.setBlock(helper.absolutePos(new BlockPos(x, 1, 1)),
+                    net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+            level.setBlock(helper.absolutePos(new BlockPos(x, 2, 1)),
+                    net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+        }
+        var zombie = new InfectedZombie(level);
+        zombie.setPos(helper.absolutePos(new BlockPos(3, 1, 0)).getCenter());
+        level.addFreshEntity(zombie);
+        zombie.setNoAi(true);
+        zombie.setOnGround(true);
+        zombie.setTarget(target);
+        // Прямой путь к цели не прокладывается (стена из камня над карманом)
+        zombie.getNavigation().moveTo(target.getX(), target.getY(), target.getZ(), 1.0);
+
+        var goal = new ZombieCrowdGoal(zombie);
+        // Боковая точка обхода существует (клетки к западу открыты)
+        var detour = goal.findDetour(level);
+        helper.assertTrue(detour != null, "Для замурованного зомби найдена боковая точка обхода");
+        if (detour != null) {
+            helper.assertTrue(detour.getZ() != helper.absolutePos(new BlockPos(3, 1, 0)).getZ()
+                            || detour.getX() != helper.absolutePos(new BlockPos(3, 1, 0)).getX(),
+                    "Точка обхода смещена вбок, а не в позицию зомби");
+        }
+
+        // Толпа: сосед без пути, но рядом с зомби, имеющим цель — canUse true
+        var follower = new InfectedZombie(level);
+        follower.setPos(helper.absolutePos(new BlockPos(1, 1, 3)).getCenter());
+        level.addFreshEntity(follower);
+        follower.setNoAi(true);
+        follower.setOnGround(true);
+        follower.setTarget(target);
+        var goal3 = new ZombieCrowdGoal(follower);
+        helper.assertTrue(goal3.canUse(), "Зомби в толпе (сосед с той же целью рядом) использует CROWD");
+
+        // Без цели CROWD не используется
+        var idle = new InfectedZombie(level);
+        idle.setPos(helper.absolutePos(new BlockPos(1, 1, 4)).getCenter());
+        level.addFreshEntity(idle);
+        idle.setNoAi(true);
+        idle.setOnGround(true);
+        var goal4 = new ZombieCrowdGoal(idle);
+        helper.assertFalse(goal4.canUse(), "Без цели CROWD не используется");
+
+        helper.succeed();
+    }
 }

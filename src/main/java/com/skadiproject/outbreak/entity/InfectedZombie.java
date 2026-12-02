@@ -250,6 +250,29 @@ public class InfectedZombie extends Zombie {
         return this.climbGoal != null;
     }
 
+    /** S7.6: цель группового поведения (умение CROWD, волна 7+); null, пока не включена. */
+    private com.skadiproject.outbreak.ZombieCrowdGoal crowdGoal;
+
+    /**
+     * S7.6: умение CROWD — толпы и обход укреплений.
+     */
+    public void setCanCrowd(boolean canCrowd) {
+        if (canCrowd && this.crowdGoal == null) {
+            this.crowdGoal = new com.skadiproject.outbreak.ZombieCrowdGoal(this);
+            this.goalSelector.addGoal(4, this.crowdGoal);
+        } else if (!canCrowd && this.crowdGoal != null) {
+            this.goalSelector.removeGoal(this.crowdGoal);
+            this.crowdGoal = null;
+        }
+    }
+
+    /**
+     * S7.6: включена ли цель группового поведения (для тестов).
+     */
+    public boolean canCrowd() {
+        return this.crowdGoal != null;
+    }
+
     /**
      * Устанавливает вид зомби (variant).
      * Variant = 0: стандартный зомби (базовый вид)
