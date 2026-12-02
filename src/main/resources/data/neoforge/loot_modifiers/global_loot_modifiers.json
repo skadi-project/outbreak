@@ -1,0 +1,19 @@
+{
+  "replace": false,
+  "entries": [
+    "outbreak:medical_village",
+    "outbreak:medical_dungeon",
+    "outbreak:medical_mineshaft",
+    "outbreak:medical_desert_pyramid",
+    "outbreak:medical_jungle_temple",
+    "outbreak:medical_igloo",
+    "outbreak:medical_strongholds",
+    "outbreak:medical_shipwrecks",
+    "outbreak:medical_ruined_portal",
+    "outbreak:medical_pillager_outpost",
+    "outbreak:medical_ancient_city",
+    "outbreak:medical_buried_treasure",
+    "outbreak:medical_woodland_mansion",
+    "outbreak:medical_trial_chambers"
+  ]
+}

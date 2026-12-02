@@ -185,6 +185,11 @@ public class Config {
             .comment("Chance of infection when eating raw infected meat, percent.")
             .defineInRange("infectedMeatInfectionChance", 50.0, 0.0, 100.0);
 
+    // S5.7: шанс лекарства в сундуках структур (PLAN.md: «шансы настраиваются»)
+    public static final ModConfigSpec.DoubleValue CHEST_MEDICAL_LOOT_CHANCE = BUILDER
+            .comment("Chance for a structure chest to contain medical loot, percent.")
+            .defineInRange("chestMedicalLootChance", 40.0, 0.0, 100.0);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 
     @SubscribeEvent

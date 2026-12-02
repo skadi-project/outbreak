@@ -6,6 +6,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.core.BlockPos;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -761,6 +765,86 @@ public class InfectionDataGameTest {
         helper.assertTrue(data.getStage() == 2, "Подготовка: стадия 2");
         // Прямой вызов невозможен (не ServerPlayer), но уже заражённый игрок
         // отсекается первой проверкой isInfected в хендлере — она чистая
+
+        helper.succeed();
+    }
+
+    /**
+     * S5.7: глобальные модификаторы лута добавляют лекарства в сундуки
+     * структур. Прямая генерация из ванильной таблицы сундука (простое
+     * подземелье) — модификаторы применяются в CommonHooks.modifyLoot.
+     * Статистика 50 генераций против шанса из конфига.
+     */
+    @GameTest(template = "empty_test", batch = "s41Data", timeoutTicks = 200)
+    public static void medicalLootInStructureChests(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var lootTables = level.getServer().reloadableRegistries().getLootTable(
+                ResourceKey.create(Registries.LOOT_TABLE,
+                        ResourceLocation.withDefaultNamespace("chests/simple_dungeon")));
+
+        var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN,
+                        helper.absolutePos(new BlockPos(1, 1, 1)).getCenter())
+                .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
+
+        // Под-таблица существует и содержит только предметы мода
+        var medicalTable = level.getServer().reloadableRegistries().getLootTable(
+                ResourceKey.create(Registries.LOOT_TABLE,
+                        ResourceLocation.fromNamespaceAndPath(Outbreak.MODID, "chests/medical_loot")));
+        var medicalItems = medicalTable.getRandomItems(params);
+        helper.assertTrue(!medicalItems.isEmpty(), "Под-таблица medical_loot не должна быть пустой");
+        for (ItemStack stack : medicalItems) {
+            boolean modItem = stack.getItem() == Outbreak.BANDAGE.get() || stack.getItem() == Outbreak.PILLS.get()
+                    || stack.getItem() == Outbreak.ANTISEPTIC.get() || stack.getItem() == Outbreak.MEDKIT.get()
+                    || stack.getItem() == Outbreak.EMPTY_SYRINGE.get() || stack.getItem() == Outbreak.ANTIDOTE_SYRINGE.get();
+            helper.assertTrue(modItem, "Под-таблица должна содержать только лекарства, а даёт " + stack.getItem());
+        }
+
+        // Список модификаторов обязан лежать в data/neoforge/loot_modifiers/
+        // (его читает LootModifierManager), сами модификаторы — в namespace мода
+        var rm = helper.getLevel().getServer().getResourceManager();
+        var gl = rm.getResource(ResourceLocation.fromNamespaceAndPath("neoforge", "loot_modifiers/global_loot_modifiers.json"));
+        helper.assertTrue(gl.isPresent(), "neoforge:loot_modifiers/global_loot_modifiers.json не виден ResourceManager");
+
+        // Проверка применения: серия modifyLoot — хотя бы одна из 10 должна
+        // дать лекарство (шанс из конфига 40% по умолчанию, промах всех 10
+        // при 40% — 0.6%). CommonHooks.modifyLoot применяет модификаторы.
+        boolean probeHit = false;
+        for (int attempt = 0; attempt < 10 && !probeHit; attempt++) {
+            ObjectArrayList<ItemStack> probe = new ObjectArrayList<>();
+            probe.add(new ItemStack(Items.STICK));
+            var context = new net.minecraft.world.level.storage.loot.LootContext.Builder(params)
+                    .create(java.util.Optional.empty());
+            net.neoforged.neoforge.common.CommonHooks.modifyLoot(
+                    ResourceLocation.withDefaultNamespace("chests/simple_dungeon"), probe, context);
+            probeHit = probe.stream().anyMatch(s -> s.getItem() == Outbreak.BANDAGE.get()
+                    || s.getItem() == Outbreak.PILLS.get() || s.getItem() == Outbreak.ANTISEPTIC.get()
+                    || s.getItem() == Outbreak.MEDKIT.get() || s.getItem() == Outbreak.EMPTY_SYRINGE.get()
+                    || s.getItem() == Outbreak.ANTIDOTE_SYRINGE.get());
+        }
+        helper.assertTrue(probeHit, "modifyLoot должен добавить лекарства хотя бы в 1 из 10 попыток");
+
+        // Генерации сундука: в части должен появиться медикамент (шанс из конфига,
+        // статистика в допуске 3σ). Модификаторы уже загружены (resources loaded).
+        int withLoot = 0;
+        final int trials = 50;
+        double chance = Config.CHEST_MEDICAL_LOOT_CHANCE.get() / 100.0;
+        for (int i = 0; i < trials; i++) {
+            var items = lootTables.getRandomItems(params);
+            boolean has = items.stream().anyMatch(s ->
+                    s.getItem() == Outbreak.BANDAGE.get() || s.getItem() == Outbreak.PILLS.get()
+                    || s.getItem() == Outbreak.ANTISEPTIC.get() || s.getItem() == Outbreak.MEDKIT.get()
+                    || s.getItem() == Outbreak.EMPTY_SYRINGE.get() || s.getItem() == Outbreak.ANTIDOTE_SYRINGE.get());
+            if (has) {
+                withLoot++;
+            }
+        }
+        double actual = withLoot * 100.0 / trials;
+        double expected = chance * 100.0;
+        double tol = Math.max(20.0, 3.0 * Math.sqrt(trials * chance * (1.0 - chance)) * 100.0 / trials);
+        helper.assertTrue(Math.abs(actual - expected) <= tol,
+                "Сундуки с лекарствами: " + withLoot + "/" + trials + " (" + actual
+                        + "%), ожидалось около " + expected + "% (допуск ±" + tol + ")");
 
         helper.succeed();
     }

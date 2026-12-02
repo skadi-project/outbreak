@@ -42,6 +42,9 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
+import com.mojang.serialization.MapCodec;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.RegistryBuilder;
@@ -73,6 +76,12 @@ public class Outbreak {
     // S4.1: вложения данных (данные заражения игрока)
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES =
             DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, MODID);
+
+    // S5.7: тип глобального модификатора лута (лекарства в сундуках структур)
+    public static final DeferredRegister<MapCodec<? extends IGlobalLootModifier>> GLOBAL_LOOT_MODIFIER_SERIALIZERS =
+            DeferredRegister.create(NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, MODID);
+    public static final DeferredHolder<MapCodec<? extends IGlobalLootModifier>, MapCodec<MedicalLootModifier>> MEDICAL_LOOT_MODIFIER_TYPE =
+            GLOBAL_LOOT_MODIFIER_SERIALIZERS.register("medical_loot", () -> MedicalLootModifier.CODEC);
 
     /**
      * S4.1: данные заражения на игроке (стадия, таймеры, счётчик Нижнего мира,
@@ -156,6 +165,8 @@ public class Outbreak {
         ENTITY_TYPES.register(modEventBus);
         // S4.1: вложения данных (заражение игрока)
         ATTACHMENT_TYPES.register(modEventBus);
+        // S5.7: сериализаторы глобальных модификаторов лута
+        GLOBAL_LOOT_MODIFIER_SERIALIZERS.register(modEventBus);
         // Атрибуты сущности (здоровье, скорость и т. д.) — как у ванильного зомби
         modEventBus.addListener((EntityAttributeCreationEvent event) -> {
             event.put(INFECTED_ZOMBIE.get(), createZombieAttributes());
