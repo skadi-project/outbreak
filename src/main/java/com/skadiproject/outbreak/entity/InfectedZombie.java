@@ -111,6 +111,10 @@ public class InfectedZombie extends Zombie {
         if (damage != null && variant.attackDamage() > 0.0) {
             damage.setBaseValue(variant.attackDamage() * com.skadiproject.outbreak.Config.VARIANT_DAMAGE_SCALE.get());
         }
+        // S6.5: Броненосец — броня и стойкость к снарядам
+        if ("armadillo".equals(variant.id())) {
+            com.skadiproject.outbreak.VariantAbilities.applyArmadilloAttributes(this);
+        }
     }
 
     @Override
@@ -136,6 +140,8 @@ public class InfectedZombie extends Zombie {
     public void die(net.minecraft.world.damagesource.DamageSource damageSource) {
         // S6.4: Подрывник взрывается при смерти (до обычной обработки смерти)
         com.skadiproject.outbreak.VariantAbilities.onBomberDeath(this, damageSource);
+        // S6.5: Токсик оставляет облако отравы при смерти
+        com.skadiproject.outbreak.VariantAbilities.onToxicDeath(this);
         super.die(damageSource);
     }
 

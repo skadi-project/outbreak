@@ -12,6 +12,8 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.AreaEffectCloud;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ThrownPotion;
 import net.minecraft.world.item.ItemStack;
@@ -21,14 +23,32 @@ import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.Level;
 
 /**
- * Особенности видов зомби (S6.3): Тяжеловес отбрасывает игрока,
- * Плевун плюётся ядом, Крикун зовёт зомби. Землекоп (ломка ×3) и
- * Прораб (стройка) подключаются к ломке блоков в S7.
+ * Особенности видов зомби (S6.3–S6.5): Тяжеловес отбрасывает игрока,
+ * Плевун плюётся ядом, Крикун зовёт зомби, Подрывник взрывается при
+ * смерти, Призрак невидим ночью, Броненосец держит стрелы, Токсик
+ * оставляет облако отравы, Мутант регенерирует, Матка плодит детёнышей.
+ * Землекоп (ломка ×3) и Прораб (стройка) подключаются к ломке блоков в S7;
+ * Скалолаз и Следопыт — к ИИ в S7.
  */
+@net.neoforged.fml.common.EventBusSubscriber(modid = Outbreak.MODID)
 public final class VariantAbilities {
 
     /** Дальность плюшка Плевуна (PLAN.md: «на 10 блоков»). */
     private static final double SPIT_RANGE = 10.0;
+
+    /**
+     * Событие урона: Броненосец сокращает урон от снарядов (S6.5).
+     */
+    @net.neoforged.bus.api.SubscribeEvent
+    public static void onIncomingDamage(
+            net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
+        if (event.getEntity() instanceof InfectedZombie zombie && !zombie.level().isClientSide()) {
+            float reduced = armadilloProjectileDamage(zombie, event.getSource(), event.getAmount());
+            if (reduced != event.getAmount()) {
+                event.setAmount(reduced);
+            }
+        }
+    }
     /** Радиус зова Крикуна (PLAN.md: «в радиусе 40 блоков»). */
     private static final double SCREAM_RADIUS = 40.0;
     /** Радиус, в котором Крикун замечает игрока (обычная дистанция зрения). */
@@ -87,6 +107,119 @@ public final class VariantAbilities {
     }
 
     /**
+     * Броненосец (S6.5, PLAN.md 5.2): броня и щит, устойчив к стрелам.
+     * Броня и стойкость — атрибутами; урон от снарядов режется в событии
+     * урона (отдельного атрибута сопротивления снарядам в 1.21.1 нет).
+     */
+    public static void applyArmadilloAttributes(InfectedZombie zombie) {
+        var armor = zombie.getAttribute(Attributes.ARMOR);
+        var toughness = zombie.getAttribute(Attributes.ARMOR_TOUGHNESS);
+        if (armor != null) {
+            armor.setBaseValue(Config.ARMADILLO_ARMOR.get());
+        }
+        if (toughness != null) {
+            toughness.setBaseValue(Config.ARMADILLO_TOUGHNESS.get());
+        }
+        if (Config.DEBUG.get()) {
+            Outbreak.LOGGER.debug("[Outbreak] Armadillo {}: armor={}, toughness={}",
+                    zombie.getId(), Config.ARMADILLO_ARMOR.get(), Config.ARMADILLO_TOUGHNESS.get());
+        }
+    }
+
+    /**
+     * Броненосец: урон от снарядов сокращается на
+     * armadilloProjectileResistance процентов.
+     *
+     * @return сокращённый урон
+     */
+    public static float armadilloProjectileDamage(InfectedZombie zombie, DamageSource source, float amount) {
+        if (!"armadillo".equals(zombie.getVariantId())) {
+            return amount;
+        }
+        if (!(source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile)) {
+            return amount;
+        }
+        float factor = (float) (100.0 - Config.ARMADILLO_PROJECTILE_RESISTANCE.get()) / 100.0F;
+        if (Config.DEBUG.get()) {
+            Outbreak.LOGGER.debug("[Outbreak] Armadillo {} resisted projectile: {} -> {}",
+                    zombie.getId(), amount, amount * factor);
+        }
+        return amount * factor;
+    }
+
+    /**
+     * Токсик (S6.5, PLAN.md 5.2): облако отравы при смерти.
+     */
+    public static void onToxicDeath(InfectedZombie zombie) {
+        if (!"toxic".equals(zombie.getVariantId()) || zombie.level().isClientSide()
+                || !(zombie.level() instanceof ServerLevel level)) {
+            return;
+        }
+        var poison = MobEffects.POISON;
+        var cloud = new AreaEffectCloud(level, zombie.getX(), zombie.getY(), zombie.getZ());
+        cloud.setRadius(Config.TOXIC_CLOUD_RADIUS.get().floatValue());
+        cloud.setDuration(Config.TOXIC_CLOUD_DURATION_TICKS.get());
+        cloud.setWaitTime(0);
+        cloud.setRadiusPerTick(-cloud.getRadius() / cloud.getDuration());
+        cloud.addEffect(new MobEffectInstance(poison, 100, 0));
+        level.addFreshEntity(cloud);
+        if (Config.DEBUG.get()) {
+            Outbreak.LOGGER.info("[Outbreak] Toxic {} left a poison cloud at ({}, {}, {})",
+                    zombie.getId(), zombie.getX(), zombie.getY(), zombie.getZ());
+        }
+    }
+
+    /**
+     * Мутант (S6.5, PLAN.md 5.2): регенерация и сильный урон. Урон — из
+     * JSON (attackDamage), здесь только тик регенерации.
+     */
+    public static void onMutantTick(InfectedZombie zombie) {
+        if (!"mutant".equals(zombie.getVariantId()) || zombie.level().isClientSide()) {
+            return;
+        }
+        // Регенерация раз в секунду на 1 HP
+        if (zombie.tickCount % 20 == 0 && zombie.getHealth() < zombie.getMaxHealth()) {
+            zombie.heal(Config.MUTANT_REGEN_HP.get().floatValue());
+        }
+    }
+
+    /**
+     * Матка (S6.5, PLAN.md 5.2): повышенный шанс заражения и рождение
+     * мелких зомби.
+     *
+     * @return множитель шанса заражения от её удара
+     */
+    public static double queenInfectionMultiplier() {
+        return Config.QUEEN_INFECTION_MULTIPLIER.get();
+    }
+
+    /**
+     * Матка рождает мелкого (детёныша) зомби с паузой.
+     */
+    public static void onQueenTick(InfectedZombie queen) {
+        if (!"queen".equals(queen.getVariantId()) || queen.level().isClientSide()
+                || !(queen.level() instanceof ServerLevel level)) {
+            return;
+        }
+        // Рождение только при наличии цели (боевое поведение, не туча)
+        if (queen.getTarget() == null) {
+            return;
+        }
+        if (!cooldownReady(queen, Config.QUEEN_SPAWN_INTERVAL_TICKS.get())) {
+            return;
+        }
+        var baby = new InfectedZombie(level);
+        baby.setBaby(true);
+        baby.setVariantId(queen.getVariantId());
+        baby.setPos(queen.getX(), queen.getY(), queen.getZ());
+        baby.setTarget(queen.getTarget());
+        level.addFreshEntity(baby);
+        if (Config.DEBUG.get()) {
+            Outbreak.LOGGER.info("[Outbreak] Queen {} spawned a baby zombie", queen.getId());
+        }
+    }
+
+    /**
      * Вызывается из тикера зомби: тиковые особенности вида по variantId.
      * Цель ищется поиском ближайшего игрока.
      */
@@ -99,6 +232,8 @@ public final class VariantAbilities {
             case "spitter" -> trySpit(zombie);
             case "screamer" -> tryScream(zombie);
             case "phantom" -> onPhantomTick(zombie);
+            case "mutant" -> onMutantTick(zombie);
+            case "queen" -> onQueenTick(zombie);
             default -> {
                 // runner — только атрибуты; brute — отбрасывание при ударе;
                 // digger/foreman — в S7; climber/tracker — ИИ в S7
@@ -200,10 +335,10 @@ public final class VariantAbilities {
     /**
      * Индивидуальный кулдаун особенности по UUID зомби.
      */
-    private static boolean cooldownReady(InfectedZombie zombie) {
+    private static boolean cooldownReady(InfectedZombie zombie, int cooldownTicks) {
         long now = zombie.level().getGameTime();
         Long last = LAST_ACTION.get(zombie.getStringUUID());
-        if (last != null && now - last < COOLDOWN_TICKS) {
+        if (last != null && now - last < cooldownTicks) {
             return false;
         }
         LAST_ACTION.put(zombie.getStringUUID(), now);
@@ -212,5 +347,9 @@ public final class VariantAbilities {
             LAST_ACTION.clear();
         }
         return true;
+    }
+
+    private static boolean cooldownReady(InfectedZombie zombie) {
+        return cooldownReady(zombie, COOLDOWN_TICKS);
     }
 }

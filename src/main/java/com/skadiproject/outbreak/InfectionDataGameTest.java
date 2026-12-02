@@ -1105,4 +1105,139 @@ public class InfectionDataGameTest {
 
         helper.succeed();
     }
+
+    /**
+     * S6.5: Броненосец — броня и стойкость применяются, урон от снаряда
+     * сокращается на armadilloProjectileResistance процентов.
+     */
+    @GameTest(template = "empty_test", batch = "s41Data", timeoutTicks = 200)
+    public static void armadilloResistsProjectiles(GameTestHelper helper) {
+        var armadillo = new InfectedZombie(helper.getLevel());
+        armadillo.setVariantId("armadillo");
+        var variant = ZombieVariants.byId("armadillo");
+        armadillo.applyVariant(variant);
+
+        var armor = armadillo.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR);
+        var toughness = armadillo.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS);
+        helper.assertTrue(armor.getBaseValue() == Config.ARMADILLO_ARMOR.get(),
+                "Броненосец имеет броню (" + armor.getBaseValue() + ")");
+        helper.assertTrue(toughness.getBaseValue() == Config.ARMADILLO_TOUGHNESS.get(),
+                "Броненосец имеет стойкость (" + toughness.getBaseValue() + ")");
+
+        // Урон от стрелы сокращается
+        var arrowSource = helper.getLevel().damageSources().arrow(
+                new net.minecraft.world.entity.projectile.Arrow(helper.getLevel(),
+                        armadillo.getX(), armadillo.getY(), armadillo.getZ(),
+                        net.minecraft.world.item.ItemStack.EMPTY, null),
+                armadillo);
+        float reduced = VariantAbilities.armadilloProjectileDamage(armadillo, arrowSource, 10.0F);
+        double factor = 1.0 - Config.ARMADILLO_PROJECTILE_RESISTANCE.get() / 100.0;
+        helper.assertTrue(Math.abs(reduced - 10.0F * factor) < 0.01,
+                "Урон стрелы сокращён: " + reduced + " (фактор " + factor + ")");
+
+        // Ближний урон не сокращается
+        float melee = VariantAbilities.armadilloProjectileDamage(armadillo,
+                helper.getLevel().damageSources().mobAttack(armadillo), 10.0F);
+        helper.assertTrue(melee == 10.0F, "Ближний урон не сокращается");
+
+        helper.succeed();
+    }
+
+    /**
+     * S6.5: Токсик оставляет облако отравы при смерти.
+     */
+    @GameTest(template = "empty_test", batch = "s41Data", timeoutTicks = 200)
+    public static void toxicLeavesPoisonCloud(GameTestHelper helper) {
+        var toxic = new InfectedZombie(helper.getLevel());
+        toxic.setVariantId("toxic");
+        helper.getLevel().addFreshEntity(toxic);
+        toxic.setPos(helper.absolutePos(new BlockPos(2, 1, 1)).getCenter());
+
+        int cloudsBefore = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.AreaEffectCloud.class,
+                new net.minecraft.world.phys.AABB(helper.absolutePos(new BlockPos(0, 0, 0)).getCenter(),
+                        helper.absolutePos(new BlockPos(4, 4, 2)).getCenter())).size();
+
+        toxic.hurt(helper.getLevel().damageSources().genericKill(), 1000.0F);
+
+        int cloudsAfter = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.AreaEffectCloud.class,
+                new net.minecraft.world.phys.AABB(helper.absolutePos(new BlockPos(0, 0, 0)).getCenter(),
+                        helper.absolutePos(new BlockPos(4, 4, 2)).getCenter())).size();
+        helper.assertTrue(cloudsAfter == cloudsBefore + 1,
+                "Смерть Токсика оставляет облако отравы (было " + cloudsBefore + ", стало " + cloudsAfter + ")");
+
+        helper.succeed();
+    }
+
+    /**
+     * S6.5: Мутант регенерирует.
+     */
+    @GameTest(template = "empty_test", batch = "s41Data", timeoutTicks = 200)
+    public static void mutantRegenerates(GameTestHelper helper) {
+        var mutant = new InfectedZombie(helper.getLevel());
+        mutant.setVariantId("mutant");
+        helper.getLevel().addFreshEntity(mutant);
+        mutant.setNoAi(true); // без AI не поджигается солнцем (мог бы гореть в клетке)
+        mutant.hurt(helper.getLevel().damageSources().generic(), 10.0F);
+        float hurtHealth = mutant.getHealth();
+        helper.assertTrue(hurtHealth < mutant.getMaxHealth(), "Подготовка: мутант ранен");
+        helper.assertFalse(mutant.isOnFire(), "Подготовка: мутант не горит");
+
+        // Регенерация происходит в тике (tickCount % 20 == 0).
+        // Прямой вызов тикового обработчика: мок-зомби не тикает сам, а
+        // полный tick() в тестовой клетке тянет за собой AI/солнце.
+        mutant.tickCount = 20;
+        com.skadiproject.outbreak.VariantAbilities.onMutantTick(mutant);
+        float afterTick = mutant.getHealth();
+        helper.assertTrue(afterTick >= hurtHealth + Config.MUTANT_REGEN_HP.get() - 0.01F,
+                "Мутант регенерирует: " + hurtHealth + " -> " + afterTick);
+
+        helper.succeed();
+    }
+
+    /**
+     * S6.5: Матка рождает детёнышей при наличии цели.
+     */
+    @GameTest(template = "empty_test", batch = "s41Data", timeoutTicks = 200)
+    public static void queenSpawnsBabies(GameTestHelper helper) {
+        var queen = new InfectedZombie(helper.getLevel());
+        queen.setVariantId("queen");
+        helper.getLevel().addFreshEntity(queen);
+        queen.setPos(helper.absolutePos(new BlockPos(2, 1, 1)).getCenter());
+
+        var target = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        queen.setTarget(target);
+
+        int babiesBefore = countBabies(helper);
+        VariantAbilities.onQueenTick(queen);
+        int babiesAfter = countBabies(helper);
+        helper.assertTrue(babiesAfter == babiesBefore + 1,
+                "Матка рождает детёныша (было " + babiesBefore + ", стало " + babiesAfter + ")");
+
+        // Кулдаун: сразу второй не рождается
+        VariantAbilities.onQueenTick(queen);
+        helper.assertTrue(countBabies(helper) == babiesAfter, "Кулдаун рождения работает");
+
+        // Без цели не рождает (новая матка с чистым кулдауном)
+        var idleQueen = new InfectedZombie(helper.getLevel());
+        idleQueen.setVariantId("queen");
+        helper.getLevel().addFreshEntity(idleQueen);
+        idleQueen.setPos(helper.absolutePos(new BlockPos(2, 1, 1)).getCenter());
+        int before = countBabies(helper);
+        VariantAbilities.onQueenTick(idleQueen);
+        helper.assertTrue(countBabies(helper) == before, "Без цели Матка не рождает");
+
+        helper.succeed();
+    }
+
+    private static int countBabies(GameTestHelper helper) {
+        int count = 0;
+        for (InfectedZombie zombie : helper.getLevel().getEntitiesOfClass(InfectedZombie.class,
+                new net.minecraft.world.phys.AABB(helper.absolutePos(new BlockPos(0, 0, 0)).getCenter(),
+                        helper.absolutePos(new BlockPos(5, 4, 3)).getCenter()))) {
+            if (zombie.isBaby()) {
+                count++;
+            }
+        }
+        return count;
+    }
 }

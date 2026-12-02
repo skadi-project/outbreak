@@ -45,6 +45,11 @@ public class PlayerInfectionHandler {
         boolean madness = waveState.isMadness() || Config.FORCED_MADNESS.get();
 
         double chance = infectionChance(wave, madness);
+        // S6.5: Матка заражает чаще — множитель шанса от её удара
+        InfectedZombie attacker = (InfectedZombie) source.getEntity();
+        if (attacker.getVariantId().equals("queen")) {
+            chance = Math.min(100.0, chance * VariantAbilities.queenInfectionMultiplier());
+        }
         double roll = player.getRandom().nextDouble() * 100.0;
         boolean infected = roll < chance;
 

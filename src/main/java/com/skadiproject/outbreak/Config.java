@@ -217,6 +217,32 @@ public class Config {
             .comment("Explosion power of Bomber's death explosion (creeper is 3.0).")
             .defineInRange("bomberExplosionPower", 3.0, 0.5, 10.0);
 
+    // S6.5: виды волн 8-9 (PLAN.md 5.2)
+    public static final ModConfigSpec.DoubleValue ARMADILLO_ARMOR = BUILDER
+            .comment("Armadillo's armor value (vanilla zombie has 2).")
+            .defineInRange("armadilloArmor", 12.0, 0.0, 30.0);
+    public static final ModConfigSpec.DoubleValue ARMADILLO_TOUGHNESS = BUILDER
+            .comment("Armadillo's armor toughness value (vanilla zombie has 0).")
+            .defineInRange("armadilloToughness", 4.0, 0.0, 20.0);
+    public static final ModConfigSpec.DoubleValue ARMADILLO_PROJECTILE_RESISTANCE = BUILDER
+            .comment("Armadillo's projectile resistance, percent of arrow damage reduced.")
+            .defineInRange("armadilloProjectileResistance", 50.0, 0.0, 100.0);
+    public static final ModConfigSpec.IntValue TOXIC_CLOUD_DURATION_TICKS = BUILDER
+            .comment("Duration of Toxic's death poison cloud in ticks.")
+            .defineInRange("toxicCloudDurationTicks", 200, 20, 12000);
+    public static final ModConfigSpec.DoubleValue TOXIC_CLOUD_RADIUS = BUILDER
+            .comment("Radius of Toxic's death poison cloud in blocks.")
+            .defineInRange("toxicCloudRadius", 3.0, 1.0, 10.0);
+    public static final ModConfigSpec.DoubleValue MUTANT_REGEN_HP = BUILDER
+            .comment("Health restored by Mutant's regeneration per second.")
+            .defineInRange("mutantRegenHp", 1.0, 0.0, 10.0);
+    public static final ModConfigSpec.DoubleValue QUEEN_INFECTION_MULTIPLIER = BUILDER
+            .comment("Multiplier of infection chance for Queen's attacks.")
+            .defineInRange("queenInfectionMultiplier", 3.0, 1.0, 10.0);
+    public static final ModConfigSpec.IntValue QUEEN_SPAWN_INTERVAL_TICKS = BUILDER
+            .comment("Interval between baby zombie spawns by Queen, in ticks.")
+            .defineInRange("queenSpawnIntervalTicks", 200, 20, 12000);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 
     @SubscribeEvent
