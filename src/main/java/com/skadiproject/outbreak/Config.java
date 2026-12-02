@@ -212,6 +212,11 @@ public class Config {
             .comment("Vertical knockback applied by Brute's attack.")
             .defineInRange("bruteKnockbackUp", 0.5, 0.0, 3.0);
 
+    // S6.4: взрыв Подрывника при смерти (PLAN.md: «взрывается при смерти и рушит блоки»)
+    public static final ModConfigSpec.DoubleValue BOMBER_EXPLOSION_POWER = BUILDER
+            .comment("Explosion power of Bomber's death explosion (creeper is 3.0).")
+            .defineInRange("bomberExplosionPower", 3.0, 0.5, 10.0);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 
     @SubscribeEvent

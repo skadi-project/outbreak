@@ -1048,4 +1048,61 @@ public class InfectionDataGameTest {
 
         helper.succeed();
     }
+
+    /**
+     * S6.4: Подрывник взрывается при смерти — взрыв рушит блоки.
+     */
+    @GameTest(template = "empty_test", batch = "s41Data", timeoutTicks = 200)
+    public static void bomberExplodesOnDeath(GameTestHelper helper) {
+        var bomber = new InfectedZombie(helper.getLevel());
+        bomber.setVariantId("bomber");
+        helper.getLevel().addFreshEntity(bomber);
+        bomber.setPos(helper.absolutePos(new BlockPos(2, 1, 1)).getCenter());
+
+        // Рядом прочный блок — взрыв должен его разрушить
+        var targetPos = helper.absolutePos(new BlockPos(2, 2, 2));
+        helper.getLevel().setBlock(targetPos,
+                net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+        helper.assertTrue(helper.getLevel().getBlockState(targetPos).is(net.minecraft.world.level.block.Blocks.STONE),
+                "Подготовка: камень установлен");
+
+        bomber.hurt(helper.getLevel().damageSources().genericKill(), 1000.0F);
+
+        helper.runAfterDelay(20, () -> {
+            helper.assertTrue(
+                    !helper.getLevel().getBlockState(targetPos).is(net.minecraft.world.level.block.Blocks.STONE),
+                    "Взрыв Подрывника рушит блоки");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * S6.4: Призрак почти невидим ночью — ночью получает невидимость,
+     * днём эффект снимается.
+     */
+    @GameTest(template = "empty_test", batch = "s41Data", timeoutTicks = 200)
+    public static void phantomInvisibleAtNightVisibleAtDay(GameTestHelper helper) {
+        var phantom = new InfectedZombie(helper.getLevel());
+        phantom.setVariantId("phantom");
+        var level = helper.getLevel();
+
+        // Ночь: эффект невидимости появляется
+        level.setDayTime(18000);
+        VariantAbilities.onPhantomTick(phantom);
+        var invisibility = net.minecraft.world.effect.MobEffects.INVISIBILITY;
+        helper.assertTrue(phantom.hasEffect(invisibility), "Ночью Призрак невидим");
+
+        // День: эффект снимается
+        level.setDayTime(6000);
+        VariantAbilities.onPhantomTick(phantom);
+        helper.assertFalse(phantom.hasEffect(invisibility), "Днём Призрак видим");
+
+        // Обычный зомби ночью невидимость не получает
+        level.setDayTime(18000);
+        var plain = new InfectedZombie(level);
+        VariantAbilities.onPhantomTick(plain);
+        helper.assertFalse(plain.hasEffect(invisibility), "Обычный зомби не невидим");
+
+        helper.succeed();
+    }
 }

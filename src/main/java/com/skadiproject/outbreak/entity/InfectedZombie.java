@@ -132,6 +132,13 @@ public class InfectedZombie extends Zombie {
         return hurt;
     }
 
+    @Override
+    public void die(net.minecraft.world.damagesource.DamageSource damageSource) {
+        // S6.4: Подрывник взрывается при смерти (до обычной обработки смерти)
+        com.skadiproject.outbreak.VariantAbilities.onBomberDeath(this, damageSource);
+        super.die(damageSource);
+    }
+
     /**
      * Устанавливает исходный моб (origin).
      * Origin кодирует тип моба, из которого был создан зомби:

@@ -5,15 +5,20 @@ import java.util.Map;
 
 import com.skadiproject.outbreak.entity.InfectedZombie;
 
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ThrownPotion;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.level.Level;
 
 /**
  * Особенности видов зомби (S6.3): Тяжеловес отбрасывает игрока,
@@ -37,6 +42,51 @@ public final class VariantAbilities {
     }
 
     /**
+     * Подрывник: взрыв при смерти, рушит блоки (S6.4, PLAN.md 5.2).
+     * Мощность — как у крипера без заряда.
+     */
+    public static void onBomberDeath(InfectedZombie zombie, DamageSource source) {
+        if (!"bomber".equals(zombie.getVariantId()) || zombie.level().isClientSide()
+                || !(zombie.level() instanceof ServerLevel level)) {
+            return;
+        }
+        float power = Config.BOMBER_EXPLOSION_POWER.get().floatValue();
+        var damageSource = level.damageSources().explosion(zombie, zombie);
+        level.explode(zombie, damageSource, null,
+                zombie.getX(), zombie.getY(), zombie.getZ(), power, false,
+                Level.ExplosionInteraction.MOB);
+        if (Config.DEBUG.get()) {
+            Outbreak.LOGGER.info("[Outbreak] Bomber {} exploded on death at ({}, {}, {})",
+                    zombie.getId(), zombie.getX(), zombie.getY(), zombie.getZ());
+        }
+    }
+
+    /**
+     * Призрак: почти невидим ночью (S6.4, PLAN.md 5.2). Ночью даёт эффект
+     * невидимости — видимы только лёгкие очертания. Днём эффект снимается.
+     */
+    public static void onPhantomTick(InfectedZombie zombie) {
+        if (!"phantom".equals(zombie.getVariantId()) || zombie.level().isClientSide()
+                || !(zombie.level() instanceof ServerLevel level)) {
+            return;
+        }
+        var invisibility = MobEffects.INVISIBILITY;
+        // Время суток напрямую: кэш skyDarken (isDay()) обновляется только
+        // в тике мира и в тестах отстаёт от setDayTime
+        long dayTime = level.getDayTime() % 24000;
+        boolean night = dayTime >= 13000 || dayTime < 1000;
+        if (night && !zombie.hasEffect(invisibility)) {
+            zombie.addEffect(new MobEffectInstance(invisibility, MobEffectInstance.INFINITE_DURATION,
+                    0, false, false));
+            if (Config.DEBUG.get()) {
+                Outbreak.LOGGER.debug("[Outbreak] Phantom {} turned invisible (night)", zombie.getId());
+            }
+        } else if (!night && zombie.hasEffect(invisibility)) {
+            zombie.removeEffect(invisibility);
+        }
+    }
+
+    /**
      * Вызывается из тикера зомби: тиковые особенности вида по variantId.
      * Цель ищется поиском ближайшего игрока.
      */
@@ -48,9 +98,10 @@ public final class VariantAbilities {
         switch (variantId) {
             case "spitter" -> trySpit(zombie);
             case "screamer" -> tryScream(zombie);
+            case "phantom" -> onPhantomTick(zombie);
             default -> {
                 // runner — только атрибуты; brute — отбрасывание при ударе;
-                // digger/foreman — подключаются к ломке блоков в S7
+                // digger/foreman — в S7; climber/tracker — ИИ в S7
             }
         }
     }
