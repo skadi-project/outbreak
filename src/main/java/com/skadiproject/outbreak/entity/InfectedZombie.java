@@ -201,6 +201,55 @@ public class InfectedZombie extends Zombie {
         super.pickUpItem(itemEntity);
     }
 
+    /** S7.5: флаг «на стене» (поведение паука) — управляется ZombieClimbGoal. */
+    private boolean climbingWall;
+
+    /**
+     * S7.5: зомби на вертикальной стене — ваниль ограничивает падение
+     * (handleOnClimbable) и позволяет подъём при движении вперёд.
+     */
+    @Override
+    public boolean onClimbable() {
+        return this.climbingWall || super.onClimbable();
+    }
+
+    /**
+     * S7.5: включить/выключить лазание по стенам (вызывает ZombieClimbGoal).
+     */
+    public void setClimbing(boolean climbing) {
+        this.climbingWall = climbing;
+    }
+
+    /**
+     * S7.5: лезет ли зомби по стене сейчас (для тестов).
+     */
+    public boolean isClimbingWall() {
+        return this.climbingWall;
+    }
+
+    /** S7.5: цель лазания по стенам (умение CLIMB, волна 6+); null, пока не включена. */
+    private com.skadiproject.outbreak.ZombieClimbGoal climbGoal;
+
+    /**
+     * S7.5: умение CLIMB — зомби взбирается по вертикальным стенам.
+     */
+    public void setCanClimb(boolean canClimb) {
+        if (canClimb && this.climbGoal == null) {
+            this.climbGoal = new com.skadiproject.outbreak.ZombieClimbGoal(this);
+            this.goalSelector.addGoal(2, this.climbGoal);
+        } else if (!canClimb && this.climbGoal != null) {
+            this.goalSelector.removeGoal(this.climbGoal);
+            this.climbGoal = null;
+        }
+    }
+
+    /**
+     * S7.5: включена ли цель лазания (для тестов).
+     */
+    public boolean canClimb() {
+        return this.climbGoal != null;
+    }
+
     /**
      * Устанавливает вид зомби (variant).
      * Variant = 0: стандартный зомби (базовый вид)

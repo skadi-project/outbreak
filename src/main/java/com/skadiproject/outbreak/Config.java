@@ -316,6 +316,14 @@ public class Config {
             .comment("Block id zombies place when building stairs and bridges.")
             .define("buildBlockId", "minecraft:cobblestone");
 
+    // S7.5: лазание по стенам (PLAN.md раздел 4, волна 6, поведение паука)
+    public static final ModConfigSpec.DoubleValue CLIMB_SPEED = BUILDER
+            .comment("Vertical climb speed (blocks per tick) when a zombie climbs a wall. Vanilla spider uses 0.2.")
+            .defineInRange("climbSpeed", 0.2, 0.05, 1.0);
+    public static final ModConfigSpec.DoubleValue CLIMBER_SPEED_MULTIPLIER = BUILDER
+            .comment("Climber variant climbs this many times faster.")
+            .defineInRange("climberSpeedMultiplier", 2.0, 1.0, 10.0);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 
     @SubscribeEvent

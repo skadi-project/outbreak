@@ -1707,4 +1707,89 @@ public class InfectionDataGameTest {
 
         helper.succeed();
     }
+    /**
+     * S7.5: лазание по стенам — прямой вызов цели. Упёршийся в стену зомби
+     * с целью выше включается флаг «на стене» и получает подъём; Скалолаз
+     * лезет быстрее; без цели или без столкновения не лезет.
+     */
+    @GameTest(template = "empty_test", batch = "s41Data", timeoutTicks = 400)
+    public static void zombieClimbsVerticalWall(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var zombie = new InfectedZombie(level);
+        zombie.setPos(helper.absolutePos(new BlockPos(1, 1, 1)).getCenter());
+        level.addFreshEntity(zombie);
+        zombie.setNoAi(true); // прямые вызовы, детерминированно
+        zombie.setOnGround(true);
+
+        var target = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        target.setPos(helper.absolutePos(new BlockPos(1, 8, 1)).getCenter()); // высоко
+        zombie.setTarget(target);
+
+        // Стена к востоку (x=2), высотой 5: упереться есть во что
+        for (int y = 1; y <= 5; y++) {
+            level.setBlock(helper.absolutePos(new BlockPos(2, y, 1)),
+                    net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+        }
+        zombie.setYRot(270.0F); // EAST — лицом к стене
+        zombie.horizontalCollision = true; // упёрся (мок-зомби физику не тикает)
+
+        var goal = new ZombieClimbGoal(zombie);
+        helper.assertTrue(goal.canUse(), "Зомби у стены с целью выше лезет");
+        goal.start();
+        helper.assertTrue(zombie.onClimbable(), "Флаг «на стене» включён (onClimbable)");
+
+        // Подъём: цель.tick даёт вертикальную скорость
+        zombie.setDeltaMovement(0.0, -0.3, 0.0); // как будто падал
+        goal.tick();
+        helper.assertTrue(zombie.getDeltaMovement().y > 0.0,
+                "Вертикальная скорость после тика цели положительная (получено "
+                        + String.format("%.2f", zombie.getDeltaMovement().y) + ")");
+        helper.assertTrue(Math.abs(zombie.getDeltaMovement().y - Config.CLIMB_SPEED.get()) < 0.001,
+                "Скорость подъёма = climbSpeed из конфига");
+
+        // Скалолаз лезет быстрее (множитель ×2)
+        var climber = new InfectedZombie(level);
+        climber.setVariantId("climber");
+        climber.setPos(helper.absolutePos(new BlockPos(1, 1, 3)).getCenter());
+        level.addFreshEntity(climber);
+        climber.setNoAi(true);
+        climber.setOnGround(true);
+        climber.setTarget(target);
+        climber.setYRot(270.0F); // EAST
+        climber.horizontalCollision = true;
+        var goal2 = new ZombieClimbGoal(climber);
+        helper.assertTrue(goal2.canUse(), "Скалолаз лезет");
+        goal2.tick();
+        double climberSpeed = climber.getDeltaMovement().y;
+        helper.assertTrue(Math.abs(climberSpeed
+                        - Config.CLIMB_SPEED.get() * Config.CLIMBER_SPEED_MULTIPLIER.get()) < 0.001,
+                "Скалолаз лезет в " + Config.CLIMBER_SPEED_MULTIPLIER.get() + " раза быстрее (получено "
+                        + String.format("%.2f", climberSpeed) + ")");
+
+        // Без столкновения не лезет (стоит на открытом месте)
+        var idle = new InfectedZombie(level);
+        idle.setPos(helper.absolutePos(new BlockPos(1, 1, 4)).getCenter());
+        level.addFreshEntity(idle);
+        idle.setNoAi(true);
+        idle.setOnGround(true);
+        idle.setTarget(target);
+        // yRot по умолчанию — не важно, horizontalCollision=false
+        var goal3 = new ZombieClimbGoal(idle);
+        helper.assertFalse(goal3.canUse(), "Без столкновения со стеной не лезет");
+
+        // Цель на том же уровне — не лезет
+        var flat = new InfectedZombie(level);
+        flat.setPos(helper.absolutePos(new BlockPos(1, 1, 1)).getCenter());
+        level.addFreshEntity(flat);
+        flat.setNoAi(true);
+        flat.setOnGround(true);
+        var groundTarget = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        groundTarget.setPos(helper.absolutePos(new BlockPos(1, 1, 3)).getCenter());
+        flat.setTarget(groundTarget);
+        flat.horizontalCollision = true;
+        var goal4 = new ZombieClimbGoal(flat);
+        helper.assertFalse(goal4.canUse(), "Цель на том же уровне — не лезет");
+
+        helper.succeed();
+    }
 }
