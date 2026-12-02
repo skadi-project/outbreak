@@ -269,6 +269,36 @@ public class Config {
             .comment("Wave from which zombies prioritize storage blocks when player is far.")
             .defineInRange("skillStorageWave", 8, 1, 999);
 
+    // S7.3: ломка блоков (PLAN.md раздел 4: уровни прочности по волнам)
+    public static final ModConfigSpec.DoubleValue BREAK_LEVEL1_MAX_HARDNESS = BUILDER
+            .comment("Break level 1 (wave skillBreakWave): max block hardness (dirt, sand, gravel, leaves, wool, glass).")
+            .defineInRange("breakLevel1MaxHardness", 1.0, 0.1, 50.0);
+    public static final ModConfigSpec.DoubleValue BREAK_LEVEL2_MAX_HARDNESS = BUILDER
+            .comment("Break level 2 (wave skillBuildWave): max block hardness (wood, doors, cobblestone, bricks).")
+            .defineInRange("breakLevel2MaxHardness", 2.5, 0.1, 50.0);
+    public static final ModConfigSpec.DoubleValue BREAK_LEVEL3_MAX_HARDNESS = BUILDER
+            .comment("Break level 3 (wave skillClimbWave): max block hardness (stone, ores, iron blocks).")
+            .defineInRange("breakLevel3MaxHardness", 5.0, 0.1, 50.0);
+    public static final ModConfigSpec.IntValue BREAK_LEVEL4_WAVE = BUILDER
+            .comment("Wave from which zombies break all blocks except protected ones (level 4).")
+            .defineInRange("breakLevel4Wave", 8, 1, 999);
+    public static final ModConfigSpec.DoubleValue BREAK_SPEED_MULTIPLIER = BUILDER
+            .comment("Base break time multiplier (1.0 = bare hand time of a player). Higher = slower breaking.")
+            .defineInRange("breakSpeedMultiplier", 1.0, 0.1, 20.0);
+    public static final ModConfigSpec.DoubleValue DIGGER_BREAK_SPEED_MULTIPLIER = BUILDER
+            .comment("Digger variant break speed multiplier (breaks 3x faster: time divided by this).")
+            .defineInRange("diggerBreakSpeedMultiplier", 3.0, 1.0, 20.0);
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> PROTECTED_BLOCKS = BUILDER
+            .comment("Block IDs zombies can never break (full ids like 'minecraft:bedrock').",
+                    "In Madness mode these are still protected; adjust the list to allow more.")
+            .defineList("protectedBlocks",
+                    java.util.List.of("minecraft:bedrock", "minecraft:obsidian",
+                            "minecraft:crying_obsidian", "minecraft:end_portal_frame",
+                            "minecraft:end_portal", "minecraft:nether_portal",
+                            "minecraft:reinforced_deepslate", "minecraft:command_block",
+                            "minecraft:barrier", "minecraft:portal"),
+                    o -> true);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 
     @SubscribeEvent

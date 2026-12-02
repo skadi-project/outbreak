@@ -102,6 +102,11 @@ public class MobReplacementHandler {
                 // Лимит зомби (S3.8): при переполнении моб остаётся ванильным,
                 // а не исчезает — замена пройдёт при следующем триггере
                 if (ZombieCapHandler.capReached(level, entity.getX(), entity.getY(), entity.getZ())) {
+                    if (Config.DEBUG.get()) {
+                        Outbreak.LOGGER.info("[Outbreak] SKIP animal infection (cap) {} at ({}, {}, {}), worldCount={}",
+                                entity.getType(), entity.getX(), entity.getY(), entity.getZ(),
+                                ZombieCapHandler.countInWorld(level));
+                    }
                     return;
                 }
                 event.setCanceled(true);

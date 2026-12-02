@@ -62,6 +62,16 @@ public class WaveState extends SavedData {
         }
     }
 
+    /**
+     * Задаёт волну без события начала волны (замены мобов и анонсы не
+     * запускаются). Для тестов GameTest: параллельные тесты читают
+     * глобальное состояние волны, а событие заменило бы их мобов.
+     */
+    public void setWaveSilent(ServerLevel world, int wave) {
+        this.wave = wave;
+        this.setDirty();
+    }
+
     public boolean isMadness() {
         return madness;
     }

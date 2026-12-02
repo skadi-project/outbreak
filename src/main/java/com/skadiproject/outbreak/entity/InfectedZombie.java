@@ -107,6 +107,29 @@ public class InfectedZombie extends Zombie {
         return this.jumpGoal != null;
     }
 
+    /** S7.3: цель ломки блоков (умение BREAK_BLOCKS, волна 4+); null, пока не включена. */
+    private com.skadiproject.outbreak.ZombieBreakBlockGoal breakBlockGoal;
+
+    /**
+     * S7.3: умение BREAK_BLOCKS — зомби ломает блоки на пути.
+     */
+    public void setCanBreakBlocks(boolean canBreakBlocks) {
+        if (canBreakBlocks && this.breakBlockGoal == null) {
+            this.breakBlockGoal = new com.skadiproject.outbreak.ZombieBreakBlockGoal(this);
+            this.goalSelector.addGoal(2, this.breakBlockGoal);
+        } else if (!canBreakBlocks && this.breakBlockGoal != null) {
+            this.goalSelector.removeGoal(this.breakBlockGoal);
+            this.breakBlockGoal = null;
+        }
+    }
+
+    /**
+     * S7.3: включена ли цель ломки блоков (для тестов).
+     */
+    public boolean canBreakBlocks() {
+        return this.breakBlockGoal != null;
+    }
+
     /**
      * Устанавливает вид зомби (variant).
      * Variant = 0: стандартный зомби (базовый вид)
