@@ -255,11 +255,14 @@ public class InfectedZombie extends Zombie {
 
     /**
      * S7.5: умение CLIMB — зомби взбирается по вертикальным стенам.
+     * Приоритет 1 (выше ломки и атаки): зомби, упёршийся в стену с целью
+     * выше, лезет, а не ломает — иначе ломка (тоже приоритет 2 и тот же
+     * флаг MOVE) всегда отбирала движение, и лазание не включалось.
      */
     public void setCanClimb(boolean canClimb) {
         if (canClimb && this.climbGoal == null) {
             this.climbGoal = new com.skadiproject.outbreak.ZombieClimbGoal(this);
-            this.goalSelector.addGoal(2, this.climbGoal);
+            this.goalSelector.addGoal(1, this.climbGoal);
         } else if (!canClimb && this.climbGoal != null) {
             this.goalSelector.removeGoal(this.climbGoal);
             this.climbGoal = null;
@@ -393,8 +396,26 @@ public class InfectedZombie extends Zombie {
             }
             // S6.3: тиковые особенности вида (Плевун, Крикун)
             com.skadiproject.outbreak.VariantAbilities.onZombieTick(this);
+            // S7.8: счётчик застревания — зомби ломает блок, только если
+            // реально упирается в него не меньше BREAK_STUCK_DELAY_TICKS.
+            // Без этого зомби ломали любой ломаемый блок перед собой,
+            // включая перепрыгиваемые ступеньки, и вблизи игрока вместо
+            // атаки/преследования (проверка этапа S7, шаги 4-5 и
+            // наблюдение «ломают вместо атаки»)
+            if (this.getTarget() != null && this.horizontalCollision) {
+                this.stuckTicks++;
+            } else {
+                this.stuckTicks = 0;
+            }
         }
     }
+
+    /**
+     * S7.8: сколько тиков подряд зомби упирается в блок при активной цели
+     * (для отсрочки начала ломки). Публично — тесты ставят вручную
+     * (мок-зомби не тикает физику).
+     */
+    public int stuckTicks;
 
     /** S7.1: применены ли умения после спавна (не сохраняется — повторное применение идемпотентно). */
     private boolean skillsApplied;

@@ -376,6 +376,10 @@ public class Config {
             .comment("Max zombies building blocks simultaneously near players (128-block radius).",
                     "Set to 1000 or higher to disable the limit.")
             .defineInRange("maxBuildingZombiesPerPlayer", 8, 1, 1000);
+    public static final ModConfigSpec.IntValue BREAK_STUCK_DELAY_TICKS = BUILDER
+            .comment("A zombie only starts breaking a block after pushing against it this many ticks",
+                    "(prevents breaking jumpable 1-block steps and breaking near the player instead of attacking).")
+            .defineInRange("breakStuckDelayTicks", 20, 1, 200);
 
     static final ModConfigSpec SPEC = BUILDER.build();
 

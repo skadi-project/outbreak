@@ -117,6 +117,12 @@ public class ZombieBreakBlockGoal extends Goal {
         if (!(zombie.level() instanceof ServerLevel level)) {
             return false;
         }
+        // S7.8: зомби ломает только реально упёршись в блок на время
+        // (без этого ломал любой ломаемый блок перед собой — перепрыгиваемые
+        // ступеньки, и ломал вблизи игрока вместо атаки)
+        if (zombie.stuckTicks < Config.BREAK_STUCK_DELAY_TICKS.get()) {
+            return false;
+        }
         WaveState waveState = WaveState.get(level);
         if (!canUseForWave(level, waveState.getWave(),
                 waveState.isMadness() || Config.FORCED_MADNESS.get())) {

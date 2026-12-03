@@ -1697,11 +1697,11 @@ public class InfectionDataGameTest {
         helper.assertTrue(goal.lastPlaced() != null && goal.lastPlaced().equals(stepPos),
                 "Позиция установки записана");
 
-        // Кулдаун: сразу второй блок не ставится
-        int supplyAfterFirst = goal.supply();
-        var goal2 = new ZombieBuildGoal(zombie);
-        goal2.addSupply(supplyAfterFirst);
-        helper.assertFalse(goal2.canUse(), "Кулдаун: сразу второй блок не ставится");
+        // Кулдаун: та же цель сразу второй блок не ставит (свой кулдаун 20).
+        // Геометрически после установки доступен столбик (поставленная
+        // ступенька теперь «стена вплотную») — но он откроется только
+        // когда кулдаун этой же цели истечёт
+        helper.assertFalse(goal.canUse(), "Кулдаун: сразу второй блок не ставится");
 
         // Без запаса не строит
         var poor = new InfectedZombie(level);
@@ -1730,6 +1730,27 @@ public class InfectionDataGameTest {
         var goal4 = new ZombieBuildGoal(foreman);
         goal4.addSupply(4);
         helper.assertTrue(goal4.canUse(), "Прораб строит");
+
+        // Столбик: стена ВПЛОТНУЮ (живой сценарий — зомби подходит к башне
+        // вплотную и передняя клетка занята стеной). canUse распознаёт
+        // столбик; сам прыжок требует физики — проверяется человеком
+        var poler = new InfectedZombie(level);
+        poler.setPos(helper.absolutePos(new BlockPos(2, 1, 4)).getCenter());
+        level.addFreshEntity(poler);
+        poler.setNoAi(true);
+        poler.setOnGround(true);
+        poler.setTarget(target);
+        poler.setYRot(270.0F); // EAST — лицом к стене x=3 (z=4 открыто — ставим блок)
+        for (int y = 1; y <= 2; y++) {
+            level.setBlock(helper.absolutePos(new BlockPos(3, y, 4)),
+                    net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+        }
+        var goal5 = new ZombieBuildGoal(poler);
+        goal5.addSupply(4);
+        helper.assertTrue(goal5.canUse(), "Зомби вплотную к стене с целью выше строит (столбик)");
+        helper.assertTrue(goal5.isPoleMode(), "Режим столбика распознан");
+        goal5.start();
+        helper.assertTrue(goal5.isPoling(), "Столбик запущен (прыжок в следующих тиках)");
 
         helper.succeed();
     }
@@ -2039,6 +2060,9 @@ public class InfectionDataGameTest {
             // зарегистрированное поле breakBlockGoal — цель, созданная
             // вне сущности, лимит не видит
             ZombieSkillManager.applySkills(zombie, 8);
+            // Отсрочка начала ломки: зомби реально упёрся в блок на время
+            // (мок-зомби не тикает физику — счётчик застревания ставим вручную)
+            zombie.stuckTicks = Config.BREAK_STUCK_DELAY_TICKS.get();
             zombies.add(zombie);
         }
         int started = 0;
