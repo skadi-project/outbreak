@@ -124,14 +124,57 @@ public class CommandHandler {
                     .executes(CommandHandler::summonVariant)
                 )
             )
+            .then(Commands.literal("stress")
+                .then(Commands.argument("count", IntegerArgumentType.integer(1, 300))
+                    .executes(CommandHandler::stressZombies)
+                )
+            )
         );
+    }
+
+    /**
+     * S7.8: спавн count зомби с полным набором умений текущей волны
+     * вокруг игрока (для проверки производительности человеком).
+     * /outbreak stress 100 — 100 зомби с умениями для замера TPS.
+     */
+    private static int stressZombies(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        CommandSourceStack source = context.getSource();
+        ServerPlayer player = source.getPlayerOrException();
+        int count = IntegerArgumentType.getInteger(context, "count");
+
+        ServerLevel level = source.getLevel();
+        int wave = WaveState.get(level).getWave();
+        int spawned = 0;
+        // Кольцо радиусом 12-20 блоков вокруг игрока, зомби с полным
+        // набором умений текущей волны
+        for (int i = 0; i < count; i++) {
+            double angle = Math.PI * 2 * i / count;
+            double radius = 12.0 + (i % 4) * 2.5;
+            double x = player.getX() + Math.cos(angle) * radius;
+            double z = player.getZ() + Math.sin(angle) * radius;
+            int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                    (int) x, (int) z);
+            var zombie = new com.skadiproject.outbreak.entity.InfectedZombie(level);
+            zombie.moveTo(x, y, z, 0.0F, 0.0F);
+            zombie.setOrigin(MobOrigins.ZOMBIE);
+            zombie.setVariantId(ZombieVariants.BASE_ID);
+            ZombieSkillManager.applySkills(zombie, wave);
+            zombie.setTarget(player);
+            level.addFreshEntity(zombie);
+            spawned++;
+        }
+        final int spawnedCount = spawned;
+        final int waveValue = wave;
+        source.sendSuccess(() -> Component.literal(
+                "§aЗаспавнено " + spawnedCount + " зомби с умениями волны " + waveValue
+                        + ". Смотри плавность: F3, действия, поведение зомби."), false);
+        return 1;
     }
 
     /**
      * Генерирует диапазон значений волны (0-max).
      */
-    private static int[] waveRange(int min, int max) {
-        int[] range = new int[max + 1];
+    private static int[] waveRange(int min, int max) {        int[] range = new int[max + 1];
         for (int i = min; i <= max; i++) {
             range[i] = i;
         }
