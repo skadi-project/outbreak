@@ -50,6 +50,15 @@ public class MobReplacementGameTest {
     }
 
     /**
+     * Окрестность точки спавна (rel 1,1,1) радиусом 1.5: критерии вида
+     * «моб X не заменён на зомби» проверяются у точки спавна, а не по всей
+     * клетке — зомби из соседних клеток сетки могут забредать внутрь.
+     */
+    private static AABB spawnArea(GameTestHelper helper) {
+        return new AABB(helper.absolutePos(new BlockPos(1, 1, 1))).inflate(1.5);
+    }
+
+    /**
      * Готовит небо для S3.7-тестов: полдень (максимальный свет — на рассвете
      * первого тика световой поток ещё низкий, поджиг ненадёжен) и без дождя
      * (в дождь зомби не горят).
@@ -180,7 +189,12 @@ public class MobReplacementGameTest {
         helper.runAfterDelay(10, () -> {
             AABB box = bounds(helper);
             List<WitherBoss> withers = helper.getLevel().getEntitiesOfClass(WitherBoss.class, box);
-            List<InfectedZombie> zombies = helper.getLevel().getEntitiesOfClass(InfectedZombie.class, box);
+            // Критерий — «босса не заменили зомби»: сканируем окрестность
+            // точки спавна босса. Вся клетка не годится: батчи стоят на
+            // сетке вплотную, и зомби из соседнего теста, забредший в
+            // негерметичную клетку, ложным сбоем ломает ассерт
+            List<InfectedZombie> zombies = helper.getLevel().getEntitiesOfClass(InfectedZombie.class,
+                    spawnArea(helper));
             helper.assertTrue(withers.isEmpty(), "Иссушитель должен быть удалён");
             helper.assertTrue(zombies.isEmpty(), "Вместо удалённого босса не должно быть InfectedZombie");
             helper.succeed();
@@ -200,7 +214,10 @@ public class MobReplacementGameTest {
         helper.runAfterDelay(10, () -> {
             AABB box = bounds(helper);
             List<Creeper> creepers = helper.getLevel().getEntitiesOfClass(Creeper.class, box);
-            List<InfectedZombie> zombies = helper.getLevel().getEntitiesOfClass(InfectedZombie.class, box);
+            // Критерий — «крипер не заменён»: окрестность точки спавна
+            // (зомби из соседних клеток сетки не должны ломать ассерт)
+            List<InfectedZombie> zombies = helper.getLevel().getEntitiesOfClass(InfectedZombie.class,
+                    spawnArea(helper));
             helper.assertTrue(!creepers.isEmpty(), "На волне 0 крипер должен остаться");
             helper.assertTrue(zombies.isEmpty(), "На волне 0 InfectedZombie не должен появляться");
             helper.succeed();
