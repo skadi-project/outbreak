@@ -130,6 +130,29 @@ public class InfectedZombie extends Zombie {
         return this.breakBlockGoal != null;
     }
 
+    /**
+     * S7.8: зарегистрированная цель ломки (для тестов лимита ломающих).
+     */
+    public com.skadiproject.outbreak.ZombieBreakBlockGoal breakBlockGoal() {
+        return this.breakBlockGoal;
+    }
+
+    /**
+     * S7.8: ломает ли зомби блок прямо сейчас (для лимита одновременных
+     * ломающих).
+     */
+    public boolean isBreakingBlock() {
+        return this.breakBlockGoal != null && this.breakBlockGoal.isBreaking();
+    }
+
+    /**
+     * S7.8: строит ли зомби блок прямо сейчас (кулдаун установки идёт) —
+     * для лимита одновременных строящих.
+     */
+    public boolean isBuildingBlock() {
+        return this.buildGoal != null && this.buildGoal.isBuilding();
+    }
+
     /** S7.4: цель строительства (умение BUILD, волна 5+); null, пока не включена. */
     private com.skadiproject.outbreak.ZombieBuildGoal buildGoal;
 

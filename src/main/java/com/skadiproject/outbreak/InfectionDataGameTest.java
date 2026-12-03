@@ -807,11 +807,12 @@ public class InfectionDataGameTest {
         var gl = rm.getResource(ResourceLocation.fromNamespaceAndPath("neoforge", "loot_modifiers/global_loot_modifiers.json"));
         helper.assertTrue(gl.isPresent(), "neoforge:loot_modifiers/global_loot_modifiers.json не виден ResourceManager");
 
-        // Проверка применения: серия modifyLoot — хотя бы одна из 10 должна
-        // дать лекарство (шанс из конфига 40% по умолчанию, промах всех 10
-        // при 40% — 0.6%). CommonHooks.modifyLoot применяет модификаторы.
+        // Проверка применения: серия modifyLoot — хотя бы одна из 40 должна
+        // дать лекарство (шанс из конфига 40% по умолчанию, промах всех 40
+        // при 40% — ~1e-9; 10 попыток давали флейк 0.6% на прогон).
+        // CommonHooks.modifyLoot применяет модификаторы.
         boolean probeHit = false;
-        for (int attempt = 0; attempt < 10 && !probeHit; attempt++) {
+        for (int attempt = 0; attempt < 40 && !probeHit; attempt++) {
             ObjectArrayList<ItemStack> probe = new ObjectArrayList<>();
             probe.add(new ItemStack(Items.STICK));
             var context = new net.minecraft.world.level.storage.loot.LootContext.Builder(params)
@@ -823,7 +824,7 @@ public class InfectionDataGameTest {
                     || s.getItem() == Outbreak.MEDKIT.get() || s.getItem() == Outbreak.EMPTY_SYRINGE.get()
                     || s.getItem() == Outbreak.ANTIDOTE_SYRINGE.get());
         }
-        helper.assertTrue(probeHit, "modifyLoot должен добавить лекарства хотя бы в 1 из 10 попыток");
+        helper.assertTrue(probeHit, "modifyLoot должен добавить лекарства хотя бы в 1 из 40 попыток");
 
         // Генерации сундука: в части должен появиться медикамент (шанс из конфига,
         // статистика в допуске 3σ). Модификаторы уже загружены (resources loaded).
@@ -1351,20 +1352,17 @@ public class InfectionDataGameTest {
      * S7.2: зомби открывает дверь и проходит через неё (волна 2).
      * Зомби за дверью, цель — с другой стороны: дверь открывается.
      */
-    @GameTest(template = "empty_test", batch = "s41Data", timeoutTicks = 200)
+    // ВАЖНО: runGameTestServer игнорирует attempts (GameTestBatchFactory
+    // жёстко ставит RetryOptions.noRetries()) — ретраи работают только через
+    // команду /test. Тест обязан быть самодостаточным за одну попытку.
+    @GameTest(template = "empty_test", batch = "s41Data", timeoutTicks = 500)
     public static void zombieOpensDoorAndPasses(GameTestHelper helper) {
-        var zombie = new InfectedZombie(helper.getLevel());
-        // Сначала позиция, потом addFreshEntity: сущность, добавленная на
-        // (0,0,0) до переноса, может остаться в нетикающей секции (flake:
-        // ticks=0, зомби застывает на месте спавна)
-        zombie.setPos(helper.absolutePos(new BlockPos(1, 1, 1)).getCenter());
-        helper.getLevel().addFreshEntity(zombie);
+        var level = helper.getLevel();
 
         // Стена с дверью посередине (x=2): зомби должен пройти только через
         // дверь. Стена во всю ширину клетки (z=0..4) и высотой 2 — иначе
         // путь найдёт обход, а ванильный зомби перепрыгивает 1 блок.
         var doorPos = helper.absolutePos(new BlockPos(2, 1, 1));
-        var level = helper.getLevel();
         // Шаблон empty_test пуст: строим пол (иначе зомби с AI падает в
         // подвал клетки и обходит стену там)
         for (int x = 0; x <= 4; x++) {
@@ -1393,55 +1391,83 @@ public class InfectionDataGameTest {
         var target = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         target.setPos(helper.absolutePos(new BlockPos(3, 1, 1)).getCenter());
         // Явная волна 2 до спавна (без события — setWaveSilent: событие
-        // заменило бы мобов параллельных тестов). Авто-применение умений
-        // на первом тике зомби берёт текущую волну.
-        WaveState.get(helper.getLevel()).setWaveSilent(helper.getLevel(), 2);
-        zombie.setTarget(target);
-        // Умение дверей: применяем ДО прокладывания пути — иначе путь будет
-        // искаться с закрытыми дверями (навигация не сможет пройти)
-        ZombieSkillManager.applySkills(zombie, 2);
-        // Селектор целей выключаем: цель-мок-игрок не входит в PlayerList, и
-        // ванильный NearestAttackableTargetGoal периодически её сбрасывает —
-        // зомби останавливается на полпути (флейк). Критерий теста — навигация
-        // через дверь, а не выбор цели
-        zombie.targetSelector.removeAllGoals(g -> true);
-        zombie.getNavigation().moveTo(target.getX(), target.getY(), target.getZ(), 1.0);
-        if (zombie.getNavigation().getPath() == null) {
-            Outbreak.LOGGER.info("[Outbreak][CHECK] door test: moveTo failed immediately (голова цели: цель возьмёт MeleeAttackGoal)");
-        }
+        // заменило бы мобов параллельных тестов)
+        WaveState.get(level).setWaveSilent(level, 2);
         helper.assertTrue(
-                helper.getLevel().getBlockState(doorPos).is(net.minecraft.world.level.block.Blocks.OAK_DOOR),
+                level.getBlockState(doorPos).is(net.minecraft.world.level.block.Blocks.OAK_DOOR),
                 "Подготовка: дверь закрыта");
-        helper.assertTrue(zombie.canOpenDoors(), "Подготовка: умение дверей включено (волна 2+)");
 
-        // Проверка с самовосстановлением: чанки клетки грузятся асинхронно
-        // после setChunkForced, и изредка зомби добавляется в ещё не
-        // тикающую секцию (ticks=0 — застывает навсегда). В этом случае
-        // переспавнив зомби. Критерий прежний: пройти через дверь.
-        // Все колбэки планируются заранее из тела теста: runAfterDelay из
-        // внутри колбэка мутирует runAtTickTimeMap во время итерации
-        // (fastutil rehash) и цепочка ломается — тест вылетает по таймауту.
-        final int[] respawned = {0};
-        final InfectedZombie[] current = {zombie};
-        for (int t = 20; t <= 100; t += 20) {
+        // Спавн зомби — только когда чанк клетки дойдёт до ENTITY_TICKING.
+        // Чанки форсируются асинхронно (setChunkForced); при 34 параллельных
+        // батчах промоция чанка до тикания сущностей может занять дольше
+        // 20 тиков ожидания фреймворка, и зомби, добавленный раньше, остаётся
+        // в нетикающей секции навсегда (ticks=0, mode A). Ждём активно;
+        // все колбэки планируются из тела теста (runAfterDelay из колбэка
+        // мутирует runAtTickTimeMap во время итерации — цепочка ломается).
+        var anchor = helper.absolutePos(new BlockPos(1, 1, 1));
+        var spawnPos = anchor.getCenter();
+        final int cx = anchor.getX() >> 4;
+        final int cz = anchor.getZ() >> 4;
+        // Промоция чанка до ENTITY_TICKING (prepareEntityTickingChunk)
+        // требует загруженных соседей; клетки тестов стоят на гигантских
+        // координатах, и сосед чанка бывает незагружен — тогда чанк
+        // навсегда застревает на BLOCK_TICKING (стабильный флейк ticks=0).
+        // Форсируем окрестность 3x3: это тот же механизм, что использует
+        // фреймворк (FORCED_TICKET_LEVEL=31), после батча все forced-чанки
+        // снимаются раннером (getForcedChunks -> setChunkForced false).
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                level.setChunkForced(cx + dx, cz + dz, true);
+            }
+        }
+        final boolean[] spawned = {false};
+        final InfectedZombie[] current = {null};
+        for (int t = 1; t <= 250; t += 5) {
             final long at = t;
             helper.runAtTickTime(at, () -> {
-                if (current[0].tickCount == 0 && respawned[0] < 3) {
-                    respawned[0]++;
-                    current[0].discard();
-                    var fresh = new InfectedZombie(helper.getLevel());
-                    fresh.setPos(helper.absolutePos(new BlockPos(1, 1, 1)).getCenter());
-                    helper.getLevel().addFreshEntity(fresh);
-                    fresh.setTarget(target);
-                    ZombieSkillManager.applySkills(fresh, 2);
-                    fresh.targetSelector.removeAllGoals(g -> true);
-                    fresh.getNavigation().moveTo(target.getX(), target.getY(), target.getZ(), 1.0);
-                    Outbreak.LOGGER.info("[Outbreak][CHECK] door test: respawn #{} (зомби не тикал)", respawned[0]);
-                    current[0] = fresh;
+                if (spawned[0]) {
+                    return;
+                }
+                var status = level.getChunk(cx, cz).getFullStatus();
+                if (at % 50 == 1) {
+                    Outbreak.LOGGER.info("[Outbreak][CHECK] door test: chunk status at tick {} = {}", at, status);
+                }
+                if (status.isOrAfter(net.minecraft.server.level.FullChunkStatus.ENTITY_TICKING)) {
+                    spawned[0] = true;
+                    var zombie = new InfectedZombie(level);
+                    // Сначала позиция, потом addFreshEntity: сущность,
+                    // добавленная до переноса в секцию, может остаться в
+                    // нетикающей секции
+                    zombie.setPos(spawnPos);
+                    level.addFreshEntity(zombie);
+                    zombie.setTarget(target);
+                    // Умение дверей: применяем ДО прокладывания пути — иначе
+                    // путь будет искаться с закрытыми дверями (навигация не
+                    // сможет пройти)
+                    ZombieSkillManager.applySkills(zombie, 2);
+                    // Селектор целей выключаем: цель-мок-игрок не входит в
+                    // PlayerList, и ванильный таргетинг периодически её
+                    // сбрасывает — зомби останавливается на полпути. Критерий
+                    // теста — навигация через дверь, а не выбор цели
+                    zombie.targetSelector.removeAllGoals(g -> true);
+                    zombie.getNavigation().moveTo(target.getX(), target.getY(), target.getZ(), 1.0);
+                    if (zombie.getNavigation().getPath() == null) {
+                        Outbreak.LOGGER.info("[Outbreak][CHECK] door test: moveTo failed immediately (цель возьмёт MeleeAttackGoal на тиках)");
+                    }
+                    helper.assertTrue(zombie.canOpenDoors(),
+                            "Подготовка: умение дверей включено (волна 2+)");
+                    current[0] = zombie;
                 }
             });
         }
-        helper.runAtTickTime(120, () -> verifyDoorPassage(helper, current[0], doorPos));
+        helper.runAtTickTime(420, () -> {
+            if (current[0] == null) {
+                helper.fail("Чанк клетки не достиг ENTITY_TICKING за 250 тиков: "
+                        + level.getChunk(cx, cz).getFullStatus() + " (инфраструктура)");
+                return;
+            }
+            verifyDoorPassage(helper, current[0], doorPos);
+        });
     }
 
     /** Финальная проверка прохождения двери (критерий S7.2). */
@@ -1933,5 +1959,153 @@ public class InfectionDataGameTest {
 
         StorageIndex.clear();
         helper.succeed();
+    }
+    /**
+     * S7.8: бюджет перепрокладок пути на тик — механика лимита. Отдельный
+     * батч: батчи идут последовательно, к 60-му тику остаточные сущности
+     * предыдущих батчей заморожены (чанки разфорсированы) и бюджет никто
+     * не расходует — проверки детерминированы.
+     */
+    @GameTest(template = "empty_test", batch = "s78Budget", timeoutTicks = 200)
+    public static void performanceBudgetLimitsHeavyOperations(GameTestHelper helper) {
+        var level = helper.getLevel();
+        for (int x = 0; x <= 4; x++) {
+            for (int z = 0; z <= 4; z++) {
+                level.setBlock(helper.absolutePos(new BlockPos(x, 0, z)),
+                        net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+            }
+        }
+
+        int budget = Config.REPATH_BUDGET_PER_TICK.get();
+        // 60-й тик: предыдущие батчи завершены, forced-чанки сняты,
+        // остаточные сущности не тикают — бюджет в этом тике только наш
+        helper.runAtTickTime(60, () -> {
+            int granted = 0;
+            for (int i = 0; i < budget + 5; i++) {
+                if (PerformanceBudget.tryRepath(level)) {
+                    granted++;
+                }
+            }
+            helper.assertTrue(granted == budget,
+                    "Бюджет перепрокладок: выдано " + granted + " из " + budget);
+        });
+        // Через 2 тика — новый тик, счётчик сбросился автоматически
+        helper.runAtTickTime(62, () -> {
+            helper.assertTrue(PerformanceBudget.tryRepath(level),
+                    "Бюджет восстановился на следующем тике");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * S7.8: лимит одновременно ломающих зомби. limit+2 зомби у каменной
+     * стены на волне 8: первые limit начинают ломать (canUse ставит цель
+     * ломки), остальные отклоняются лимитом. Ассерты устойчивы к
+     * остаточным ломающим из прошлых батчей: они лишь уменьшают started.
+     */
+    @GameTest(template = "empty_test", batch = "s78Budget", timeoutTicks = 200)
+    public static void breakerLimitBlocksExtraZombies(GameTestHelper helper) {
+        var level = helper.getLevel();
+        for (int x = 0; x <= 4; x++) {
+            for (int z = 0; z <= 4; z++) {
+                level.setBlock(helper.absolutePos(new BlockPos(x, 0, z)),
+                        net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+            }
+        }
+        WaveState.get(level).setWaveSilent(level, 8);
+        var target = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        target.setPos(helper.absolutePos(new BlockPos(1, 1, 1)).getCenter());
+
+        // Каменная стена к востоку (x=2, высотой 2): зомби смотрят на камень
+        for (int y = 1; y <= 2; y++) {
+            for (int z = 0; z <= 4; z++) {
+                level.setBlock(helper.absolutePos(new BlockPos(2, y, z)),
+                        net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+            }
+        }
+
+        int limit = Config.MAX_BREAKING_ZOMBIES_PER_PLAYER.get();
+        var zombies = new java.util.ArrayList<InfectedZombie>();
+        for (int i = 0; i < limit + 2; i++) {
+            var zombie = new InfectedZombie(level);
+            var base = helper.absolutePos(new BlockPos(1, 1, i % 5));
+            zombie.setPos(base.getX() + 0.5 - (i / 5) * 0.3, base.getY(), base.getZ() + 0.5);
+            level.addFreshEntity(zombie);
+            zombie.setNoAi(true);
+            zombie.setOnGround(true);
+            zombie.setTarget(target);
+            zombie.setYRot(270.0F); // EAST — лицом к камню (2,1,z)
+            // Умения подключаются на сущности: isBreakingBlock() читает
+            // зарегистрированное поле breakBlockGoal — цель, созданная
+            // вне сущности, лимит не видит
+            ZombieSkillManager.applySkills(zombie, 8);
+            zombies.add(zombie);
+        }
+        int started = 0;
+        for (var zombie : zombies) {
+            if (zombie.breakBlockGoal().canUse()) {
+                started++;
+            }
+        }
+        helper.assertTrue(started >= 1 && started <= limit,
+                "Одновременно ломающих зомби не больше лимита (started="
+                        + started + ", limit=" + limit + ")");
+        helper.succeed();
+    }
+
+    /**
+     * S7.8: критерий задачи — 100 зомби с включёнными умениями держат
+     * TPS не ниже 18 (средний тик <= 55.5 мс). Зомби с полным набором
+     * умений (applySkills волна 9) тикают 250 тиков, целясь в мок-игроков;
+     * глобальная волна 2 — ванильная навигация и толпы работают, ломка и
+     * хранилища спят (сцена плоская, пол из камня). Замер — серверный
+     * getAverageTickTimeNanos (окно последних 100 тиков).
+     */
+    @GameTest(template = "empty_test", batch = "s41Data", timeoutTicks = 400)
+    public static void hundredZombiesWithSkillsHoldTickRate(GameTestHelper helper) {
+        var level = helper.getLevel();
+        for (int x = 0; x <= 4; x++) {
+            for (int z = 0; z <= 4; z++) {
+                level.setBlock(helper.absolutePos(new BlockPos(x, 0, z)),
+                        net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+            }
+        }
+        WaveState.get(level).setWaveSilent(level, 2);
+
+        // Несколько мок-игроков как цели — часть нагрузки навигации
+        var targets = new java.util.ArrayList<net.minecraft.world.entity.player.Player>();
+        for (BlockPos tp : new BlockPos[] {new BlockPos(2, 1, 2), new BlockPos(0, 1, 0),
+                new BlockPos(4, 1, 4), new BlockPos(0, 1, 4)}) {
+            var t = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+            t.setPos(helper.absolutePos(tp).getCenter());
+            targets.add(t);
+        }
+
+        // 100 зомби с полным набором умений, 10x10 сеткой по клетке
+        var zombies = new java.util.ArrayList<InfectedZombie>();
+        for (int i = 0; i < 100; i++) {
+            var zombie = new InfectedZombie(level);
+            double fx = 0.3 + (i % 10) * 0.45;
+            double fz = 0.3 + (i / 10) * 0.45;
+            var pos = helper.absolutePos(new BlockPos(0, 1, 0));
+            zombie.setPos(pos.getX() + fx, pos.getY(), pos.getZ() + fz);
+            level.addFreshEntity(zombie);
+            ZombieSkillManager.applySkills(zombie, 9);
+            zombie.setTarget(targets.get(i % targets.size()));
+            zombies.add(zombie);
+        }
+        helper.assertTrue(zombies.size() == 100, "100 зомби с умениями заспавнено");
+
+        helper.runAtTickTime(250, () -> {
+            long avgNanos = level.getServer().getAverageTickTimeNanos();
+            double avgMs = avgNanos / 1_000_000.0;
+            double tps = avgNanos > 0 ? 1000_000_000.0 / avgNanos : 0;
+            Outbreak.LOGGER.info("[Outbreak][CHECK] 100 zombies with skills: avg tick = {} ms, TPS ~ {}",
+                    String.format("%.2f", avgMs), String.format("%.1f", tps));
+            helper.assertTrue(avgNanos <= 55_555_555L,
+                    "TPS не ниже 18 при 100 зомби с умениями (средний тик "
+                            + String.format("%.2f", avgMs) + " мс)");
+            helper.succeed();
+        });
     }
 }

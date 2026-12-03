@@ -111,7 +111,10 @@ public class ZombieStorageGoal extends Goal {
             }
             double distSqr = storage.distSqr(zombie.blockPosition());
             if (distSqr > 4.0) {
-                // Идём к хранилищу
+                // Идём к хранилищу (S7.8: бюджет перепрокладок на тик)
+                if (!PerformanceBudget.tryRepath(level)) {
+                    return;
+                }
                 zombie.getLookControl().setLookAt(storage.getX(), storage.getY(), storage.getZ());
                 zombie.getNavigation().moveTo(storage.getX() + 0.5, storage.getY(), storage.getZ() + 0.5, 1.0);
                 return;

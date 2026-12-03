@@ -162,6 +162,11 @@ public class ZombieCrowdGoal extends Goal {
         // 1) Обход укрепления: боковая точка, оттуда путь прокладывается
         BlockPos detour = findDetour(level);
         if (detour != null) {
+            // S7.8: бюджет перепрокладок на тик — кончился, отложим до
+            // следующего тика (цель требует обновления каждый тик)
+            if (!PerformanceBudget.tryRepath(level)) {
+                return;
+            }
             zombie.getNavigation().moveTo(detour.getX() + 0.5, detour.getY(), detour.getZ() + 0.5, 1.0);
             if (Config.DEBUG.get()) {
                 Outbreak.LOGGER.debug("[Outbreak] Zombie {} detours via {} (target blocked)",
@@ -186,6 +191,9 @@ public class ZombieCrowdGoal extends Goal {
             }
         }
         if (nearest != null && best > 4.0) { // дальше 2 блоков — подтягиваемся
+            if (!PerformanceBudget.tryRepath(level)) {
+                return;
+            }
             zombie.getNavigation().moveTo(nearest, 1.0);
             if (Config.DEBUG.get()) {
                 Outbreak.LOGGER.debug("[Outbreak] Zombie {} crowds toward zombie {}",

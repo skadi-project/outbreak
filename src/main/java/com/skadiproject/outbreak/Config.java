@@ -363,6 +363,20 @@ public class Config {
             .comment("Ticks between storage searches per zombie (performance budget, rule 6).")
             .defineInRange("storageRepathTicks", 60, 1, 400);
 
+    // S7.8: ограничения производительности (PLAN.md, правило 6)
+    public static final ModConfigSpec.IntValue REPATH_BUDGET_PER_TICK = BUILDER
+            .comment("Max path recalculations (heavy navigation.moveTo calls) per tick across all zombies.",
+                    "Excess recalculations are deferred to the next tick instead of spiking.")
+            .defineInRange("repathBudgetPerTick", 10, 1, 1000);
+    public static final ModConfigSpec.IntValue MAX_BREAKING_ZOMBIES_PER_PLAYER = BUILDER
+            .comment("Max zombies breaking blocks simultaneously near players (128-block radius).",
+                    "Set to 1000 or higher to disable the limit.")
+            .defineInRange("maxBreakingZombiesPerPlayer", 8, 1, 1000);
+    public static final ModConfigSpec.IntValue MAX_BUILDING_ZOMBIES_PER_PLAYER = BUILDER
+            .comment("Max zombies building blocks simultaneously near players (128-block radius).",
+                    "Set to 1000 or higher to disable the limit.")
+            .defineInRange("maxBuildingZombiesPerPlayer", 8, 1, 1000);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 
     @SubscribeEvent

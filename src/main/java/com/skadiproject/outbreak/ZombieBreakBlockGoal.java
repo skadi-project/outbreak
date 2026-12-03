@@ -59,6 +59,14 @@ public class ZombieBreakBlockGoal extends Goal {
     }
 
     /**
+     * Ломает ли зомби блок прямо сейчас (для лимита одновременно
+     * ломающих, S7.8).
+     */
+    public boolean isBreaking() {
+        return this.targetPos != null;
+    }
+
+    /**
      * Максимальная прочность блока, которую ломает зомби на этой волне.
      * Уровень 4 (волна 8+) и Безумие — без ограничения (защищённые блоки
      * проверяются отдельно).
@@ -110,8 +118,18 @@ public class ZombieBreakBlockGoal extends Goal {
             return false;
         }
         WaveState waveState = WaveState.get(level);
-        return canUseForWave(level, waveState.getWave(),
-                waveState.isMadness() || Config.FORCED_MADNESS.get());
+        if (!canUseForWave(level, waveState.getWave(),
+                waveState.isMadness() || Config.FORCED_MADNESS.get())) {
+            return false;
+        }
+        // S7.8: лимит одновременно ломающих зомби рядом с игроком —
+        // лишние ждут (цель перепроверяется на следующих тиках)
+        if (PerformanceBudget.breakerLimitReached(level,
+                zombie.getX(), zombie.getY(), zombie.getZ())) {
+            targetPos = null;
+            return false;
+        }
+        return true;
     }
 
     /**

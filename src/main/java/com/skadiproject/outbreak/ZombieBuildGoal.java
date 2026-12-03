@@ -62,6 +62,14 @@ public class ZombieBuildGoal extends Goal {
     }
 
     /**
+     * Строит ли зомби блок прямо сейчас (кулдаун после установки идёт) —
+     * для лимита одновременных строящих (S7.8).
+     */
+    public boolean isBuilding() {
+        return this.cooldown > 0 && this.lastPlaced != null;
+    }
+
+    /**
      * Кулдаун установки для вида: Прораб строит быстрее (множитель 3).
      */
     private int cooldownTicks() {
@@ -89,7 +97,10 @@ public class ZombieBuildGoal extends Goal {
                 && supply() > 0
                 && cooldown <= 0
                 && net.neoforged.neoforge.event.EventHooks.canEntityGrief(level, zombie)
-                && findBuildSpot(level) != null;
+                && findBuildSpot(level) != null
+                // S7.8: лимит одновременно строящих зомби рядом с игроком
+                && !PerformanceBudget.builderLimitReached(level,
+                        zombie.getX(), zombie.getY(), zombie.getZ());
     }
 
     @Override
