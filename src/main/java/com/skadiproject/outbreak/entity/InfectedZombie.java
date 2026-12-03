@@ -116,7 +116,10 @@ public class InfectedZombie extends Zombie {
     public void setCanBreakBlocks(boolean canBreakBlocks) {
         if (canBreakBlocks && this.breakBlockGoal == null) {
             this.breakBlockGoal = new com.skadiproject.outbreak.ZombieBreakBlockGoal(this);
-            this.goalSelector.addGoal(2, this.breakBlockGoal);
+            // Приоритет 3 (ниже строительства и лазания): ломка — когда
+            // лезть и строить нельзя; проверка этапа S7 показала, что
+            // ломка с приоритетом 2 перебивала строительство Прораба
+            this.goalSelector.addGoal(3, this.breakBlockGoal);
         } else if (!canBreakBlocks && this.breakBlockGoal != null) {
             this.goalSelector.removeGoal(this.breakBlockGoal);
             this.breakBlockGoal = null;
@@ -164,7 +167,10 @@ public class InfectedZombie extends Zombie {
         if (canBuild && this.buildGoal == null) {
             this.buildGoal = new com.skadiproject.outbreak.ZombieBuildGoal(this);
             this.buildGoal.addSupply(com.skadiproject.outbreak.Config.BUILD_START_SUPPLY.get());
-            this.goalSelector.addGoal(3, this.buildGoal);
+            // Приоритет 2: строительство важнее ломки (3) — Прораб у башни
+            // строит сразу, а не после отсрочки ломки (задержка с проверки
+            // этапа S7); лазание (1) всё равно главное у стены
+            this.goalSelector.addGoal(2, this.buildGoal);
             this.setCanPickUpLoot(true);
         } else if (!canBuild && this.buildGoal != null) {
             this.goalSelector.removeGoal(this.buildGoal);

@@ -302,7 +302,7 @@ public class Config {
     // S7.4: строительство (PLAN.md раздел 4, волна 5: ступеньки и мосты)
     public static final ModConfigSpec.IntValue BUILD_COOLDOWN_TICKS = BUILDER
             .comment("Ticks between block placements by a building zombie (foreman divides this by his multiplier).")
-            .defineInRange("buildCooldownTicks", 20, 1, 200);
+            .defineInRange("buildCooldownTicks", 10, 1, 200);
     public static final ModConfigSpec.DoubleValue FOREMAN_BUILD_SPEED_MULTIPLIER = BUILDER
             .comment("Foreman variant builds this many times faster (cooldown divided by this).")
             .defineInRange("foremanBuildSpeedMultiplier", 3.0, 1.0, 20.0);
@@ -322,7 +322,7 @@ public class Config {
             .defineInRange("climbSpeed", 0.2, 0.05, 1.0);
     public static final ModConfigSpec.DoubleValue CLIMBER_SPEED_MULTIPLIER = BUILDER
             .comment("Climber variant climbs this many times faster.")
-            .defineInRange("climberSpeedMultiplier", 2.0, 1.0, 10.0);
+            .defineInRange("climberSpeedMultiplier", 3.0, 1.0, 10.0);
 
     // S7.6: групповое поведение (PLAN.md раздел 4, волна 7: толпы и обход укреплений)
     public static final ModConfigSpec.DoubleValue CROWD_RADIUS = BUILDER

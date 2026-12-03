@@ -265,10 +265,14 @@ public class ZombieBuildGoal extends Goal {
                 && zombie.getTarget().blockPosition().getY() > feet.getY();
 
         if (targetHigher) {
-            // Стена вплотную: главный живой сценарий — столбик
+            // Стена вплотную: столбик только для стены высотой 2+ ОТНОСИТЕЛЬНО
+            // зомби (ноги и голова перед ним твёрдые). Стена в 1 блок —
+            // обычный ванильный прыжок, быстрее столбика (задержка с
+            // проверки этапа S7)
             if (frontState.blocksMotion()) {
-                // Место над головой должно быть свободно (прыжок + блок)
-                if (level.getBlockState(feet.above(2)).isAir()
+                boolean wallTwoHigh = level.getBlockState(front.above()).blocksMotion();
+                if (wallTwoHigh
+                        && level.getBlockState(feet.above(2)).isAir()
                         && level.getBlockState(front.above(2)).isAir()) {
                     return Mode.POLE;
                 }
