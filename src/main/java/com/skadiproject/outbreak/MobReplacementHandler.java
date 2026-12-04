@@ -298,6 +298,24 @@ public class MobReplacementHandler {
                 original.isBaby());
     }
 
+    /**
+     * Принудительное заражение сущности вне спавна (S10.1: рейды на деревни —
+     * «жители, которых не защитили, заражаются»). Ставит сущность в очередь
+     * замен как если бы она только что заспавнилась: житель превращается в
+     * зомби-жителя с сохранением профессии.
+     */
+    public static void forceInfect(LivingEntity entity, ServerLevel level) {
+        if (level.isClientSide() || entity.isRemoved()) return;
+        if (entity instanceof InfectedZombie || entity instanceof ZombieVillager) return;
+        if (ZombieCapHandler.capReached(level, entity.getX(), entity.getY(), entity.getZ())) return;
+        PENDING.add(snapshot(entity, level));
+        entity.discard();
+        if (Config.DEBUG.get()) {
+            Outbreak.LOGGER.info("[Outbreak] Force infect {} at ({}, {}, {})",
+                    entity.getType(), entity.getX(), entity.getY(), entity.getZ());
+        }
+    }
+
     private static double valueOf(AttributeInstance attribute) {
         return attribute == null ? 0.0 : attribute.getValue();
     }

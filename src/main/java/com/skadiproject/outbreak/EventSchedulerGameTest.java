@@ -105,9 +105,11 @@ public class EventSchedulerGameTest {
         events.onNewDay(overworld);
         helper.assertTrue(!events.isActive(EventState.FOG), "Однодневное событие должно закончиться после onNewDay");
 
-        // Длительное событие живёт несколько дней
+        // Длительное событие живёт несколько дней. Берём фактическую
+        // длительность из эффективной формулы (волна в Test Level может
+        // отличаться от 1 — состояние мира сохраняется между прогонами).
         helper.assertTrue(events.start(overworld, EventState.BLUE_MOON), "blue_moon должен запуститься");
-        int base = EventState.durationDays(EventState.BLUE_MOON);
+        int base = events.effectiveDurationDays(overworld, EventState.BLUE_MOON);
         for (int i = 0; i < base - 1; i++) {
             events.onNewDay(overworld);
             helper.assertTrue(events.isActive(EventState.BLUE_MOON),

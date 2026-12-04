@@ -500,6 +500,26 @@ public class Config {
             .comment("Inner radius (blocks) of the horde spawn ring around a player.")
             .defineInRange("hordeInnerRadius", 20.0, 8.0, 64.0);
 
+    // S10.1: ночные рейды на деревни (PLAN.md раздел 9)
+    public static final ModConfigSpec.BooleanValue VILLAGE_RAIDS_ENABLED = BUILDER
+            .comment("Enable night village raids (wave 1+, player near a village).")
+            .define("villageRaidsEnabled", true);
+    public static final ModConfigSpec.IntValue VILLAGE_RAID_START_WAVE = BUILDER
+            .comment("Wave number when village raids become possible.")
+            .defineInRange("villageRaidStartWave", 1, 1, 100);
+    public static final ModConfigSpec.IntValue VILLAGE_RAID_PLAYER_RADIUS = BUILDER
+            .comment("Player must be within this radius (blocks) of village POIs for a raid.")
+            .defineInRange("villageRaidPlayerRadius", 128, 16, 1024);
+    public static final ModConfigSpec.IntValue VILLAGE_RAID_PROTECT_RADIUS = BUILDER
+            .comment("Villagers within this radius of a player are protected from infection.")
+            .defineInRange("villageRaidProtectRadius", 24, 4, 128);
+    public static final ModConfigSpec.IntValue VILLAGE_RAID_BASE = BUILDER
+            .comment("Zombies per village raid at the starting wave.")
+            .defineInRange("villageRaidBase", 6, 1, 64);
+    public static final ModConfigSpec.IntValue VILLAGE_RAID_PER_WAVE = BUILDER
+            .comment("Extra zombies per wave above the starting wave.")
+            .defineInRange("villageRaidPerWave", 2, 0, 16);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 
     @SubscribeEvent
