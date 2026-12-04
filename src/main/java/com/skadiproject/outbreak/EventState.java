@@ -122,6 +122,8 @@ public class EventState extends SavedData {
             p.sendSystemMessage(Component.literal(
                     "§6[Outbreak]§f Событие началось: §e" + type + "§f (осталось " + days + " дн.)"));
         }
+        // S9.3: синхронизация событий с клиентами (визуальные эффекты)
+        EventSyncPacket.sendToAll(world);
         return true;
     }
 

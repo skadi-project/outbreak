@@ -138,7 +138,9 @@ public final class NightCrowdHandler {
             return 0; // PLAN: в Нижнем мире враждебных мобов нет
         }
         int wave = WaveState.get(level).getWave();
-        int size = crowdSizeFor(wave);
+        // S9.3: ночью кровавой луны толпа больше
+        boolean bloodMoon = BloodMoonHandler.isBloodMoon(level) && BloodMoonHandler.isNight(level);
+        int size = bloodMoon ? BloodMoonHandler.crowdBoost(crowdSizeFor(wave)) : crowdSizeFor(wave);
 
         // Бюджеты с учётом уже существующих зомби (правило 6: подсчёт один
         // раз на батч, дальше вычитаем сами)
@@ -154,6 +156,11 @@ public final class NightCrowdHandler {
 
         double healthMult = healthScaleFor(wave);
         double damageMult = damageScaleFor(wave);
+        // S9.3: ночью кровавой луны зомби толпы дополнительно усилены
+        if (bloodMoon) {
+            healthMult = Math.min(healthMult * BloodMoonHandler.healthMultiplier(), 20.0);
+            damageMult = Math.min(damageMult * BloodMoonHandler.damageMultiplier(), 20.0);
+        }
         int spawned = 0;
         for (int i = 0; i < budget; i++) {
             double angle = Math.PI * 2 * i / Math.max(1, size);

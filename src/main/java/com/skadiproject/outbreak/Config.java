@@ -475,6 +475,20 @@ public class Config {
             .comment("Zombies that converge on an opened crate (capped by world budget).")
             .defineInRange("supplyCrowdCount", 8, 1, 64);
 
+    // S9.3: кровавая луна (PLAN.md раздел 11: красное небо, зомби сильнее)
+    public static final ModConfigSpec.DoubleValue BLOOD_MOON_HEALTH_MULT = BUILDER
+            .comment("Zombie health multiplier during a blood moon night.")
+            .defineInRange("bloodMoonHealthMult", 1.5, 1.0, 10.0);
+    public static final ModConfigSpec.DoubleValue BLOOD_MOON_DAMAGE_MULT = BUILDER
+            .comment("Zombie damage multiplier during a blood moon night.")
+            .defineInRange("bloodMoonDamageMult", 1.5, 1.0, 10.0);
+    public static final ModConfigSpec.DoubleValue BLOOD_MOON_SPAWN_MULT = BUILDER
+            .comment("Spawn chance multiplier during a blood moon night.")
+            .defineInRange("bloodMoonSpawnMult", 2.0, 1.0, 10.0);
+    public static final ModConfigSpec.DoubleValue BLOOD_MOON_CROWD_MULT = BUILDER
+            .comment("Night crowd size multiplier during a blood moon night.")
+            .defineInRange("bloodMoonCrowdMult", 2.0, 1.0, 5.0);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 
     @SubscribeEvent

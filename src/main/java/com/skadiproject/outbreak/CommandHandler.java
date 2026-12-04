@@ -199,6 +199,8 @@ public class CommandHandler {
         if (ok) {
             player.sendSystemMessage(Component.literal(
                     "§aEvent stopped: " + (type == null || type.isEmpty() ? "all" : type)));
+            // S9.3: снять клиентские визуальные эффекты остановленных событий
+            EventSyncPacket.sendToAll(player.serverLevel());
         } else {
             player.sendSystemMessage(Component.literal("§cNo active event" + (type != null ? ": " + type : "s")));
         }
@@ -299,6 +301,8 @@ public class CommandHandler {
             waveState.isMadness() || Config.FORCED_MADNESS.get()
         );
         PacketDistributor.sendToAllPlayers(packet);
+        // S9.3: синхронизация событий (утренний тик может закончить событие)
+        EventSyncPacket.sendToAll(level);
     }
 
     /**
