@@ -155,22 +155,23 @@ public final class SupplyDropHandler {
     // ------------------------------------------------------------------
 
     /**
-     * Начальный лут ящика: лекарства (из конфига) и еда (ванильные
-     * продукты). Гарантированно минимум по одному предмету каждой группы.
+     * Собрать набор лута ящика (временный список): лекарства и еда.
+     * GameTest и утилиты читают состав отсюда.
      */
-    public static void fillCrateLoot(java.util.List<ItemStack> inventory) {
+    public static java.util.List<ItemStack> buildCrateLoot() {
         java.util.Random random = new java.util.Random();
+        java.util.List<ItemStack> loot = new java.util.ArrayList<>();
 
         // Лекарства: бинт/таблетки/аптечка + шанс антидота и антисептика
         int meds = Config.SUPPLY_MED_ITEMS.get();
-        inventory.add(stack(Outbreak.BANDAGE.get(), 1 + random.nextInt(2)));
-        if (meds >= 2) inventory.add(stack(Outbreak.PILLS.get(), 1 + random.nextInt(3)));
-        if (meds >= 3) inventory.add(stack(Outbreak.MEDKIT.get(), 1));
+        loot.add(stack(Outbreak.BANDAGE.get(), 1 + random.nextInt(2)));
+        if (meds >= 2) loot.add(stack(Outbreak.PILLS.get(), 1 + random.nextInt(3)));
+        if (meds >= 3) loot.add(stack(Outbreak.MEDKIT.get(), 1));
         if (random.nextInt(100) < Config.SUPPLY_ANTIDOTE_CHANCE.get()) {
-            inventory.add(stack(Outbreak.ANTIDOTE_SYRINGE.get(), 1));
+            loot.add(stack(Outbreak.ANTIDOTE_SYRINGE.get(), 1));
         }
         if (random.nextInt(100) < 50) {
-            inventory.add(stack(Outbreak.ANTISEPTIC.get(), 1));
+            loot.add(stack(Outbreak.ANTISEPTIC.get(), 1));
         }
 
         // Еда: ванильные продукты, не заражённые
@@ -181,7 +182,24 @@ public final class SupplyDropHandler {
                 stack(net.minecraft.world.item.Items.CARROT, 3 + random.nextInt(3)),
                 stack(net.minecraft.world.item.Items.APPLE, 2 + random.nextInt(2)));
         for (int i = 0; i < Math.min(food, foods.size()); i++) {
-            inventory.add(foods.get(i));
+            loot.add(foods.get(i));
+        }
+        return loot;
+    }
+
+    /**
+     * Разложить лут по инвентарю ящика. Инвентарь BlockEntity —
+     * NonNullList фиксированного размера (withSize): add() бросает
+     * UnsupportedOperationException, поэтому раскладка через set по
+     * свободным слотам.
+     */
+    public static void fillCrateLoot(java.util.List<ItemStack> inventory) {
+        java.util.List<ItemStack> loot = buildCrateLoot();
+        int slot = 0;
+        for (ItemStack stack : loot) {
+            if (slot >= inventory.size()) break;
+            inventory.set(slot, stack);
+            slot++;
         }
     }
 

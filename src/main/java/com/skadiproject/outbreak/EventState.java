@@ -118,6 +118,10 @@ public class EventState extends SavedData {
                 Outbreak.LOGGER.warn("[Events] supply_drop started, but no crate spot found (no players or no safe spot)");
             }
         }
+        // S9.5: при старте horde орда выходит сразу (команда или утренний бросок)
+        if (HORDE.equals(type)) {
+            HordeHandler.executeOnStart(world);
+        }
         for (ServerPlayer p : world.getServer().overworld().players()) {
             p.sendSystemMessage(Component.literal(
                     "§6[Outbreak]§f Событие началось: §e" + type + "§f (осталось " + days + " дн.)"));

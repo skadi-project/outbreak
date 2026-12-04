@@ -41,6 +41,9 @@ public final class HordeHandler {
     /** Исполненные орды (ключ суток: чтобы утренний бросок не повторял). */
     private static long executedDay = -1;
 
+    /** Число зомби последней орды (для сообщений и тестов). */
+    private static int lastTotal = 0;
+
     // ------------------------------------------------------------------
     // Гейты (тестируемые)
     // ------------------------------------------------------------------
@@ -90,6 +93,7 @@ public final class HordeHandler {
 
         long dayKey = level.getDayTime() / 24000L;
         executedDay = dayKey;
+        lastTotal = total;
 
         for (ServerPlayer p : level.players()) {
             // Крупная надпись + громкий звук прямым пакетом (volume 64)
@@ -152,8 +156,21 @@ public final class HordeHandler {
         if (level == null) return;
         if (!isHorde(level)) return;
         long dayKey = level.getDayTime() / 24000L;
+        // Тикер исполняет орду раз в сутки (утренний бросок шанса).
+        // Явный старт события (команда) исполняет орду сразу в EventState.start,
+        // поэтому тикер в те же сутки ничего не делает — помечаем день.
         if (executedDay == dayKey) return;
         execute(level);
+    }
+
+    /**
+     * Исполнить орду по явному запросу (старт события командой или
+     * утренним броском через EventState.start) — без проверки суток.
+     * Вызывается из EventState.start для HORDE.
+     */
+    public static int executeOnStart(ServerLevel level) {
+        execute(level);
+        return lastTotal;
     }
 
     // ------------------------------------------------------------------

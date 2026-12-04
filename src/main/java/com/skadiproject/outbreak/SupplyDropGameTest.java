@@ -30,8 +30,7 @@ public class SupplyDropGameTest {
      */
     @GameTest(template = "empty_test", batch = "s92Supply")
     public static void crateLootHasMedicineAndFood(GameTestHelper helper) {
-        java.util.List<ItemStack> loot = new java.util.ArrayList<>();
-        SupplyDropHandler.fillCrateLoot(loot);
+        java.util.List<ItemStack> loot = SupplyDropHandler.buildCrateLoot();
 
         boolean hasMed = loot.stream().anyMatch(s -> !s.isEmpty()
                 && (s.is(Outbreak.BANDAGE.get()) || s.is(Outbreak.PILLS.get()) || s.is(Outbreak.MEDKIT.get())));

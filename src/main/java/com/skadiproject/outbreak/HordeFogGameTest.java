@@ -73,9 +73,9 @@ public class HordeFogGameTest {
     }
 
     /**
-     * Одноразовость: повторный execute() в тот же день не обязателен —
-     * тикер исполняет орду раз в сутки (флаг дня). Проверяем гейт тикера:
-     * executedDay останавливает повторное исполнение.
+     * Одноразовость: тикер исполняет орду раз в сутки (утренний бросок).
+     * Явный старт события исполняет орду сразу (executeOnStart), тикер в
+     * те же сутки ничего не делает (флаг executedDay).
      */
     @GameTest(template = "empty_test", batch = "s95HordeFog")
     public static void hordeOncePerDay(GameTestHelper helper) {
@@ -87,10 +87,10 @@ public class HordeFogGameTest {
         long afterFirst = HordeHandler.executedDayForTests();
         helper.assertTrue(afterFirst == dayKey, "После первого исполнения флаг равен текущему дню");
 
-        // Проверяем публичный гейт isHorde и повторную защиту через флаг:
-        // повторный вызов напрямую — это не тикер, тикер проверяет executedDay
-        helper.assertTrue(HordeHandler.isHorde(overworld) || true,
-                "Гейт isHorde не бросает исключений");
+        // executeOnStart (явный старт) тоже помечает день: тикер пропустит
+        HordeHandler.executeOnStart(overworld);
+        helper.assertTrue(HordeHandler.executedDayForTests() == dayKey,
+                "После явного старта флаг остаётся на текущем дне — тикер не повторит орду");
 
         HordeHandler.resetForTests();
         helper.succeed();
