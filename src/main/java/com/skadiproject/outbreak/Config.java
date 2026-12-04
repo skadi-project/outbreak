@@ -381,6 +381,24 @@ public class Config {
                     "(prevents breaking jumpable 1-block steps and breaking near the player instead of attacking).")
             .defineInRange("breakStuckDelayTicks", 20, 1, 200);
 
+    // S8.1: толпы каждую ночь (PLAN.md раздел 3: волна 10+, сутки 100+)
+    public static final ModConfigSpec.IntValue NIGHT_CROWD_START_WAVE = BUILDER
+            .comment("First wave with nightly zombie crowds (madness starts here by default).")
+            .defineInRange("nightCrowdStartWave", 10, 1, 1000);
+    public static final ModConfigSpec.IntValue NIGHT_CROWD_BASE = BUILDER
+            .comment("Crowd size at the start wave, per player.")
+            .defineInRange("nightCrowdBase", 10, 1, 100);
+    public static final ModConfigSpec.IntValue NIGHT_CROWD_PER_WAVE = BUILDER
+            .comment("Crowd size growth per wave above the start wave, per player.",
+                    "Capped by maxZombiesPerPlayer and maxZombiesPerWorld.")
+            .defineInRange("nightCrowdPerWave", 2, 0, 50);
+    public static final ModConfigSpec.DoubleValue NIGHT_CROWD_SCALE_PER_WAVE = BUILDER
+            .comment("Crowd zombie health/damage growth per wave above the start wave (multiplier per wave).")
+            .defineInRange("nightCrowdScalePerWave", 0.05, 0.0, 1.0);
+    public static final ModConfigSpec.DoubleValue NIGHT_CROWD_SCALE_MAX = BUILDER
+            .comment("Maximum health/damage multiplier for crowd zombies (overflow protection).")
+            .defineInRange("nightCrowdScaleMax", 10.0, 1.0, 100.0);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 
     @SubscribeEvent
