@@ -2,11 +2,67 @@
 title: Пакет infection
 audience: developer
 status: draft
-source: [src/main/java/com/skadiproject/outbreak/]
+source: [src/main/java/com/skadiproject/outbreak/PlayerInfectionHandler.java, src/main/java/com/skadiproject/outbreak/InfectionData.java, src/main/java/com/skadiproject/outbreak/PlayerDebuffHandler.java, src/main/java/com/skadiproject/outbreak/AntidoteHandler.java, src/main/java/com/skadiproject/outbreak/RemoteVillageInfection.java]
 updated: 2026-12-05
-commit: 46d9e2c
+commit: 6f7a20b
 ---
 
 # Пакет infection
 
-Заражение игроков.
+Заражение игроков: источники, стадии, дебаффы, лечение, счётчик Нижнего мира.
+
+## Назначение
+
+Вся логика заражения игрока на сервере; клиенту отправляется только номер стадии (`InfectionSyncPacket`).
+
+## Ключевые классы
+
+| Класс | Роль | Важные методы |
+|---|---|---|
+| `InfectionData` | Attachment `outbreak:infection_data`: `stage` (0–`MAX_STAGE`=3), `stageTicksLeft`, счётчик Нижнего мира, список `DebuffEntry` | `getStage`, `setStage`, сериализация в NBT |
+| `PlayerInfectionHandler` | Заражение от удара/мяса, тикер стадий, сообщения | `onLivingDamage`, `onEatInfectedMeat`, `onServerTickPost` |
+| `PlayerDebuffHandler` | Дебаффы при ударе: пул эффектов растёт с волнами | `onLivingDamage` |
+| `AntidoteHandler` | Шанс лечения антидотом по стадии | — |
+| `RemoteVillageInfection` | Заражение деревень в далёких чанках | `onChunkLoad`, `onServerTick` |
+
+## Как это работает
+
+```mermaid
+stateDiagram-v2
+    [*] --> S1: удар зомби (infectionHitChanceWave1..9, Madness) или сырое мясо (infectedMeatInfectionChance)
+    S1 --> S2: infectionStageSeconds * 20 тиков
+    S2 --> S3
+    S3 --> Превращение
+    S1 --> [*]: антидот (cureChanceStageN) / смерть игрока (сброс, без copyOnDeath)
+```
+
+Шанс заражения интерполируется линейно между `Wave1` и `Wave9`, после 9-й — значение `Wave9`, в Безумии — `Madness`. Дебаффы: пулы эффектов по волнам (`POOL_BASE`: Слабость, Медлительность; `POOL_MID`: + Тошнота, Усталость; `POOL_HIGH`: + Голод, Слепота; `POOL_FULL`: + Иссушение). Максимум одновременно — `maxDebuffs`; Слепота и Тошнота длится `debuffBlindnessSeconds`/`debuffNauseaSeconds`, остальные — до лечения.
+
+## Данные
+
+Attachment сериализуется (переживает перезапуск сервера), `copyOnDeath` не установлен — после смерти игрок здоров (PLAN.md раздел 6).
+
+## Конфиг
+
+`infectionHitChanceWave1/9/Madness`, `infectionStageSeconds`, `netherInfectionThresholdMinutes`, `cureChanceStage1/2/3`, `infectedMeatInfectionChance`, `debuffHitChance*`, `maxDebuffs`, `debuffBlindnessSeconds`, `debuffNauseaSeconds`, `playerImmunity`, `infectionDecay`, `maxInfection`.
+
+## Как расширять
+
+Новый источник заражения — по образцу `onEatInfectedMeat` (`LivingEntityUseItemEvent.Finish`). См. [infection-system](systems/infection-system.md).
+
+## Подводные камни
+
+- `stageTicksLeft` тикает только пока игрок онлайн (серверный тикер по игрокам).
+- Счётчик Нижнего мира убывает в Верхнем мире с той же скоростью.
+
+## Тесты
+
+`InfectionDataGameTest` — самый большой тест-класс (2590 строк): стадии, лечение, счётчики.
+
+## Исходники
+
+- `src/main/java/com/skadiproject/outbreak/InfectionData.java`: данные
+- `src/main/java/com/skadiproject/outbreak/PlayerInfectionHandler.java`: заражение
+- `src/main/java/com/skadiproject/outbreak/PlayerDebuffHandler.java`: дебаффы
+- `src/main/java/com/skadiproject/outbreak/AntidoteHandler.java`: антидот
+- `src/main/java/com/skadiproject/outbreak/RemoteVillageInfection.java`: деревни
