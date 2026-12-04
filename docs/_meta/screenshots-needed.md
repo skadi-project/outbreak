@@ -1,42 +1,35 @@
-# Скриншоты, которые нужно сделать человеку
+---
+title: Нужные скриншоты
+audience: all
+status: draft
+source: [DOCS_AGENT.md]
+updated: 2026-12-05
+commit: 78b583c
+---
 
-Мод почти готов к релизу, но агент не может запустить игру с экраном и сделать
-скриншоты. Ниже — список того, что нужно для README, страниц Modrinth и
-CurseForge и wiki (`docs/`). Скриншоты кладите в `docs/assets/` с указанными
-именами файлов.
+# Нужные скриншоты
 
-Как делать: F2 в игре (сохраняет в `screenshots/`), затем переместить файл в
-`docs/assets/` и переименовать. Желательно разрешение 1920×1080 и больше,
-дневное время, хорошая видимость.
+Скриншоты делаются в игре человеком и кладутся в `docs/assets/` (имена ниже — готовые пути). Подпись и вставка в страницу добавляются документатором после получения.
 
-## Обязательные (для README и страниц релиза)
+| Файл | Что снять | Куда вставить |
+|---|---|---|
+| `assets/hud-wave.png` | HUD волны в левом верхнем углу днём (волна 0) | `02-player-guide/installation.md`, `01-about/waves.md` |
+| `assets/hud-madness.png` | HUD в Безумии (титул «БЕЗУМИЕ» или статус) | `01-about/waves.md` |
+| `assets/hud-infection.png` | Бейдж стадии заражения на HUD | `01-about/infection.md` |
+| `assets/zombie-variants.png` | Коллаж/серия скриншотов видов: runner, brute, digger, screamer, climber | `01-about/zombies.md` |
+| `assets/boss-patient-zero.png` | Босс на 10-й волне с боссбаром | `01-about/zombies.md` |
+| `assets/boss-trophy.png` | Дроп босса: Редкая сыворотка и звезда Нижнего мира | `01-about/zombies.md`, `01-about/items-and-recipes.md` |
+| `assets/blood-moon-sky.png` | Красное небо кровавой луны | `01-about/events.md` |
+| `assets/blue-moon-sky.png` | Голубая луна | `01-about/events.md` |
+| `assets/fog-event.png` | Туман на максимальной густоте | `01-about/events.md` |
+| `assets/supply-crate.png` | Ящик с припасами (закрытый и открытый) | `01-about/events.md` |
+| `assets/medical-items.png` | Предметы лечения во вкладке творчества | `01-about/items-and-recipes.md` |
+| `assets/antidote-use.png` | Применение антидота (индикатор использования) | `02-player-guide/healing-guide.md` |
+| `assets/zombie-breaking.png` | Зомби ломает блок (трещины) | `01-about/zombies.md` |
+| `assets/zombie-building.png` | Ступеньки/мост из булыжника, поставленные зомби | `01-about/zombies.md` |
+| `assets/village-raid.png` | Ночной рейд на деревню | `01-about/world-rules.md` |
+| `assets/nether-crate-loot.png` | Сундук крепости со стержнями ифрита | `01-about/world-rules.md` |
+| `assets/config-screen.png` | Открытый `outbreak-common.toml` в редакторе | `03-configuration/overview.md` |
+| `assets/event-announce.png` | Сообщение события в чате + титул | `02-player-guide/events-guide.md` |
 
-| # | Имя файла | Что на снимке | Как получить |
-|---|---|---|---|
-| 1 | `hero.png` | Ночь, орда зомби идёт к базе игрока, на экране виден индикатор волны (HUD) | Волна 3+, ночь, несколько зомби вокруг игрока |
-| 2 | `hud.png` | Крупно индикатор волны «Волна N · Сутки D · до следующей: X суток» | День, HUD в углу, виден пейзаж |
-| 3 | `infection.png` | Экран игрока на 2–3 стадии заражения (эффекты, сердцебиение, затемнение) | `/outbreak infect <ник> 2` |
-| 4 | `blood-moon.png` | Красное небо Кровавой луны | `/outbreak event start blood_moon`, ночь |
-| 5 | `supply-crate.png` | Ящик с припасами и сообщение в чате с координатами | `/outbreak event start supply_drop` |
-| 6 | `boss.png` | Босс (Нулевой пациент или Колосс) с боссбаром | `/outbreak wave set 10`, ночь |
-| 7 | `raid.png` | Зомби атакуют деревню, жители заражаются | Волна 1+, ночь рядом с деревней |
-| 8 | `items.png` | Инвентарь/крафты лечебных предметов (бинт, таблетки, аптечка, шприц) | Открыть книгу крафта с поиском `outbreak` |
-
-## Желательные (для wiki)
-
-| # | Имя файла | Что на снимке | Как получить |
-|---|---|---|---|
-| 9 | `variants.png` | Несколько разных видов зомби в кадре | `/outbreak variant <id>` рядом друг с другом |
-| 10 | `blue-moon.png` | Голубая луна | `/outbreak event start blue_moon` |
-| 11 | `horde.png` | Орда днём | `/outbreak event start horde` |
-| 12 | `fog.png` | Туман (сниженная видимость) | `/outbreak event start fog` |
-| 13 | `zombie-player.png` | Зомби-копия игрока (скин игрока на зомби) | Умереть от заражения, посмотреть на зомби |
-| 14 | `config-folder.png` | Содержимое папки `config/` / `serverconfig/` | Файловый менеджер |
-
-## Логотип
-
-- `logo.png` — сгенерирован агентом (есть в `docs/assets/`). Если хотите свой
-  логотип, замените файл, имя оставить то же.
-
-После добавления скриншотов сообщите агенту — они будут вставлены в README и
-страницы релиза.
+Скриншоты временных ванильных текстур (известная проблема 1.0.0) — обновить при замене текстур.
