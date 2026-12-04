@@ -97,16 +97,16 @@ python3 scripts/progress.py report-pack BUG-S3.2-01
 
 | Параметр                  | Значение         |
 | ------------------------- | ---------------- |
-| Обновлено | 2026-12-04 13:09 |
+| Обновлено | 2026-12-04 13:11 |
 | Текущий этап | S9 |
-| Текущая задача | S9.4 |
-| Выполнено задач | 61 из 82 |
-| Последняя успешная сборка | 2026-12-04 13:08 |
-| Последний коммит | beccfe2 |
+| Текущая задача | S9.5 |
+| Выполнено задач | 62 из 82 |
+| Последняя успешная сборка | 2026-12-04 13:11 |
+| Последний коммит | 85476b2 |
 | Версия мода               | 0.0.0            |
 | Открытых блокеров | 0 |
 
-**Следующий шаг:** S9.4, Голубая луна.
+**Следующий шаг:** S9.5, Орда и туман.
 
 ---
 
@@ -139,11 +139,11 @@ python3 scripts/progress.py report-pack BUG-S3.2-01
 | S6 | Новые виды зомби | 5 / 5 | ✅ | 0.3.0 |
 | S7 | Умения и ИИ зомби | 8 / 8 | ✅ | 0.4.0 |
 | S8 | Безумие, толпы, боссы | 5 / 5 | ✅ | 0.5.0 |
-| S9 | События | 3 / 5 | 🟦 | 0.5.0 |
+| S9 | События | 4 / 5 | 🟦 | 0.5.0 |
 | S10 | Мир: деревни, Нижний мир, Энд | 0 / 5 | ⬜ | 0.9.0 |
 | S11 | Звук, интерфейс, баланс, стабильность | 0 / 7 | ⬜ | 0.9.0 |
 | S12 | Релиз | 0 / 7 | ⬜ | 1.0.0 |
-|  | **Итого** | **61 / 82** |  |  |
+|  | **Итого** | **62 / 82** |  |  |
 
 ---
 
@@ -403,7 +403,7 @@ python3 scripts/progress.py report-pack BUG-S3.2-01
 | S9.1 | Планировщик и команды событий | ✅ | 2dd68df | ./gradlew build OK; runGameTestServer: All 69 required tests passed (6 новых s91Events: start/stop, конфликт blood/blue, совместимость fog+supply_drop, тик длительности onNewDay, рост шанса с волной, NBT roundtrip). Команды /outbreak event start/stop/list добавлены. |
 | S9.2 | Ящик с припасами | ✅ | 3af9fc7 | ./gradlew build OK; runGameTestServer: All 74 required tests passed (69 старых + 5 новых SupplyDropGameTest); runServer запускается чисто, утренний бросок стартует события; командная проверка спавна ящика покрыта GameTest supplyDropEventSpawnsCrate. Человеческая проверка (визуал, чат, зомби) вынесена в CHECK. |
 | S9.3 | Кровавая луна | ✅ | bc02aa0 | ./gradlew build OK; runGameTestServer: All 79 required tests passed (5 новых BloodMoonGameTest: множители, crowdBoost, усиление зомби при спавне, гейт overworld, EventSyncPacket). Клиентский оттенок неба и звук — человеческая проверка (добавлено в CHECK-S9-01). |
-| S9.4 | Голубая луна | 🟦 |  |  |
+| S9.4 | Голубая луна | ✅ | 85476b2 | ./gradlew build OK; runGameTestServer: All 83 required tests passed (4 новых BlueMoonGameTest: гейт нейтральности, конфликт с blood_moon, длительность с волной, флаг провокации). Синий оттенок неба и поведение зомби — человеческая проверка (шаги 10-12 в CHECK-S9-01). |
 | S9.5   | Орда и туман                  | ⬜      |        |                              |
 
 **Проверка этапа:** каждое событие запускается командой, события переживают перезапуск сервера
@@ -569,6 +569,7 @@ python3 scripts/progress.py report-pack BUG-S3.2-01
 | 59 | 2026-12-04 12:09 | S9.1 | 2dd68df | ./gradlew build OK; runGameTestServer: All 69 required tests passed (6 новых s91Events: start/stop, конфликт blood/blue, совместимость fog+supply_drop, тик длительности onNewDay, рост шанса с волной, NBT roundtrip). Команды /outbreak event start/stop/list добавлены. |
 | 60 | 2026-12-04 12:59 | S9.2 | 3af9fc7 | ./gradlew build OK; runGameTestServer: All 74 required tests passed (69 старых + 5 новых SupplyDropGameTest); runServer запускается чисто, утренний бросок стартует события; командная проверка спавна ящика покрыта GameTest supplyDropEventSpawnsCrate. Человеческая проверка (визуал, чат, зомби) вынесена в CHECK. |
 | 61 | 2026-12-04 13:08 | S9.3 | bc02aa0 | ./gradlew build OK; runGameTestServer: All 79 required tests passed (5 новых BloodMoonGameTest: множители, crowdBoost, усиление зомби при спавне, гейт overworld, EventSyncPacket). Клиентский оттенок неба и звук — человеческая проверка (добавлено в CHECK-S9-01). |
+| 62 | 2026-12-04 13:11 | S9.4 | 85476b2 | ./gradlew build OK; runGameTestServer: All 83 required tests passed (4 новых BlueMoonGameTest: гейт нейтральности, конфликт с blood_moon, длительность с волной, флаг провокации). Синий оттенок неба и поведение зомби — человеческая проверка (шаги 10-12 в CHECK-S9-01). |
 
 ---
 
