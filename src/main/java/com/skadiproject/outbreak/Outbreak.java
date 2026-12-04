@@ -84,6 +84,9 @@ public class Outbreak {
             DeferredRegister.create(NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, MODID);
     public static final DeferredHolder<MapCodec<? extends IGlobalLootModifier>, MapCodec<MedicalLootModifier>> MEDICAL_LOOT_MODIFIER_TYPE =
             GLOBAL_LOOT_MODIFIER_SERIALIZERS.register("medical_loot", () -> MedicalLootModifier.CODEC);
+    // S10.3: стержни ифрита в сундуках крепостей Нижнего мира
+    public static final DeferredHolder<MapCodec<? extends IGlobalLootModifier>, MapCodec<NetherLootModifier>> NETHER_LOOT_MODIFIER_TYPE =
+            GLOBAL_LOOT_MODIFIER_SERIALIZERS.register("nether_loot", () -> NetherLootModifier.CODEC);
 
     /**
      * S4.1: данные заражения на игроке (стадия, таймеры, счётчик Нижнего мира,

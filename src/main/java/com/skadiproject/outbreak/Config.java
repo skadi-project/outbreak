@@ -520,6 +520,11 @@ public class Config {
             .comment("Extra zombies per wave above the starting wave.")
             .defineInRange("villageRaidPerWave", 2, 0, 16);
 
+    // S10.3: Нижний мир (PLAN.md раздел 9: стержни ифрита только из сундуков крепостей)
+    public static final ModConfigSpec.IntValue NETHER_BLAZE_ROD_COUNT = BUILDER
+            .comment("Blaze rods added to each nether fortress chest (0 = disable).")
+            .defineInRange("netherBlazeRodCount", 2, 0, 16);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 
     @SubscribeEvent
