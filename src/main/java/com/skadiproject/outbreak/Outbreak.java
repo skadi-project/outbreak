@@ -17,6 +17,7 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -105,6 +106,21 @@ public class Outbreak {
     // Creates a new BlockItem with the id "outbreak:example_block", combining the namespace and path
     public static final DeferredItem<BlockItem> EXAMPLE_BLOCK_ITEM = ITEMS.registerSimpleBlockItem("example_block", EXAMPLE_BLOCK);
 
+    // S9.2: ящик с припасами (событие supply_drop)
+    public static final DeferredBlock<SupplyCrateBlock> SUPPLY_CRATE =
+            BLOCKS.register("supply_crate", () -> new SupplyCrateBlock(
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.WOOD)
+                            .strength(2.0F, 6.0F)
+                            .noOcclusion()));
+    public static final DeferredItem<BlockItem> SUPPLY_CRATE_ITEM =
+            ITEMS.registerSimpleBlockItem("supply_crate", SUPPLY_CRATE);
+    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITY_TYPES =
+            DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MODID);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SupplyCrateBlockEntity>> SUPPLY_CRATE_BLOCK_ENTITY =
+            BLOCK_ENTITY_TYPES.register("supply_crate", () -> BlockEntityType.Builder
+                    .of(SupplyCrateBlockEntity::new, SUPPLY_CRATE.get()).build(null));
+
     // Creates a new food item with the id "outbreak:example_id", nutrition 1 and saturation 2
     public static final DeferredItem<Item> EXAMPLE_ITEM = ITEMS.registerSimpleItem("example_item", new Item.Properties().food(new FoodProperties.Builder()
             .alwaysEdible().nutrition(1).saturationModifier(2f).build()));
@@ -168,6 +184,8 @@ public class Outbreak {
         CREATIVE_MODE_TABS.register(modEventBus);
         // Register the Deferred Register to the mod event bus so entity types get registered
         ENTITY_TYPES.register(modEventBus);
+        // S9.2: блочные сущности (ящик с припасами)
+        BLOCK_ENTITY_TYPES.register(modEventBus);
         // S4.1: вложения данных (заражение игрока)
         ATTACHMENT_TYPES.register(modEventBus);
         // S5.7: сериализаторы глобальных модификаторов лута

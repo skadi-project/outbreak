@@ -449,6 +449,32 @@ public class Config {
             .comment("Duration of the fog event in days.")
             .defineInRange("eventFogDays", 1, 1, 30);
 
+    // S9.2: ящик с припасами (PLAN.md раздел 10/11)
+    public static final ModConfigSpec.IntValue SUPPLY_DROP_MIN_RADIUS = BUILDER
+            .comment("Minimum distance (blocks) from the player to search for a supply crate spot.")
+            .defineInRange("supplyDropMinRadius", 200, 0, 4000);
+    public static final ModConfigSpec.IntValue SUPPLY_DROP_MAX_RADIUS = BUILDER
+            .comment("Maximum distance (blocks) from the player to search for a supply crate spot.")
+            .defineInRange("supplyDropMaxRadius", 1000, 16, 4000);
+    public static final ModConfigSpec.IntValue SUPPLY_DROP_ATTEMPTS = BUILDER
+            .comment("Random spot attempts before giving up (performance guard, rule 6).")
+            .defineInRange("supplyDropAttempts", 20, 1, 100);
+    public static final ModConfigSpec.IntValue SUPPLY_MED_ITEMS = BUILDER
+            .comment("Guaranteed medicine kinds in a supply crate (1 = bandage only).")
+            .defineInRange("supplyMedItems", 3, 1, 3);
+    public static final ModConfigSpec.IntValue SUPPLY_FOOD_ITEMS = BUILDER
+            .comment("Guaranteed food kinds in a supply crate (up to 4 vanilla foods).")
+            .defineInRange("supplyFoodItems", 4, 1, 4);
+    public static final ModConfigSpec.IntValue SUPPLY_ANTIDOTE_CHANCE = BUILDER
+            .comment("Chance (%) of an antidote syringe in a supply crate.")
+            .defineInRange("supplyAntidoteChance", 35, 0, 100);
+    public static final ModConfigSpec.IntValue SUPPLY_CROWD_TIMER_MINUTES = BUILDER
+            .comment("Minutes after the first crate opening before zombies converge on it.")
+            .defineInRange("supplyCrowdTimerMinutes", 5, 1, 60);
+    public static final ModConfigSpec.IntValue SUPPLY_CROWD_COUNT = BUILDER
+            .comment("Zombies that converge on an opened crate (capped by world budget).")
+            .defineInRange("supplyCrowdCount", 8, 1, 64);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 
     @SubscribeEvent

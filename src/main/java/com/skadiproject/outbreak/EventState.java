@@ -8,6 +8,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -110,6 +111,13 @@ public class EventState extends SavedData {
         active.put(type, Math.max(1, days));
         setDirty();
         Outbreak.LOGGER.info("[Events] Started {} for {} day(s)", type, days);
+        // S9.2: при старте supply_drop ставим ящик с припасами и сообщаем координаты
+        if (SUPPLY_DROP.equals(type)) {
+            BlockPos cratePos = SupplyDropHandler.spawnCrate(world);
+            if (cratePos == null) {
+                Outbreak.LOGGER.warn("[Events] supply_drop started, but no crate spot found (no players or no safe spot)");
+            }
+        }
         for (ServerPlayer p : world.getServer().overworld().players()) {
             p.sendSystemMessage(Component.literal(
                     "§6[Outbreak]§f Событие началось: §e" + type + "§f (осталось " + days + " дн.)"));

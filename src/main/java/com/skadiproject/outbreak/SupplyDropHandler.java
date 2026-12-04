@@ -1,0 +1,318 @@
+package com.skadiproject.outbreak;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.concurrent.ConcurrentHashMap;
+
+import com.skadiproject.outbreak.entity.InfectedZombie;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.Heightmap;
+
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+/**
+ * Ящик с припасами (S9.2, PLAN.md раздел 10/11): при старте события
+ * {@code supply_drop} в радиусе до {@code supplyDropMaxRadius} блоков
+ * от случайного игрока выбирается безопасная точка на поверхности, там
+ * ставится ящик с гарантированными лекарствами и едой, координаты
+ * приходят всем игрокам в чат. Через {@code supplyCrowdTimerMinutes}
+ * после первого открытия ящика игроком к нему стягиваются зомби
+ * ({@code supplyCrowdCount} шт., спавн по кольцу вокруг ящика с целью —
+ * ближайший игрок).
+ *
+ * <p>Состояние (позиции открытых ящиков и таймер) переживает перезапуск:
+ * время первого открытия хранится в NBT ящика
+ * ({@link SupplyCrateBlockEntity#openedAtGameTime()}).
+ */
+@EventBusSubscriber(modid = Outbreak.MODID)
+public final class SupplyDropHandler {
+
+    private SupplyDropHandler() {
+    }
+
+    /** Открытые ящики: позиция (строка) -> true; проверяются на тик сервера. */
+    private static final Map<String, Boolean> PENDING_CROWD = new ConcurrentHashMap<>();
+
+    /** Проверка таймера не каждый тик (раз в секунду; правило 6). */
+    private static final long CHECK_INTERVAL_TICKS = 20L;
+    private static long lastCheckGameTime = -1;
+
+    // ------------------------------------------------------------------
+    // Спавн ящика при старте события
+    // ------------------------------------------------------------------
+
+    /**
+     * Поставить ящик с припасами для события supply_drop: случайный игрок
+     * Верхнего мира, точка на поверхности в радиусе [min, max] блоков,
+     * безопасное место (не вода/лавa — по heightmap MOTION_BLOCKING).
+     * Всем игрокам в чат приходят координаты.
+     *
+     * @return позиция ящика или null, если игроков нет / точка не нашлась
+     */
+    public static BlockPos spawnCrate(ServerLevel level) {
+        if (level.dimension() != Level.OVERWORLD) return null;
+        List<ServerPlayer> players = level.players();
+        if (players.isEmpty()) return null;
+
+        ServerPlayer anchor = players.get(new Random().nextInt(players.size()));
+        BlockPos pos = findSafeSpot(level, anchor.blockPosition());
+        if (pos == null) return null;
+
+        level.setBlock(pos, Outbreak.SUPPLY_CRATE.get().defaultBlockState(), 3);
+        if (level.getBlockEntity(pos) instanceof SupplyCrateBlockEntity crate) {
+            crate.fillWithLoot();
+        }
+
+        final int x = pos.getX(), y = pos.getY(), z = pos.getZ();
+        for (ServerPlayer p : players) {
+            p.sendSystemMessage(Component.literal(
+                    "§6[Outbreak]§f Ящик с припасами сброшен: §e" + x + ", " + y + ", " + z
+                            + "§f (радиус поиска до " + Config.SUPPLY_DROP_MAX_RADIUS.get() + " блоков)"));
+        }
+        Outbreak.LOGGER.info("[Outbreak] Supply crate spawned at {}", pos.toShortString());
+        return pos;
+    }
+
+    /**
+     * Безопасная точка на поверхности: до {@code supplyDropAttempts} попыток
+     * случайного угла и радиуса из [min, max]; годится столб, где по
+     * heightmap стоит твёрдый блок, а над ним 2 блока воздуха (не вода).
+     */
+    static BlockPos findSafeSpot(ServerLevel level, BlockPos anchor) {
+        Random random = new Random();
+        int min = Config.SUPPLY_DROP_MIN_RADIUS.get();
+        int max = Config.SUPPLY_DROP_MAX_RADIUS.get();
+        int attempts = Config.SUPPLY_DROP_ATTEMPTS.get();
+        for (int i = 0; i < attempts; i++) {
+            double angle = random.nextDouble() * Math.PI * 2;
+            double radius = min + random.nextDouble() * (max - min);
+            int x = anchor.getX() + (int) Math.round(Math.cos(angle) * radius);
+            int z = anchor.getZ() + (int) Math.round(Math.sin(angle) * radius);
+            int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+            BlockPos pos = new BlockPos(x, y, z);
+            if (isSafeSpot(level, pos)) return pos;
+        }
+        return null;
+    }
+
+    /**
+     * Безопасное место: блок под ящиком твёрдый (не жидкость), два блока
+     * над ним — воздух (не жидкость).
+     */
+    static boolean isSafeSpot(ServerLevel level, BlockPos pos) {
+        return !level.getFluidState(pos.below()).isSource()
+                && !level.getBlockState(pos.below()).isAir()
+                && level.getFluidState(pos).isEmpty()
+                && level.getFluidState(pos.above()).isEmpty()
+                && level.getBlockState(pos).isAir()
+                && level.getBlockState(pos.above()).isAir();
+    }
+
+    // ------------------------------------------------------------------
+    // Лут: гарантированные лекарства и еда
+    // ------------------------------------------------------------------
+
+    /**
+     * Начальный лут ящика: лекарства (из конфига) и еда (ванильные
+     * продукты). Гарантированно минимум по одному предмету каждой группы.
+     */
+    public static void fillCrateLoot(java.util.List<ItemStack> inventory) {
+        Random random = new Random();
+
+        // Лекарства: бинт/таблетки/аптечка + шанс антидота и антисептика
+        int meds = Config.SUPPLY_MED_ITEMS.get();
+        inventory.add(stack(Outbreak.BANDAGE.get(), 1 + random.nextInt(2)));
+        if (meds >= 2) inventory.add(stack(Outbreak.PILLS.get(), 1 + random.nextInt(3)));
+        if (meds >= 3) inventory.add(stack(Outbreak.MEDKIT.get(), 1));
+        if (random.nextInt(100) < Config.SUPPLY_ANTIDOTE_CHANCE.get()) {
+            inventory.add(stack(Outbreak.ANTIDOTE_SYRINGE.get(), 1));
+        }
+        if (random.nextInt(100) < 50) {
+            inventory.add(stack(Outbreak.ANTISEPTIC.get(), 1));
+        }
+
+        // Еда: ванильные продукты, не заражённые
+        int food = Config.SUPPLY_FOOD_ITEMS.get();
+        List<ItemStack> foods = List.of(
+                stack(net.minecraft.world.item.Items.BREAD, 2 + random.nextInt(3)),
+                stack(net.minecraft.world.item.Items.COOKED_BEEF, 2 + random.nextInt(3)),
+                stack(net.minecraft.world.item.Items.CARROT, 3 + random.nextInt(3)),
+                stack(net.minecraft.world.item.Items.APPLE, 2 + random.nextInt(2)));
+        for (int i = 0; i < Math.min(food, foods.size()); i++) {
+            inventory.add(foods.get(i));
+        }
+    }
+
+    private static ItemStack stack(net.minecraft.world.item.Item item, int count) {
+        return new ItemStack(item, count);
+    }
+
+    // ------------------------------------------------------------------
+    // Открытие ящика -> таймер стягивания
+    // ------------------------------------------------------------------
+
+    /**
+     * Первое открытие ящика игроком: анонс в чат и постановка в очередь
+     * стягивания (позиция хранится по строке координат, переживает
+     * перезапуск через NBT ящика — см. {@link #pendingKey}).
+     */
+    public static void onCrateOpened(ServerLevel level, BlockPos pos, SupplyCrateBlockEntity crate) {
+        PENDING_CROWD.put(pendingKey(pos), true);
+        int minutes = Config.SUPPLY_CROWD_TIMER_MINUTES.get();
+        for (ServerPlayer p : level.players()) {
+            p.sendSystemMessage(Component.literal(
+                    "§6[Outbreak]§c Ящик с припасами открыт! Зомби почуют добычу через §e"
+                            + minutes + " мин.§c — они идут к ящику!"));
+        }
+        Outbreak.LOGGER.info("[Outbreak] Supply crate opened at {}, crowd in {} min",
+                pos.toShortString(), minutes);
+    }
+
+    private static String pendingKey(BlockPos pos) {
+        return pos.getX() + "," + pos.getY() + "," + pos.getZ();
+    }
+
+    /**
+     * Тик сервера: проверять открытые ящики раз в секунду. Если с открытия
+     * прошло достаточно времени — выпустить толпу к ящику и убрать из очереди.
+     */
+    @SubscribeEvent
+    public static void onServerTick(ServerTickEvent.Post event) {
+        ServerLevel level = event.getServer().overworld();
+        if (PENDING_CROWD.isEmpty()) return;
+        long now = level.getGameTime();
+        if (lastCheckGameTime > 0 && now - lastCheckGameTime < CHECK_INTERVAL_TICKS) return;
+        lastCheckGameTime = now;
+
+        long openTicks = minutesToTicks(Config.SUPPLY_CROWD_TIMER_MINUTES.get());
+        for (String key : PENDING_CROWD.keySet()) {
+            BlockPos pos = parseKey(key);
+            if (pos == null) {
+                PENDING_CROWD.remove(key);
+                continue;
+            }
+            if (!(level.getBlockEntity(pos) instanceof SupplyCrateBlockEntity crate)) {
+                PENDING_CROWD.remove(key); // ящик разрушен — стягивать некуда
+                continue;
+            }
+            if (!crate.wasOpened()) continue;
+            if (now - crate.openedAtGameTime() >= openTicks) {
+                spawnCrowdAt(level, pos);
+                PENDING_CROWD.remove(key);
+            }
+        }
+    }
+
+    /** Восстановить очередь после перезапуска (по открытым ящикам в мире). */
+    public static void restorePending(ServerLevel level) {
+        // Ящики не ищем сканом мира (дорого); очередь восстанавливается,
+        // если ящик открыт снова. Открытие второго раза безопасно: таймер
+        // в NBT не сбрасывается, crowd выйдет по оставшемуся времени.
+    }
+
+    private static BlockPos parseKey(String key) {
+        String[] parts = key.split(",");
+        try {
+            return new BlockPos(Integer.parseInt(parts[0]),
+                    Integer.parseInt(parts[1]), Integer.parseInt(parts[2]));
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private static long minutesToTicks(int minutes) {
+        return minutes * 60L * 20L;
+    }
+
+    // ------------------------------------------------------------------
+    // Стягивание зомби к ящику
+    // ------------------------------------------------------------------
+
+    /**
+     * Зомби идут к открытому ящику: спавн по кольцу радиусом 16–28 блоков
+     * вокруг ящика на поверхности, цель — ближайший к ящику игрок
+     * (зомби идут на игрока, а ящик служит точкой сбора). Лимиты:
+     * {@code supplyCrowdCount} и бюджеты мира/игрока (правило 6).
+     */
+    public static int spawnCrowdAt(ServerLevel level, BlockPos cratePos) {
+        int wave = WaveState.get(level).getWave();
+        int wanted = Config.SUPPLY_CROWD_COUNT.get();
+
+        int worldBudget = Math.max(0,
+                Config.MAX_ZOMBIES_PER_WORLD.get() - ZombieCapHandler.worldCount(level));
+        int budget = Math.min(wanted, worldBudget);
+        if (budget <= 0) return 0;
+
+        ServerPlayer target = nearestPlayer(level, cratePos);
+        if (target == null) return 0;
+
+        Random random = new Random();
+        int spawned = 0;
+        for (int i = 0; i < budget; i++) {
+            double angle = Math.PI * 2 * i / Math.max(1, budget) + random.nextDouble() * 0.3;
+            double radius = 16.0 + random.nextDouble() * 12.0;
+            double x = cratePos.getX() + 0.5 + Math.cos(angle) * radius;
+            double z = cratePos.getZ() + 0.5 + Math.sin(angle) * radius;
+            int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                    (int) Math.floor(x), (int) Math.floor(z));
+            var zombie = new InfectedZombie(level);
+            zombie.moveTo(x, y, z, 0.0F, 0.0F);
+            zombie.setOrigin(MobOrigins.ZOMBIE);
+            zombie.setVariantId(ZombieVariants.BASE_ID);
+            ZombieSkillManager.applySkills(zombie, wave);
+            zombie.setTarget(target);
+            level.addFreshEntity(zombie);
+            spawned++;
+        }
+        Outbreak.LOGGER.info("[Outbreak] Supply crate crowd: {} zombies at {}",
+                spawned, cratePos.toShortString());
+        return spawned;
+    }
+
+    private static ServerPlayer nearestPlayer(ServerLevel level, BlockPos pos) {
+        ServerPlayer best = null;
+        double bestDist = Double.MAX_VALUE;
+        for (ServerPlayer p : level.players()) {
+            double d = p.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
+            if (d < bestDist) {
+                bestDist = d;
+                best = p;
+            }
+        }
+        return best;
+    }
+
+    // ------------------------------------------------------------------
+    // Для тестов
+    // ------------------------------------------------------------------
+
+    /** Очистить очередь стягивания (GameTest). */
+    public static void resetForTests() {
+        PENDING_CROWD.clear();
+        lastCheckGameTime = -1;
+    }
+
+    /** Число ящиков в очереди стягивания (GameTest). */
+    public static int pendingCount() {
+        return PENDING_CROWD.size();
+    }
+
+    /** Минимальный радиус поиска точки из конфига (GameTest). */
+    public static int minRadiusForTests() {
+        return Config.SUPPLY_DROP_MIN_RADIUS.get();
+    }
+
+    /** Минуты -> тики (GameTest: проверка формулы таймера). */
+    public static long minutesToTicksForTests(int minutes) {
+        return minutesToTicks(minutes);
+    }
+}

@@ -1,7 +1,7 @@
 {
   "itemGroup.outbreak": "Example Mod Tab",
   "block.outbreak.example_block": "Example Block",
-  "item.outbreak.example_item": "Example Item",
+  "block.outbreak.supply_crate": "Ящик с припасами",  "item.outbreak.example_item": "Example Item",
 
   "hud.outbreak.wave": "Волна %s · Сутки %s · до следующей: %s суток",
   "hud.outbreak.wave_madness": "Безумие · Сутки %s · до следующей: %s суток",

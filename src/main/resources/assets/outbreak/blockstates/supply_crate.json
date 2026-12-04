@@ -1,0 +1,5 @@
+{
+  "variants": {
+    "": { "model": "outbreak:block/supply_crate" }
+  }
+}
