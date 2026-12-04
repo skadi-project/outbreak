@@ -97,12 +97,12 @@ python3 scripts/progress.py report-pack BUG-S3.2-01
 
 | Параметр                  | Значение         |
 | ------------------------- | ---------------- |
-| Обновлено | 2026-12-04 13:08 |
+| Обновлено | 2026-12-04 13:09 |
 | Текущий этап | S9 |
 | Текущая задача | S9.4 |
 | Выполнено задач | 61 из 82 |
 | Последняя успешная сборка | 2026-12-04 13:08 |
-| Последний коммит | bc02aa0 |
+| Последний коммит | beccfe2 |
 | Версия мода               | 0.0.0            |
 | Открытых блокеров | 0 |
 
@@ -403,7 +403,7 @@ python3 scripts/progress.py report-pack BUG-S3.2-01
 | S9.1 | Планировщик и команды событий | ✅ | 2dd68df | ./gradlew build OK; runGameTestServer: All 69 required tests passed (6 новых s91Events: start/stop, конфликт blood/blue, совместимость fog+supply_drop, тик длительности onNewDay, рост шанса с волной, NBT roundtrip). Команды /outbreak event start/stop/list добавлены. |
 | S9.2 | Ящик с припасами | ✅ | 3af9fc7 | ./gradlew build OK; runGameTestServer: All 74 required tests passed (69 старых + 5 новых SupplyDropGameTest); runServer запускается чисто, утренний бросок стартует события; командная проверка спавна ящика покрыта GameTest supplyDropEventSpawnsCrate. Человеческая проверка (визуал, чат, зомби) вынесена в CHECK. |
 | S9.3 | Кровавая луна | ✅ | bc02aa0 | ./gradlew build OK; runGameTestServer: All 79 required tests passed (5 новых BloodMoonGameTest: множители, crowdBoost, усиление зомби при спавне, гейт overworld, EventSyncPacket). Клиентский оттенок неба и звук — человеческая проверка (добавлено в CHECK-S9-01). |
-| S9.4   | Голубая луна                  | ⬜      |        |                              |
+| S9.4 | Голубая луна | 🟦 |  |  |
 | S9.5   | Орда и туман                  | ⬜      |        |                              |
 
 **Проверка этапа:** каждое событие запускается командой, события переживают перезапуск сервера
