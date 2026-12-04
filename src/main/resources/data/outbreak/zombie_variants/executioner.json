@@ -1,0 +1,8 @@
+{
+  "wave": 10,
+  "maxHealth": 350.0,
+  "speed": 0.25,
+  "attackDamage": 25.0,
+  "weight": 0,
+  "texture": "textures/entity/infected_zombie/executioner"
+}

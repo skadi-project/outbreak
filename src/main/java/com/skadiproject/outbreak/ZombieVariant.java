@@ -54,7 +54,7 @@ public record ZombieVariant(
             Codec.doubleRange(1.0, 1024.0).optionalFieldOf("maxHealth", 20.0).forGetter(ZombieVariant::maxHealth),
             Codec.doubleRange(0.05, 2.0).optionalFieldOf("speed", 0.23).forGetter(ZombieVariant::speed),
             Codec.doubleRange(0.0, 100.0).optionalFieldOf("attackDamage", 0.0).forGetter(ZombieVariant::attackDamage),
-            Codec.intRange(1, 1000).optionalFieldOf("weight", 10).forGetter(ZombieVariant::weight),
+            Codec.intRange(0, 1000).optionalFieldOf("weight", 10).forGetter(ZombieVariant::weight),
             Codec.STRING.optionalFieldOf("texture", "").forGetter(ZombieVariant::texture))
             .apply(instance, (wave, maxHealth, speed, attackDamage, weight, texture) ->
                     new ZombieVariant(null, wave, maxHealth, speed, attackDamage, weight, texture)));

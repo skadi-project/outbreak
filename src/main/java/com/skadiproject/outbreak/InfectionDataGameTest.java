@@ -859,9 +859,10 @@ public class InfectionDataGameTest {
      */
     @GameTest(template = "empty_test", batch = "s41Data", timeoutTicks = 200)
     public static void zombieVariantsRegistryLoadedAndApplies(GameTestHelper helper) {
-        // Ресурсы загружены: все 14 видов из JSON в реестре
+        // Ресурсы загружены: все 14 видов + 5 боссов S8.3 из JSON в реестре
         var all = ZombieVariants.all();
-        helper.assertTrue(all.size() == 14, "В реестре 14 видов из JSON, а загружено " + all.size());
+        helper.assertTrue(all.size() == 19,
+                "В реестре 19 видов из JSON (14 обычных + 5 боссов), а загружено " + all.size());
         var runner = ZombieVariants.byId("runner");
         var brute = ZombieVariants.byId("brute");
         helper.assertTrue(runner != null && brute != null, "Виды runner и brute не найдены");
@@ -2323,6 +2324,116 @@ public class InfectionDataGameTest {
             for (var zombie : spawned) {
                 zombie.discard();
             }
+            level.setDayTime(1000L);
+            WaveState.get(level).setWaveSilent(level, 1);
+        }
+        helper.succeed();
+    }
+    /**
+     * S8.3: боссы по кругу. Волны 10/20/30/40/50 — Нулевой пациент,
+     * Колосс, Королева улья, Палач, Некромант; волна 60 — снова
+     * Нулевой пациент, усиленный (второй круг). Босс приходит в первую
+     * ночь волны рядом со случайным игроком, один раз на волну,
+     * с боссбаром. Боссы не попадают в натуральный выбор видов (weight 0).
+     */
+    @GameTest(template = "empty_test", batch = "s81Crowd", timeoutTicks = 300)
+    public static void bossesComeInCycleEveryTenthWave(GameTestHelper helper) {
+        var level = helper.getLevel();
+        NightCrowdHandler.resetForTests();
+        BossSpawnHandler.resetForTests();
+        var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        player.setPos(helper.absolutePos(new BlockPos(2, 1, 2)).getCenter());
+        try {
+            // Цикл: волны 10-50 — пять разных боссов, волна 60 — первый усиленный
+            helper.assertTrue("patient_zero".equals(BossSpawnHandler.bossVariantFor(10)),
+                    "Волна 10 = Нулевой пациент");
+            helper.assertTrue("colossus".equals(BossSpawnHandler.bossVariantFor(20)),
+                    "Волна 20 = Колосс");
+            helper.assertTrue("hive_queen".equals(BossSpawnHandler.bossVariantFor(30)),
+                    "Волна 30 = Королева улья");
+            helper.assertTrue("executioner".equals(BossSpawnHandler.bossVariantFor(40)),
+                    "Волна 40 = Палач");
+            helper.assertTrue("necromancer".equals(BossSpawnHandler.bossVariantFor(50)),
+                    "Волна 50 = Некромант");
+            helper.assertTrue("patient_zero".equals(BossSpawnHandler.bossVariantFor(60)),
+                    "Волна 60 = Нулевой пациент (второй круг)");
+            helper.assertTrue(BossSpawnHandler.enhancedRound(10) == 0,
+                    "Волна 10 — первый круг (без усиления)");
+            helper.assertTrue(BossSpawnHandler.enhancedRound(60) == 1,
+                    "Волна 60 — второй круг (усиленный)");
+            helper.assertTrue(BossSpawnHandler.bossVariantFor(15) == null,
+                    "На не-боссовой волне (15) босса нет");
+
+            // Боссы не в натуральном пуле видов
+            for (int wave : new int[] {10, 60}) {
+                for (var variant : ZombieVariants.availableAt(wave)) {
+                    helper.assertFalse("patient_zero".equals(variant.id())
+                                    || "colossus".equals(variant.id())
+                                    || "hive_queen".equals(variant.id())
+                                    || "executioner".equals(variant.id())
+                                    || "necromancer".equals(variant.id()),
+                            "Боссы не спавнятся естественно (волна " + wave
+                                    + ", вид " + variant.id() + ")");
+                }
+            }
+
+            // Ночной гейт: ночь на волне 10 — босс должен; день или волна 15 — нет
+            WaveState.get(level).setWaveSilent(level, 10);
+            level.setDayTime(13000L);
+            helper.assertTrue(BossSpawnHandler.bossDue(level),
+                    "Первая ночь волны 10 — босс приходит");
+            level.setDayTime(1000L);
+            helper.assertFalse(BossSpawnHandler.bossDue(level),
+                    "Днём босс не приходит");
+            level.setDayTime(13000L);
+            WaveState.get(level).setWaveSilent(level, 15);
+            helper.assertFalse(BossSpawnHandler.bossDue(level),
+                    "На волне 15 (не боссовой) босс не приходит");
+            WaveState.get(level).setWaveSilent(level, 10);
+            // После прихода босса на этой волне — не приходит снова
+            WaveState.get(level).setBossWave(10);
+            helper.assertFalse(BossSpawnHandler.bossDue(level),
+                    "Босс приходит один раз на волну");
+            WaveState.get(level).setBossWave(0);
+
+            // Спавн босса: вид, здоровье варианта, боссбар, случайный игрок
+            var boss = BossSpawnHandler.spawnBoss(level, player);
+            helper.assertTrue(boss != null, "Босс заспавнился рядом с игроком");
+            if (boss != null) {
+                helper.assertTrue("patient_zero".equals(boss.getVariantId()),
+                        "Босс волны 10 — вид patient_zero");
+                helper.assertTrue(Math.abs(boss.getMaxHealth()
+                                + 1) > 0 && boss.getMaxHealth() >= 100.0,
+                        "Здоровье босса из варианта (получено " + boss.getMaxHealth() + ")");
+                helper.assertTrue(BossSpawnHandler.hasBossBar(boss.getId()),
+                        "У босса есть полоска здоровья");
+                helper.assertTrue(boss.getTarget() == player,
+                        "Босс целятся в игрока");
+                helper.assertTrue(WaveState.get(level).getBossWave() == 10,
+                        "Состояние боссовой волны записано (переживает перезапуск)");
+                // Второй спавн на той же волне невозможен (гейт уже закрыт)
+                helper.assertFalse(BossSpawnHandler.bossDue(level),
+                        "После спавна босс не приходит повторно");
+
+                // Усиленный круг: волна 60 — тот же вид с множителем
+                WaveState.get(level).setWaveSilent(level, 60);
+                WaveState.get(level).setBossWave(0);
+                double mult = Config.BOSS_ENHANCED_MULTIPLIER.get();
+                var boss2 = BossSpawnHandler.spawnBoss(level, player);
+                helper.assertTrue(boss2 != null
+                                && "patient_zero".equals(boss2.getVariantId()),
+                        "На волне 60 приходит Нулевой пациент (усиленный)");
+                if (boss2 != null) {
+                    double baseHealth = ZombieVariants.byId("patient_zero").maxHealth();
+                    helper.assertTrue(Math.abs(boss2.getMaxHealth()
+                                    - baseHealth * mult) < 0.01,
+                            "Усиленное здоровье: " + baseHealth + " * " + mult
+                                    + " (получено " + boss2.getMaxHealth() + ")");
+                    boss2.discard();
+                }
+            }
+        } finally {
+            WaveState.get(level).setBossWave(0);
             level.setDayTime(1000L);
             WaveState.get(level).setWaveSilent(level, 1);
         }

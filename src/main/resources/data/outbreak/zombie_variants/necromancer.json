@@ -1,0 +1,8 @@
+{
+  "wave": 10,
+  "maxHealth": 280.0,
+  "speed": 0.23,
+  "attackDamage": 18.0,
+  "weight": 0,
+  "texture": "textures/entity/infected_zombie/necromancer"
+}

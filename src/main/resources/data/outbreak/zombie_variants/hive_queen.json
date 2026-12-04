@@ -1,0 +1,8 @@
+{
+  "wave": 10,
+  "maxHealth": 300.0,
+  "speed": 0.25,
+  "attackDamage": 15.0,
+  "weight": 0,
+  "texture": "textures/entity/infected_zombie/hive_queen"
+}

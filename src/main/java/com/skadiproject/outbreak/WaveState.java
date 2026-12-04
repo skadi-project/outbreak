@@ -17,6 +17,7 @@ public class WaveState extends SavedData {
     private int day;
     private int wave;
     private boolean madness;
+    private int bossWave;
     private final java.util.List<WaveEventListener> listeners = new java.util.ArrayList<>();
 
     public WaveState(int day, int wave, boolean madness) {
@@ -175,6 +176,7 @@ public class WaveState extends SavedData {
         tag.putInt("day", day);
         tag.putInt("wave", wave);
         tag.putBoolean("madness", madness);
+        tag.putInt("bossWave", bossWave);
         return tag;
     }
 
@@ -186,5 +188,19 @@ public class WaveState extends SavedData {
         day = tag.getInt("day");
         wave = tag.getInt("wave");
         madness = tag.getBoolean("madness");
+        bossWave = tag.getInt("bossWave");
+    }
+
+    /**
+     * S8.3: последняя волна, на которую уже приходил босс (босс один раз
+     * на свою волну; переживает перезапуск — правило 5).
+     */
+    public int getBossWave() {
+        return bossWave;
+    }
+
+    public void setBossWave(int bossWave) {
+        this.bossWave = bossWave;
+        this.setDirty();
     }
 }

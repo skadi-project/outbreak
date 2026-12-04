@@ -402,6 +402,14 @@ public class Config {
             .comment("Maximum health/damage multiplier for crowd zombies (overflow protection).")
             .defineInRange("nightCrowdScaleMax", 10.0, 1.0, 100.0);
 
+    // S8.3: боссы (PLAN.md: волны 10, 20, 30... по кругу из пяти)
+    public static final ModConfigSpec.DoubleValue BOSS_ENHANCED_MULTIPLIER = BUILDER
+            .comment("Health/damage multiplier for bosses on their second+ cycle (waves after 50).")
+            .defineInRange("bossEnhancedMultiplier", 2.0, 1.0, 20.0);
+    public static final ModConfigSpec.IntValue BOSS_BAR_RANGE = BUILDER
+            .comment("Players within this radius (blocks) see the boss health bar.")
+            .defineInRange("bossBarRange", 48, 8, 256);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 
     @SubscribeEvent

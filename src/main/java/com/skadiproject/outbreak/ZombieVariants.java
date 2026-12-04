@@ -62,12 +62,13 @@ public final class ZombieVariants {
     }
 
     /**
-     * Виды, доступные с данной волны (включительно).
+     * Виды, доступные с данной волны (включительно). Виды с весом 0
+     * (боссы, S8.3) в натуральный выбор не попадают.
      */
     public static List<ZombieVariant> availableAt(int wave) {
         List<ZombieVariant> result = new ArrayList<>();
         for (ZombieVariant variant : sorted) {
-            if (variant.wave() <= wave) {
+            if (variant.wave() <= wave && variant.weight() > 0) {
                 result.add(variant);
             }
         }
