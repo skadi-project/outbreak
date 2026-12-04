@@ -933,3 +933,10 @@ python3 scripts/progress.py report-pack BUG-S3.2-01
 - GameTest: 88 passed (добавлен canAttackGate: нейтральность гейтит ServerPlayer-цели, не-игроки не затронуты; первая версия теста падала — makeMockPlayer не ServerPlayer, тест переписан под isNeutral).
 - Коммит 1fe8f58 «fix: S9 проверка — координаты ящика, громкие звуки/надписи, нейтральность через canAttack, туман через отмену RenderFog».
 - Запрошена повторная проверка: checks/CHECK-S9-02.md (11 шагов, фокус на ранее проваленных пунктах). Жду ответа человека.
+
+### 2026-12-04 — Вторая проверка S9 (человек): ящик падал с UnsupportedOperationException, орда одноразовая; фиксы; запрос CHECK-S9-02
+
+- Результат повторной проверки: шаги 2–8, 10–11 OK (звуки/надписи/туман/голубая луна работают); шаг 1 — команда supply_drop падала «UnsupportedOperationException»; шаг 9 — орда не выходила.
+- Разбор по логу: 1) NonNullList.withSize(27) — список фиксированного размера, fillCrateLoot вызывал add() → UnsupportedOperationException прямо в команде. Фикс: buildCrateLoot() собирает временный список, fillCrateLoot раскладывает по слотам через set(). 2) Орда: тикер гейтится executedDay == dayKey — первое исполнение (по команде) блокировало повторный старт в те же сутки. Фикс: EventState.start для HORDE вызывает HordeHandler.executeOnStart() сразу (орда при каждом старте события), тикер оставлен только для утреннего броска (один раз в сутки по executedDay).
+- GameTest: 88 passed (crateLootHasMedicineAndFood переписан на buildCrateLoot, hordeOncePerDay — на новую семантику). Коммит d1f6e84.
+- CHECK-S9-02.md перезаписан: точечная перепроверка 5 шагов (ящик без ошибок + лут + зомби через 5 мин; орда дважды подряд). Запрос зарегистрирован. Жду ответа.
