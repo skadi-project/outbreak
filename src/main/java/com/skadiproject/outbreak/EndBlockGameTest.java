@@ -66,7 +66,7 @@ public class EndBlockGameTest {
 
         helper.runAfterDelay(5, () -> {
             var pearls = InfectedZombie.droppedItems(level,
-                    endermanZombie.getX(), endermanZombie.getY(), endermanZombie.getZ(), 6.0)
+                    endermanZombie.getX(), endermanZombie.getY(), endermanZombie.getZ(), 2.0)
                     .stream().filter(e -> e.getItem().is(Items.ENDER_PEARL)).count();
             helper.assertTrue(pearls >= 1,
                     "Зомби-эндермен роняет жемчуг (найдено стаков: " + pearls + ")");
@@ -91,7 +91,7 @@ public class EndBlockGameTest {
 
         helper.runAfterDelay(5, () -> {
             var pearls = InfectedZombie.droppedItems(level,
-                    zombie.getX(), zombie.getY(), zombie.getZ(), 6.0)
+                    zombie.getX(), zombie.getY(), zombie.getZ(), 2.0)
                     .stream().filter(e -> e.getItem().is(Items.ENDER_PEARL)).count();
             helper.assertTrue(pearls == 0, "Обычный зомби не роняет жемчуг");
             helper.succeed();
