@@ -525,6 +525,17 @@ public class Config {
             .comment("Blaze rods added to each nether fortress chest (0 = disable).")
             .defineInRange("netherBlazeRodCount", 2, 0, 16);
 
+    // S10.4: Энд заблокирован (PLAN.md раздел 9: портал не работает)
+    public static final ModConfigSpec.BooleanValue END_BLOCKED = BUILDER
+            .comment("Block the End dimension entirely (portal activation and travel).")
+            .define("endBlocked", true);
+    public static final ModConfigSpec.IntValue ENDERMAN_PEARL_COUNT = BUILDER
+            .comment("Ender pearls dropped by an infected enderman zombie (origin=enderman).")
+            .defineInRange("endermanPearlCount", 1, 0, 8);
+    public static final ModConfigSpec.IntValue ENDERMAN_PEARL_CHANCE = BUILDER
+            .comment("Chance (%) of enderman-origin zombies dropping ender pearls.")
+            .defineInRange("endermanPearlChance", 100, 0, 100);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 
     @SubscribeEvent

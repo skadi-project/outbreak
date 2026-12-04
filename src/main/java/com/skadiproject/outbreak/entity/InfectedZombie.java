@@ -590,6 +590,15 @@ public class InfectedZombie extends Zombie {
     @Override
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource damageSource, boolean recentlyHit) {
         super.dropCustomDeathLoot(level, damageSource, recentlyHit);
+        // S10.4: зомби-версии эндерменов (origin=enderman) выпадают с
+        // жемчугом Края (PLAN.md: без Энда жемчуг доступен только так)
+        if (this.getOrigin() == com.skadiproject.outbreak.MobOrigins.ENDERMAN
+                && level.random.nextInt(100) < com.skadiproject.outbreak.Config.ENDERMAN_PEARL_CHANCE.get()) {
+            int count = com.skadiproject.outbreak.Config.ENDERMAN_PEARL_COUNT.get();
+            if (count > 0) {
+                this.spawnAtLocation(new ItemStack(net.minecraft.world.item.Items.ENDER_PEARL, count));
+            }
+        }
         for (ItemStack stack : this.carriedItems) {
             if (!stack.isEmpty()) {
                 this.spawnAtLocation(stack.copy());
