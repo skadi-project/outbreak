@@ -4,7 +4,7 @@ audience: all
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/VillageRaidHandler.java, src/main/java/com/skadiproject/outbreak/EndBlockHandler.java, src/main/java/com/skadiproject/outbreak/SunRuleHandler.java, src/main/java/com/skadiproject/outbreak/SleepRestrictionHandler.java]
 updated: 2026-12-05
-commit: 34d6d04
+commit: 8f57bb0
 ---
 
 # Правила мира
@@ -19,7 +19,7 @@ commit: 34d6d04
 
 ## Нижний мир
 
-- Заражённые спавнятся и в Нижнем мире
+- Враждебные мобы в Нижнем мире не спавнятся вовсе (`NetherSpawnHandler`): Нижний мир — источник заражения, а не поле боя (команды и яйца призыва работают)
 - 20 накопленных минут в Нижнем мире → заражение игрока (стадия 1); счётчик тает в Верхнем мире
 - Стержни ифрита теперь не падают с блейзов, а находятся **в сундуках крепостей Нижнего мира** (2 шт. по умолчанию, `netherBlazeRodCount = 0` отключает)
 
@@ -33,7 +33,7 @@ commit: 34d6d04
 
 ## Сон
 
-Сон ограничен (`SleepRestrictionHandler`): пропустить ночь и угрозу нельзя. Волны считаются по игровым суткам.
+Сон заблокирован с начала эпидемии (`SleepRestrictionHandler`): при волне > 0 или Безумии кровать сообщает «Сейчас невозможно спать». Пропустить ночь и угрозу нельзя; волны считаются по игровым суткам.
 
 ## Боссы
 

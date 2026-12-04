@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/MobReplacementHandler.java, src/main/java/com/skadiproject/outbreak/ZombieCapHandler.java, src/main/java/com/skadiproject/outbreak/ExistingMobReplacer.java, src/main/java/com/skadiproject/outbreak/NightCrowdHandler.java, src/main/java/com/skadiproject/outbreak/BossSpawnHandler.java, src/main/java/com/skadiproject/outbreak/NetherSpawnHandler.java]
 updated: 2026-12-05
-commit: 301053e
+commit: 8f57bb0
 ---
 
 # Спавн и замена мобов
@@ -29,7 +29,7 @@ commit: 301053e
 
 ## Нижний мир
 
-`NetherSpawnHandler.onFinalizeSpawn`: заражённые спавнятся в Нижнем мире (вес `spawnChance`).
+`NetherSpawnHandler`: враждебные мобы не спавнятся в Нижнем мире вообще (командные спавны и яйца призыва работают) — Нижний мир источник заражения, а не поле боя.
 
 ## Удалённые боссы
 

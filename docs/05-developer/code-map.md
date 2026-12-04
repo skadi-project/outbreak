@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak, docs/_meta/inventory.md]
 updated: 2026-12-05
-commit: e14cffc
+commit: 8f57bb0
 ---
 
 # Карта кода
@@ -52,7 +52,7 @@ commit: e14cffc
 | `ZombieCapHandler` | Лимиты зомби | [spawning-and-conversion](systems/spawning-and-conversion.md) |
 | `NightCrowdHandler` | Ночные толпы | [spawning-and-conversion](systems/spawning-and-conversion.md) |
 | `BossSpawnHandler` | Боссы, боссбар, трофеи | [spawning-and-conversion](systems/spawning-and-conversion.md) |
-| `NetherSpawnHandler` | Спавн в Нижнем мире | [world](packages/world.md) |
+| `NetherSpawnHandler` | Блокировка спавна враждебных мобов в Нижнем мире | [world](packages/world.md) |
 
 ## Заражение игроков
 
