@@ -42,11 +42,13 @@ displayName="${mod_name}" #mandatory
 #credits="" #optional
 
 # The authors of the mod, displayed in the mod UI (optional)
-#authors=""
+authors="Skadi Project"
 
 # The description text for the mod (multi line!) (#mandatory)
 description='''
-Example mod description.
+Zombie virus takes over Minecraft in waves. Villagers and animals get infected,
+monsters become zombies, zombies learn to break blocks and raid villages.
+9 waves, then endless Madness with bosses. How long will you survive?
 '''
 
 # The [[mixins]] block allows you to declare your mixin config to FML so that it gets loaded.

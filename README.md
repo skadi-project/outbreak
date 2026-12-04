@@ -7,9 +7,11 @@
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-62B47A?style=for-the-badge&logo=minecraft&logoColor=white)
 ![NeoForge](https://img.shields.io/badge/NeoForge-21.1.x-E68C2A?style=for-the-badge)
 ![Java](https://img.shields.io/badge/Java-21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
-![Status](https://img.shields.io/badge/status-in%20development-red?style=for-the-badge)
+![Release](https://img.shields.io/badge/release-1.0.0-green?style=for-the-badge)
 ![License](https://img.shields.io/badge/license-MIT-blue?style=for-the-badge)
 ![AI](https://img.shields.io/badge/developed%20with-AI%20agent-8A2BE2?style=for-the-badge)
+
+<img src="docs/assets/logo.png" alt="Логотип Outbreak" width="256"/>
 
 **Мультиплеер и одиночная игра · Волны каждые 10 суток · Бесконечный режим «Безумие»**
 
@@ -20,7 +22,7 @@
 ---
 
 > [!NOTE]
-> Проект находится в разработке. Этот README описывает целевой функционал версии 1.0. Текущий прогресс смотрите в разделе [Roadmap](#-roadmap).
+> Версия 1.0.0 готова. Этот README описывает весь функционал релиза; скриншоты геймплея будут добавлены по списку `docs/_meta/screenshots-needed.md`.
 
 > [!NOTE]
 > **Мод разрабатывается с помощью ИИ-агента** под контролем человека. Подробнее в разделе [Разработка с помощью ИИ](#-разработка-с-помощью-ии).
@@ -156,11 +158,8 @@
 
 ## 📥 Установка
 
-> [!IMPORTANT]
-> Релизов пока нет. Инструкция актуальна для будущей версии 1.0.
-
 1. Установите [NeoForge](https://neoforged.net/) `21.1.x` для Minecraft **1.21.1**
-2. Скачайте `outbreak-<версия>.jar` из раздела [Releases](../../releases)
+2. Скачайте `outbreak-1.0.0.jar` из раздела [Releases](../../releases)
 3. Положите `.jar` в папку `mods`
 4. Запустите игру с профилем NeoForge. Для сервера положите файл в папку `mods` сервера
 
@@ -168,7 +167,7 @@
 
 ## ⚙️ Настройка
 
-Настройки создаются при первом запуске. Серверные (геймплей) лежат в папке мира: `serverconfig/outbreak-server.toml`, и автоматически синхронизируются с игроками. Клиентские (индикатор волны и т. п.): `config/outbreak-client.toml`. Формат TOML. Основные группы параметров:
+Настройки создаются при первом запуске. Основной конфиг (геймплей): `config/outbreak-common.toml`, автоматически синхронизируется с игроками. Клиентский (индикатор волны и т. п.): `config/outbreak-client.toml`. Формат TOML. Основные группы параметров:
 
 | Группа | Что настраивается |
 |---|---|
