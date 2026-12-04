@@ -417,6 +417,38 @@ public class Config {
             .comment("Nether stars dropped by each boss (replaces the Wither as a beacon source).")
             .defineInRange("bossNetherStarDropCount", 1, 0, 64);
 
+    // S9.1: планировщик событий (PLAN.md раздел 11: шансы растут с волнами)
+    public static final ModConfigSpec.IntValue EVENT_SUPPLY_DROP_BASE = BUILDER
+            .comment("Base chance (%) of supply crate event each morning at wave 1.")
+            .defineInRange("eventSupplyDropBase", 5, 0, 100);
+    public static final ModConfigSpec.IntValue EVENT_BLOOD_MOON_BASE = BUILDER
+            .comment("Base chance (%) of blood moon each morning at wave 1.")
+            .defineInRange("eventBloodMoonBase", 5, 0, 100);
+    public static final ModConfigSpec.IntValue EVENT_BLUE_MOON_BASE = BUILDER
+            .comment("Base chance (%) of blue moon each morning at wave 1.")
+            .defineInRange("eventBlueMoonBase", 5, 0, 100);
+    public static final ModConfigSpec.IntValue EVENT_HORDE_BASE = BUILDER
+            .comment("Base chance (%) of horde event each morning at wave 1.")
+            .defineInRange("eventHordeBase", 5, 0, 100);
+    public static final ModConfigSpec.IntValue EVENT_FOG_BASE = BUILDER
+            .comment("Base chance (%) of fog event each morning at wave 1.")
+            .defineInRange("eventFogBase", 5, 0, 100);
+    public static final ModConfigSpec.IntValue EVENT_CHANCE_PER_WAVE = BUILDER
+            .comment("Chance (%) added per wave above 1 for every event.")
+            .defineInRange("eventChancePerWave", 2, 0, 100);
+    public static final ModConfigSpec.IntValue EVENT_CHANCE_MAX = BUILDER
+            .comment("Maximum chance (%) for any event.")
+            .defineInRange("eventChanceMax", 40, 1, 100);
+    public static final ModConfigSpec.IntValue EVENT_BLOOD_MOON_DAYS = BUILDER
+            .comment("Duration of the blood moon event in days.")
+            .defineInRange("eventBloodMoonDays", 1, 1, 30);
+    public static final ModConfigSpec.IntValue EVENT_BLUE_MOON_DAYS = BUILDER
+            .comment("Base duration of the blue moon event in days (shortens with waves: 3 early, 1 in madness).")
+            .defineInRange("eventBlueMoonDays", 3, 1, 30);
+    public static final ModConfigSpec.IntValue EVENT_FOG_DAYS = BUILDER
+            .comment("Duration of the fog event in days.")
+            .defineInRange("eventFogDays", 1, 1, 30);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 
     @SubscribeEvent

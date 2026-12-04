@@ -28,6 +28,8 @@ public class WaveEventSubscriber {
             state.notifyDayStart(world);
             // После смены суток рассылаем обновление HUD всем игрокам
             CommandHandler.syncToAll(world);
+            // S9.1: утренний бросок шанса по каждому событию + тик длительности
+            EventState.get(world).onNewDay(world);
         }
     }
 

@@ -129,7 +129,91 @@ public class CommandHandler {
                     .executes(CommandHandler::stressZombies)
                 )
             )
+            // S9.1: ручное управление событиями
+            .then(Commands.literal("event")
+                .then(Commands.literal("start")
+                    .then(Commands.argument("type", StringArgumentType.word())
+                        .suggests((context, builder) -> SharedSuggestionProvider.suggest(EventState.ALL_TYPES, builder))
+                        .executes(CommandHandler::eventStart)
+                    )
+                )
+                .then(Commands.literal("stop")
+                    .executes(ctx -> CommandHandler.eventStop(ctx, null))
+                    .then(Commands.argument("type", StringArgumentType.word())
+                        .suggests((context, builder) -> SharedSuggestionProvider.suggest(EventState.ALL_TYPES, builder))
+                        .executes(ctx -> CommandHandler.eventStop(ctx, StringArgumentType.getString(ctx, "type")))
+                    )
+                )
+                .then(Commands.literal("list")
+                    .executes(CommandHandler::eventList)
+                )
+            )
         );
+    }
+
+    /**
+     * S9.1: /outbreak event start <тип> — запустить событие вручную.
+     * Отказ, если событие уже активно или конфликтует с активным.
+     */
+    private static int eventStart(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        CommandSourceStack source = context.getSource();
+        ServerPlayer player = source.getPlayerOrException();
+        String type = StringArgumentType.getString(context, "type");
+
+        if (!EventState.ALL_TYPES.contains(type)) {
+            player.sendSystemMessage(Component.literal(
+                    "§cUnknown event type: " + type + ". Available: " + EventState.ALL_TYPES));
+            return 0;
+        }
+        EventState events = EventState.get(player.serverLevel());
+        if (events.isActive(type)) {
+            player.sendSystemMessage(Component.literal("§cEvent already active: " + type));
+            return 0;
+        }
+        if (events.conflicts(type)) {
+            player.sendSystemMessage(Component.literal(
+                    "§cEvent " + type + " conflicts with an active event (" + events.activeTypes() + ")"));
+            return 0;
+        }
+        if (events.start(player.serverLevel(), type)) {
+            player.sendSystemMessage(Component.literal("§aEvent started: " + type));
+            return 1;
+        }
+        player.sendSystemMessage(Component.literal("§cFailed to start event: " + type));
+        return 0;
+    }
+
+    /**
+     * S9.1: /outbreak event stop [тип] — остановить событие (или все).
+     */
+    private static int eventStop(CommandContext<CommandSourceStack> context, String type) throws CommandSyntaxException {
+        CommandSourceStack source = context.getSource();
+        ServerPlayer player = source.getPlayerOrException();
+        EventState events = EventState.get(player.serverLevel());
+
+        if (type != null && !EventState.ALL_TYPES.contains(type)) {
+            player.sendSystemMessage(Component.literal("§cUnknown event type: " + type));
+            return 0;
+        }
+        boolean ok = events.stop(type);
+        if (ok) {
+            player.sendSystemMessage(Component.literal(
+                    "§aEvent stopped: " + (type == null || type.isEmpty() ? "all" : type)));
+        } else {
+            player.sendSystemMessage(Component.literal("§cNo active event" + (type != null ? ": " + type : "s")));
+        }
+        return ok ? 1 : 0;
+    }
+
+    /**
+     * S9.1: /outbreak event list — список активных событий.
+     */
+    private static int eventList(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        ServerPlayer player = context.getSource().getPlayerOrException();
+        EventState events = EventState.get(player.serverLevel());
+        var active = events.activeTypes();
+        player.sendSystemMessage(Component.literal("§eActive events: " + (active.isEmpty() ? "none" : active)));
+        return 1;
     }
 
     /**
