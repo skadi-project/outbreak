@@ -38,6 +38,9 @@ public class ExistingMobReplacer implements WaveEventListener {
         List<LivingEntity> targets = new ArrayList<>();
         WaveState waveState = WaveState.get(world.getServer().overworld());
         boolean animals = waveState.getWave() >= 2 && Config.INFECT_ANIMALS.get();
+        // S10.1: жители рядом с игроком защищены («жители, не защищённые
+        // игроком, заражаются») — они остаются жителями до ночных рейдов
+        int protectRadius = VillageRaidHandler.protectRadius();
         for (Entity entity : world.getEntities().getAll()) {
             // Наши зомби и ванильные зомби-жители не заменяются
             // (зомби-жители нужны для антидота в S5.5)
@@ -49,6 +52,15 @@ public class ExistingMobReplacer implements WaveEventListener {
                     || (animals && entity instanceof Animal && !MobReplacementHandler.isTamed(entity)))
                     && entity instanceof LivingEntity living;
             if (!target) {
+                continue;
+            }
+            // S10.1: житель в радиусе защиты игрока — не превращается
+            if (entity instanceof Villager villager
+                    && VillageRaidHandler.villagerProtected(villager, world)) {
+                if (Config.DEBUG.get()) {
+                    Outbreak.LOGGER.info("[Outbreak] Wave start {}: villager protected by player, skipped ({})",
+                            wave, villager.blockPosition().toShortString());
+                }
                 continue;
             }
             targets.add((LivingEntity) entity);
