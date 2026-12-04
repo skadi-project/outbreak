@@ -53,8 +53,9 @@ public class InfectionSymptomsHandler {
         long tick = mc.level.getGameTime();
         if (tick - lastHeartbeatTick >= HEARTBEAT_INTERVALS[stage]) {
             lastHeartbeatTick = tick;
+            // S11.1: событие мода outbreak:heartbeat (звучание задаёт sounds.json)
             mc.getSoundManager().play(SimpleSoundInstance.forUI(
-                    SoundEvents.WARDEN_HEARTBEAT, HEARTBEAT_PITCHES[stage], HEARTBEAT_VOLUMES[stage]));
+                    OutbreakSounds.HEARTBEAT.value(), HEARTBEAT_PITCHES[stage], HEARTBEAT_VOLUMES[stage]));
         }
     }
 

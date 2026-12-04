@@ -2,12 +2,9 @@ package com.skadiproject.outbreak;
 
 import com.skadiproject.outbreak.entity.InfectedZombie;
 
-import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
@@ -40,8 +37,6 @@ public final class BloodMoonHandler {
 
     /** Ключ ночи, на которую уже был анонс кровавой луны. */
     private static long announcedNight = -1;
-
-    private static final SoundEvent BELL = SoundEvents.BELL_BLOCK;
 
     // ------------------------------------------------------------------
     // Множители (тестируемые гейты)
@@ -169,17 +164,16 @@ public final class BloodMoonHandler {
 
     private static void announce(ServerLevel level) {
         for (ServerPlayer p : level.players()) {
-            // Крупная надпись + громкий звук прямым пакетом (паттерн
-            // WaveStartAnnouncer: volume 64, иначе позиционный звук не слышен)
+            // Крупная надпись + громкий звук прямым пакетом (volume 64):
+            // событие мода outbreak:blood_moon_bell
             p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket(
                     10, 70, 20));
             p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(
                     Component.literal("§4КРОВАВАЯ ЛУНА")));
             p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket(
                     Component.literal("§cЗомби этой ночи сильнее и их больше")));
-            p.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
-                    Holder.direct(BELL), SoundSource.HOSTILE,
-                    p.getX(), p.getY(), p.getZ(), 64.0F, 0.6F, level.random.nextLong()));
+            OutbreakSounds.playForPlayer(OutbreakSounds.BLOOD_MOON_BELL, p,
+                    SoundSource.HOSTILE, 64.0F, 0.6F);
             p.sendSystemMessage(Component.literal(
                     "§4[Outbreak]§c КРОВАВАЯ ЛУНА! Зомби этой ночи сильнее и их больше — продержись до рассвета!"));
         }

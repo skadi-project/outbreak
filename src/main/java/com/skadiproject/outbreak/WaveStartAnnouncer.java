@@ -45,13 +45,10 @@ public class WaveStartAnnouncer implements WaveEventListener {
             player.connection.send(
                     new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(title));
 
-            // Звуковой сигнал: ванильный рог рейда с изменённым тоном (ниже обычного).
-            // Прямой пакет, как в ванильном Raid.playSound: громкость 64 и источник NEUTRAL —
-            // иначе позиционный звук с volume 1.0 почти не слышен.
-            player.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
-                    WAVE_SOUND, SoundSource.NEUTRAL,
-                    player.getX(), player.getY(), player.getZ(),
-                    64.0F, 0.6F, world.random.nextLong()));
+            // S11.1: сирена волны — событие мода outbreak:wave_siren
+            // (звучание задаёт sounds.json), прямой пакет volume 64.
+            OutbreakSounds.playForPlayer(OutbreakSounds.WAVE_SIREN, player,
+                    SoundSource.NEUTRAL, 64.0F, 0.6F);
 
             if (Config.DEBUG.get()) {
                 Outbreak.LOGGER.info("[WaveStartAnnouncer] Wave {} announced to {}", wave,

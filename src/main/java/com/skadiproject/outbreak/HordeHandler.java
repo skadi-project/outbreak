@@ -96,16 +96,16 @@ public final class HordeHandler {
         lastTotal = total;
 
         for (ServerPlayer p : level.players()) {
-            // Крупная надпись + громкий звук прямым пакетом (volume 64)
+            // Крупная надпись + громкий звук прямым пакетом (volume 64):
+            // событие мода outbreak:horde_horn
             p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket(
                     10, 70, 20));
             p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(
                     Component.literal("§4ОРДА")));
             p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket(
                     Component.literal("§cЗомби идут со всех сторон — всего " + total)));
-            p.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
-                    Holder.direct(SoundEvents.RAID_HORN.value()), SoundSource.HOSTILE,
-                    p.getX(), p.getY(), p.getZ(), 64.0F, 0.8F, level.random.nextLong()));
+            OutbreakSounds.playForPlayer(OutbreakSounds.HORDE_HORN, p,
+                    SoundSource.HOSTILE, 64.0F, 0.8F);
             p.sendSystemMessage(Component.literal(
                     "§4[Outbreak]§c ОРДА! Зомби идут со всех сторон" + (isNight(level) ? "" : " — и днём тоже!")
                             + " Всего: §e" + total + "§c."));

@@ -35,8 +35,6 @@ public final class EndBlockHandler {
     private EndBlockHandler() {
     }
 
-    private static final SoundEvent DENY = SoundEvents.VILLAGER_NO;
-
     /** Переход в Энд запрещён (гейт для тестов и защиты). */
     public static boolean endTravelBlocked(net.minecraft.resources.ResourceKey<Level> dimension) {
         if (!Config.END_BLOCKED.get()) return false;
@@ -52,7 +50,8 @@ public final class EndBlockHandler {
         if (endTravelBlocked(event.getDimension())) {
             event.setCanceled(true);
             if (event.getEntity() instanceof ServerPlayer player) {
-                player.playNotifySound(DENY, SoundSource.BLOCKS, 1.0F, 0.8F);
+                OutbreakSounds.playForPlayer(OutbreakSounds.DENIED, player,
+                        SoundSource.BLOCKS, 1.0F, 0.8F);
                 player.sendSystemMessage(Component.literal(
                         "§5[Outbreak]§d Портал Энда мёртв: измерение недоступно."));
             }
@@ -73,7 +72,8 @@ public final class EndBlockHandler {
         if (state.is(Blocks.END_PORTAL_FRAME) || state.is(Blocks.END_PORTAL)) {
             event.setCanceled(true);
             if (event.getEntity() instanceof ServerPlayer player) {
-                player.playNotifySound(DENY, SoundSource.BLOCKS, 1.0F, 0.8F);
+                OutbreakSounds.playForPlayer(OutbreakSounds.DENIED, player,
+                        SoundSource.BLOCKS, 1.0F, 0.8F);
                 player.sendSystemMessage(Component.literal(
                         "§5[Outbreak]§d Рама портала Энда мертва: глаз не вставляется."));
             }

@@ -189,6 +189,8 @@ public class Outbreak {
         ENTITY_TYPES.register(modEventBus);
         // S9.2: блочные сущности (ящик с припасами)
         BLOCK_ENTITY_TYPES.register(modEventBus);
+        // S11.1: звуковые события мода (sounds.json)
+        OutbreakSounds.SOUND_EVENTS.register(modEventBus);
         // S4.1: вложения данных (заражение игрока)
         ATTACHMENT_TYPES.register(modEventBus);
         // S5.7: сериализаторы глобальных модификаторов лута

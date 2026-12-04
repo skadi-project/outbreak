@@ -219,6 +219,8 @@ public final class SupplyDropHandler {
     public static void onCrateOpened(ServerLevel level, BlockPos pos, SupplyCrateBlockEntity crate) {
         PENDING_CROWD.put(pendingKey(pos), true);
         int minutes = Config.SUPPLY_CROWD_TIMER_MINUTES.get();
+        // S11.1: событие мода outbreak:crate_alert — все игроки слышат сигнал
+        OutbreakSounds.play(OutbreakSounds.CRATE_ALERT, level, pos, SoundSource.HOSTILE, 64.0F, 1.1F);
         for (ServerPlayer p : level.players()) {
             p.sendSystemMessage(Component.literal(
                     "§6[Outbreak]§c Ящик с припасами открыт! Зомби почуют добычу через §e"

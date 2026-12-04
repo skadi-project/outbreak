@@ -2,12 +2,9 @@ package com.skadiproject.outbreak;
 
 import com.skadiproject.outbreak.entity.InfectedZombie;
 
-import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.level.Level;
@@ -41,7 +38,6 @@ public final class BlueMoonHandler {
     /** Проверка не каждый тик (правило 6). */
     private static long lastCheckTick = -1;
 
-    private static final SoundEvent CHIME = SoundEvents.NOTE_BLOCK_BELL.value();
     /** Ключ суток, на которые уже был анонс. */
     private static long announcedDay = -1;
 
@@ -136,9 +132,8 @@ public final class BlueMoonHandler {
                     Component.literal("§9ГОЛУБАЯ ЛУНА")));
             p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket(
                     Component.literal("§bЗомби спокойны... пока их не спровоцировать")));
-            p.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
-                    Holder.direct(CHIME), SoundSource.NEUTRAL,
-                    p.getX(), p.getY(), p.getZ(), 64.0F, 1.4F, level.random.nextLong()));
+            OutbreakSounds.playForPlayer(OutbreakSounds.BLUE_MOON_CHIME, p,
+                    SoundSource.NEUTRAL, 64.0F, 1.4F);
             p.sendSystemMessage(Component.literal(
                     "§9[Outbreak]§b ГОЛУБАЯ ЛУНА: зомби сегодня спокойны и не нападают первыми. Не провоцируй их!"));
         }

@@ -312,8 +312,8 @@ public final class VariantAbilities {
                 called++;
             }
         }
-        zombie.level().playSound(null, zombie.blockPosition(),
-                SoundEvents.EVOKER_CAST_SPELL, SoundSource.HOSTILE, 2.0F, 0.7F);
+        OutbreakSounds.play(OutbreakSounds.SCREAMER_SHOUT, zombie.level(),
+                zombie.blockPosition(), SoundSource.HOSTILE, 2.0F, 0.7F);
         if (Config.DEBUG.get()) {
             Outbreak.LOGGER.info("[Outbreak] Screamer {} called {} zombies to {}",
                     zombie.getId(), called, target.getName().getString());

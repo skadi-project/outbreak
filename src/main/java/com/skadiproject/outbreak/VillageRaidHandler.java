@@ -49,8 +49,6 @@ public final class VillageRaidHandler {
     /** Проверка ночи не каждый тик (правило 6). */
     private static long lastCheckTick = -1;
 
-    private static final SoundEvent HORN = SoundEvents.RAID_HORN.value();
-
     // ------------------------------------------------------------------
     // Гейты (тестируемые)
     // ------------------------------------------------------------------
@@ -277,10 +275,8 @@ public final class VillageRaidHandler {
                 Component.literal("§cЗомби атакуют деревню! Защити жителей или заражение неизбежно")));
         player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(
                 Component.literal("§4РЕЙД НА ДЕРЕВНЮ")));
-        player.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
-                Holder.direct(HORN), SoundSource.HOSTILE,
-                player.getX(), player.getY(), player.getZ(), 64.0F, 0.7F,
-                player.serverLevel().random.nextLong()));
+        OutbreakSounds.playForPlayer(OutbreakSounds.VILLAGE_RAID, player,
+                SoundSource.HOSTILE, 64.0F, 0.7F);
         player.sendSystemMessage(Component.literal(
                 "§4[Outbreak]§c Рейд на деревню! Координаты: §e"
                         + village.getX() + ", " + village.getY() + ", " + village.getZ()

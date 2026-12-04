@@ -1,0 +1,101 @@
+{
+  "wave_siren": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "minecraft:raid_horn",
+        "stream": false
+      }
+    ]
+  },
+  "heartbeat": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "minecraft:warden_heartbeat",
+        "stream": false
+      }
+    ]
+  },
+  "screamer_shout": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "minecraft:entity_witch_throw",
+        "stream": false
+      }
+    ]
+  },
+  "infected_growl": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "minecraft:entity_zombie_ambient",
+        "stream": false
+      }
+    ]
+  },
+  "boss_appear": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "minecraft:raid_horn",
+        "stream": false
+      }
+    ]
+  },
+  "blood_moon_bell": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "minecraft:block_bell_use",
+        "stream": false
+      }
+    ]
+  },
+  "blue_moon_chime": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "minecraft:block_note_block_bell",
+        "stream": false
+      }
+    ]
+  },
+  "horde_horn": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "minecraft:raid_horn",
+        "stream": false
+      }
+    ]
+  },
+  "village_raid": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "minecraft:raid_horn",
+        "stream": false
+      }
+    ]
+  },
+  "denied": {
+    "category": "block",
+    "sounds": [
+      {
+        "name": "minecraft:entity_villager_no",
+        "stream": false
+      }
+    ]
+  },
+  "crate_alert": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "minecraft:block_bell_use",
+        "stream": false
+      }
+    ]
+  }
+}

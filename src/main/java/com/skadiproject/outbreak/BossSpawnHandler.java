@@ -172,7 +172,7 @@ public final class BossSpawnHandler {
         // Полоска здоровья босса + звуковой сигнал
         attachBossBar(level, boss, variantId, round);
         level.playSound(null, BlockPos.containing(nearPlayer.position()),
-                HORN.value(), SoundSource.HOSTILE, 2.0F, 0.6F);
+                OutbreakSounds.BOSS_APPEAR.value(), SoundSource.HOSTILE, 2.0F, 0.6F);
         if (Config.DEBUG.get()) {
             Outbreak.LOGGER.info("[Outbreak] Boss {} spawned for wave {} (round {})",
                     variantId, wave, round);
