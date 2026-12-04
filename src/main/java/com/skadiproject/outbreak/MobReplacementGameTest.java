@@ -202,6 +202,30 @@ public class MobReplacementGameTest {
     }
 
     /**
+     * Эндер-дракон (второй ванильный босс из конфига) тоже не появляется:
+     * путь призыва EndDragonFight.createNewDragon идёт через addFreshEntity,
+     * поэтому EntityJoinLevelEvent отменяет добавление.
+     */
+    @GameTest(template = "empty_test", batch = "s32Boss")
+    public static void enderDragonRemovedAtAnyWave(GameTestHelper helper) {
+        ServerLevel overworld = helper.getLevel().getServer().overworld();
+        WaveState.get(overworld).setWave(overworld, 0);
+
+        helper.spawn(EntityType.ENDER_DRAGON, new BlockPos(1, 1, 1));
+
+        helper.runAfterDelay(10, () -> {
+            AABB box = bounds(helper);
+            List<net.minecraft.world.entity.boss.enderdragon.EnderDragon> dragons =
+                    helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.boss.enderdragon.EnderDragon.class, box);
+            List<InfectedZombie> zombies = helper.getLevel().getEntitiesOfClass(InfectedZombie.class,
+                    spawnArea(helper));
+            helper.assertTrue(dragons.isEmpty(), "Эндер-дракон должен быть удалён");
+            helper.assertTrue(zombies.isEmpty(), "Вместо удалённого босса не должно быть InfectedZombie");
+            helper.succeed();
+        });
+    }
+
+    /**
      * На волне 0 (тихий период) враждебные мобы не заменяются.
      */
     @GameTest(template = "empty_test", batch = "s32WaveZero")
