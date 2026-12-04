@@ -97,16 +97,16 @@ python3 scripts/progress.py report-pack BUG-S3.2-01
 
 | Параметр                  | Значение         |
 | ------------------------- | ---------------- |
-| Обновлено | 2026-12-05 02:25 |
+| Обновлено | 2026-12-05 02:46 |
 | Текущий этап | S12 |
-| Текущая задача | S12.2 |
-| Выполнено задач | 76 из 82 |
-| Последняя успешная сборка | 2026-12-05 02:25 |
-| Последний коммит | dcc815c |
+| Текущая задача | S12.3 |
+| Выполнено задач | 77 из 82 |
+| Последняя успешная сборка | 2026-12-05 02:46 |
+| Последний коммит | e3b13ef |
 | Версия мода               | 0.0.0            |
 | Открытых блокеров | 0 |
 
-**Следующий шаг:** S12.2, Чистая сборка и проверка .jar.
+**Следующий шаг:** S12.3, Финальный прогон всех проверок.
 
 ---
 
@@ -142,8 +142,8 @@ python3 scripts/progress.py report-pack BUG-S3.2-01
 | S9 | События | 5 / 5 | ✅ | 0.5.0 |
 | S10 | Мир: деревни, Нижний мир, Энд | 5 / 5 | ✅ | 0.9.0 |
 | S11 | Звук, интерфейс, баланс, стабильность | 7 / 7 | ✅ | 0.9.0 |
-| S12 | Релиз | 1 / 7 | 🟦 | 1.0.0 |
-|  | **Итого** | **76 / 82** |  |  |
+| S12 | Релиз | 2 / 7 | 🟦 | 1.0.0 |
+|  | **Итого** | **77 / 82** |  |  |
 
 ---
 
@@ -481,7 +481,7 @@ python3 scripts/progress.py report-pack BUG-S3.2-01
 | Задача | Что сделать                                             | Статус | Коммит | Заметки и результат проверки |
 |:------:| ------------------------------------------------------- |:------:|:------:| ---------------------------- |
 | S12.1 | Версия 1.0.0 и CHANGELOG.md | ✅ | dcc815c | ./gradlew build OK — jar собирается как outbreak-1.0.0.jar. Версия единым источником: gradle.properties mod_version=1.0.0 -> build.gradle version=mod_version -> neoforge.mods.toml version=${mod_version}. CHANGELOG.md создан по Keep a Changelog: все возможности этапов S0-S11, известные проблемы (временные текстуры/звуки, отложенные вопросы). Версия совпадает во всех файлах. |
-| S12.2  | Чистая сборка и проверка .jar                           | ⬜      |        |                              |
+| S12.2 | Чистая сборка и проверка .jar | ✅ | e3b13ef | ./gradlew clean build OK (388 KB outbreak-1.0.0.jar, без суффиксов). Проверено содержимое jar: LICENSE внутри, META-INF/neoforge.mods.toml с version=1.0.0 и license=All Rights Reserved. Jar установлен в чистую папку run/mods: сервер ./gradlew runServer загрузил outbreak-1.0.0.jar как валидный мод-файл версии 1.0.0, «Done!» без ошибок (0 ERROR в логе), событие дня сработало. |
 | S12.3  | Финальный прогон всех проверок                          | ⬜      |        |                              |
 | S12.4  | Документация, скриншоты, страницы Modrinth и CurseForge | ⬜      |        |                              |
 | S12.5  | Лицензия и атрибуция                                    | ⬜      |        |                              |
@@ -584,6 +584,7 @@ python3 scripts/progress.py report-pack BUG-S3.2-01
 | 74 | 2026-12-05 02:20 | S11.6 | e65732d | CHECK-S11-02 шаги 9-10 OK: волны 1-15 проходимы без читов при разумной подготовке, Безумие усложняется постепенно. Замечаний по балансу не поступило — дефолты конфига оставлены без изменений (таблица 0.3 AGENT_PLAN). |
 | 75 | 2026-12-05 02:22 | S11.7 | 7c85a4c | ./gradlew build OK; runGameTestServer: All 112 required tests passed (5 новых ErrorHandlingGameTest: emptyNbtLoadsDefaults, oldVersionNbtWithoutNewKeys, garbageNbtDoesNotCrash, infectionDataClampsGarbage, configGatesReadable). Пустой NBT -> дефолты, старый формат -> новые ключи 0/false, мусор перехватывается (NumberFormatException в EventState.load), стадии зажаты 0..3. Битый TOML перезаписывается NeoForge дефолтами (стандартное поведение). Проверка живым ломанием конфига — опционально человеком. |
 | 76 | 2026-12-05 02:25 | S12.1 | dcc815c | ./gradlew build OK — jar собирается как outbreak-1.0.0.jar. Версия единым источником: gradle.properties mod_version=1.0.0 -> build.gradle version=mod_version -> neoforge.mods.toml version=${mod_version}. CHANGELOG.md создан по Keep a Changelog: все возможности этапов S0-S11, известные проблемы (временные текстуры/звуки, отложенные вопросы). Версия совпадает во всех файлах. |
+| 77 | 2026-12-05 02:46 | S12.2 | e3b13ef | ./gradlew clean build OK (388 KB outbreak-1.0.0.jar, без суффиксов). Проверено содержимое jar: LICENSE внутри, META-INF/neoforge.mods.toml с version=1.0.0 и license=All Rights Reserved. Jar установлен в чистую папку run/mods: сервер ./gradlew runServer загрузил outbreak-1.0.0.jar как валидный мод-файл версии 1.0.0, «Done!» без ошибок (0 ERROR в логе), событие дня сработало. |
 
 ---
 
