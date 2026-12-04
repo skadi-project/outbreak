@@ -140,6 +140,10 @@ public class Outbreak {
     public static final DeferredItem<Item> ANTISEPTIC = ITEMS.registerItem("antiseptic",
             props -> new AntisepticItem(props, "item.outbreak.antiseptic.desc"),
             new Item.Properties().durability(4).setNoRepair());
+    // S8.4: редкая сыворотка — трофей боссов, гарантированное лечение любой стадии
+    public static final DeferredItem<Item> BOSS_SERUM = ITEMS.registerItem("boss_serum",
+            props -> new MedicalItem(props, "item.outbreak.boss_serum.desc", MedicalItem.UseKind.SERUM),
+            new Item.Properties().rarity(net.minecraft.world.item.Rarity.EPIC).stacksTo(4));
 
     // Creates a creative tab with the id "outbreak:example_tab" for the example item, that is placed after the combat tab
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> EXAMPLE_TAB = CREATIVE_MODE_TABS.register("example_tab", () -> CreativeModeTab.builder()
@@ -242,6 +246,7 @@ public class Outbreak {
             event.accept(MEDKIT);
             event.accept(EMPTY_SYRINGE);
             event.accept(ANTIDOTE_SYRINGE);
+            event.accept(BOSS_SERUM);
             event.accept(ANTISEPTIC);
             event.accept(INFECTED_MEAT);
         }

@@ -160,6 +160,19 @@ public class MedicalItem extends Item {
                     if (entity instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
                         AntidoteHandler.tryCurePlayer(serverPlayer);
                     }
+                }),
+        /** S8.4: редкая сыворотка (трофей босса) — гарантированное лечение любой стадии. */
+        SERUM(UseAnim.DRINK, Config.USE_TIME_ANTIDOTE_SECONDS,
+                SoundEvents.GLASS_PLACE, SoundEvents.BOTTLE_FILL,
+                entity -> {
+                    if (entity instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+                        InfectionData data = InfectionData.get(serverPlayer);
+                        if (data.isInfected()) {
+                            data.clearAll();
+                            MedicalItemEffects.removeAllDebuffEffects(serverPlayer, data);
+                            InfectionSyncPacket.send(serverPlayer, 0);
+                        }
+                    }
                 });
 
         final UseAnim anim;

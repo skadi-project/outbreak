@@ -22,6 +22,8 @@
   "item.outbreak.empty_syringe.desc": "Crafting part for the antidote syringe",
   "item.outbreak.antidote_syringe": "Antidote Syringe",
   "item.outbreak.antidote_syringe.desc": "Cures infection with a stage-based chance. Can be used on another player",
+  "item.outbreak.boss_serum": "Rare Serum",
+  "item.outbreak.boss_serum.desc": "Boss trophy. Guaranteed cure from any infection stage",
   "item.outbreak.antiseptic": "Antiseptic",
   "item.outbreak.antiseptic.desc": "Cleans infected meat (4 uses)",
 

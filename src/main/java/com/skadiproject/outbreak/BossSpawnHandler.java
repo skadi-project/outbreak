@@ -15,6 +15,8 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.BossEvent;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -245,11 +247,36 @@ public final class BossSpawnHandler {
     }
 
     /**
+     * Трофеи боссов (S8.4, PLAN.md): при смерти босса выпадают
+     * редкая сыворотка (гарантированное лечение) и звезда Нижнего мира
+     * (замена Иссушителя как источник маяка; маяк крафтится по ванили).
+     * Количества — в конфиге.
+     */
+    @SubscribeEvent
+    public static void onBossDeath(net.neoforged.neoforge.event.entity.living.LivingDeathEvent event) {
+        if (event.getEntity().level().isClientSide()
+                || !(event.getEntity() instanceof InfectedZombie zombie)
+                || !hasBossBar(zombie.getId())) {
+            return;
+        }
+        ServerLevel level = (ServerLevel) zombie.level();
+        dropTrophy(level, zombie, new ItemStack(Outbreak.BOSS_SERUM.get()),
+                Config.BOSS_SERUM_DROP_COUNT.get());
+        dropTrophy(level, zombie, new ItemStack(Items.NETHER_STAR),
+                Config.BOSS_NETHER_STAR_DROP_COUNT.get());
+    }
+
+    private static void dropTrophy(ServerLevel level, InfectedZombie boss, ItemStack stack, int count) {
+        for (int i = 0; i < count; i++) {
+            boss.spawnAtLocation(stack);
+        }
+    }
+
+    /**
      * Боссбар убирается при уходе сущности из мира (смерть, дискорд).
      */
     @SubscribeEvent
-    public static void onEntityLeave(EntityLeaveLevelEvent event) {
-        if (event.getLevel().isClientSide()) {
+    public static void onEntityLeave(EntityLeaveLevelEvent event) {        if (event.getLevel().isClientSide()) {
             return;
         }
         var bar = BOSS_BARS.remove(event.getEntity().getId());

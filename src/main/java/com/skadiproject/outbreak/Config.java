@@ -409,6 +409,13 @@ public class Config {
     public static final ModConfigSpec.IntValue BOSS_BAR_RANGE = BUILDER
             .comment("Players within this radius (blocks) see the boss health bar.")
             .defineInRange("bossBarRange", 48, 8, 256);
+    // S8.4: трофеи боссов (PLAN.md: редкая сыворотка + звезда Нижнего мира вместо Иссушителя)
+    public static final ModConfigSpec.IntValue BOSS_SERUM_DROP_COUNT = BUILDER
+            .comment("Boss serum items dropped by each boss.")
+            .defineInRange("bossSerumDropCount", 1, 0, 64);
+    public static final ModConfigSpec.IntValue BOSS_NETHER_STAR_DROP_COUNT = BUILDER
+            .comment("Nether stars dropped by each boss (replaces the Wither as a beacon source).")
+            .defineInRange("bossNetherStarDropCount", 1, 0, 64);
 
     static final ModConfigSpec SPEC = BUILDER.build();
 

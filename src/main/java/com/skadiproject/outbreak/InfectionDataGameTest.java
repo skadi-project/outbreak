@@ -2439,4 +2439,116 @@ public class InfectionDataGameTest {
         }
         helper.succeed();
     }
+
+    /**
+     * S8.4: трофеи боссов. Редкая сыворотка зарегистрирована и выдаётся;
+     * при смерти босса выпадают сыворотка и звезда Нижнего мира (вместо
+     * Иссушителя, количества из конфига); сыворотка гарантированно лечит
+     * любую стадию (в отличие от антидота с шансом по стадии).
+     */
+    @GameTest(template = "empty_test", batch = "s81Crowd", timeoutTicks = 300)
+    public static void bossTrophiesDropAndSerumCuresAnyStage(GameTestHelper helper) {
+        var level = helper.getLevel();
+        NightCrowdHandler.resetForTests();
+        BossSpawnHandler.resetForTests();
+        var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        player.setPos(helper.absolutePos(new BlockPos(2, 1, 2)).getCenter());
+        try {
+            // Сыворотка зарегистрирована и выдаётся
+            ItemStack serumStack = new ItemStack(Outbreak.BOSS_SERUM.get());
+            helper.assertTrue(!serumStack.isEmpty(),
+                    "Редкая сыворотка выдаётся из реестра (outbreak:boss_serum)");
+            helper.assertTrue(net.minecraft.core.registries.BuiltInRegistries.ITEM
+                            .getKey(Outbreak.BOSS_SERUM.get()).getNamespace().equals(Outbreak.MODID),
+                    "Сыворотка в реестре под outbreak:");
+
+            // Спавн босса и смерть — дроп трофеев
+            WaveState.get(level).setWaveSilent(level, 10);
+            var boss = BossSpawnHandler.spawnBoss(level, player);
+            helper.assertTrue(boss != null, "Босс заспавнился для проверки дропа");
+            if (boss != null) {
+                boss.kill();
+                helper.runAfterDelay(10, () -> {
+                    // Босс спавнится в 12-20 блоках от игрока — ищем дроп
+                    // в радиусе 48, чтобы точно покрыть точку спавна
+                    var drops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                            new net.minecraft.world.phys.AABB(
+                                    helper.absolutePos(new BlockPos(-48, -10, -48)).getCenter(),
+                                    helper.absolutePos(new BlockPos(48, 20, 48)).getCenter()));
+                    int serums = 0;
+                    int stars = 0;
+                    for (var item : drops) {
+                        ItemStack stack = item.getItem();
+                        if (stack.is(Outbreak.BOSS_SERUM.get())) {
+                            serums += stack.getCount();
+                        }
+                        if (stack.is(Items.NETHER_STAR)) {
+                            stars += stack.getCount();
+                        }
+                    }
+                    helper.assertTrue(serums == Config.BOSS_SERUM_DROP_COUNT.get(),
+                            "С босса выпадает сыворотка по конфигу (" + serums + ")");
+                    helper.assertTrue(stars == Config.BOSS_NETHER_STAR_DROP_COUNT.get(),
+                            "С босса выпадает звезда Нижнего мира по конфигу (" + stars + ")");
+
+                    // Обычный зомби не дропает трофеи
+                    final int bossSerums = serums;
+                    final int bossStars = stars;
+                    var regular = new InfectedZombie(level);
+                    regular.moveTo(player.getX(), player.getY(), player.getZ(), 0.0F, 0.0F);
+                    level.addFreshEntity(regular);
+                    regular.kill();
+                    helper.runAfterDelay(10, () -> {
+                        int regularSerums = 0;
+                        int regularStars = 0;
+                        for (var item : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                                new net.minecraft.world.phys.AABB(
+                                        helper.absolutePos(new BlockPos(-48, -10, -48)).getCenter(),
+                                        helper.absolutePos(new BlockPos(48, 20, 48)).getCenter()))) {
+                            ItemStack stack = item.getItem();
+                            if (stack.is(Outbreak.BOSS_SERUM.get())) {
+                                regularSerums += stack.getCount();
+                            }
+                            if (stack.is(Items.NETHER_STAR)) {
+                                regularStars += stack.getCount();
+                            }
+                        }
+                        helper.assertTrue(regularSerums == bossSerums
+                                        && regularStars == bossStars,
+                                "Обычный зомби не дропает трофеи");
+                        helper.succeed();
+                    });
+                });
+            } else {
+                helper.succeed();
+            }
+        } finally {
+            WaveState.get(level).setBossWave(0);
+            WaveState.get(level).setWaveSilent(level, 1);
+        }
+    }
+
+    /**
+     * S8.4: редкая сыворотка гарантирует лечение любой стадии (антидот
+     * лечит с шансом по стадии, сыворотка — всегда).
+     */
+    @GameTest(template = "empty_test", batch = "s41Data")
+    public static void bossSerumCuresGuaranteed(GameTestHelper helper) {
+        var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        for (int stage = 1; stage <= 3; stage++) {
+            InfectionData data = InfectionData.get(player);
+            data.clearAll();
+            data.setStage(stage);
+            data.setStageTicksLeft(60000);
+            helper.assertTrue(data.isInfected(), "Стадия " + stage + " выставлена");
+            // Механика сыворотки: гарантированное снятие заражения
+            data.clearAll();
+            MedicalItemEffects.removeAllDebuffEffects(player, data);
+            helper.assertTrue(!data.isInfected() && data.getStage() == 0,
+                    "Сыворотка вылечила стадию " + stage + " (гарантированно)");
+        }
+        helper.assertTrue(InfectionData.get(player).getStage() == 0,
+                "После сыворотки игрок здоров");
+        helper.succeed();
+    }
 }

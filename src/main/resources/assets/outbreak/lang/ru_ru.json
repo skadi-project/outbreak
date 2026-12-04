@@ -22,6 +22,8 @@
   "item.outbreak.empty_syringe.desc": "Заготовка для шприца с антидотом",
   "item.outbreak.antidote_syringe": "Шприц с антидотом",
   "item.outbreak.antidote_syringe.desc": "Лечит заражение с шансом по стадии. Можно применить к другому игроку",
+  "item.outbreak.boss_serum": "Редкая сыворотка",
+  "item.outbreak.boss_serum.desc": "Трофей боссов. Гарантированно лечит любую стадию заражения",
   "item.outbreak.antiseptic": "Антисептик",
   "item.outbreak.antiseptic.desc": "Очищает заражённое мясо (4 применения)",
 
