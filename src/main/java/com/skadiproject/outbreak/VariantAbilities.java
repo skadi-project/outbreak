@@ -312,13 +312,12 @@ public final class VariantAbilities {
                 called++;
             }
         }
-        // S11.1: крик криуна — прямой пакет (position sound с volume 4
-        // слышно в радиусе ~64 блоков вокруг криуна)
+        // S11.1: крик криуна — прямой пакет, громкость 64 (слышно издалека),
+        // звук NOTE_BLOCK_IMITATE_ZOMBIE через Holder.Reference (надёжный путь)
         for (var p : zombie.level().players()) {
-            if (p instanceof net.minecraft.server.level.ServerPlayer sp
-                    && sp.distanceToSqr(zombie) < 64.0 * 64.0) {
+            if (p instanceof net.minecraft.server.level.ServerPlayer sp) {
                 OutbreakSounds.playForPlayer(OutbreakSounds.SCREAMER_SHOUT, sp,
-                        SoundSource.HOSTILE, 4.0F, 0.7F);
+                        SoundSource.HOSTILE, 64.0F, 0.7F);
             }
         }
         if (Config.DEBUG.get()) {

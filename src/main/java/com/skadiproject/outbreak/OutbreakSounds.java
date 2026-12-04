@@ -93,7 +93,7 @@ public final class OutbreakSounds {
         Holder.Reference<SoundEvent> ref = switch (id) {
             case "wave_siren" -> SoundEvents.RAID_HORN;
             case "heartbeat" -> null;
-            case "screamer_shout" -> null;
+            case "screamer_shout" -> SoundEvents.NOTE_BLOCK_IMITATE_ZOMBIE;
             case "infected_growl" -> null;
             case "boss_appear" -> SoundEvents.RAID_HORN;
             case "blood_moon_bell" -> null;
