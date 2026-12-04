@@ -272,9 +272,9 @@ public final class VillageRaidHandler {
         player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket(
                 10, 70, 20));
         player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket(
-                Component.literal("§cЗомби атакуют деревню! Защити жителей или заражение неизбежно")));
+                Component.translatable("event.outbreak.village_raid.subtitle")));
         player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(
-                Component.literal("§4РЕЙД НА ДЕРЕВНЮ")));
+                Component.translatable("event.outbreak.village_raid.title")));
         OutbreakSounds.playForPlayer(OutbreakSounds.VILLAGE_RAID, player,
                 SoundSource.HOSTILE, 64.0F, 0.7F);
         player.sendSystemMessage(Component.literal(

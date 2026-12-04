@@ -169,9 +169,9 @@ public final class BloodMoonHandler {
             p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket(
                     10, 70, 20));
             p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(
-                    Component.literal("§4КРОВАВАЯ ЛУНА")));
+                    Component.translatable("event.outbreak.blood_moon.title")));
             p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket(
-                    Component.literal("§cЗомби этой ночи сильнее и их больше")));
+                    Component.translatable("event.outbreak.blood_moon.subtitle")));
             OutbreakSounds.playForPlayer(OutbreakSounds.BLOOD_MOON_BELL, p,
                     SoundSource.HOSTILE, 64.0F, 0.6F);
             p.sendSystemMessage(Component.literal(

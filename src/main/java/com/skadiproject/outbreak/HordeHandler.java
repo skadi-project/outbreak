@@ -101,9 +101,9 @@ public final class HordeHandler {
             p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket(
                     10, 70, 20));
             p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(
-                    Component.literal("§4ОРДА")));
+                    Component.translatable("event.outbreak.horde.title")));
             p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket(
-                    Component.literal("§cЗомби идут со всех сторон — всего " + total)));
+                    Component.translatable("event.outbreak.horde.subtitle", total)));
             OutbreakSounds.playForPlayer(OutbreakSounds.HORDE_HORN, p,
                     SoundSource.HOSTILE, 64.0F, 0.8F);
             p.sendSystemMessage(Component.literal(

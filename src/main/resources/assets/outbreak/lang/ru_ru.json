@@ -1,17 +1,14 @@
 {
   "itemGroup.outbreak": "Example Mod Tab",
   "block.outbreak.example_block": "Example Block",
-  "block.outbreak.supply_crate": "Ящик с припасами",  "item.outbreak.example_item": "Example Item",
-
+  "block.outbreak.supply_crate": "Ящик с припасами",
+  "item.outbreak.example_item": "Example Item",
   "hud.outbreak.wave": "Волна %s · Сутки %s · до следующей: %s суток",
   "hud.outbreak.wave_madness": "Безумие · Сутки %s · до следующей: %s суток",
   "hud.outbreak.cap": "Лимит зомби: %s",
   "hud.outbreak.infection_stage": "Стадия заражения: %s",
-
   "entity.outbreak.infected_zombie": "Заражённый зомби",
-
   "item.outbreak.infected_meat": "Заражённое мясо",
-
   "item.outbreak.bandage": "Бинт",
   "item.outbreak.bandage.desc": "Снимает один лёгкий дебафф и Иссушение",
   "item.outbreak.pills": "Таблетки",
@@ -26,16 +23,22 @@
   "item.outbreak.boss_serum.desc": "Трофей боссов. Гарантированно лечит любую стадию заражения",
   "item.outbreak.antiseptic": "Антисептик",
   "item.outbreak.antiseptic.desc": "Очищает заражённое мясо (4 применения)",
-
   "outbreak.wave_start": "ВОЛНА %s",
   "outbreak.wave_start.madness": "БЕЗУМИЕ",
   "outbreak.wave_start.subtitle": "Эпидемия усиливается…",
-
   "outbreak.configuration.title": "Outbreak Configs",
   "outbreak.configuration.section.outbreak.common.toml": "Outbreak Configs",
   "outbreak.configuration.section.outbreak.common.toml.title": "Outbreak Configs",
   "outbreak.configuration.items": "Item List",
   "outbreak.configuration.logDirtBlock": "Log Dirt Block",
   "outbreak.configuration.magicNumberIntroduction": "Magic Number Text",
-  "outbreak.configuration.magicNumber": "Magic Number"
+  "outbreak.configuration.magicNumber": "Magic Number",
+  "event.outbreak.blood_moon.title": "§4КРОВАВАЯ ЛУНА",
+  "event.outbreak.blood_moon.subtitle": "§cЗомби этой ночи сильнее и их больше",
+  "event.outbreak.blue_moon.title": "§9ГОЛУБАЯ ЛУНА",
+  "event.outbreak.blue_moon.subtitle": "§bЗомби спокойны... пока их не спровоцировать",
+  "event.outbreak.horde.title": "§4ОРДА",
+  "event.outbreak.horde.subtitle": "§cЗомби идут со всех сторон — всего %s",
+  "event.outbreak.village_raid.title": "§4РЕЙД НА ДЕРЕВНЮ",
+  "event.outbreak.village_raid.subtitle": "§cЗомби атакуют деревню! Защити жителей или заражение неизбежно"
 }

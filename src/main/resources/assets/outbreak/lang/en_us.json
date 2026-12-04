@@ -3,16 +3,12 @@
   "block.outbreak.example_block": "Example Block",
   "block.outbreak.supply_crate": "Supply Crate",
   "item.outbreak.example_item": "Example Item",
-
   "hud.outbreak.wave": "Wave %s · Day %s · next in %s days",
   "hud.outbreak.wave_madness": "Madness · Day %s · next in %s days",
   "hud.outbreak.cap": "Zombie limit: %s",
   "hud.outbreak.infection_stage": "Infection stage: %s",
-
   "entity.outbreak.infected_zombie": "Infected Zombie",
-
   "item.outbreak.infected_meat": "Infected Meat",
-
   "item.outbreak.bandage": "Bandage",
   "item.outbreak.bandage.desc": "Removes one light debuff and Wither",
   "item.outbreak.pills": "Pills",
@@ -27,16 +23,22 @@
   "item.outbreak.boss_serum.desc": "Boss trophy. Guaranteed cure from any infection stage",
   "item.outbreak.antiseptic": "Antiseptic",
   "item.outbreak.antiseptic.desc": "Cleans infected meat (4 uses)",
-
   "outbreak.wave_start": "WAVE %s",
   "outbreak.wave_start.madness": "MADNESS",
   "outbreak.wave_start.subtitle": "The outbreak intensifies…",
-
   "outbreak.configuration.title": "Outbreak Configs",
   "outbreak.configuration.section.outbreak.common.toml": "Outbreak Configs",
   "outbreak.configuration.section.outbreak.common.toml.title": "Outbreak Configs",
   "outbreak.configuration.items": "Item List",
   "outbreak.configuration.logDirtBlock": "Log Dirt Block",
   "outbreak.configuration.magicNumberIntroduction": "Magic Number Text",
-  "outbreak.configuration.magicNumber": "Magic Number"
+  "outbreak.configuration.magicNumber": "Magic Number",
+  "event.outbreak.blood_moon.title": "§4BLOOD MOON",
+  "event.outbreak.blood_moon.subtitle": "§cTonight's zombies are stronger and more numerous",
+  "event.outbreak.blue_moon.title": "§9BLUE MOON",
+  "event.outbreak.blue_moon.subtitle": "§bZombies are calm... until provoked",
+  "event.outbreak.horde.title": "§4HORDE",
+  "event.outbreak.horde.subtitle": "§cZombies are closing in from all sides — %s total",
+  "event.outbreak.village_raid.title": "§4VILLAGE RAID",
+  "event.outbreak.village_raid.subtitle": "§cZombies are attacking the village! Protect the villagers or infection is certain"
 }

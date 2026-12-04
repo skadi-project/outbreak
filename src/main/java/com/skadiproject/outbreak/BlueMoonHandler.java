@@ -129,9 +129,9 @@ public final class BlueMoonHandler {
             p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket(
                     10, 70, 20));
             p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(
-                    Component.literal("§9ГОЛУБАЯ ЛУНА")));
+                    Component.translatable("event.outbreak.blood_moon.title")));
             p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket(
-                    Component.literal("§bЗомби спокойны... пока их не спровоцировать")));
+                    Component.translatable("event.outbreak.blue_moon.subtitle")));
             OutbreakSounds.playForPlayer(OutbreakSounds.BLUE_MOON_CHIME, p,
                     SoundSource.NEUTRAL, 64.0F, 1.4F);
             p.sendSystemMessage(Component.literal(
