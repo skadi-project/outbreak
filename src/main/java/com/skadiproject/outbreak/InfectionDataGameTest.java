@@ -2159,15 +2159,23 @@ public class InfectionDataGameTest {
             helper.assertTrue(NightCrowdHandler.crowdSizeFor(10)
                             == Config.NIGHT_CROWD_BASE.get(),
                     "Размер толпы на стартовой волне = base");
-            helper.assertTrue(NightCrowdHandler.crowdSizeFor(20)
-                            == Config.NIGHT_CROWD_BASE.get()
+            // Ожидаемое значение с учётом клампа лимитом игрока (конфиг
+            // окружения может отличаться от дефолта)
+            int expected20 = Math.min(Config.NIGHT_CROWD_BASE.get()
                             + 10 * Config.NIGHT_CROWD_PER_WAVE.get(),
-                    "Размер толпы растёт с волной");
-            helper.assertTrue(NightCrowdHandler.scaleFor(10) == 1.0,
+                    Config.MAX_ZOMBIES_PER_PLAYER.get());
+            helper.assertTrue(NightCrowdHandler.crowdSizeFor(20) == expected20,
+                    "Размер толпы растёт с волной (crowdSizeFor(20)="
+                            + NightCrowdHandler.crowdSizeFor(20)
+                            + ", ожидалось " + expected20 + ")");
+            helper.assertTrue(NightCrowdHandler.healthScaleFor(10) == 1.0,
                     "На стартовой волне масштаб = 1.0");
-            helper.assertTrue(NightCrowdHandler.scaleFor(1000)
+            helper.assertTrue(NightCrowdHandler.healthScaleFor(1000)
                             == Config.NIGHT_CROWD_SCALE_MAX.get(),
-                    "Масштаб здоровья/урона ограничен потолком (защита от переполнения)");
+                    "Масштаб здоровья ограничен потолком (защита от переполнения)");
+            helper.assertTrue(NightCrowdHandler.damageScaleFor(1000)
+                            == Config.NIGHT_CROWD_SCALE_MAX.get(),
+                    "Масштаб урона ограничен потолком");
 
             // Ночной гейт: ночь + волна 10 — толпа должна; день или волна 9 — нет
             WaveState.get(level).setWaveSilent(level, 10);
@@ -2233,10 +2241,10 @@ public class InfectionDataGameTest {
             var probe = new InfectedZombie(level);
             level.addFreshEntity(probe);
             probe.setPos(helper.absolutePos(new BlockPos(1, 1, 1)).getCenter());
-            NightCrowdHandler.scaleStats(probe, NightCrowdHandler.scaleFor(20),
-                    NightCrowdHandler.scaleFor(20));
+            NightCrowdHandler.scaleStats(probe, NightCrowdHandler.healthScaleFor(20),
+                    NightCrowdHandler.damageScaleFor(20));
             helper.assertTrue(Math.abs(probe.getMaxHealth()
-                            - 20.0 * NightCrowdHandler.scaleFor(20)) < 0.01,
+                            - 20.0 * NightCrowdHandler.healthScaleFor(20)) < 0.01,
                     "Здоровье толпного зомби масштабируется с волной (получено "
                             + probe.getMaxHealth() + ")");
             probe.discard();
@@ -2245,6 +2253,76 @@ public class InfectionDataGameTest {
                 zombie.discard();
             }
             // Возвращаем день и волну (последующие тесты читают)
+            level.setDayTime(1000L);
+            WaveState.get(level).setWaveSilent(level, 1);
+        }
+        helper.succeed();
+    }
+    /**
+     * S8.2: масштабирование Безумия — /outbreak wave 100 не ломает игру
+     * и не создаёт нереальных значений. Волновые формулы ограничены:
+     * размер толпы <= лимита игрока, множители <= потолка, атрибуты
+     * зомби конечны и в разумных пределах; при волне 100 толпа ночью
+     * выходит в рамках лимитов.
+     */
+    @GameTest(template = "empty_test", batch = "s81Crowd", timeoutTicks = 300)
+    public static void wave100KeepsSaneValues(GameTestHelper helper) {
+        var level = helper.getLevel();
+        NightCrowdHandler.resetForTests();
+        var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        player.setPos(helper.absolutePos(new BlockPos(2, 1, 2)).getCenter());
+        var spawned = new java.util.ArrayList<InfectedZombie>();
+        try {
+            // Волна 100: формулы конечны и ограничены
+            WaveState.get(level).setWaveSilent(level, 100);
+            helper.assertTrue(NightCrowdHandler.crowdSizeFor(100)
+                            <= Config.MAX_ZOMBIES_PER_PLAYER.get(),
+                    "Размер толпы на волне 100 не превышает лимит игрока (получено "
+                            + NightCrowdHandler.crowdSizeFor(100) + ")");
+            double hs = NightCrowdHandler.healthScaleFor(100);
+            double ds = NightCrowdHandler.damageScaleFor(100);
+            helper.assertTrue(hs <= Config.NIGHT_CROWD_SCALE_MAX.get()
+                            && ds <= Config.NIGHT_CROWD_SCALE_MAX.get(),
+                    "Множители на волне 100 не превышают потолок (hp x" + hs + ", dmg x" + ds + ")");
+
+            // Зомби на волне 100: атрибуты конечны и в разумных пределах
+            var probe = new InfectedZombie(level);
+            level.addFreshEntity(probe);
+            probe.setPos(helper.absolutePos(new BlockPos(1, 1, 1)).getCenter());
+            ZombieSkillManager.applySkills(probe, 100);
+            NightCrowdHandler.scaleStats(probe, hs, ds);
+            double hp = probe.getMaxHealth();
+            double dmg = probe.getAttribute(
+                    net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE).getValue();
+            helper.assertTrue(Double.isFinite(hp) && hp > 0 && hp <= 1024.0,
+                    "Здоровье на волне 100 конечно и <= 1024 (получено " + hp + ")");
+            helper.assertTrue(Double.isFinite(dmg) && dmg > 0 && dmg <= 64.0,
+                    "Урон на волне 100 конечен и <= 64 (получено " + dmg + ")");
+            probe.discard();
+
+            // Ночная толпа на волне 100 выходит в рамках лимитов
+            level.setDayTime(13000L);
+            int baselineNear = ZombieCapHandler.countNearPlayer(level, player);
+            int baselineWorld = ZombieCapHandler.worldCount(level);
+            int expected = Math.min(NightCrowdHandler.crowdSizeFor(100),
+                    Math.max(0, Math.min(Config.MAX_ZOMBIES_PER_PLAYER.get(), ZombieCapHandler.getPerPlayerCap())
+                            - baselineNear));
+            expected = Math.min(expected, Math.max(0,
+                    Config.MAX_ZOMBIES_PER_WORLD.get() - baselineWorld));
+            int spawned1 = NightCrowdHandler.spawnCrowdFor(level, player);
+            helper.assertTrue(spawned1 == expected,
+                    "Ночная толпа на волне 100 выходит в рамках лимитов (заспавнено "
+                            + spawned1 + ", ожидалось " + expected + ")");
+
+            // Арифметика дня: сутки 1000 -> волна 100 и Безумие
+            helper.assertTrue(WaveCalculator.calculateWave(1000) == 100,
+                    "Сутки 1000 = волна 100");
+            helper.assertTrue(WaveCalculator.calculateMadness(1000),
+                    "Сутки 1000 = Безумие");
+        } finally {
+            for (var zombie : spawned) {
+                zombie.discard();
+            }
             level.setDayTime(1000L);
             WaveState.get(level).setWaveSilent(level, 1);
         }

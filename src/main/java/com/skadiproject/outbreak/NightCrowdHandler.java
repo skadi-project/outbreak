@@ -94,20 +94,33 @@ public final class NightCrowdHandler {
     }
 
     /**
-     * Размер толпы для волны: base + рост * (волна - стартовая), не меньше 1.
+     * Размер толпы для волны: base + рост * (волна - стартовая), не меньше 1
+     * и не больше лимита на игрока (волны выше 50 не дают бессмысленных
+     * чисел — рост продолжается, но по формуле числа зомби ограничены
+     * лимитом, выше которого толпа всё равно не выйдет).
      */
     public static int crowdSizeFor(int wave) {
         int extra = Math.max(0, wave - Config.NIGHT_CROWD_START_WAVE.get());
-        return Math.max(1, Config.NIGHT_CROWD_BASE.get()
-                + extra * Config.NIGHT_CROWD_PER_WAVE.get());
+        int size = Config.NIGHT_CROWD_BASE.get()
+                + extra * Config.NIGHT_CROWD_PER_WAVE.get();
+        return Math.max(1, Math.min(size, Config.MAX_ZOMBIES_PER_PLAYER.get()));
     }
 
     /**
-     * Множитель здоровья/урона толпных зомби для волны (с потолком).
+     * Множитель здоровья толпных зомби для волны (с потолком).
      */
-    public static double scaleFor(int wave) {
+    public static double healthScaleFor(int wave) {
         int extra = Math.max(0, wave - Config.NIGHT_CROWD_START_WAVE.get());
         double mult = 1.0 + extra * Config.NIGHT_CROWD_SCALE_PER_WAVE.get();
+        return Math.min(mult, Config.NIGHT_CROWD_SCALE_MAX.get());
+    }
+
+    /**
+     * Множитель урона толпных зомби для волны (с потолком).
+     */
+    public static double damageScaleFor(int wave) {
+        int extra = Math.max(0, wave - Config.NIGHT_CROWD_START_WAVE.get());
+        double mult = 1.0 + extra * Config.NIGHT_CROWD_DAMAGE_PER_WAVE.get();
         return Math.min(mult, Config.NIGHT_CROWD_SCALE_MAX.get());
     }
 
@@ -139,8 +152,8 @@ public final class NightCrowdHandler {
             return 0;
         }
 
-        double healthMult = scaleFor(wave);
-        double damageMult = scaleFor(wave);
+        double healthMult = healthScaleFor(wave);
+        double damageMult = damageScaleFor(wave);
         int spawned = 0;
         for (int i = 0; i < budget; i++) {
             double angle = Math.PI * 2 * i / Math.max(1, size);

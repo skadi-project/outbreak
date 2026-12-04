@@ -393,8 +393,11 @@ public class Config {
                     "Capped by maxZombiesPerPlayer and maxZombiesPerWorld.")
             .defineInRange("nightCrowdPerWave", 2, 0, 50);
     public static final ModConfigSpec.DoubleValue NIGHT_CROWD_SCALE_PER_WAVE = BUILDER
-            .comment("Crowd zombie health/damage growth per wave above the start wave (multiplier per wave).")
+            .comment("Crowd zombie health growth per wave above the start wave (multiplier per wave).")
             .defineInRange("nightCrowdScalePerWave", 0.05, 0.0, 1.0);
+    public static final ModConfigSpec.DoubleValue NIGHT_CROWD_DAMAGE_PER_WAVE = BUILDER
+            .comment("Crowd zombie attack damage growth per wave above the start wave (multiplier per wave).")
+            .defineInRange("nightCrowdDamagePerWave", 0.05, 0.0, 1.0);
     public static final ModConfigSpec.DoubleValue NIGHT_CROWD_SCALE_MAX = BUILDER
             .comment("Maximum health/damage multiplier for crowd zombies (overflow protection).")
             .defineInRange("nightCrowdScaleMax", 10.0, 1.0, 100.0);
