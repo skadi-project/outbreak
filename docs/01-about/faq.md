@@ -2,9 +2,9 @@
 title: Частые вопросы
 audience: all
 status: draft
-source: [docs/01-about, src/main/java/com/skadiproject/outbreak]
+source: [src/main/java/com/skadiproject/outbreak]
 updated: 2026-12-05
-commit: e55a820
+commit: d3cece3
 ---
 
 # Частые вопросы

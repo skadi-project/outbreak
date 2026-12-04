@@ -2,9 +2,9 @@
 title: Одиночная игра и мультиплеер
 audience: player
 status: draft
-source: [src/main/java/com/skadiproject/outbreak/Outbreak.java, docs/01-about]
+source: [src/main/java/com/skadiproject/outbreak/Outbreak.java]
 updated: 2026-12-05
-commit: e55a820
+commit: d3cece3
 ---
 
 # Одиночная игра и мультиплеер

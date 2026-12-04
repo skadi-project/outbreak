@@ -2,9 +2,9 @@
 title: Структура проекта
 audience: developer
 status: draft
-source: [.]
+source: [build.gradle, gradle.properties, src/main/resources, README.md]
 updated: 2026-12-05
-commit: e55a820
+commit: d3cece3
 ---
 
 # Структура проекта
