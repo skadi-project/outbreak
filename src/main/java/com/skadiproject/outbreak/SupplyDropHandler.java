@@ -1,18 +1,21 @@
 package com.skadiproject.outbreak;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Random;
-import java.util.concurrent.ConcurrentHashMap;
-
 import com.skadiproject.outbreak.entity.InfectedZombie;
 
+import java.util.List;
+
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 import net.neoforged.bus.api.SubscribeEvent;
@@ -40,7 +43,7 @@ public final class SupplyDropHandler {
     }
 
     /** Открытые ящики: позиция (строка) -> true; проверяются на тик сервера. */
-    private static final Map<String, Boolean> PENDING_CROWD = new ConcurrentHashMap<>();
+    private static final java.util.Map<String, Boolean> PENDING_CROWD = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** Проверка таймера не каждый тик (раз в секунду; правило 6). */
     private static final long CHECK_INTERVAL_TICKS = 20L;
@@ -53,8 +56,13 @@ public final class SupplyDropHandler {
     /**
      * Поставить ящик с припасами для события supply_drop: случайный игрок
      * Верхнего мира, точка на поверхности в радиусе [min, max] блоков,
-     * безопасное место (не вода/лавa — по heightmap MOTION_BLOCKING).
+     * безопасное место (не вода/лава — по heightmap MOTION_BLOCKING).
      * Всем игрокам в чат приходят координаты.
+     *
+     * <p>Точка ищется только в загруженных чанках (правило 6): чанки вне
+     * зоны прогрузки пропускаются, поэтому высота берётся из реального
+     * heightmap. Если за {@code supplyDropAttempts} попыток чанк не
+     * загружен или точка небезопасна — ящик не ставится (в лог).
      *
      * @return позиция ящика или null, если игроков нет / точка не нашлась
      */
@@ -63,9 +71,13 @@ public final class SupplyDropHandler {
         List<ServerPlayer> players = level.players();
         if (players.isEmpty()) return null;
 
-        ServerPlayer anchor = players.get(new Random().nextInt(players.size()));
+        ServerPlayer anchor = players.get(new java.util.Random().nextInt(players.size()));
         BlockPos pos = findSafeSpot(level, anchor.blockPosition());
-        if (pos == null) return null;
+        if (pos == null) {
+            Outbreak.LOGGER.warn("[Outbreak] Supply crate: no safe spot found in loaded chunks around {}",
+                    anchor.blockPosition().toShortString());
+            return null;
+        }
 
         level.setBlock(pos, Outbreak.SUPPLY_CRATE.get().defaultBlockState(), 3);
         if (level.getBlockEntity(pos) instanceof SupplyCrateBlockEntity crate) {
@@ -84,19 +96,40 @@ public final class SupplyDropHandler {
 
     /**
      * Безопасная точка на поверхности: до {@code supplyDropAttempts} попыток
-     * случайного угла и радиуса из [min, max]; годится столб, где по
-     * heightmap стоит твёрдый блок, а над ним 2 блока воздуха (не вода).
+     * случайного угла и радиуса из [min, max]; точка берётся только в
+     * загруженном чанке (иначе getHeight вернул бы минимум мира и ящик
+     * ушёл бы в бездну). Годится столб, где по heightmap стоит твёрдый
+     * блок, а над ним 2 блока воздуха (не вода).
      */
     static BlockPos findSafeSpot(ServerLevel level, BlockPos anchor) {
-        Random random = new Random();
+        java.util.Random random = new java.util.Random();
         int min = Config.SUPPLY_DROP_MIN_RADIUS.get();
         int max = Config.SUPPLY_DROP_MAX_RADIUS.get();
         int attempts = Config.SUPPLY_DROP_ATTEMPTS.get();
+        // Основной диапазон [min, max]: только загруженные чанки (правило 6)
         for (int i = 0; i < attempts; i++) {
             double angle = random.nextDouble() * Math.PI * 2;
             double radius = min + random.nextDouble() * (max - min);
             int x = anchor.getX() + (int) Math.round(Math.cos(angle) * radius);
             int z = anchor.getZ() + (int) Math.round(Math.sin(angle) * radius);
+            // Незагруженный чанк: getHeight вернул бы минимум мира — пропускаем
+            if (!level.hasChunk(SectionPos.blockToSectionCoord(x), SectionPos.blockToSectionCoord(z))) {
+                continue;
+            }
+            int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+            BlockPos pos = new BlockPos(x, y, z);
+            if (isSafeSpot(level, pos)) return pos;
+        }
+        // Фолбэк: ближний радиус внутри прогрузки (16..120 блоков), чтобы
+        // ящик появлялся всегда («до 1000 блоков» — не строго минимум 200)
+        for (int i = 0; i < attempts; i++) {
+            double angle = random.nextDouble() * Math.PI * 2;
+            double radius = 16.0 + random.nextDouble() * 104.0;
+            int x = anchor.getX() + (int) Math.round(Math.cos(angle) * radius);
+            int z = anchor.getZ() + (int) Math.round(Math.sin(angle) * radius);
+            if (!level.hasChunk(SectionPos.blockToSectionCoord(x), SectionPos.blockToSectionCoord(z))) {
+                continue;
+            }
             int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
             BlockPos pos = new BlockPos(x, y, z);
             if (isSafeSpot(level, pos)) return pos;
@@ -126,7 +159,7 @@ public final class SupplyDropHandler {
      * продукты). Гарантированно минимум по одному предмету каждой группы.
      */
     public static void fillCrateLoot(java.util.List<ItemStack> inventory) {
-        Random random = new Random();
+        java.util.Random random = new java.util.Random();
 
         // Лекарства: бинт/таблетки/аптечка + шанс антидота и антисептика
         int meds = Config.SUPPLY_MED_ITEMS.get();
@@ -142,7 +175,7 @@ public final class SupplyDropHandler {
 
         // Еда: ванильные продукты, не заражённые
         int food = Config.SUPPLY_FOOD_ITEMS.get();
-        List<ItemStack> foods = List.of(
+        java.util.List<ItemStack> foods = java.util.List.of(
                 stack(net.minecraft.world.item.Items.BREAD, 2 + random.nextInt(3)),
                 stack(net.minecraft.world.item.Items.COOKED_BEEF, 2 + random.nextInt(3)),
                 stack(net.minecraft.world.item.Items.CARROT, 3 + random.nextInt(3)),
@@ -212,13 +245,6 @@ public final class SupplyDropHandler {
         }
     }
 
-    /** Восстановить очередь после перезапуска (по открытым ящикам в мире). */
-    public static void restorePending(ServerLevel level) {
-        // Ящики не ищем сканом мира (дорого); очередь восстанавливается,
-        // если ящик открыт снова. Открытие второго раза безопасно: таймер
-        // в NBT не сбрасывается, crowd выйдет по оставшемуся времени.
-    }
-
     private static BlockPos parseKey(String key) {
         String[] parts = key.split(",");
         try {
@@ -255,7 +281,7 @@ public final class SupplyDropHandler {
         ServerPlayer target = nearestPlayer(level, cratePos);
         if (target == null) return 0;
 
-        Random random = new Random();
+        java.util.Random random = new java.util.Random();
         int spawned = 0;
         for (int i = 0; i < budget; i++) {
             double angle = Math.PI * 2 * i / Math.max(1, budget) + random.nextDouble() * 0.3;
@@ -304,11 +330,6 @@ public final class SupplyDropHandler {
     /** Число ящиков в очереди стягивания (GameTest). */
     public static int pendingCount() {
         return PENDING_CROWD.size();
-    }
-
-    /** Минимальный радиус поиска точки из конфига (GameTest). */
-    public static int minRadiusForTests() {
-        return Config.SUPPLY_DROP_MIN_RADIUS.get();
     }
 
     /** Минуты -> тики (GameTest: проверка формулы таймера). */

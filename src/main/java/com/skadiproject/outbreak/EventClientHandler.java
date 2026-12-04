@@ -81,9 +81,11 @@ public final class EventClientHandler {
         if (player == null || player.level().dimension() != net.minecraft.world.level.Level.OVERWORLD) {
             return;
         }
-        // Сжимаем видимую дистанцию (конфигу не подлежит — визуальный эффект события)
-        event.scaleFarPlaneDistance(0.35F);
-        event.scaleNearPlaneDistance(0.6F);
+        // Сжимаем видимую дистанцию и отменяем событие — ванильные значения
+        // применяются только если событие НЕ отменено (ICancellableEvent)
+        event.setNearPlaneDistance(event.getNearPlaneDistance() * 0.6F);
+        event.setFarPlaneDistance(event.getFarPlaneDistance() * 0.35F);
+        event.setCanceled(true);
     }
 
     // ------------------------------------------------------------------

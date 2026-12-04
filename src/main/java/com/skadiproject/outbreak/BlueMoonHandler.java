@@ -2,6 +2,7 @@ package com.skadiproject.outbreak;
 
 import com.skadiproject.outbreak.entity.InfectedZombie;
 
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -128,7 +129,16 @@ public final class BlueMoonHandler {
         if (announcedDay == dayKey) return;
         announcedDay = dayKey;
         for (ServerPlayer p : level.players()) {
-            p.playNotifySound(CHIME, SoundSource.NEUTRAL, 1.0F, 1.4F);
+            // Крупная надпись + громкий звук прямым пакетом (volume 64)
+            p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket(
+                    10, 70, 20));
+            p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(
+                    Component.literal("§9ГОЛУБАЯ ЛУНА")));
+            p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket(
+                    Component.literal("§bЗомби спокойны... пока их не спровоцировать")));
+            p.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
+                    Holder.direct(CHIME), SoundSource.NEUTRAL,
+                    p.getX(), p.getY(), p.getZ(), 64.0F, 1.4F, level.random.nextLong()));
             p.sendSystemMessage(Component.literal(
                     "§9[Outbreak]§b ГОЛУБАЯ ЛУНА: зомби сегодня спокойны и не нападают первыми. Не провоцируй их!"));
         }

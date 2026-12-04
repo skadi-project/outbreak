@@ -256,6 +256,23 @@ public class InfectedZombie extends Zombie {
         return this.climbingWall;
     }
 
+    /**
+     * S9.4: нейтральность голубой луны — неспровоцированный зомби в период
+     * события не может выбрать игрока целью (NearestAttackableTargetGoal и
+     * прочие цели проверяют canAttack). Спровоцированный (NBT-флаг от удара
+     * игрока) и цели-не-игроки (жители, големы) не затронуты.
+     */
+    @Override
+    public boolean canAttack(net.minecraft.world.entity.LivingEntity target) {
+        if (target instanceof net.minecraft.server.level.ServerPlayer
+                && this.level() instanceof net.minecraft.server.level.ServerLevel serverLevel
+                && com.skadiproject.outbreak.BlueMoonHandler.isBlueMoon(serverLevel)
+                && !this.getPersistentData().getBoolean(com.skadiproject.outbreak.BlueMoonHandler.PROVOKED_KEY)) {
+            return false;
+        }
+        return super.canAttack(target);
+    }
+
     /** S7.5: цель лазания по стенам (умение CLIMB, волна 6+); null, пока не включена. */
     private com.skadiproject.outbreak.ZombieClimbGoal climbGoal;
 

@@ -169,7 +169,17 @@ public final class BloodMoonHandler {
 
     private static void announce(ServerLevel level) {
         for (ServerPlayer p : level.players()) {
-            p.playNotifySound(BELL, SoundSource.HOSTILE, 1.0F, 0.6F);
+            // Крупная надпись + громкий звук прямым пакетом (паттерн
+            // WaveStartAnnouncer: volume 64, иначе позиционный звук не слышен)
+            p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket(
+                    10, 70, 20));
+            p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(
+                    Component.literal("§4КРОВАВАЯ ЛУНА")));
+            p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket(
+                    Component.literal("§cЗомби этой ночи сильнее и их больше")));
+            p.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
+                    Holder.direct(BELL), SoundSource.HOSTILE,
+                    p.getX(), p.getY(), p.getZ(), 64.0F, 0.6F, level.random.nextLong()));
             p.sendSystemMessage(Component.literal(
                     "§4[Outbreak]§c КРОВАВАЯ ЛУНА! Зомби этой ночи сильнее и их больше — продержись до рассвета!"));
         }

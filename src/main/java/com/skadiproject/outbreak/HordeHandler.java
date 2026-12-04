@@ -2,7 +2,9 @@ package com.skadiproject.outbreak;
 
 import com.skadiproject.outbreak.MobOrigins;
 import com.skadiproject.outbreak.entity.InfectedZombie;
-import net.minecraft.core.BlockPos;import net.minecraft.network.chat.Component;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -90,7 +92,16 @@ public final class HordeHandler {
         executedDay = dayKey;
 
         for (ServerPlayer p : level.players()) {
-            p.playNotifySound(SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 1.0F, 0.8F);
+            // Крупная надпись + громкий звук прямым пакетом (volume 64)
+            p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket(
+                    10, 70, 20));
+            p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(
+                    Component.literal("§4ОРДА")));
+            p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket(
+                    Component.literal("§cЗомби идут со всех сторон — всего " + total)));
+            p.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
+                    Holder.direct(SoundEvents.RAID_HORN.value()), SoundSource.HOSTILE,
+                    p.getX(), p.getY(), p.getZ(), 64.0F, 0.8F, level.random.nextLong()));
             p.sendSystemMessage(Component.literal(
                     "§4[Outbreak]§c ОРДА! Зомби идут со всех сторон" + (isNight(level) ? "" : " — и днём тоже!")
                             + " Всего: §e" + total + "§c."));

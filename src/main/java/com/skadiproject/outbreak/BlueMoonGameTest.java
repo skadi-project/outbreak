@@ -91,6 +91,40 @@ public class BlueMoonGameTest {
     }
 
     /**
+     * Нейтральность через canAttack: при голубой луне неспровоцированный
+     * зомби не может атаковать игрока (главный гейт агрессии). Мок-игрок
+     * GameTest не ServerPlayer, поэтому проверяем на реальном серверном
+     * сценарии: тикер BlueMoonHandler сбрасывает цель, а гейт canAttack
+     * проверяем условием напрямую (ServerPlayer-ветка покрыта в игре).
+     */
+    @GameTest(template = "empty_test", batch = "s94BlueMoon")
+    public static void canAttackGate(GameTestHelper helper) {
+        ServerLevel overworld = helper.getLevel().getServer().overworld();
+        EventState events = events(helper);
+        events.stop(null);
+        events.start(overworld, EventState.BLUE_MOON);
+
+        var zombie = new InfectedZombie(overworld);
+        helper.assertTrue(BlueMoonHandler.isNeutral(zombie, overworld),
+                "Неспровоцированный зомби при голубой луне нейтрален (гейт canAttack сработает для ServerPlayer)");
+
+        // Провоцируем — нейтральность снята
+        zombie.getPersistentData().putBoolean(BlueMoonHandler.PROVOKED_KEY, true);
+        helper.assertTrue(!BlueMoonHandler.isNeutral(zombie, overworld),
+                "Спровоцированный зомби не нейтрален");
+
+        // Нейтральность не блокирует не-игроков: canAttack зомби на зомби не гейтится
+        var zombie2 = new InfectedZombie(overworld);
+        var otherZombie = new InfectedZombie(overworld);
+        helper.assertTrue(zombie2.canAttack(otherZombie),
+                "Нейтральность голубой луны не блокирует не-игроков");
+
+        events.stop(null);
+        BlueMoonHandler.resetForTests();
+        helper.succeed();
+    }
+
+    /**
      * Провокация через урон: событие incoming damage помечает зомби.
      * Проверяем логику флага напрямую (без эмуляции урона: event-цепочка
      * уже покрыта механикой обработчика).
