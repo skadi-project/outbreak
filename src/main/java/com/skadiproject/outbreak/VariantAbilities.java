@@ -312,8 +312,15 @@ public final class VariantAbilities {
                 called++;
             }
         }
-        OutbreakSounds.play(OutbreakSounds.SCREAMER_SHOUT, zombie.level(),
-                zombie.blockPosition(), SoundSource.HOSTILE, 2.0F, 0.7F);
+        // S11.1: крик криуна — прямой пакет (position sound с volume 4
+        // слышно в радиусе ~64 блоков вокруг криуна)
+        for (var p : zombie.level().players()) {
+            if (p instanceof net.minecraft.server.level.ServerPlayer sp
+                    && sp.distanceToSqr(zombie) < 64.0 * 64.0) {
+                OutbreakSounds.playForPlayer(OutbreakSounds.SCREAMER_SHOUT, sp,
+                        SoundSource.HOSTILE, 4.0F, 0.7F);
+            }
+        }
         if (Config.DEBUG.get()) {
             Outbreak.LOGGER.info("[Outbreak] Screamer {} called {} zombies to {}",
                     zombie.getId(), called, target.getName().getString());

@@ -4,6 +4,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
@@ -78,6 +79,47 @@ public final class OutbreakSounds {
     // ------------------------------------------------------------------
 
     /**
+     * Ванильное событие-источник для прямого пакета: модовые SoundEvent
+     * в Holder.direct до клиента доходят, но клиентский SoundManager
+     * резолвит их только если запись sounds.json успела прогрузиться;
+     * прямой Holder.Reference ванильного события работает всегда
+     * (проверено: WaveStartAnnouncer звучит, модовые direct — нет).
+     * Когда появятся собственные .ogg — события из sounds.json станут
+     * основными, vanilla-пары останутся фолбэком.
+     */
+    public static Holder<SoundEvent> vanillaFor(
+            DeferredHolder<SoundEvent, SoundEvent> modEvent) {
+        String id = modEvent.getId().getPath();
+        Holder.Reference<SoundEvent> ref = switch (id) {
+            case "wave_siren" -> SoundEvents.RAID_HORN;
+            case "heartbeat" -> null;
+            case "screamer_shout" -> null;
+            case "infected_growl" -> null;
+            case "boss_appear" -> SoundEvents.RAID_HORN;
+            case "blood_moon_bell" -> null;
+            case "blue_moon_chime" -> SoundEvents.NOTE_BLOCK_BELL;
+            case "horde_horn" -> SoundEvents.RAID_HORN;
+            case "village_raid" -> SoundEvents.RAID_HORN;
+            case "denied" -> null;
+            case "crate_alert" -> null;
+            default -> null;
+        };
+        // События без Holder.Reference (SoundEvent без Holder) оборачиваем
+        // в Holder.direct — на проводе это то же значение
+        SoundEvent plain = switch (id) {
+            case "heartbeat" -> SoundEvents.WARDEN_HEARTBEAT;
+            case "screamer_shout" -> SoundEvents.WITCH_THROW;
+            case "infected_growl" -> SoundEvents.ZOMBIE_AMBIENT;
+            case "blood_moon_bell" -> SoundEvents.BELL_BLOCK;
+            case "denied" -> SoundEvents.VILLAGER_NO;
+            case "crate_alert" -> SoundEvents.BELL_BLOCK;
+            default -> SoundEvents.BELL_BLOCK;
+        };
+        Holder<SoundEvent> result = ref != null ? ref : Holder.direct(plain);
+        return result;
+    }
+
+    /**
      * Проиграть событие мода для всех игроков в радиусе слышимости.
      * Громкость 64 — как у ванильного рога рейда (слышно издалека).
      */
@@ -98,13 +140,14 @@ public final class OutbreakSounds {
 
     /**
      * Проиграть событие мода игроку напрямую (громко, вне зависимости от
-     * дистанции — как ванильный звук через прямой пакет volume 64).
+     * дистанции): прямой пакет с ванильным Holder.Reference — надёжный
+     * путь, проверенный WaveStartAnnouncer.
      */
     public static void playForPlayer(DeferredHolder<SoundEvent, SoundEvent> sound,
             net.minecraft.server.level.ServerPlayer player, SoundSource category,
             float volume, float pitch) {
         player.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
-                Holder.direct(sound.value()), category,
+                vanillaFor(sound), category,
                 player.getX(), player.getY(), player.getZ(),
                 volume, pitch, player.serverLevel().random.nextLong()));
     }

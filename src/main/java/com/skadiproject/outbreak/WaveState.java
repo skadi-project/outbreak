@@ -59,6 +59,15 @@ public class WaveState extends SavedData {
         if (wave != this.wave) {
             this.wave = wave;
             this.setDirty();
+            // S10/S11: команда /outbreak wave set — тестовый сценарий. Если
+            // босс этой волны уже приходил в прошлой сессии (bossWave >= wave,
+            // например после проверки S8), защита от повторного спавна
+            // навсегда заблокирует босса. Сбрасываем, чтобы боссовая волна
+            // всегда выдавала босса при явной установке волны.
+            if (this.bossWave >= wave) {
+                this.bossWave = 0;
+                this.setDirty();
+            }
             this.notifyWaveStart(world);
         }
     }
