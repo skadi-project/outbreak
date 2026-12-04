@@ -163,6 +163,15 @@ public class EventState extends SavedData {
      * Шанс = base + perWave * (волна - 1), ограничен max.
      */
     public void onNewDay(ServerLevel world) {
+        onNewDay(world, true);
+    }
+
+    /**
+     * Утренний тик с управлением броском шанса. Вариант без броска —
+     * для GameTest (проверка тикера длительности изолированно от случайных
+     * стартов событий и их побочных эффектов: ящик/орда).
+     */
+    public void onNewDay(ServerLevel world, boolean rollChances) {
         // 1. Тикаем длительность активных
         var it = active.entrySet().iterator();
         while (it.hasNext()) {
@@ -180,6 +189,8 @@ public class EventState extends SavedData {
             }
         }
         setDirty();
+
+        if (!rollChances) return;
 
         // 2. Бросок шанса по каждому событию
         int wave = WaveState.get(world).getWave();

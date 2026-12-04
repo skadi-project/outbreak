@@ -39,6 +39,11 @@ public class MobReplacementGameTest {
 
     private static void setWaveOne(GameTestHelper helper) {
         ServerLevel overworld = helper.getLevel().getServer().overworld();
+        // Активные события (остаток от других тестов этого прогона: состояние
+        // EventState — общее для мира) усиливают спавн и ломают проверки
+        // фиксированных характеристик. Перед тестом — чистый экран.
+        EventState.get(overworld).stop(null);
+        BloodMoonHandler.resetForTests();
         WaveState.get(overworld).setWave(overworld, 1);
     }
 
@@ -69,6 +74,9 @@ public class MobReplacementGameTest {
     }
 
     private static void setWave(ServerLevel overworld, int wave) {
+        // Чистим события — см. setWaveOne (глобальное состояние EventState)
+        EventState.get(overworld).stop(null);
+        BloodMoonHandler.resetForTests();
         WaveState.get(overworld).setWave(overworld, wave);
     }
 

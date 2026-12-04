@@ -101,8 +101,11 @@ public class EventSchedulerGameTest {
         helper.assertTrue(events.start(overworld, EventState.FOG), "fog должен запуститься");
         helper.assertTrue(events.isActive(EventState.FOG), "fog активен перед тиком дня");
 
-        // onNewDay уменьшает длительность: fog длится 1 день — должен закончиться
-        events.onNewDay(overworld);
+        // onNewDay уменьшает длительность: fog длится 1 день — должен закончиться.
+        // Без броска шанса (rollChances=false): случайные старты событий внутри
+        // onNewDay делали тест недетерминированным (blue_moon мог запуститься
+        // броском до явного start в тесте).
+        events.onNewDay(overworld, false);
         helper.assertTrue(!events.isActive(EventState.FOG), "Однодневное событие должно закончиться после onNewDay");
 
         // Длительное событие живёт несколько дней. Берём фактическую
@@ -111,11 +114,11 @@ public class EventSchedulerGameTest {
         helper.assertTrue(events.start(overworld, EventState.BLUE_MOON), "blue_moon должен запуститься");
         int base = events.effectiveDurationDays(overworld, EventState.BLUE_MOON);
         for (int i = 0; i < base - 1; i++) {
-            events.onNewDay(overworld);
+            events.onNewDay(overworld, false);
             helper.assertTrue(events.isActive(EventState.BLUE_MOON),
                     "blue_moon должен остаться активным после " + (i + 1) + "-го дня (длительность " + base + ")");
         }
-        events.onNewDay(overworld);
+        events.onNewDay(overworld, false);
         helper.assertTrue(!events.isActive(EventState.BLUE_MOON), "blue_moon должен закончиться по истечении срока");
 
         stopAll(events);

@@ -1393,6 +1393,8 @@ public class InfectionDataGameTest {
         target.setPos(helper.absolutePos(new BlockPos(3, 1, 1)).getCenter());
         // Явная волна 2 до спавна (без события — setWaveSilent: событие
         // заменило бы мобов параллельных тестов)
+        com.skadiproject.outbreak.EventState.get(level).stop(null);
+        com.skadiproject.outbreak.BloodMoonHandler.resetForTests();
         WaveState.get(level).setWaveSilent(level, 2);
         helper.assertTrue(
                 level.getBlockState(doorPos).is(net.minecraft.world.level.block.Blocks.OAK_DOOR),
@@ -1947,6 +1949,8 @@ public class InfectionDataGameTest {
 
         // Цель: волна 8+ и игрок далеко (мок-игрок не в PlayerList —
         // getNearestPlayer возвращает null = «далеко»)
+        com.skadiproject.outbreak.EventState.get(level).stop(null);
+        com.skadiproject.outbreak.BloodMoonHandler.resetForTests();
         WaveState.get(level).setWaveSilent(level, 8);
         var goal = new ZombieStorageGoal(zombie);
         helper.assertTrue(goal.canUse(), "На волне 8 без игроков рядом цель хранилищ активна");
@@ -1975,6 +1979,8 @@ public class InfectionDataGameTest {
         helper.assertTrue(diamondOnFloor, "Содержимое сундука (алмазы) лежит на полу");
 
         // На низкой волне цель не активна
+        com.skadiproject.outbreak.EventState.get(level).stop(null);
+        com.skadiproject.outbreak.BloodMoonHandler.resetForTests();
         WaveState.get(level).setWaveSilent(level, 4);
         var goal2 = new ZombieStorageGoal(zombie);
         helper.assertFalse(goal2.canUse(), "На волне 4 хранилища не приоритетны");
@@ -2034,6 +2040,8 @@ public class InfectionDataGameTest {
                         net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
             }
         }
+        com.skadiproject.outbreak.EventState.get(level).stop(null);
+        com.skadiproject.outbreak.BloodMoonHandler.resetForTests();
         WaveState.get(level).setWaveSilent(level, 8);
         var target = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         target.setPos(helper.absolutePos(new BlockPos(1, 1, 1)).getCenter());
@@ -2095,6 +2103,8 @@ public class InfectionDataGameTest {
                         net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
             }
         }
+        com.skadiproject.outbreak.EventState.get(level).stop(null);
+        com.skadiproject.outbreak.BloodMoonHandler.resetForTests();
         WaveState.get(level).setWaveSilent(level, 2);
 
         // Несколько мок-игроков как цели — часть нагрузки навигации
@@ -2179,14 +2189,20 @@ public class InfectionDataGameTest {
                     "Масштаб урона ограничен потолком");
 
             // Ночной гейт: ночь + волна 10 — толпа должна; день или волна 9 — нет
-            WaveState.get(level).setWaveSilent(level, 10);
+            com.skadiproject.outbreak.EventState.get(level).stop(null);
+        com.skadiproject.outbreak.BloodMoonHandler.resetForTests();
+        WaveState.get(level).setWaveSilent(level, 10);
             level.setDayTime(13000L); // вечер
             helper.assertTrue(NightCrowdHandler.crowdDue(level),
                     "Ночью на волне 10 толпа должна выйти");
-            WaveState.get(level).setWaveSilent(level, 9);
+            com.skadiproject.outbreak.EventState.get(level).stop(null);
+        com.skadiproject.outbreak.BloodMoonHandler.resetForTests();
+        WaveState.get(level).setWaveSilent(level, 9);
             helper.assertFalse(NightCrowdHandler.crowdDue(level),
                     "На волне 9 (до Безумия) толпы нет");
-            WaveState.get(level).setWaveSilent(level, 10);
+            com.skadiproject.outbreak.EventState.get(level).stop(null);
+        com.skadiproject.outbreak.BloodMoonHandler.resetForTests();
+        WaveState.get(level).setWaveSilent(level, 10);
             level.setDayTime(1000L); // день
             helper.assertFalse(NightCrowdHandler.crowdDue(level),
                     "Днём толпа не выходит");
@@ -2255,7 +2271,9 @@ public class InfectionDataGameTest {
             }
             // Возвращаем день и волну (последующие тесты читают)
             level.setDayTime(1000L);
-            WaveState.get(level).setWaveSilent(level, 1);
+            com.skadiproject.outbreak.EventState.get(level).stop(null);
+        com.skadiproject.outbreak.BloodMoonHandler.resetForTests();
+        WaveState.get(level).setWaveSilent(level, 1);
         }
         helper.succeed();
     }
@@ -2275,7 +2293,9 @@ public class InfectionDataGameTest {
         var spawned = new java.util.ArrayList<InfectedZombie>();
         try {
             // Волна 100: формулы конечны и ограничены
-            WaveState.get(level).setWaveSilent(level, 100);
+            com.skadiproject.outbreak.EventState.get(level).stop(null);
+        com.skadiproject.outbreak.BloodMoonHandler.resetForTests();
+        WaveState.get(level).setWaveSilent(level, 100);
             helper.assertTrue(NightCrowdHandler.crowdSizeFor(100)
                             <= Config.MAX_ZOMBIES_PER_PLAYER.get(),
                     "Размер толпы на волне 100 не превышает лимит игрока (получено "
@@ -2325,7 +2345,9 @@ public class InfectionDataGameTest {
                 zombie.discard();
             }
             level.setDayTime(1000L);
-            WaveState.get(level).setWaveSilent(level, 1);
+            com.skadiproject.outbreak.EventState.get(level).stop(null);
+        com.skadiproject.outbreak.BloodMoonHandler.resetForTests();
+        WaveState.get(level).setWaveSilent(level, 1);
         }
         helper.succeed();
     }
@@ -2378,7 +2400,9 @@ public class InfectionDataGameTest {
             }
 
             // Ночной гейт: ночь на волне 10 — босс должен; день или волна 15 — нет
-            WaveState.get(level).setWaveSilent(level, 10);
+            com.skadiproject.outbreak.EventState.get(level).stop(null);
+        com.skadiproject.outbreak.BloodMoonHandler.resetForTests();
+        WaveState.get(level).setWaveSilent(level, 10);
             level.setDayTime(13000L);
             helper.assertTrue(BossSpawnHandler.bossDue(level),
                     "Первая ночь волны 10 — босс приходит");
@@ -2386,10 +2410,14 @@ public class InfectionDataGameTest {
             helper.assertFalse(BossSpawnHandler.bossDue(level),
                     "Днём босс не приходит");
             level.setDayTime(13000L);
-            WaveState.get(level).setWaveSilent(level, 15);
+            com.skadiproject.outbreak.EventState.get(level).stop(null);
+        com.skadiproject.outbreak.BloodMoonHandler.resetForTests();
+        WaveState.get(level).setWaveSilent(level, 15);
             helper.assertFalse(BossSpawnHandler.bossDue(level),
                     "На волне 15 (не боссовой) босс не приходит");
-            WaveState.get(level).setWaveSilent(level, 10);
+            com.skadiproject.outbreak.EventState.get(level).stop(null);
+        com.skadiproject.outbreak.BloodMoonHandler.resetForTests();
+        WaveState.get(level).setWaveSilent(level, 10);
             // После прихода босса на этой волне — не приходит снова
             WaveState.get(level).setBossWave(10);
             helper.assertFalse(BossSpawnHandler.bossDue(level),
@@ -2416,7 +2444,9 @@ public class InfectionDataGameTest {
                         "После спавна босс не приходит повторно");
 
                 // Усиленный круг: волна 60 — тот же вид с множителем
-                WaveState.get(level).setWaveSilent(level, 60);
+                com.skadiproject.outbreak.EventState.get(level).stop(null);
+        com.skadiproject.outbreak.BloodMoonHandler.resetForTests();
+        WaveState.get(level).setWaveSilent(level, 60);
                 WaveState.get(level).setBossWave(0);
                 double mult = Config.BOSS_ENHANCED_MULTIPLIER.get();
                 var boss2 = BossSpawnHandler.spawnBoss(level, player);
@@ -2435,7 +2465,9 @@ public class InfectionDataGameTest {
         } finally {
             WaveState.get(level).setBossWave(0);
             level.setDayTime(1000L);
-            WaveState.get(level).setWaveSilent(level, 1);
+            com.skadiproject.outbreak.EventState.get(level).stop(null);
+        com.skadiproject.outbreak.BloodMoonHandler.resetForTests();
+        WaveState.get(level).setWaveSilent(level, 1);
         }
         helper.succeed();
     }
@@ -2463,7 +2495,9 @@ public class InfectionDataGameTest {
                     "Сыворотка в реестре под outbreak:");
 
             // Спавн босса и смерть — дроп трофеев
-            WaveState.get(level).setWaveSilent(level, 10);
+            com.skadiproject.outbreak.EventState.get(level).stop(null);
+        com.skadiproject.outbreak.BloodMoonHandler.resetForTests();
+        WaveState.get(level).setWaveSilent(level, 10);
             var boss = BossSpawnHandler.spawnBoss(level, player);
             helper.assertTrue(boss != null, "Босс заспавнился для проверки дропа");
             if (boss != null) {
@@ -2524,7 +2558,9 @@ public class InfectionDataGameTest {
             }
         } finally {
             WaveState.get(level).setBossWave(0);
-            WaveState.get(level).setWaveSilent(level, 1);
+            com.skadiproject.outbreak.EventState.get(level).stop(null);
+        com.skadiproject.outbreak.BloodMoonHandler.resetForTests();
+        WaveState.get(level).setWaveSilent(level, 1);
         }
     }
 
