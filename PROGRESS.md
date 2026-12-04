@@ -890,3 +890,9 @@ python3 scripts/progress.py report-pack BUG-S3.2-01
 - GameTest: bossTrophiesDropAndSerumCuresAnyStage + bossSerumCuresGuaranteed (62 теста). Флейк дропа: босс спавнится в 12–20 блоках от игрока, а поиск ItemEntity был в ±10 — радиус расширен до 48; серия 6/6 прогонов «All 62 required tests passed».
 - Решения записаны в «Решения и допущения» (№7–8). Коммит b8b79bd, done S8.4 --build-ok.
 - Следующий шаг: S8.5 (удаление ванильных боссов). В ручную проверку этапа S8 включить: вид трофеев в мире, лечение сывороткой на 3-й стадии, уникальная текстура boss_serum; также остаётся незапрошенной ручная проверка S7.2 (дверь/запрыгивание) — включить в ближайшую проверку.
+
+### 2026-12-04 — S8.5 завершена, этап S8 закрыт по задачам, живая проверка запрошена
+
+- S8.5: механика уже покрывала задачу (MobReplacementHandler.isRemovedBoss в EntityJoinLevelEvent, конфиг removedBosses = ender_dragon + wither, с S3.2). Проверены оба ванильных пути спавна по исходникам 1.21.1: дракон — EndDragonFight.createNewDragon, Иссушитель — постройка, оба идут через addFreshEntity → событие отменяется. Добавлен GameTest enderDragonRemovedAtAnyWave (симметрично bossRemovedAtAnyWave для Иссушителя); runGameTestServer: All 63 required tests passed. Коммит 22f4fcd, done S8.5 --build-ok.
+- stage-done S8 выполнен. Живая проверка CHECK-S8-01: волны 10/20/30/50/60 (боссбар+звук), трофеи, boss_serum на 3-й стадии, маяк из звёзд, призыв Иссушителя постройкой и дракона кристаллами, отложенная проверка S7.2 (дверь/запрыгивание).
+- Следующий шаг: этап S9 (события) — после ответа человека по CHECK-S8-01.
