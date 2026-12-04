@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/WaveState.java, src/main/java/com/skadiproject/outbreak/WaveCalculator.java, src/main/java/com/skadiproject/outbreak/WaveEventSubscriber.java]
 updated: 2026-12-05
-commit: 301053e
+commit: 4521d12
 ---
 
 # Система волн

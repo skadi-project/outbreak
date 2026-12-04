@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/SunRuleHandler.java, src/main/java/com/skadiproject/outbreak/SleepRestrictionHandler.java, src/main/java/com/skadiproject/outbreak/VillageRaidHandler.java, src/main/java/com/skadiproject/outbreak/EndBlockHandler.java, src/main/java/com/skadiproject/outbreak/StorageEvents.java, src/main/java/com/skadiproject/outbreak/StorageIndex.java, src/main/java/com/skadiproject/outbreak/NetherSpawnHandler.java]
 updated: 2026-12-05
-commit: 6f7a20b
+commit: 4521d12
 ---
 
 # Пакет world
@@ -41,7 +41,7 @@ commit: 6f7a20b
 
 ## Как расширять
 
-Новое правило мира — новый `@EventBusSubscriber`-класс с обработчиками нужных событий; конфиг-ключи — по [how-to-add-config-option](extending/how-to-add-config-option.md).
+Новое правило мира — новый `@EventBusSubscriber`-класс с обработчиками нужных событий; конфиг-ключи — по [how-to-add-config-option](../extending/how-to-add-config-option.md).
 
 ## Подводные камни
 

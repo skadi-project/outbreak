@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/Outbreak.java, src/main/java/com/skadiproject/outbreak/CommandHandler.java, src/main/java/com/skadiproject/outbreak/OutbreakSounds.java, src/main/java/com/skadiproject/outbreak/PerformanceBudget.java]
 updated: 2026-12-05
-commit: 6f7a20b
+commit: 4521d12
 ---
 
 # Пакет core
@@ -39,8 +39,8 @@ commit: 6f7a20b
 
 ## Как расширять
 
-- Новый звук: [how-to-add-sound-and-lang](extending/how-to-add-sound-and-lang.md)
-- Новый ключ конфига: [how-to-add-config-option](extending/how-to-add-config-option.md)
+- Новый звук: [how-to-add-sound-and-lang](../extending/how-to-add-sound-and-lang.md)
+- Новый ключ конфига: [how-to-add-config-option](../extending/how-to-add-config-option.md)
 
 ## Подводные камни
 

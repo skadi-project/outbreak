@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/PerformanceBudget.java, src/main/java/com/skadiproject/outbreak/Config.java, AGENTS.md]
 updated: 2026-12-05
-commit: 301053e
+commit: 4521d12
 ---
 
 # Производительность

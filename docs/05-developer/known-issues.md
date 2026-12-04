@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [CHANGELOG.md, PROGRESS.md]
 updated: 2026-12-05
-commit: 5407c47
+commit: 4521d12
 ---
 
 # Известные проблемы
@@ -28,4 +28,4 @@ commit: 5407c47
 ## См. также
 
 - [debugging.md](debugging.md)
-- [03-configuration/troubleshooting.md](../../03-configuration/troubleshooting.md)
+- [03-configuration/troubleshooting.md](../03-configuration/troubleshooting.md)

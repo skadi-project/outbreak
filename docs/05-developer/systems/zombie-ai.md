@@ -2,9 +2,9 @@
 title: ИИ зомби
 audience: developer
 status: draft
-source: [src/main/java/com/skadiproject/outbreak/ZombieSkillManager.java, src/main/java/com/skadiproject/outbreak/ZombieSkill.java, src/main/java/com/skadiproject/outbreak/VariantAbilities.java, src/main/java/com/skadiproject/outbreak/Zombie*Goal.java, src/main/java/com/skadiproject/outbreak/Config.java]
+source: [src/main/java/com/skadiproject/outbreak/ZombieSkillManager.java, src/main/java/com/skadiproject/outbreak/ZombieSkill.java, src/main/java/com/skadiproject/outbreak/VariantAbilities.java, src/main/java/com/skadiproject/outbreak/ZombieBreakBlockGoal.java, src/main/java/com/skadiproject/outbreak/Config.java]
 updated: 2026-12-05
-commit: 301053e
+commit: 4521d12
 ---
 
 # ИИ зомби

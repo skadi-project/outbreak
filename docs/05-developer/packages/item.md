@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/MedicalItem.java, src/main/java/com/skadiproject/outbreak/MedicalItemEffects.java, src/main/java/com/skadiproject/outbreak/AntisepticItem.java, src/main/java/com/skadiproject/outbreak/MedicalInterruptHandler.java, src/main/java/com/skadiproject/outbreak/MedicalLootModifier.java, src/main/java/com/skadiproject/outbreak/NetherLootModifier.java]
 updated: 2026-12-05
-commit: 6f7a20b
+commit: 4521d12
 ---
 
 # Пакет item
@@ -48,7 +48,7 @@ commit: 6f7a20b
 
 ## Как расширять
 
-[how-to-add-item-and-recipe](extending/how-to-add-item-and-recipe.md).
+[how-to-add-item-and-recipe](../extending/how-to-add-item-and-recipe.md).
 
 ## Подводные камни
 

@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/WaveSyncPacket.java, src/main/java/com/skadiproject/outbreak/ZombieSyncPacket.java, src/main/java/com/skadiproject/outbreak/InfectionSyncPacket.java, src/main/java/com/skadiproject/outbreak/EventSyncPacket.java]
 updated: 2026-12-05
-commit: 301053e
+commit: 4521d12
 ---
 
 # Сеть и пакеты
@@ -42,7 +42,7 @@ registrar.playToClient(TYPE, STREAM_CODEC, WaveSyncPacket::handle);
 
 ## Как добавить пакет
 
-Скопируйте шаблон любого из четырёх классов: record + `TYPE`/`ID` + STREAM_CODEC + `register` + обработчик. См. [events-reference](../06-reference/events-reference.md) для контекста регистрации.
+Скопируйте шаблон любого из четырёх классов: record + `TYPE`/`ID` + STREAM_CODEC + `register` + обработчик. См. [events-reference](../../06-reference/events-reference.md) для контекста регистрации.
 
 ## Исходники
 
@@ -53,5 +53,5 @@ registrar.playToClient(TYPE, STREAM_CODEC, WaveSyncPacket::handle);
 
 ## См. также
 
-- [06-reference/network-reference.md](../06-reference/network-reference.md) — таблица
+- [06-reference/network-reference.md](../../06-reference/network-reference.md) — таблица
 - [data-and-persistence.md](data-and-persistence.md) — что хранится на сервере

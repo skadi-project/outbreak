@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/PlayerInfectionHandler.java, src/main/java/com/skadiproject/outbreak/InfectionData.java, src/main/java/com/skadiproject/outbreak/PlayerDebuffHandler.java, src/main/java/com/skadiproject/outbreak/AntidoteHandler.java, src/main/java/com/skadiproject/outbreak/RemoteVillageInfection.java]
 updated: 2026-12-05
-commit: 6f7a20b
+commit: 4521d12
 ---
 
 # Пакет infection
@@ -48,7 +48,7 @@ Attachment сериализуется (переживает перезапуск
 
 ## Как расширять
 
-Новый источник заражения — по образцу `onEatInfectedMeat` (`LivingEntityUseItemEvent.Finish`). См. [infection-system](systems/infection-system.md).
+Новый источник заражения — по образцу `onEatInfectedMeat` (`LivingEntityUseItemEvent.Finish`). См. [infection-system](../systems/infection-system.md).
 
 ## Подводные камни
 

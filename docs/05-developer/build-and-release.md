@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [build.gradle, gradle.properties, CHANGELOG.md, PROGRESS.md]
 updated: 2026-12-05
-commit: 5407c47
+commit: 4521d12
 ---
 
 # Сборка и публикация

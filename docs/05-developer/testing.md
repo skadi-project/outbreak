@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [build.gradle, src/main/java/com/skadiproject/outbreak, PROGRESS.md]
 updated: 2026-12-05
-commit: 5407c47
+commit: 4521d12
 ---
 
 # Тестирование
@@ -64,4 +64,4 @@ public static void myCheck(GameHelper helper) {
 ## См. также
 
 - [debugging.md](debugging.md) — отладка
-- [testing в PROGRESS.md](../PROGRESS.md) — журнал прогонов
+- [testing в PROGRESS.md]../../PROGRESS.md — журнал прогонов

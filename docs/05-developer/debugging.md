@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/Config.java, src/main/java/com/skadiproject/outbreak/DebugLogListener.java, src/main/java/com/skadiproject/outbreak/CommandHandler.java]
 updated: 2026-12-05
-commit: 5407c47
+commit: 4521d12
 ---
 
 # Отладка
@@ -57,4 +57,4 @@ debug = true   # config/outbreak-common.toml
 ## См. также
 
 - [testing.md](testing.md)
-- [03-configuration/troubleshooting.md](../../03-configuration/troubleshooting.md) — проблемы настройки
+- [03-configuration/troubleshooting.md](../03-configuration/troubleshooting.md) — проблемы настройки

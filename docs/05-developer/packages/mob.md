@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/entity/InfectedZombie.java, src/main/java/com/skadiproject/outbreak/ZombieVariant.java, src/main/java/com/skadiproject/outbreak/ZombieVariants.java, src/main/java/com/skadiproject/outbreak/ExistingMobReplacer.java, src/main/java/com/skadiproject/outbreak/MobOrigins.java]
 updated: 2026-12-05
-commit: 6f7a20b
+commit: 4521d12
 ---
 
 # Пакет mob
@@ -52,7 +52,7 @@ flowchart LR
 
 ## Как расширять
 
-[how-to-add-zombie-variant](extending/how-to-add-zombie-variant.md) — новый вид одним JSON-файлом.
+[how-to-add-zombie-variant](../extending/how-to-add-zombie-variant.md) — новый вид одним JSON-файлом.
 
 ## Подводные камни
 

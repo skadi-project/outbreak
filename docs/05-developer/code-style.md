@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [AGENTS.md, src/main/java/com/skadiproject/outbreak]
 updated: 2026-12-05
-commit: 5407c47
+commit: 4521d12
 ---
 
 # Стиль кода

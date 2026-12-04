@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/EventState.java, src/main/java/com/skadiproject/outbreak/SupplyDropHandler.java, src/main/java/com/skadiproject/outbreak/BloodMoonHandler.java, src/main/java/com/skadiproject/outbreak/BlueMoonHandler.java, src/main/java/com/skadiproject/outbreak/HordeHandler.java, src/main/java/com/skadiproject/outbreak/WaveStartAnnouncer.java]
 updated: 2026-12-05
-commit: 6f7a20b
+commit: 4521d12
 ---
 
 # Пакет event
@@ -41,7 +41,7 @@ commit: 6f7a20b
 
 ## Как расширять
 
-[how-to-add-event](extending/how-to-add-event.md): добавить константу типа в `EventState.ALL_TYPES`, обработчик-тикер, ключи длительности и шанса.
+[how-to-add-event](../extending/how-to-add-event.md): добавить константу типа в `EventState.ALL_TYPES`, обработчик-тикер, ключи длительности и шанса.
 
 ## Подводные камни
 

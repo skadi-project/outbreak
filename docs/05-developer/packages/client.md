@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/WaveHUD.java, src/main/java/com/skadiproject/outbreak/WaveHUDRenderer.java, src/main/java/com/skadiproject/outbreak/EventClientHandler.java, src/main/java/com/skadiproject/outbreak/InfectionSymptomsHandler.java, src/main/java/com/skadiproject/outbreak/InfectedZombieRenderer.java, src/main/java/com/skadiproject/outbreak/InfectedZombieClient.java]
 updated: 2026-12-05
-commit: 6f7a20b
+commit: 4521d12
 ---
 
 # Пакет client
@@ -49,7 +49,7 @@ flowchart LR
 
 ## Как расширять
 
-[how-to-add-sound-and-lang](extending/how-to-add-sound-and-lang.md); новый HUD-элемент — по образцу `WaveHUD` на `RenderGuiEvent.Post`.
+[how-to-add-sound-and-lang](../extending/how-to-add-sound-and-lang.md); новый HUD-элемент — по образцу `WaveHUD` на `RenderGuiEvent.Post`.
 
 ## Подводные камни
 

@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/Config.java, src/main/java/com/skadiproject/outbreak/ClientConfig.java]
 updated: 2026-12-05
-commit: 6f7a20b
+commit: 4521d12
 ---
 
 # Пакет config
@@ -32,7 +32,7 @@ commit: 6f7a20b
 
 ## Как расширять
 
-[how-to-add-config-option](extending/how-to-add-config-option.md): добавить поле в `Config` с комментарием и диапазоном.
+[how-to-add-config-option](../extending/how-to-add-config-option.md): добавить поле в `Config` с комментарием и диапазоном.
 
 ## Подводные камни
 
