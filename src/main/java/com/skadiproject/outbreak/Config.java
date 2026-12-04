@@ -489,6 +489,17 @@ public class Config {
             .comment("Night crowd size multiplier during a blood moon night.")
             .defineInRange("bloodMoonCrowdMult", 2.0, 1.0, 5.0);
 
+    // S9.5: орда и туман (PLAN.md раздел 11)
+    public static final ModConfigSpec.IntValue HORDE_BASE_SIZE = BUILDER
+            .comment("Horde size per player at wave 1.")
+            .defineInRange("hordeBaseSize", 8, 1, 64);
+    public static final ModConfigSpec.IntValue HORDE_PER_WAVE = BUILDER
+            .comment("Horde size added per wave above 1.")
+            .defineInRange("hordePerWave", 2, 0, 16);
+    public static final ModConfigSpec.DoubleValue HORDE_INNER_RADIUS = BUILDER
+            .comment("Inner radius (blocks) of the horde spawn ring around a player.")
+            .defineInRange("hordeInnerRadius", 20.0, 8.0, 64.0);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 
     @SubscribeEvent

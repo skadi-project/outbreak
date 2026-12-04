@@ -102,7 +102,7 @@ python3 scripts/progress.py report-pack BUG-S3.2-01
 | Текущая задача | S9.5 |
 | Выполнено задач | 62 из 82 |
 | Последняя успешная сборка | 2026-12-04 13:11 |
-| Последний коммит | 85476b2 |
+| Последний коммит | c536446 |
 | Версия мода               | 0.0.0            |
 | Открытых блокеров | 0 |
 
@@ -404,7 +404,7 @@ python3 scripts/progress.py report-pack BUG-S3.2-01
 | S9.2 | Ящик с припасами | ✅ | 3af9fc7 | ./gradlew build OK; runGameTestServer: All 74 required tests passed (69 старых + 5 новых SupplyDropGameTest); runServer запускается чисто, утренний бросок стартует события; командная проверка спавна ящика покрыта GameTest supplyDropEventSpawnsCrate. Человеческая проверка (визуал, чат, зомби) вынесена в CHECK. |
 | S9.3 | Кровавая луна | ✅ | bc02aa0 | ./gradlew build OK; runGameTestServer: All 79 required tests passed (5 новых BloodMoonGameTest: множители, crowdBoost, усиление зомби при спавне, гейт overworld, EventSyncPacket). Клиентский оттенок неба и звук — человеческая проверка (добавлено в CHECK-S9-01). |
 | S9.4 | Голубая луна | ✅ | 85476b2 | ./gradlew build OK; runGameTestServer: All 83 required tests passed (4 новых BlueMoonGameTest: гейт нейтральности, конфликт с blood_moon, длительность с волной, флаг провокации). Синий оттенок неба и поведение зомби — человеческая проверка (шаги 10-12 в CHECK-S9-01). |
-| S9.5   | Орда и туман                  | ⬜      |        |                              |
+| S9.5 | Орда и туман | 🟦 |  |  |
 
 **Проверка этапа:** каждое событие запускается командой, события переживают перезапуск сервера
 
