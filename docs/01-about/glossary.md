@@ -4,7 +4,7 @@ audience: all
 status: draft
 source: [docs/01-about, src/main/java/com/skadiproject/outbreak]
 updated: 2026-12-05
-commit: 4521d12
+commit: e55a820
 ---
 
 # Глоссарий

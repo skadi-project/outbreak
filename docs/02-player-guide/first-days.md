@@ -4,7 +4,7 @@ audience: player
 status: draft
 source: [docs/01-about, src/main/java/com/skadiproject/outbreak/WaveCalculator.java]
 updated: 2026-12-05
-commit: 8479481
+commit: e55a820
 ---
 
 # Первые дни

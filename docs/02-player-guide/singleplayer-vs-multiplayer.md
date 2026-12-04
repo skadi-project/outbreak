@@ -4,7 +4,7 @@ audience: player
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/Outbreak.java, docs/01-about]
 updated: 2026-12-05
-commit: 8479481
+commit: e55a820
 ---
 
 # Одиночная игра и мультиплеер

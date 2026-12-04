@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [.]
 updated: 2026-12-05
-commit: 4521d12
+commit: e55a820
 ---
 
 # Структура проекта
