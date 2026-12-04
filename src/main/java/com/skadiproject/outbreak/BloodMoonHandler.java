@@ -177,7 +177,17 @@ public final class BloodMoonHandler {
             p.sendSystemMessage(Component.literal(
                     "§4[Outbreak]§c КРОВАВАЯ ЛУНА! Зомби этой ночи сильнее и их больше — продержись до рассвета!"));
         }
-        Outbreak.LOGGER.info("[Outbreak] Blood moon night announced (night {})", NightCrowdHandler.nightKey(level));
+        Outbreak.LOGGER.info("[Outbreak] Blood moon announced (night {})", NightCrowdHandler.nightKey(level));
+    }
+
+    /**
+     * Немедленный анонс при старте события (команда или утренний бросок):
+     * игрок, запустивший кровавую луну днём, сразу видит титул и слышит
+     * звон. Ночное усиление (announce в тике) остаётся: при наступлении
+     * ночи толпа усиливается и announce повторно напомнит.
+     */
+    public static void announceOnStart(ServerLevel level) {
+        announce(level);
     }
 
     // ------------------------------------------------------------------

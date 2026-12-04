@@ -123,13 +123,27 @@ public final class BlueMoonHandler {
     private static void announceIfNeeded(ServerLevel level) {
         long dayKey = level.getDayTime() / 24000L;
         if (announcedDay == dayKey) return;
+        announce(level);
+    }
+
+    /**
+     * Немедленный анонс при старте события (команда или утренний бросок):
+     * игрок, запустивший голубую луну днём, сразу видит титул и слышит
+     * колокольчик. Вызывается из EventState.start и тикера.
+     */
+    public static void announceOnStart(ServerLevel level) {
+        announce(level);
+    }
+
+    private static void announce(ServerLevel level) {
+        long dayKey = level.getDayTime() / 24000L;
         announcedDay = dayKey;
         for (ServerPlayer p : level.players()) {
             // Крупная надпись + громкий звук прямым пакетом (volume 64)
             p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket(
                     10, 70, 20));
             p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(
-                    Component.translatable("event.outbreak.blood_moon.title")));
+                    Component.translatable("event.outbreak.blue_moon.title")));
             p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket(
                     Component.translatable("event.outbreak.blue_moon.subtitle")));
             OutbreakSounds.playForPlayer(OutbreakSounds.BLUE_MOON_CHIME, p,

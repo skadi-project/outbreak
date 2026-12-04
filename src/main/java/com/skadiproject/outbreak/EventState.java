@@ -122,6 +122,13 @@ public class EventState extends SavedData {
         if (HORDE.equals(type)) {
             HordeHandler.executeOnStart(world);
         }
+        // S11.1: немедленный анонс лун при старте (титул+звук без ожидания ночи)
+        if (BLOOD_MOON.equals(type)) {
+            BloodMoonHandler.announceOnStart(world);
+        }
+        if (BLUE_MOON.equals(type)) {
+            BlueMoonHandler.announceOnStart(world);
+        }
         for (ServerPlayer p : world.getServer().overworld().players()) {
             p.sendSystemMessage(Component.literal(
                     "§6[Outbreak]§f Событие началось: §e" + type + "§f (осталось " + days + " дн.)"));
