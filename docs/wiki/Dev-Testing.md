@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [build.gradle, src/main/java/com/skadiproject/outbreak, PROGRESS.md]
 updated: 2026-12-05
-commit: 4521d12
+commit: 8824161
 ---
 
 # Тестирование

@@ -4,7 +4,7 @@ audience: all
 status: draft
 source: [README.md, PLAN.md]
 updated: 2026-12-05
-commit: 78b583c
+commit: 8824161
 ---
 
 # Outbreak — документация
