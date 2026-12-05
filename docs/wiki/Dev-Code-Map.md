@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak, docs/_meta/inventory.md]
 updated: 2026-12-05
-commit: 8824161
+commit: 5eee91f
 ---
 
 # Карта кода

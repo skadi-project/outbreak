@@ -4,7 +4,7 @@ audience: all
 status: draft
 source: [README.md, src/main/java/com/skadiproject/outbreak/Outbreak.java, gradle.properties]
 updated: 2026-12-05
-commit: 34d6d04
+commit: 5eee91f
 ---
 
 # О моде

@@ -4,7 +4,7 @@ audience: admin
 status: draft
 source: [src/main/java/com/skadiproject/outbreak, README.md]
 updated: 2026-12-05
-commit: bb37a1d
+commit: 5eee91f
 ---
 
 # Администрирование сервера

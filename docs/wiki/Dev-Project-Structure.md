@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [build.gradle, gradle.properties, src/main/resources, README.md]
 updated: 2026-12-05
-commit: d3cece3
+commit: 5eee91f
 ---
 
 # Структура проекта
