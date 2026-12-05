@@ -86,7 +86,7 @@ GameTest-классы (тесты, не геймплей): `BloodMoonGameTest`, 
 
 ## 2. Ключи конфига
 
-Общий конфиг (`ModConfig.Type.COMMON`, `Config.java`) — 134 ключа. Клиентский (`ModConfig.Type.CLIENT`, `ClientConfig.java`) — 11 ключей. Полные таблицы: [06-reference/config-reference.md](../06-reference/config-reference.md).
+Общий конфиг (`ModConfig.Type.COMMON`, `Config.java`) — 134 ключа. Клиентский (`ModConfig.Type.CLIENT`, `ClientConfig.java`) — 11 ключей. Полные таблицы: [Ref-Config](../wiki/Ref-Config.md).
 
 ## 3. Регистрации (`DeferredRegister`)
 

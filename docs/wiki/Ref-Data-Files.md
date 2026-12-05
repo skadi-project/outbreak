@@ -1,0 +1,49 @@
+---
+title: Файлы данных
+audience: developer
+status: draft
+source: [src/main/resources]
+updated: 2026-12-05
+commit: 6ee6dcd
+---
+
+# Файлы данных
+
+Собрано из содержимого `src/main/resources`. Формат — стандартные датапак/ресурспак Minecraft 1.21.1.
+
+## Данные (`data/outbreak/`)
+
+| Путь | Назначение | Формат |
+|---|---|---|
+| `zombie_variants/*.json` | 19 видов зомби (14 обычных + 5 боссов). Загружаются reload-листенером `ZombieVariants` | Кодек `ZombieVariant`: `wave` (обяз.), `maxHealth`, `speed`, `attackDamage`, `weight`, `texture` (опц.) |
+| `recipe/bandage.json` | Бинт: 2×бумага + нить → 2 шт. | `crafting_shapeless` |
+| `recipe/pills.json` | Таблетки: 2×сахар + костная мука + тыквенные семечки → 4 шт. | `crafting_shapeless` |
+| `recipe/medkit.json` | Аптечка: 3×бинт + бутылка мёда + железный слиток + красный краситель | `crafting_shapeless` |
+| `recipe/empty_syringe.json` | Пустой шприц: железный самородок, стекло, палка (колонка) | `crafting_shaped` |
+| `recipe/antidote_syringe.json` | Антидот: пустой шприц + золотое яблоко + ферментированный паучий глаз | `crafting_shapeless` |
+| `recipe/antiseptic.json` | Антисептик: бутылка + сахар + уголь | `crafting_shapeless` |
+| `recipe/infected_meat_clean.json` | Очистка: заражённое мясо + антисептик → говядина (антисептик теряет прочность) | `crafting_shapeless` |
+| `loot_table/entities/infected_zombie.json` | Дроп заражённого зомби | ванильный loot table |
+| `loot_table/entities/infected_zombie_animal.json` | Дроп зомби-версий животных | ванильный loot table |
+| `loot_table/chests/medical_loot.json` | Подтабличка лекарств, вставляется модификаторами в сундуки структур | ванильный loot table |
+| `loot_modifiers/medical_*.json` (14 файлов) | Вставка `outbreak:medical_loot` в сундуки: dungeon, mineshaft, desert_pyramid, jungle_temple, igloo, strongholds, shipwrecks, ruined_portal, pillager_outpost, ancient_city, buried_treasure, woodland_mansion, trial_chambers, village | NeoForge global loot modifier: `{"type": "outbreak:medical_loot", "conditions": [...], "table": "outbreak:chests/medical_loot"}` |
+| `loot_modifiers/nether_blaze_rods.json` | Стержни ифрита в сундуках крепостей Нижнего мира (`outbreak:nether_loot`) | NeoForge global loot modifier |
+| `data/neoforge/loot_modifiers/global_loot_modifiers.json` | Список всех модификаторов (15 записей) | `{"replace": false, "entries": [...]}` |
+| `advancement/recipes/misc/*.json` | 7 advancements-триггеров открытия рецептов | ванильный advancement |
+| `structure/empty_test.nbt` | Пустой шаблон для GameTest | NBT structure |
+
+## Ресурсы (`assets/outbreak/`)
+
+| Путь | Назначение | Формат |
+|---|---|---|
+| `lang/ru_ru.json`, `lang/en_us.json` | 42 ключа перевода каждый | JSON |
+| `sounds.json` | 11 звуковых событий; все ссылаются на ванильные звуки, собственных .ogg нет | JSON |
+| `textures/item/*.png` | Текстуры 7 предметов | PNG |
+| `textures/entity/infected_zombie/*.png` | 17 текстур видов зомби | PNG |
+| `models/item/*.json`, `models/block/supply_crate.json` | Модели предметов и блока | JSON |
+| `blockstates/supply_crate.json` | Blockstate ящика | JSON |
+
+## См. также
+
+- [06-reference/lang-keys-reference.md](Ref-Lang-Keys) — полный список ключей перевода
+- [03-configuration/datapacks.md](Config-Datapacks) — как переопределить рецепты и лут

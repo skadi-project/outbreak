@@ -1,0 +1,179 @@
+---
+title: Справочник конфига
+audience: admin
+status: draft
+source: [src/main/java/com/skadiproject/outbreak/Config.java, src/main/java/com/skadiproject/outbreak/ClientConfig.java]
+updated: 2026-12-05
+commit: e6da418
+---
+
+# Справочник конфига
+
+Страница собрана из кода автоматически: ключи, типы, значения по умолчанию и диапазоны взяты из `Config.java` (общий конфиг) и `ClientConfig.java` (клиентский). Комментарии — из кода (`.comment(...)`).
+
+Файлы конфига:
+
+- Общий (COMMON): `config/outbreak-common.toml` (в папке игры или сервера; применяется ко всему запуску)
+- Клиентский (CLIENT): `config/outbreak-client.toml`
+
+Практические пояснения: [03-configuration/overview.md](Config-Overview), [03-configuration/server-config.md](Config-Server), [03-configuration/client-config.md](Config-Client).
+
+## Общий конфиг (`Config.java`, `config/outbreak-common.toml`)
+
+| Ключ | Тип | По умолчанию | Диапазон | Описание |
+|---|---|---|---|---|
+| `breakLevel1MaxHardness` | Double | `1.0` | 0.1–50.0 | Break level 1 (wave skillBreakWave): max block hardness (dirt, sand, gravel, leaves, wool, glass). |
+| `breakLevel2MaxHardness` | Double | `2.5` | 0.1–50.0 | Break level 2 (wave skillBuildWave): max block hardness (wood, doors, cobblestone, bricks). |
+| `breakLevel3MaxHardness` | Double | `5.0` | 0.1–50.0 | Break level 3 (wave skillClimbWave): max block hardness (stone, ores, iron blocks). |
+| `breakLevel4Wave` | Int | `8` | 1–999 | Wave from which zombies break all blocks except protected ones (level 4). |
+| `cureChanceStage1` | Double | `100.0` | 0.0–100.0 | Antidote cure chance at infection stage 1, percent. |
+| `cureChanceStage2` | Double | `75.0` | 0.0–100.0 | Antidote cure chance at infection stage 2, percent. |
+| `cureChanceStage3` | Double | `50.0` | 0.0–100.0 | Antidote cure chance at infection stage 3, percent. |
+| `debuffBlindnessSeconds` | Int | `10` | 1–120 | Blindness duration in seconds (permanent effects are unplayable; Blindness is time-limited). |
+| `debuffHitChanceWave1` | Double | `5.0` | 0.0–100.0 | Debuff chance on hit by InfectedZombie at wave 1, percent. |
+| `debuffHitChanceWave9` | Double | `50.0` | 0.0–100.0 | Debuff chance on hit by InfectedZombie at wave 9 (linear between wave 1 and 9, capped after), percent. |
+| `debuffNauseaSeconds` | Int | `10` | 1–120 | Nausea duration in seconds (permanent effects are unplayable; Nausea is time-limited). |
+| `infectionHitChanceWave1` | Double | `3.0` | 0.0–100.0 | Infection chance on hit by InfectedZombie at wave 1, percent. |
+| `infectionHitChanceWave9` | Double | `20.0` | 0.0–100.0 | Infection chance on hit by InfectedZombie at wave 9 (linear between wave 1 and 9, capped after), percent. |
+| `protectedBlocks` | List<String> | `java.util.List.of("minecraft:bedrock", "minecraft:obsidian", "minecraft:crying_obsidian", "minecraft:end_portal_frame", "minecraft:end_portal", "minecraft:nether_portal", "minecraft:reinforced_deepslate", "minecraft:command_block", "minecraft:barrier", "minecraft:portal"), o -> true` | — |  |
+| `removedBosses` | List<String> | `List.of("minecraft:ender_dragon", "minecraft:wither"), o -> o instanceof String s && s.contains(":")` | — | Should weather affect infection spread? Should infection spread only at night? At wave 1+ replace vanilla hostile mobs in the Overworld with InfectedZombie. At wave 1+ villagers become zombie villagers (S3.4). At wave 2+ passive and neutral animals (except tamed pets) become infected zombies (S3.5). Entity type IDs that are removed from the world and blocked from spawning at any wave. |
+| `spawnInfected` | Boolean | `true` | — | Should infected zombies spawn in the world? |
+| `spawnChance` | Int | `5, 0, 100` | 0–100 | Chance (in percent) for infected to spawn naturally. Range: 0-100 |
+| `maxZombiesPerPlayer` | Int | `100, 1, 1000` | 1–1000 | Maximum number of zombies allowed per player. Range: 1-100 |
+| `maxZombiesPerWorld` | Int | `300, 1, 1000` | 1–1000 | Maximum number of zombies allowed in the world. Range: 1-1000 |
+| `forcedMadness` | Boolean | `false` | — | Force madness mode (overrides natural progression). |
+| `storageBlocks` | List<String> | `java.util.List.of("minecraft:chest", "minecraft:trapped_chest", "minecraft:barrel", "minecraft:shulker_box", "minecraft:white_shulker_box", "minecraft:orange_shulker_box", "minecraft:magenta_shulker_box", "minecraft:light_blue_shulker_box", "minecraft:yellow_shulker_box", "minecraft:lime_shulker_box", "minecraft:pink_shulker_box", "minecraft:gray_shulker_box", "minecraft:light_gray_shulker_box", "minecraft:cyan_shulker_box", "minecraft:purple_shulker_box", "minecraft:blue_shulker_box", "minecraft:brown_shulker_box", "minecraft:green_shulker_box", "minecraft:red_shulker_box", "minecraft:black_shulker_box", "minecraft:hopper", "minecraft:dispenser", "minecraft:dropper", "minecraft:furnace", "minecraft:blast_furnace", "minecraft:smoker"), o -> true` | — |  |
+| `viralPropagation` | Boolean | `true` | — | Should infected spread the virus on death? |
+| `viralRadius` | Int | `3, 1, 64` | 1–64 | Radius (in blocks) for viral spread. Range: 1-64 |
+| `viralChance` | Int | `50, 0, 100` | 0–100 | Chance (in percent) for non-infected to become infected. Range: 0-100 |
+| `playerImmunity` | Boolean | `true` | — | Should players be immune to the virus? |
+| `infectionDisplay` | Boolean | `true` | — | Should infection level be displayed on HUD? |
+| `debug` | Boolean | `false` | — | Enable verbose debug logging |
+| `infectionDecay` | Int | `600, 1, 1000` | 1–1000 | How many game ticks (1/20 second) it takes for infection to decrease by 1. Range: 1-1000 |
+| `maxInfection` | Int | `100, 1, 100` | 1–100 | Maximum infection level. Range: 1-100 |
+| `infectedDropItems` | Boolean | `true` | — | Should infected drop infected loot? |
+| `infectedLootChance` | Int | `20, 0, 100` | 0–100 | Chance (in percent) for infected to drop loot. Range: 0-100 |
+| `weatherAffected` | Boolean | `true` | — | Should weather affect infection spread? |
+| `nightOnly` | Boolean | `false` | — | Should infection spread only at night? |
+| `replaceHostileMobs` | Boolean | `true` | — | At wave 1+ replace vanilla hostile mobs in the Overworld with InfectedZombie. |
+| `infectVillagers` | Boolean | `true` | — | At wave 1+ villagers become zombie villagers (S3.4). |
+| `infectAnimals` | Boolean | `true` | — | At wave 2+ passive and neutral animals (except tamed pets) become infected zombies (S3.5). |
+| `infectionHitChanceMadness` | Double | `30.0, 0.0, 100.0` | 0.0–100.0 | Infection chance on hit by InfectedZombie in Madness, percent. |
+| `infectionStageSeconds` | Int | `300, 5, 7200` | 5–7200 | Duration of one infection stage in real seconds (default 300 = 5 minutes, 3 stages total = 15 minutes). |
+| `netherInfectionThresholdMinutes` | Int | `20, 1, 600` | 1–600 | Accumulated real minutes in the Nether before infection stage 1 starts. Counter decays in the Overworld at the same rate. |
+| `debuffHitChanceMadness` | Double | `60.0, 0.0, 100.0` | 0.0–100.0 | Debuff chance on hit by InfectedZombie in Madness, percent. |
+| `maxDebuffs` | Int | `5, 1, 10` | 1–10 | Maximum concurrent mod debuffs on one player. |
+| `useTimeBandageSeconds` | Int | `2, 1, 60` | 1–60 | Bandage use duration in seconds. |
+| `useTimePillsSeconds` | Int | `1, 1, 60` | 1–60 | Pills use duration in seconds. |
+| `useTimeMedkitSeconds` | Int | `5, 1, 60` | 1–60 | Medkit use duration in seconds. |
+| `useTimeAntidoteSeconds` | Int | `3, 1, 60` | 1–60 | Antidote syringe use duration in seconds. |
+| `interruptUseOnDamage` | Boolean | `true` | — | Using a medical item is interrupted when the user takes damage. |
+| `interruptUseOnMovement` | Boolean | `false` | — | Using a medical item is interrupted when the user moves (extra restriction, off by default). |
+| `medkitHealAmount` | Double | `6.0, 0.0, 20.0` | 0.0–20.0 | Health restored by medkit, in half-hearts (2.0 = one heart). |
+| `infectedMeatInfectionChance` | Double | `50.0, 0.0, 100.0` | 0.0–100.0 | Chance of infection when eating raw infected meat, percent. |
+| `chestMedicalLootChance` | Double | `40.0, 0.0, 100.0` | 0.0–100.0 | Chance for a structure chest to contain medical loot, percent. |
+| `variantHealthScale` | Double | `1.0, 0.1, 10.0` | 0.1–10.0 | Multiplier applied to every zombie variant's maxHealth. |
+| `variantSpeedScale` | Double | `1.0, 0.1, 10.0` | 0.1–10.0 | Multiplier applied to every zombie variant's speed. |
+| `variantDamageScale` | Double | `1.0, 0.0, 10.0` | 0.0–10.0 | Multiplier applied to every zombie variant's attackDamage. |
+| `variantWeightScale` | Double | `1.0, 0.0, 10.0` | 0.0–10.0 | Multiplier applied to every zombie variant's spawn weight. |
+| `bruteKnockbackStrength` | Double | `1.2, 0.0, 5.0` | 0.0–5.0 | Horizontal knockback strength applied by Brute's attack. |
+| `bruteKnockbackUp` | Double | `0.5, 0.0, 3.0` | 0.0–3.0 | Vertical knockback applied by Brute's attack. |
+| `bomberExplosionPower` | Double | `3.0, 0.5, 10.0` | 0.5–10.0 | Explosion power of Bomber's death explosion (creeper is 3.0). |
+| `armadilloArmor` | Double | `12.0, 0.0, 30.0` | 0.0–30.0 | Armadillo's armor value (vanilla zombie has 2). |
+| `armadilloToughness` | Double | `4.0, 0.0, 20.0` | 0.0–20.0 | Armadillo's armor toughness value (vanilla zombie has 0). |
+| `armadilloProjectileResistance` | Double | `50.0, 0.0, 100.0` | 0.0–100.0 | Armadillo's projectile resistance, percent of arrow damage reduced. |
+| `toxicCloudDurationTicks` | Int | `200, 20, 12000` | 20–12000 | Duration of Toxic's death poison cloud in ticks. |
+| `toxicCloudRadius` | Double | `3.0, 1.0, 10.0` | 1.0–10.0 | Radius of Toxic's death poison cloud in blocks. |
+| `mutantRegenHp` | Double | `1.0, 0.0, 10.0` | 0.0–10.0 | Health restored by Mutant's regeneration per second. |
+| `queenInfectionMultiplier` | Double | `3.0, 1.0, 10.0` | 1.0–10.0 | Multiplier of infection chance for Queen's attacks. |
+| `queenSpawnIntervalTicks` | Int | `200, 20, 12000` | 20–12000 | Interval between baby zombie spawns by Queen, in ticks. |
+| `queenMaxBabies` | Int | `4, 1, 64` | 1–64 | Maximum number of baby zombies a Queen can spawn in her lifetime. |
+| `skillDoorsWave` | Int | `2, 1, 999` | 1–999 | Wave from which zombies can open doors. |
+| `skillJumpWave` | Int | `3, 1, 999` | 1–999 | Wave from which zombies can jump over 1-block obstacles. |
+| `skillBreakWave` | Int | `4, 1, 999` | 1–999 | Wave from which zombies can break blocks (break level 1). |
+| `skillBuildWave` | Int | `5, 1, 999` | 1–999 | Wave from which zombies can place blocks (stairs, bridges). |
+| `skillClimbWave` | Int | `6, 1, 999` | 1–999 | Wave from which zombies can climb walls (spider-like). |
+| `skillCrowdWave` | Int | `7, 1, 999` | 1–999 | Wave from which zombies gather in crowds and flank fortifications. |
+| `skillStorageWave` | Int | `8, 1, 999` | 1–999 | Wave from which zombies prioritize storage blocks when player is far. |
+| `breakSpeedMultiplier` | Double | `1.0, 0.1, 20.0` | 0.1–20.0 | Base break time multiplier (1.0 = bare hand time of a player). Higher = slower breaking. |
+| `diggerBreakSpeedMultiplier` | Double | `3.0, 1.0, 20.0` | 1.0–20.0 | Digger variant break speed multiplier (breaks 3x faster: time divided by this). |
+| `buildCooldownTicks` | Int | `10, 1, 200` | 1–200 | Ticks between block placements by a building zombie (foreman divides this by his multiplier). |
+| `foremanBuildSpeedMultiplier` | Double | `3.0, 1.0, 20.0` | 1.0–20.0 | Foreman variant builds this many times faster (cooldown divided by this). |
+| `buildStartSupply` | Int | `8, 0, 64` | 0–64 | Starting block supply for zombies with the building skill (they also pick up BlockItems from the ground). |
+| `buildMaxSupply` | Int | `16, 1, 128` | 1–128 | Maximum block supply a building zombie can carry. |
+| `buildBlockId` | String | `"minecraft:cobblestone"` | — | Block id zombies place when building stairs and bridges. |
+| `climbSpeed` | Double | `0.2, 0.05, 1.0` | 0.05–1.0 | Vertical climb speed (blocks per tick) when a zombie climbs a wall. Vanilla spider uses 0.2. |
+| `climberSpeedMultiplier` | Double | `3.0, 1.0, 10.0` | 1.0–10.0 | Climber variant climbs this many times faster. |
+| `crowdRadius` | Double | `16.0, 2.0, 64.0` | 2.0–64.0 | Radius (blocks) in which a zombie looks for fellow zombies moving to the same target. |
+| `crowdRepathTicks` | Int | `20, 1, 200` | 1–200 | Ticks between crowd/detour path recalculations (performance budget, rule 6). |
+| `detourDistance` | Int | `6, 1, 32` | 1–32 | Max sideways distance (blocks) a zombie probes when looking for a detour around fortifications. |
+| `storageSearchRadius` | Int | `24, 2, 64` | 2–64 | Radius (blocks) in which zombies on wave 8+ look for storages when the player is far. |
+| `storagePlayerFarDistance` | Int | `32, 1, 256` | 1–256 | The player must be farther than this (blocks) for zombies to prioritize storages. |
+| `storageRepathTicks` | Int | `60, 1, 400` | 1–400 | Ticks between storage searches per zombie (performance budget, rule 6). |
+| `repathBudgetPerTick` | Int | `10, 1, 1000` | 1–1000 |  |
+| `maxBreakingZombiesPerPlayer` | Int | `8, 1, 1000` | 1–1000 |  |
+| `maxBuildingZombiesPerPlayer` | Int | `8, 1, 1000` | 1–1000 |  |
+| `breakStuckDelayTicks` | Int | `20, 1, 200` | 1–200 |  |
+| `nightCrowdStartWave` | Int | `10, 1, 1000` | 1–1000 | First wave with nightly zombie crowds (madness starts here by default). |
+| `nightCrowdBase` | Int | `10, 1, 100` | 1–100 | Crowd size at the start wave, per player. |
+| `nightCrowdPerWave` | Int | `2, 0, 50` | 0–50 |  |
+| `nightCrowdScalePerWave` | Double | `0.05, 0.0, 1.0` | 0.0–1.0 | Crowd zombie health growth per wave above the start wave (multiplier per wave). |
+| `nightCrowdDamagePerWave` | Double | `0.05, 0.0, 1.0` | 0.0–1.0 | Crowd zombie attack damage growth per wave above the start wave (multiplier per wave). |
+| `nightCrowdScaleMax` | Double | `10.0, 1.0, 100.0` | 1.0–100.0 | Maximum health/damage multiplier for crowd zombies (overflow protection). |
+| `bossEnhancedMultiplier` | Double | `2.0, 1.0, 20.0` | 1.0–20.0 | Health/damage multiplier for bosses on their second+ cycle (waves after 50). |
+| `bossBarRange` | Int | `48, 8, 256` | 8–256 | Players within this radius (blocks) see the boss health bar. |
+| `bossSerumDropCount` | Int | `1, 0, 64` | 0–64 | Boss serum items dropped by each boss. |
+| `bossNetherStarDropCount` | Int | `1, 0, 64` | 0–64 | Nether stars dropped by each boss (replaces the Wither as a beacon source). |
+| `eventSupplyDropBase` | Int | `5, 0, 100` | 0–100 | Base chance (%) of supply crate event each morning at wave 1. |
+| `eventBloodMoonBase` | Int | `5, 0, 100` | 0–100 | Base chance (%) of blood moon each morning at wave 1. |
+| `eventBlueMoonBase` | Int | `5, 0, 100` | 0–100 | Base chance (%) of blue moon each morning at wave 1. |
+| `eventHordeBase` | Int | `5, 0, 100` | 0–100 | Base chance (%) of horde event each morning at wave 1. |
+| `eventFogBase` | Int | `5, 0, 100` | 0–100 | Base chance (%) of fog event each morning at wave 1. |
+| `eventChancePerWave` | Int | `2, 0, 100` | 0–100 | Chance (%) added per wave above 1 for every event. |
+| `eventChanceMax` | Int | `40, 1, 100` | 1–100 | Maximum chance (%) for any event. |
+| `eventBloodMoonDays` | Int | `1, 1, 30` | 1–30 | Duration of the blood moon event in days. |
+| `eventBlueMoonDays` | Int | `3, 1, 30` | 1–30 | Base duration of the blue moon event in days (shortens with waves: 3 early, 1 in madness). |
+| `eventFogDays` | Int | `1, 1, 30` | 1–30 | Duration of the fog event in days. |
+| `supplyDropMinRadius` | Int | `200, 0, 4000` | 0–4000 | Minimum distance (blocks) from the player to search for a supply crate spot. |
+| `supplyDropMaxRadius` | Int | `1000, 16, 4000` | 16–4000 | Maximum distance (blocks) from the player to search for a supply crate spot. |
+| `supplyDropAttempts` | Int | `20, 1, 100` | 1–100 | Random spot attempts before giving up (performance guard, rule 6). |
+| `supplyMedItems` | Int | `3, 1, 3` | 1–3 | Guaranteed medicine kinds in a supply crate (1 = bandage only). |
+| `supplyFoodItems` | Int | `4, 1, 4` | 1–4 | Guaranteed food kinds in a supply crate (up to 4 vanilla foods). |
+| `supplyAntidoteChance` | Int | `35, 0, 100` | 0–100 | Chance (%) of an antidote syringe in a supply crate. |
+| `supplyCrowdTimerMinutes` | Int | `5, 1, 60` | 1–60 | Minutes after the first crate opening before zombies converge on it. |
+| `supplyCrowdCount` | Int | `8, 1, 64` | 1–64 | Zombies that converge on an opened crate (capped by world budget). |
+| `bloodMoonHealthMult` | Double | `1.5, 1.0, 10.0` | 1.0–10.0 | Zombie health multiplier during a blood moon night. |
+| `bloodMoonDamageMult` | Double | `1.5, 1.0, 10.0` | 1.0–10.0 | Zombie damage multiplier during a blood moon night. |
+| `bloodMoonSpawnMult` | Double | `2.0, 1.0, 10.0` | 1.0–10.0 | Spawn chance multiplier during a blood moon night. |
+| `bloodMoonCrowdMult` | Double | `2.0, 1.0, 5.0` | 1.0–5.0 | Night crowd size multiplier during a blood moon night. |
+| `hordeBaseSize` | Int | `8, 1, 64` | 1–64 | Horde size per player at wave 1. |
+| `hordePerWave` | Int | `2, 0, 16` | 0–16 | Horde size added per wave above 1. |
+| `hordeInnerRadius` | Double | `20.0, 8.0, 64.0` | 8.0–64.0 | Inner radius (blocks) of the horde spawn ring around a player. |
+| `villageRaidsEnabled` | Boolean | `true` | — | Enable night village raids (wave 1+, player near a village). |
+| `villageRaidStartWave` | Int | `1, 1, 100` | 1–100 | Wave number when village raids become possible. |
+| `villageRaidPlayerRadius` | Int | `128, 16, 1024` | 16–1024 | Player must be within this radius (blocks) of village POIs for a raid. |
+| `villageRaidProtectRadius` | Int | `24, 4, 128` | 4–128 | Villagers within this radius of a player are protected from infection. |
+| `villageRaidBase` | Int | `6, 1, 64` | 1–64 | Zombies per village raid at the starting wave. |
+| `villageRaidPerWave` | Int | `2, 0, 16` | 0–16 | Extra zombies per wave above the starting wave. |
+| `netherBlazeRodCount` | Int | `2, 0, 16` | 0–16 | Blaze rods added to each nether fortress chest (0 = disable). |
+| `endBlocked` | Boolean | `true` | — | Block the End dimension entirely (portal activation and travel). |
+| `endermanPearlCount` | Int | `1, 0, 8` | 0–8 | Ender pearls dropped by an infected enderman zombie (origin=enderman). |
+| `endermanPearlChance` | Int | `100, 0, 100` | 0–100 | Chance (%) of enderman-origin zombies dropping ender pearls. |
+## Клиентский конфиг (`ClientConfig.java`, `config/outbreak-client.toml`)
+
+| Ключ | Тип | По умолчанию | Диапазон | Описание |
+|---|---|---|---|---|
+| `hudEnabled` | Boolean | `true` | — | Show the wave indicator HUD |
+| `hudX` | Int | `4, 0, 4096` | 0–4096 | HUD X offset from the left screen edge (pixels) |
+| `hudY` | Int | `4, 0, 4096` | 0–4096 | HUD Y offset from the top screen edge (pixels) |
+| `hudScale` | Double | `1.0, 0.5, 4.0` | 0.5–4.0 | HUD text scale (1.0 = normal) |
+| `hudShowCap` | Boolean | `false` | — | Show the zombie limit on the HUD |
+| `heartbeatEnabled` | Boolean | `true` | — | Play the infection heartbeat sound (faster and louder per stage) |
+| `screenEffectsEnabled` | Boolean | `true` | — | Screen darkening pulse while infected (red overlay at stage 3) |
+| `symptomsBadgeEnabled` | Boolean | `true` | — | Show the infection stage badge in the HUD |
+
+## См. также
+
+- [03-configuration/overview.md](Config-Overview) — как менять конфиг
+- [03-configuration/presets.md](Config-Presets) — готовые наборы значений
+- [03-configuration/recipes-cookbook.md](Config-Cookbook) — типовые задачи
