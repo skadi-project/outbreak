@@ -200,8 +200,8 @@
 
 | Команда | Что делает |
 | --- | --- |
-| `/outbreak wave set <n>` и `/outbreak wave next` | Устанавливает или переключает волну |
-| `/outbreak day set <n>` | Устанавливает сутки |
+| `/outbreak wave <n>` и `/outbreak wave next` | Устанавливает или переключает волну |
+| `/outbreak day <n>` | Устанавливает сутки |
 | `/outbreak info` | Показывает волну, сутки, события |
 | `/outbreak event start <тип>` и `/outbreak event stop` | Запускает и останавливает событие |
 | `/outbreak infect <игрок> [стадия]` | Заражает игрока |

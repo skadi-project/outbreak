@@ -278,7 +278,7 @@ python3 scripts/progress.py report-pack BUG-S3.2-01      # → reports/BUG-S3.2-
 ### Задачи
 
 - **S2.1. Команды управления временем.**
-  Реализуй `/outbreak wave set <n>`, `/outbreak wave next`, `/outbreak day set <n>`, `/outbreak info`. Нужен уровень оператора. Смена волны командой вызывает те же события, что и естественная (`onWaveStart`).
+  Реализуй `/outbreak wave <n>`, `/outbreak wave next`, `/outbreak day <n>`, `/outbreak info`. Нужен уровень оператора. Смена волны командой вызывает те же события, что и естественная (`onWaveStart`).
   Готово, когда: каждая команда работает, `info` показывает волну, сутки, активные события.
 
 - **S2.2. Служебные команды.**
@@ -727,8 +727,8 @@ python3 scripts/progress.py report-pack BUG-S3.2-01      # → reports/BUG-S3.2-
 | Генерация данных (если используется datagen) | `./gradlew runData` |
 | Запуск клиента | `./gradlew runClient` |
 | Запуск сервера | `./gradlew runServer` |
-| Установить волну | `/outbreak wave set <n>` |
-| Установить сутки | `/outbreak day set <n>` |
+| Установить волну | `/outbreak wave <n>` |
+| Установить сутки | `/outbreak day <n>` |
 | Заразить игрока | `/outbreak infect <игрок> [стадия]` |
 | Вылечить игрока | `/outbreak cure <игрок>` |
 | Запустить событие | `/outbreak event start <тип>` |
