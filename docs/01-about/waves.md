@@ -1,10 +1,10 @@
 ---
 title: Волны и расписание
 audience: all
-status: draft
+status: reviewed
 source: [src/main/java/com/skadiproject/outbreak/WaveCalculator.java, src/main/java/com/skadiproject/outbreak/WaveState.java]
 updated: 2026-12-05
-commit: 34d6d04
+commit: 4873d83
 ---
 
 # Волны и расписание

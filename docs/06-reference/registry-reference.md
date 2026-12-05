@@ -1,10 +1,10 @@
 ---
 title: Реестр идентификаторов
 audience: developer
-status: draft
+status: reviewed
 source: [src/main/java/com/skadiproject/outbreak/Outbreak.java, src/main/java/com/skadiproject/outbreak/OutbreakSounds.java]
 updated: 2026-12-05
-commit: f2c82ee
+commit: 4873d83
 ---
 
 # Реестр идентификаторов

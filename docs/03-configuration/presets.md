@@ -1,10 +1,10 @@
 ---
 title: Готовые пресеты
 audience: admin
-status: draft
+status: reviewed
 source: [src/main/java/com/skadiproject/outbreak/Config.java]
 updated: 2026-12-05
-commit: bb37a1d
+commit: 4873d83
 ---
 
 # Готовые пресеты

@@ -1,10 +1,10 @@
 ---
 title: Датапаки
 audience: admin
-status: draft
+status: reviewed
 source: [src/main/resources/data/outbreak, src/main/java/com/skadiproject/outbreak/ZombieVariants.java]
 updated: 2026-12-05
-commit: 409924c
+commit: 4873d83
 ---
 
 # Датапаки

@@ -1,10 +1,10 @@
 ---
 title: Заражённые зомби и виды
 audience: all
-status: draft
+status: reviewed
 source: [src/main/resources/data/outbreak/zombie_variants, src/main/java/com/skadiproject/outbreak/ZombieSkill.java, src/main/java/com/skadiproject/outbreak/BossSpawnHandler.java]
 updated: 2026-12-05
-commit: 34d6d04
+commit: 4873d83
 ---
 
 # Заражённые зомби и виды

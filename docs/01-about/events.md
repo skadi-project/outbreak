@@ -1,10 +1,10 @@
 ---
 title: События мира
 audience: all
-status: draft
+status: reviewed
 source: [src/main/java/com/skadiproject/outbreak/EventState.java, src/main/java/com/skadiproject/outbreak/SupplyDropHandler.java, src/main/java/com/skadiproject/outbreak/BloodMoonHandler.java]
 updated: 2026-12-05
-commit: 34d6d04
+commit: 4873d83
 ---
 
 # События мира

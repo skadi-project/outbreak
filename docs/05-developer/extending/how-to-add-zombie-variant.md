@@ -1,10 +1,10 @@
 ---
 title: Как добавить вид зомби
 audience: developer
-status: draft
+status: reviewed
 source: [src/main/java/com/skadiproject/outbreak/ZombieVariant.java, src/main/java/com/skadiproject/outbreak/ZombieVariants.java]
 updated: 2026-12-05
-commit: 9301647
+commit: 4873d83
 ---
 
 # Как добавить вид зомби
