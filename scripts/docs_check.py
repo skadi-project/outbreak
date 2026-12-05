@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Проверка и учёт документации мода Outbreak (папка docs/).
+"""Проверка и учёт документации мода Outbreak (GitHub Wiki: исходники в docs/wiki/, служебное в docs/_meta/).
 
 Состояние документации хранится в front matter каждой страницы (status, source, updated, commit).
 Скрипт ничего не пишет сам, кроме команды stamp.
@@ -8,8 +8,9 @@
 
   status                 Что готово, чего нет, что устарело, какая страница следующая.
                          ЗАПУСКАТЬ В НАЧАЛЕ КАЖДОЙ СЕССИИ документатора.
-  check                  Проверка: обязательные страницы, front matter, ссылки, страницы-сироты,
-                         маркеры «недописано», покрытие ключей конфига и идентификаторов реестра.
+  check                  Проверка: обязательные страницы, имена файлов по правилам GitHub Wiki,
+                         front matter, ссылки [текст](Имя-Страницы), страницы-сироты (достижимость
+                         из Home.md), маркеры «недописано», покрытие ключей конфига и реестра.
                          Код возврата 1 при ошибках.
   stale                  Страницы, чьи исходники (source) менялись после коммита страницы.
   tree                   Иерархия страниц с названиями и статусами.
@@ -26,37 +27,34 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
+WIKI = DOCS / "wiki"
 
 REQUIRED = [
-    "README.md",
-    "01-about/overview.md", "01-about/waves.md", "01-about/zombies.md", "01-about/infection.md",
-    "01-about/items-and-recipes.md", "01-about/events.md", "01-about/world-rules.md",
-    "01-about/glossary.md", "01-about/faq.md",
-    "02-player-guide/installation.md", "02-player-guide/first-days.md", "02-player-guide/healing-guide.md",
-    "02-player-guide/events-guide.md", "02-player-guide/singleplayer-vs-multiplayer.md",
-    "02-player-guide/troubleshooting.md",
-    "03-configuration/overview.md", "03-configuration/client-config.md", "03-configuration/server-config.md",
-    "03-configuration/presets.md", "03-configuration/recipes-cookbook.md", "03-configuration/commands.md",
-    "03-configuration/datapacks.md", "03-configuration/server-admin.md", "03-configuration/troubleshooting.md",
-    "05-developer/overview.md", "05-developer/getting-started.md", "05-developer/architecture.md",
-    "05-developer/project-structure.md", "05-developer/code-map.md",
-    "05-developer/packages/core.md", "05-developer/packages/config.md", "05-developer/packages/mob.md",
-    "05-developer/packages/infection.md", "05-developer/packages/item.md", "05-developer/packages/event.md",
-    "05-developer/packages/world.md", "05-developer/packages/client.md",
-    "05-developer/systems/wave-system.md", "05-developer/systems/infection-system.md",
-    "05-developer/systems/zombie-ai.md", "05-developer/systems/spawning-and-conversion.md",
-    "05-developer/systems/event-system.md", "05-developer/systems/networking.md",
-    "05-developer/systems/data-and-persistence.md", "05-developer/systems/performance.md",
-    "05-developer/extending/extension-points.md", "05-developer/extending/how-to-add-zombie-variant.md",
-    "05-developer/extending/how-to-add-ai-skill.md", "05-developer/extending/how-to-add-event.md",
-    "05-developer/extending/how-to-add-item-and-recipe.md", "05-developer/extending/how-to-add-config-option.md",
-    "05-developer/extending/how-to-add-sound-and-lang.md", "05-developer/extending/writing-an-addon.md",
-    "05-developer/testing.md", "05-developer/debugging.md", "05-developer/code-style.md",
-    "05-developer/build-and-release.md", "05-developer/known-issues.md",
-    "06-reference/config-reference.md", "06-reference/commands-reference.md",
-    "06-reference/registry-reference.md", "06-reference/events-reference.md",
-    "06-reference/network-reference.md", "06-reference/data-files-reference.md",
-    "06-reference/lang-keys-reference.md",
+    "wiki/Home.md", "wiki/_Sidebar.md", "wiki/_Footer.md",
+    "wiki/About-Overview.md", "wiki/About-Waves.md", "wiki/About-Zombies.md", "wiki/About-Infection.md",
+    "wiki/About-Items-And-Recipes.md", "wiki/About-Events.md", "wiki/About-World-Rules.md",
+    "wiki/About-Glossary.md", "wiki/About-FAQ.md",
+    "wiki/Player-Installation.md", "wiki/Player-First-Days.md", "wiki/Player-Healing-Guide.md",
+    "wiki/Player-Events-Guide.md", "wiki/Player-Singleplayer-Vs-Multiplayer.md",
+    "wiki/Player-Troubleshooting.md",
+    "wiki/Config-Overview.md", "wiki/Config-Client.md", "wiki/Config-Server.md",
+    "wiki/Config-Presets.md", "wiki/Config-Cookbook.md", "wiki/Config-Commands.md",
+    "wiki/Config-Datapacks.md", "wiki/Config-Server-Admin.md", "wiki/Config-Troubleshooting.md",
+    "wiki/Dev-Overview.md", "wiki/Dev-Getting-Started.md", "wiki/Dev-Architecture.md",
+    "wiki/Dev-Project-Structure.md", "wiki/Dev-Code-Map.md",
+    "wiki/Dev-Package-Core.md", "wiki/Dev-Package-Config.md", "wiki/Dev-Package-Mob.md",
+    "wiki/Dev-Package-Infection.md", "wiki/Dev-Package-Item.md", "wiki/Dev-Package-Event.md",
+    "wiki/Dev-Package-World.md", "wiki/Dev-Package-Client.md",
+    "wiki/Dev-System-Wave.md", "wiki/Dev-System-Infection.md", "wiki/Dev-System-Zombie-AI.md",
+    "wiki/Dev-System-Spawning.md", "wiki/Dev-System-Events.md", "wiki/Dev-System-Networking.md",
+    "wiki/Dev-System-Persistence.md", "wiki/Dev-System-Performance.md",
+    "wiki/Dev-Extension-Points.md", "wiki/Dev-HowTo-Zombie-Variant.md", "wiki/Dev-HowTo-AI-Skill.md",
+    "wiki/Dev-HowTo-Event.md", "wiki/Dev-HowTo-Item-And-Recipe.md", "wiki/Dev-HowTo-Config-Option.md",
+    "wiki/Dev-HowTo-Sound-And-Lang.md", "wiki/Dev-Writing-An-Addon.md",
+    "wiki/Dev-Testing.md", "wiki/Dev-Debugging.md", "wiki/Dev-Code-Style.md",
+    "wiki/Dev-Build-And-Release.md", "wiki/Dev-Known-Issues.md",
+    "wiki/Ref-Config.md", "wiki/Ref-Commands.md", "wiki/Ref-Registry.md", "wiki/Ref-Events.md",
+    "wiki/Ref-Network.md", "wiki/Ref-Data-Files.md", "wiki/Ref-Lang-Keys.md",
     "_meta/inventory.md", "_meta/style-guide.md", "_meta/screenshots-needed.md",
     "_meta/REVIEW.md", "_meta/LOG.md",
 ]
@@ -66,6 +64,12 @@ STATUSES = {"draft", "reviewed", "outdated", "planned"}
 AUDIENCES = {"player", "admin", "developer", "all"}
 MARKERS = ["TODO", "TBD", "FIXME", "АГЕНТ:", "ЗАПОЛНИТЬ", "<!-- fill"]
 META_EXEMPT = ("_meta/",)          # страницы _meta могут не иметь входящих ссылок и полного front matter
+NO_FM = {"wiki/_Sidebar.md", "wiki/_Footer.md"}   # служебные страницы GitHub Wiki без front matter
+SPECIAL = {"_Sidebar.md", "_Footer.md"}
+# имя страницы: Раздел-Страница.md, латиница/цифры/дефис, слова с заглавной (DOCS_AGENT.md, раздел 2.1)
+PAGE_RE = re.compile(r"^[A-Z][A-Za-z0-9]*(?:-[A-Z0-9][A-Za-z0-9]*)*\.md$")
+IMG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*\.(?:png|jpg|gif)$")
+MAX_NAME = 60
 
 CFG_RE = re.compile(r"\.(?:define|defineInRange|defineEnum|defineList|defineListAllowEmpty|defineInList|"
                     r"comment\([^)]*\)\s*\.define\w*)\(\s*\"([^\"]+)\"")
@@ -121,6 +125,31 @@ def all_pages():
 
 def rel(p):
     return str(p.relative_to(DOCS)).replace("\\", "/")
+
+
+def kind(name):
+    """meta | wiki | wiki_nested | stray (имя относительно docs/)."""
+    if name.startswith("_meta/"):
+        return "meta"
+    if name.startswith("wiki/"):
+        return "wiki" if name.count("/") == 1 else "wiki_nested"
+    return "stray"
+
+
+def check_wiki_link(link):
+    """Разбор ссылки в странице вики: ('skip',None) | ('page',имя) | ('image',путь) | ('bad',причина)."""
+    if re.match(r"^[A-Za-z][A-Za-z0-9+.-]*:", link) or link.startswith("#"):
+        return ("skip", None)
+    target = link.split("#")[0]
+    if not target:
+        return ("skip", None)
+    if target.startswith("images/") and target.count("/") == 1:
+        return ("image", target)
+    if target.startswith(("/", "./", "../")) or "/" in target or "\\" in target:
+        return ("bad", "в ссылках вики нужно просто имя страницы, без путей и ./ ../")
+    if target.lower().endswith(".md"):
+        return ("bad", "в ссылках вики имя страницы пишется без .md")
+    return ("page", target)
 
 
 def strip_code(text):
@@ -188,24 +217,64 @@ def cmd_check(a):
     errors, warns = [], []
     if not DOCS.exists():
         die("Папки docs/ нет. Создай каркас по DOCS_AGENT.md.")
+    if not WIKI.exists():
+        die("Папки docs/wiki/ нет. Создай каркас по DOCS_AGENT.md (раздел 2).")
     pages = load_pages()
 
     for req in REQUIRED:
         if req not in pages:
             errors.append(f"нет обязательной страницы docs/{req}")
 
-    inbound = set()
+    # --- имена и расположение файлов (раздел 2.1)
+    stems, lower_seen = {}, {}
+    for name in pages:
+        k = kind(name)
+        if k == "stray":
+            errors.append(f"docs/{name}: файл вне docs/wiki/ и docs/_meta/ (структура GitHub Wiki плоская; перенеси по Приложению B)")
+        elif k == "wiki_nested":
+            errors.append(f"docs/{name}: подкаталоги в docs/wiki/ запрещены (допустим только images/)")
+        elif k == "wiki":
+            fname = name.split("/", 1)[1]
+            stems[fname[:-3]] = name
+            if fname == "README.md":
+                errors.append("docs/wiki/README.md: главная страница вики называется Home.md")
+            elif fname not in SPECIAL and not PAGE_RE.match(fname):
+                errors.append(f"docs/wiki/{fname}: имя не соответствует правилам GitHub Wiki "
+                              f"(латиница, цифры, дефис, слова с заглавной: Раздел-Страница.md)")
+            if len(fname) > MAX_NAME:
+                errors.append(f"docs/wiki/{fname}: имя длиннее {MAX_NAME} символов")
+            if fname.lower() in lower_seen:
+                errors.append(f"docs/wiki/{fname}: дубль имени без учёта регистра ({lower_seen[fname.lower()]})")
+            lower_seen[fname.lower()] = fname
+    lower_stems = {s.lower(): s for s in stems}
+    for entry in sorted(WIKI.iterdir()):
+        if entry.is_dir() and entry.name != "images":
+            errors.append(f"docs/wiki/{entry.name}/: подкаталоги в docs/wiki/ запрещены (допустим только images/)")
+        elif entry.is_file() and entry.suffix != ".md":
+            errors.append(f"docs/wiki/{entry.name}: в корне docs/wiki/ допустимы только .md, картинки лежат в images/")
+    imgs = WIKI / "images"
+    if imgs.is_dir():
+        for f in sorted(imgs.iterdir()):
+            if f.is_dir() or not IMG_RE.match(f.name):
+                errors.append(f"docs/wiki/images/{f.name}: имя картинки: латиница в нижнем регистре через дефис, png/jpg/gif")
+
+    # --- содержимое страниц
+    graph = {}
     for name, pg in pages.items():
-        meta = name.startswith(META_EXEMPT)
+        k = kind(name)
+        if k not in ("wiki", "meta"):
+            continue
+        meta = k == "meta"
+        nofm = meta or name in NO_FM
         fm = pg["fm"]
         if fm is None:
-            if not meta:
+            if not nofm:
                 errors.append(f"docs/{name}: нет front matter (--- title, audience, status, source, updated, commit ---)")
         else:
-            if not meta:
-                for k in FM_KEYS:
-                    if k not in fm or fm[k] in ("", []):
-                        errors.append(f"docs/{name}: в front matter нет поля «{k}»")
+            if not nofm:
+                for key in FM_KEYS:
+                    if key not in fm or fm[key] in ("", []):
+                        errors.append(f"docs/{name}: в front matter нет поля «{key}»")
                 if fm.get("status") and fm["status"] not in STATUSES:
                     errors.append(f"docs/{name}: недопустимый status «{fm['status']}» (разрешено: {', '.join(sorted(STATUSES))})")
                 if fm.get("audience") and fm["audience"] not in AUDIENCES:
@@ -218,38 +287,56 @@ def cmd_check(a):
         for mk in MARKERS:
             if mk in body_nc:
                 errors.append(f"docs/{name}: остался маркер «{mk}»")
-        if len(body_nc.strip()) < 200 and not meta:
+        if len(body_nc.strip()) < 200 and not nofm:
             warns.append(f"docs/{name}: страница почти пустая ({len(body_nc.strip())} символов)")
+        edges = graph.setdefault(name, set())
         for m in LINK_RE.finditer(body_nc):
-            t = resolve_link(pg["path"], m.group(1))
-            if t is None:
+            link = m.group(1)
+            if meta:
+                # служебные страницы не публикуются: обычные относительные ссылки на файлы
+                t = resolve_link(pg["path"], link)
+                if t is not None and not t.exists():
+                    errors.append(f"docs/{name}: битая ссылка «{link}»")
                 continue
-            if t.is_dir():
-                ok = (t / "README.md").exists()
+            kd, val = check_wiki_link(link)
+            if kd == "skip":
+                continue
+            if kd == "bad":
+                errors.append(f"docs/{name}: ссылка «{link}»: {val}")
+            elif kd == "image":
+                if not (WIKI / val).is_file():
+                    errors.append(f"docs/{name}: нет картинки «{link}»")
+            elif val in stems:
+                edges.add(stems[val])
+            elif val.lower() in lower_stems:
+                errors.append(f"docs/{name}: ссылка «{link}» отличается регистром от страницы {lower_stems[val.lower()]}")
             else:
-                ok = t.exists()
-            if not ok:
-                errors.append(f"docs/{name}: битая ссылка «{m.group(1)}»")
-            elif t.suffix == ".md" and DOCS in t.parents:
-                inbound.add(str(t.relative_to(DOCS)).replace("\\", "/"))
-            elif t.is_dir() and DOCS in t.parents:
-                inbound.add(str((t / "README.md").relative_to(DOCS)).replace("\\", "/"))
+                errors.append(f"docs/{name}: битая ссылка «{link}» (нет страницы docs/wiki/{val}.md)")
 
-    for name in pages:
-        if name == "README.md" or name.startswith(META_EXEMPT):
-            continue
-        if name not in inbound:
-            errors.append(f"docs/{name}: страница-сирота, на неё нет ссылок (добавь в оглавление)")
+    # --- сироты: страница должна быть достижима по ссылкам из Home.md
+    home = "wiki/Home.md"
+    if home in pages:
+        reach, todo = {home}, [home]
+        while todo:
+            for nxt in graph.get(todo.pop(), ()):
+                if nxt not in reach:
+                    reach.add(nxt)
+                    todo.append(nxt)
+        for name in sorted(pages):
+            if kind(name) != "wiki" or name == home or name in NO_FM:
+                continue
+            if name not in reach:
+                errors.append(f"docs/{name}: страница-сирота, из Home.md до неё не дойти по ссылкам (добавь в оглавление)")
 
     # покрытие конфига и реестра
-    cfg_doc = pages.get("06-reference/config-reference.md", {}).get("text", "")
+    cfg_doc = pages.get("wiki/Ref-Config.md", {}).get("text", "")
     for k in sorted(code_keys(CFG_RE)):
         if f"`{k}`" not in cfg_doc:
-            errors.append(f"ключ конфига «{k}» есть в коде, но не описан в 06-reference/config-reference.md")
-    reg_doc = pages.get("06-reference/registry-reference.md", {}).get("text", "")
+            errors.append(f"ключ конфига «{k}» есть в коде, но не описан в docs/wiki/Ref-Config.md")
+    reg_doc = pages.get("wiki/Ref-Registry.md", {}).get("text", "")
     for k in sorted(code_keys(REG_RE)):
         if k not in reg_doc:
-            warns.append(f"идентификатор «{k}» зарегистрирован в коде, но не упомянут в 06-reference/registry-reference.md")
+            warns.append(f"идентификатор «{k}» зарегистрирован в коде, но не упомянут в docs/wiki/Ref-Registry.md")
 
     st = stale_pages(pages)
     for n, c in st[:10]:
