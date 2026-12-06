@@ -100,16 +100,16 @@ python3 scripts/progress.py report-pack BUG-S16.2-01
 
 | Параметр                  | Значение         |
 | ------------------------- | ---------------- |
-| Обновлено | 2026-12-06 20:28 |
-| Текущий этап | S13 |
-| Текущая задача | S13.5 |
-| Выполнено задач | 4 из 46 |
-| Последняя успешная сборка | 2026-12-06 20:28 |
-| Последний коммит | 701a9f6 |
+| Обновлено | 2026-12-06 20:30 |
+| Текущий этап | S14 |
+| Текущая задача | S14.1 |
+| Выполнено задач | 5 из 46 |
+| Последняя успешная сборка | 2026-12-06 20:30 |
+| Последний коммит | 11fd226 |
 | Версия мода               | 1.0.0 (в разработке 1.1.0-dev) |
 | Открытых блокеров | 0 |
 
-**Следующий шаг:** S13.5, Каталог моделей из кода.
+**Следующий шаг:** S14.1, Генератор текстур `scripts/zombie_textures.py`.
 
 ---
 
@@ -135,7 +135,7 @@ python3 scripts/progress.py report-pack BUG-S16.2-01
 
 | Этап | Название | Выполнено | Статус | Версия |
 |:----:| ----- |:---------:|:------:|:------:|
-| S13 | Подготовка, спецификация, каталог | 4 / 5 | 🟦 | 1.1.0-dev.1 |
+| S13 | Подготовка, спецификация, каталог | 5 / 5 | 🟨 | 1.1.0-dev.1 |
 | S14 | Конвейер моделей в моде | 0 / 7 | ⬜ | 1.1.0-dev.1 |
 | S15 | Пилот и стиль-гайд | 0 / 4 | ⬜ | 1.1.0-dev.2 |
 | S16 | Базовый зомби, носители, зомби-житель | 0 / 5 | ⬜ | 1.1.0-dev.2 |
@@ -143,7 +143,7 @@ python3 scripts/progress.py report-pack BUG-S16.2-01
 | S18 | Боссы | 0 / 6 | ⬜ | 1.1.0-dev.4 |
 | S19 | Производительность, совместимость, читаемость, ошибки | 0 / 5 | ⬜ | 1.1.0-dev.4 |
 | S20 | Релиз 1.1.0 | 0 / 7 | ⬜ | 1.1.0 |
-|  | **Итого** | **4 / 46** |  |  |
+|  | **Итого** | **5 / 46** |  |  |
 
 ---
 
@@ -151,7 +151,7 @@ python3 scripts/progress.py report-pack BUG-S16.2-01
 
 ### S13. Подготовка, спецификация, каталог
 
-**Статус этапа:** 🟦 · **Начат:** 2026-12-06 · **Закончен:** —
+**Статус этапа:** 🟨 · **Начат:** 2026-12-06 · **Закончен:** —
 
 | Задача | Что сделать | Статус | Коммит | Заметки и результат проверки |
 |:------:| ----- |:------:|:------:| ----- |
@@ -159,7 +159,7 @@ python3 scripts/progress.py report-pack BUG-S16.2-01
 | S13.2 | Реестр: ванильная модель-владелец для каждого id | ✅ | 7da59c9 | docs/models/ARCHETYPES.md: 38 id, у каждого модель-владелец и размер PNG. Сверено с net/minecraft/client/model/*.java и LayerDefinitions.createRoots() (строки 121-310), размеры подтверждены ванильными PNG из клиента 1.21.1 (skeleton 64x32, zombie 64x64, witch 64x128, horse 64x64, zombie_villager 64x64). ./gradlew build — успешно |
 | S13.3 | Инвентаризация текстур 1.0 и план замены | ✅ | 4303321 | zombie_textures.py inventory: 20 PNG, 19 заглушек по 4 цвета, залиты 100%; infected_zombie.png 38 цветов при лимите 32. docs/models/TEXTURES_1.0.md с планом замены. md5: 507 ванильных PNG в индексе, 0 совпадений. ./gradlew build успешно |
 | S13.4 | Спецификация моделей | ✅ | daca617 | docs/models/MODEL_SPEC.md: точные texOffs/addBox всех архетипов из createMesh/createBodyLayer 1.21.1; docs/models/STYLE.md: палитра, приёмы, акценты 14 видов и 5 боссов, тест узнаваемости. Генератор zombie_textures.py сверен с спецификацией (исправлены enderman legs, rabbit, pig snout, cow udder, horse tail, villager hat_rim). ./gradlew build успешно |
-| S13.5 | Каталог моделей из кода | 🟦 |  |  |
+| S13.5 | Каталог моделей из кода | ✅ | 11fd226 | model_catalog.py generate: CATALOG.md 38 записей (A 1, B 1, C 10, D 6, E 14, F 5, G 1); check — «Каталог согласован с кодом: 38 записей»; id взяты из MobOrigins.java, zombie_variants/*.json, BossSpawnHandler.java. Статус по PNG: 2 готовых, 36 заглушек. ./gradlew build успешно |
 
 **Проверка этапа:** `ARCHETYPES.md` покрывает все id, каталог совпадает с кодом, сборка зелёная
 
@@ -374,6 +374,7 @@ python3 scripts/progress.py report-pack BUG-S16.2-01
 | 3 | 2026-12-06 20:23 | S13.2 | 7da59c9 | docs/models/ARCHETYPES.md: 38 id, у каждого модель-владелец и размер PNG. Сверено с net/minecraft/client/model/*.java и LayerDefinitions.createRoots() (строки 121-310), размеры подтверждены ванильными PNG из клиента 1.21.1 (skeleton 64x32, zombie 64x64, witch 64x128, horse 64x64, zombie_villager 64x64). ./gradlew build — успешно |
 | 4 | 2026-12-06 20:26 | S13.3 | 4303321 | zombie_textures.py inventory: 20 PNG, 19 заглушек по 4 цвета, залиты 100%; infected_zombie.png 38 цветов при лимите 32. docs/models/TEXTURES_1.0.md с планом замены. md5: 507 ванильных PNG в индексе, 0 совпадений. ./gradlew build успешно |
 | 5 | 2026-12-06 20:28 | S13.4 | daca617 | docs/models/MODEL_SPEC.md: точные texOffs/addBox всех архетипов из createMesh/createBodyLayer 1.21.1; docs/models/STYLE.md: палитра, приёмы, акценты 14 видов и 5 боссов, тест узнаваемости. Генератор zombie_textures.py сверен с спецификацией (исправлены enderman legs, rabbit, pig snout, cow udder, horse tail, villager hat_rim). ./gradlew build успешно |
+| 6 | 2026-12-06 20:30 | S13.5 | 11fd226 | model_catalog.py generate: CATALOG.md 38 записей (A 1, B 1, C 10, D 6, E 14, F 5, G 1); check — «Каталог согласован с кодом: 38 записей»; id взяты из MobOrigins.java, zombie_variants/*.json, BossSpawnHandler.java. Статус по PNG: 2 готовых, 36 заглушек. ./gradlew build успешно |
 
 ---
 
