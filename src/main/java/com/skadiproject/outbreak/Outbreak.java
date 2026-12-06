@@ -16,6 +16,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.Blocks;
@@ -164,14 +165,33 @@ public class Outbreak {
             props -> new MedicalItem(props, "item.outbreak.boss_serum.desc", MedicalItem.UseKind.SERUM),
             new Item.Properties().rarity(net.minecraft.world.item.Rarity.EPIC).stacksTo(4));
 
-    // Creates a creative tab with the id "outbreak:example_tab" for the example item, that is placed after the combat tab
-    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> EXAMPLE_TAB = CREATIVE_MODE_TABS.register("example_tab", () -> CreativeModeTab.builder()
-            .title(Component.translatable("itemGroup.outbreak")) //The language key for the title of your CreativeModeTab
-            .withTabsBefore(CreativeModeTabs.COMBAT)
-            .icon(() -> EXAMPLE_ITEM.get().getDefaultInstance())
-            .displayItems((parameters, output) -> {
-                output.accept(EXAMPLE_ITEM.get());// Add the example item to the tab. For your own tabs, this method is preferred over the event
-            }).build());
+    // S22.1: вкладка мода «Outbreak» (PLAN 1.2): название по ключу `itemGroup.outbreak`,
+    // иконка — шприц с антидотом (лениво, с запасным вариантом), поле поиска,
+    // положение после ванильных вкладок (TAB_SPEC.md, разделы 1–3).
+    // Содержимое строится из реестров в S22.2.
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> OUTBREAK_TAB =
+            CREATIVE_MODE_TABS.register("outbreak", () -> CreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup.outbreak"))
+                    .icon(Outbreak::tabIcon)
+                    .withSearchBar()
+                    .withTabsBefore(CreativeModeTabs.SPAWN_EGGS)
+                    .displayItems((parameters, output) -> {
+                        // S22.2: наполнение из реестров по группам TAB_SPEC.md
+                    }).build());
+
+    /**
+     * S22.1: иконка вкладки — шприц с антидотом. Создаётся лениво при
+     * построении вкладки; при ошибке возвращается пустой стек
+     * (вкладка остаётся видимой, предупреждение один раз).
+     */
+    private static ItemStack tabIcon() {
+        try {
+            return ANTIDOTE_SYRINGE.get().getDefaultInstance();
+        } catch (Exception e) {
+            LOGGER.warn("[Outbreak] Не удалось создать иконку вкладки: {}", e.toString());
+            return ItemStack.EMPTY;
+        }
+    }
 
     // The constructor for the mod class is the first code that is run when your mod is loaded.
     // FML will recognize some parameter types like IEventBus or ModContainer and pass them in automatically.
