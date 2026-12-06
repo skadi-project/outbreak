@@ -496,7 +496,7 @@ ORIGIN_MARKS = {
     "colossus": ("colossus", "stone"),
     "hive_queen": ("hive_queen", "hives"),
     "executioner": ("executioner", "axe"),
-    "necromancer": ("necromancer", "runes"),
+    "necromancer": ("necromancer", "staff"),
 }
 
 
@@ -711,6 +711,20 @@ def draw_origin_marks(c, spec, vid, pal, rnd):
                 for dy in range(rnd.randint(1, 3)):
                     c.set(x, fy + dy, pal["vein_light"])
 
+    # Посох рисуется на руке независимо от узора корпуса
+    if body_mark == "staff":
+        cells = zones.get("right_arm")
+        if cells:
+            xs = [p[0] for p in cells]
+            ys = [p[1] for p in cells]
+            sx, sy = max(xs) - 1, min(ys)
+            for dy in range(1, 10):
+                c.set(sx, sy + dy, pal["cloth_dark"])
+            for dy in range(0, 2):
+                for dx in range(0, 2):
+                    c.set(sx + dx, sy + dy, pal["eye_hot"])
+        body_mark = "runes"
+
     if body is not None:
         bx, by, bw, bh = body.rects()["front"]
         light = pal["bone"]
@@ -922,6 +936,20 @@ def draw_origin_marks(c, spec, vid, pal, rnd):
                         c.set(ax + dx, ay + dy, light)
                 for dy in range(4, 10):
                     c.set(ax + 1, ay + dy, pal["cloth_dark"])
+        elif body_mark == "staff":
+            # Некромант: посох в руке — тёмная рукоять и светящийся набалдашник.
+            for part in ("right_arm",):
+                cells = zones.get(part)
+                if not cells:
+                    continue
+                xs = [p[0] for p in cells]
+                ys = [p[1] for p in cells]
+                sx, sy = max(xs) - 1, min(ys)
+                for dy in range(1, 10):
+                    c.set(sx, sy + dy, pal["cloth_dark"])
+                for dy in range(0, 2):
+                    for dx in range(0, 2):
+                        c.set(sx + dx, sy + dy, pal["eye_hot"])
         elif body_mark == "runes":
             # Некромант: рваная мантия с рунами.
             for _ in range(12):
