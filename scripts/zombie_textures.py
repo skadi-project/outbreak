@@ -485,6 +485,8 @@ ORIGIN_MARKS = {
     "screamer": ("screamer", "throat"),
     "climber": ("climber", "hooks"),
     "tracker": ("tracker", "snout"),
+    "bomber": ("bomber", "dynamite"),
+    "phantom": ("phantom", "tatters"),
 }
 
 
@@ -617,6 +619,17 @@ def draw_origin_marks(c, spec, vid, pal, rnd):
                     c.set(fx + dx, fy + dy, light)
             for dx in (fw // 2 - 1, fw // 2 + 1):
                 c.set(fx + dx, fy + fh - 1, dark)
+        elif face_mark == "bomber":
+            # Подрывник: вертикальная полоса фитиля на голове.
+            for dy in range(0, fh // 2):
+                for dx in range(fw // 2 - 1, fw // 2 + 1):
+                    c.set(fx + dx, fy + dy, pal["eye_hot"])
+        elif face_mark == "phantom":
+            # Призрак: почти прозрачное лицо, остаются только глаза и рот.
+            for dx in range(fw):
+                for dy in range(fh):
+                    r, g, b, a = c.get(fx + dx, fy + dy)
+                    c.set(fx + dx, fy + dy, (r, g, b, 150))
         elif face_mark == "drowned":
             # Утопленник: водоросли на лице.
             for _ in range(4):
@@ -740,6 +753,23 @@ def draw_origin_marks(c, spec, vid, pal, rnd):
             for xx in range(bx, bx + bw):
                 c.set(xx, by, dark)
                 c.set(xx, by + 1, pal["cloth_dark"])
+        elif body_mark == "dynamite":
+            # Подрывник: жилет с динамитом — вертикальные красные шашки.
+            for xx in range(bx + 1, bx + bw - 1, 2):
+                for yy in range(by + 2, by + bh - 2):
+                    c.set(xx, yy, pal["eye"])
+            for xx in range(bx + 1, bx + bw - 1, 2):
+                c.set(xx, by + 1, pal["eye_hot"])
+        elif body_mark == "tatters":
+            # Призрак: рваньё — прорехи до фона, тело почти прозрачно.
+            for dy in range(bh):
+                for dx in range(bw):
+                    r, g, b, a = c.get(bx + dx, by + dy)
+                    c.set(bx + dx, by + dy, (r, g, b, 120))
+            for _ in range(10):
+                px = bx + rnd.randint(0, bw - 1)
+                py = by + rnd.randint(0, bh - 1)
+                c.set(px, py, (0, 0, 0, 0))
         elif body_mark == "spots":
             for _ in range(5):
                 c.set(bx + rnd.randint(0, bw - 1), by + rnd.randint(0, bh - 1), dark)
@@ -1083,7 +1113,7 @@ def check_one(vid, vanilla=None):
         errors.append(f"{vid}: {colors} цветов — похоже на заглушку (минимум {STUB_COLORS + 1})")
     if not head_filled(path, spec):
         errors.append(f"{vid}: зона головы пустая (нет пикселей рисунка)")
-    errors.extend(f"{vid}: {e}" for e in check_texture_quality(path, spec))
+    errors.extend(f"{vid}: {e}" for e in check_texture_quality(path, spec, vid))
     if vanilla:
         h = hashlib.md5(path.read_bytes()).hexdigest()
         if h in vanilla:
@@ -1094,7 +1124,7 @@ def check_one(vid, vanilla=None):
 MAGENTA = (255, 0, 255)
 
 
-def check_texture_quality(path, spec):
+def check_texture_quality(path, spec, vid=None):
     """Дополнительные проверки S15.2 поверх размера и палитры.
 
     Возвращает список ошибок:
@@ -1139,11 +1169,16 @@ def check_texture_quality(path, spec):
         if filled < len(cells) // 2:
             errors.append(f"зона {part} не закрашена ({filled} из {len(cells)} пикселей)")
 
-    # 4) полупрозрачные пиксели в основной текстуре
-    partial = sum(1 for y in range(h) for x in range(w)
-                  if 0 < px(x, y)[3] < 255)
-    if partial:
-        errors.append(f"{partial} полупрозрачных пикселей (основная текстура — только 0 или 255)")
+    # 4) полупрозрачные пиксели в основной текстуре.
+    # Исключение PLAN 4.3: Призрак почти прозрачен ночью, поэтому у него
+    # полупрозрачность в основной текстуре — намеренная.
+    TRANSLUCENT_OK = {"phantom"}
+    if vid not in TRANSLUCENT_OK:
+        partial = sum(1 for y in range(h) for x in range(w)
+                      if 0 < px(x, y)[3] < 255)
+        if partial:
+            errors.append(f"{partial} полупрозрачных пикселей "
+                          f"(основная текстура — только 0 или 255)")
 
     # 5) зона hat прозрачна (STYLE п. 2): иначе закроет лицо
     hat = next((b for b in spec.boxes if b.name == "hat"), None)

@@ -167,6 +167,36 @@ class TestHatDoesNotHideFace(unittest.TestCase):
                 self.assertIn(eye, seen, f"{vid}: нет глаз на лице")
 
 
+class TestPhantomTranslucency(unittest.TestCase):
+    """Призрак — единственное исключение из запрета полупрозрачности (PLAN 4.3)."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
+        self.orig = z.TEXTURES
+        z.TEXTURES = self.dir
+
+    def tearDown(self):
+        z.TEXTURES = self.orig
+        self.tmp.cleanup()
+
+    def test_phantom_allows_translucency(self):
+        spec = z.MODELS["humanoid"]
+        canvas = z.paint(spec, z.PALETTES["phantom"], seed=z.stable_seed("phantom"),
+                         vid="phantom")
+        (self.dir / "phantom.png").write_bytes(z.render_png(canvas))
+        self.assertEqual(z.check_one("phantom", vanilla={}), [])
+
+    def test_others_still_forbidden(self):
+        # Тот же приём у обычного вида — ошибка.
+        spec = z.MODELS["humanoid"]
+        canvas = z.paint(spec, z.PALETTES["runner"], seed=z.stable_seed("runner"),
+                         vid="phantom")
+        (self.dir / "runner.png").write_bytes(z.render_png(canvas))
+        errors = z.check_one("runner", vanilla={})
+        self.assertTrue(any("полупрозрач" in e for e in errors), errors)
+
+
 class TestZombieVillagerFace(unittest.TestCase):
     """Глаза зомби-жителя ниже, чем у зомби (замечание человека, этап S16).
 
