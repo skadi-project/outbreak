@@ -40,3 +40,8 @@ run/
 **/src/generated/**/.cache/
 repo/
 !**/src/**/repo/
+
+### S19.3: моды для проверки совместимости (скачиваются заново)
+client-mods/*.jar
+scripts/__pycache__/
+debug.txt
