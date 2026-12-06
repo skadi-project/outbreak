@@ -31,7 +31,6 @@ import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
@@ -224,9 +223,6 @@ public class Outbreak {
         // Do not add this line if there are no @SubscribeEvent-annotated functions in this class, like onServerStarting() below.
         NeoForge.EVENT_BUS.register(this);
 
-        // Register the item to a creative tab
-        modEventBus.addListener(this::addCreative);
-
         // Register our mod's ModConfigSpec so that FML can create and load the config file for us
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
         // Клиентский конфиг HUD (config/outbreak-client.toml)
@@ -276,23 +272,10 @@ public class Outbreak {
         });
     }
 
-    // Add the example block item to the building blocks tab
-    private void addCreative(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) {
-            event.accept(EXAMPLE_BLOCK_ITEM);
-        }
-        // S5.1: предметы лечения — во вкладку инструментов и боеприпасов
-        if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
-            event.accept(BANDAGE);
-            event.accept(PILLS);
-            event.accept(MEDKIT);
-            event.accept(EMPTY_SYRINGE);
-            event.accept(ANTIDOTE_SYRINGE);
-            event.accept(BOSS_SERUM);
-            event.accept(ANTISEPTIC);
-            event.accept(INFECTED_MEAT);
-        }
-    }
+    // S22.3: обработчик BuildCreativeModeTabContentsEvent удалён — предметы мода
+    // больше не добавляются в ванильные вкладки (Building Blocks, Tools and
+    // Utilities), они живут только во вкладке «Outbreak» (TAB_SPEC.md, раздел 6).
+    // Проверка: CreativeTabGameTest.vanillaTabsHaveNoModItems.
 
     @SubscribeEvent
     public void onRegisterCommands(RegisterCommandsEvent event) {

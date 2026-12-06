@@ -3,6 +3,7 @@ package com.skadiproject.outbreak;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -14,6 +15,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 
 /**
  * GameTest вкладки Креатива (S22.1+, S22.6 расширяет): вкладка зарегистрирована,
@@ -95,6 +97,37 @@ public class CreativeTabGameTest {
         List<String> expected = Arrays.asList(EXPECTED_CONTENT);
         if (!expected.equals(actual)) {
             helper.fail("Содержимое вкладки не совпало с TAB_SPEC.md: " + actual);
+            return;
+        }
+        helper.succeed();
+    }
+
+    /**
+     * S22.3: ни одна ванильная вкладка-категория не содержит предметов мода
+     * (предметы мода только во вкладке «Outbreak»; поисковая вкладка ванили
+     * агрегирует чужие вкладки и не считается).
+     */
+    @GameTest(template = "empty_test", batch = "s223Vanilla")
+    public static void vanillaTabsHaveNoModItems(GameTestHelper helper) {
+        CreativeModeTabs.tryRebuildTabContents(
+                helper.getLevel().enabledFeatures(), false, helper.getLevel().registryAccess());
+        List<String> offenders = new ArrayList<>();
+        for (Map.Entry<ResourceKey<CreativeModeTab>, CreativeModeTab> entry
+                : BuiltInRegistries.CREATIVE_MODE_TAB.entrySet()) {
+            if (!"minecraft".equals(entry.getKey().location().getNamespace())) {
+                continue;
+            }
+            if (entry.getValue().getType() != CreativeModeTab.Type.CATEGORY) {
+                continue;
+            }
+            for (ItemStack stack : entry.getValue().getDisplayItems()) {
+                if (Outbreak.MODID.equals(BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace())) {
+                    offenders.add(entry.getKey().location() + " содержит " + stack.getItem());
+                }
+            }
+        }
+        if (!offenders.isEmpty()) {
+            helper.fail("Предметы мода в ванильных вкладках: " + offenders);
             return;
         }
         helper.succeed();
