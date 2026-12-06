@@ -479,6 +479,8 @@ ORIGIN_MARKS = {
     "origin_husk": ("zombie", "cracks"),
     # Виды с узнаваемыми деталями (PLAN 5.3)
     "brute": ("brute", "armor"),
+    "digger": ("digger", "gear"),
+    "spitter": ("spitter", "sac"),
 }
 
 
@@ -572,6 +574,18 @@ def draw_origin_marks(c, spec, vid, pal, rnd):
                 c.set(fx + dx, fy + max(1, fh // 3) - 2, dark)
             for dx in range(fw // 3, fw - fw // 3):
                 c.set(fx + dx, fy + fh - 2, light)
+        elif face_mark == "digger":
+            # Землекоп: налобный фонарь — светлый прямоугольник на лбу.
+            # Он же попадает в слой свечения (GLOW_IDS).
+            for dx in range(fw // 2 - 1, fw // 2 + 1):
+                for dy in range(1, 3):
+                    c.set(fx + dx, fy + dy, pal["eye_hot"])
+            # Ковшеобразные когти: тёмные кисти
+        elif face_mark == "spitter":
+            # Плевун: раздутый горловой мешок под челюстью и широкая пасть.
+            for dx in range(1, fw - 1):
+                c.set(fx + dx, fy + fh - 2, dark)
+                c.set(fx + dx, fy + fh - 1, pal["eye"])
         elif face_mark == "drowned":
             # Утопленник: водоросли на лице.
             for _ in range(4):
@@ -646,6 +660,23 @@ def draw_origin_marks(c, spec, vid, pal, rnd):
             for xx in range(bx + bw // 3, bx + bw - bw // 3):
                 c.set(xx, by, light)
                 c.set(xx, by + 1, pal["cloth_light"])
+        elif body_mark == "gear":
+            # Землекоп: ремень с инструментами поперёк корпуса.
+            for xx in range(bx, bx + bw):
+                c.set(xx, by + bh // 2, pal["cloth_dark"])
+            for xx in range(bx + 1, bx + bw - 1, 3):
+                c.set(xx, by + bh // 2 + 1, light)
+        elif body_mark == "sac":
+            # Плевун: мешок СВЕРХУ корпуса, у горла, а не по центру груди.
+            # Круг по центру читался как мишень, а не как раздутое горло.
+            cx, cy = bx + bw // 2, by + 2
+            for dy in range(0, 4):
+                for dx in range(-3, 4):
+                    if (dx * dx) / 9.0 + ((dy - 1) ** 2) / 4.0 <= 1.0:
+                        c.set(cx + dx, cy + dy, pal["eye"])
+            for dx in range(-3, 4):
+                if abs(dx) <= 3:
+                    c.set(cx + dx, cy + 4, pal["eye_hot"])
         elif body_mark == "spots":
             for _ in range(5):
                 c.set(bx + rnd.randint(0, bw - 1), by + rnd.randint(0, bh - 1), dark)
