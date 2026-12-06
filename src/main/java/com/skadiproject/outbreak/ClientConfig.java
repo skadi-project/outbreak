@@ -40,5 +40,14 @@ public class ClientConfig {
             .comment("Show the infection stage badge in the HUD")
             .define("symptomsBadgeEnabled", true);
 
+    // S14.2: внешний вид зомби
+    public static final ModConfigSpec.BooleanValue CUSTOM_MODELS = BUILDER
+            .comment("Use the 1.1 zombie textures. false returns the 1.0 look")
+            .define("customModels", true);
+
+    public static final ModConfigSpec.BooleanValue MODEL_GLOW = BUILDER
+            .comment("Use glow layers (eyes, veins) on zombie textures")
+            .define("modelGlow", true);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 }

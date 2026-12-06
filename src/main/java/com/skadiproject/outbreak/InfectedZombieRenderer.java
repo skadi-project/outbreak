@@ -13,19 +13,23 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.monster.Zombie;
 
 /**
- * Рендерер InfectedZombie: модель ванильного зомби,
- * текстура — перекрашенная копия ванильной (признак заражения).
- * В S6 сюда добавится выбор текстуры по variant и origin.
+ * Рендерер InfectedZombie: ванильная модель зомби плюс текстура из
+ * {@link TextureRegistry} (S14.2). Геометрия не подменяется, поэтому
+ * броня, предметы в руках и ванильные анимации работают как раньше.
+ *
+ * <p>Выбор текстуры: двойник игрока → босс → вид → origin → база.
+ * Клиентский конфиг {@code customModels=false} возвращает вид 1.0.
  *
  * <p>S4.5: зомби-двойник игрока (умер от заражения) рисуется со скином
  * игрока — текстура берётся из SkinManager по сохранённому UUID.
- * Модель зомби использует ту же раскладку UV, что и скин игрока (64x64),
- * поэтому скин ложится на модель зомби.
+ * Модель зомби использует ту же раскладку UV, что и скин игрока (64x64).
  */
 public class InfectedZombieRenderer extends ZombieRenderer {
 
-    private static final ResourceLocation INFECTED_ZOMBIE_LOCATION =
-            ResourceLocation.fromNamespaceAndPath(Outbreak.MODID, "textures/entity/infected_zombie/infected_zombie.png");
+    /** Текстура версии 1.0: тонированная копия ванильной зомби. */
+    private static final ResourceLocation LEGACY_LOCATION =
+            ResourceLocation.fromNamespaceAndPath(Outbreak.MODID,
+                    "textures/entity/infected_zombie/infected_zombie.png");
 
     public InfectedZombieRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -33,20 +37,23 @@ public class InfectedZombieRenderer extends ZombieRenderer {
 
     @Override
     public ResourceLocation getTextureLocation(Zombie entity) {
-        if (entity instanceof InfectedZombie zombie && zombie.getPlayerUuid() != null) {
+        if (!ClientConfig.SPEC.isLoaded() || !ClientConfig.CUSTOM_MODELS.get()) {
+            return LEGACY_LOCATION;
+        }
+        if (!(entity instanceof InfectedZombie zombie)) {
+            return LEGACY_LOCATION;
+        }
+
+        boolean playerDouble = zombie.getPlayerUuid() != null;
+        if (playerDouble) {
             return playerSkinTexture(zombie.getPlayerUuid(), zombie.getPlayerName());
         }
-        // S6.1: текстура вида из реестра; без своей текстуры — стандартная
-        if (entity instanceof InfectedZombie zombie) {
-            var variant = com.skadiproject.outbreak.ZombieVariants.byId(zombie.getVariantId());
-            if (variant != null) {
-                ResourceLocation texture = variant.textureLocation();
-                if (texture != null) {
-                    return texture;
-                }
-            }
+
+        TextureRegistry.Entry entry = TextureRegistry.pick(false, zombie.getVariantId(), zombie.getOrigin());
+        if (entry == null) {
+            return LEGACY_LOCATION;
         }
-        return INFECTED_ZOMBIE_LOCATION;
+        return entry.textureLocation();
     }
 
     /**

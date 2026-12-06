@@ -1,0 +1,119 @@
+package com.skadiproject.outbreak;
+
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/**
+ * GameTest реестра текстур (S14.2). Проверяется общая часть, доступная
+ * на сервере: приоритет выбора, запасной вариант, согласованность с
+ * каталогом. Клиентские классы здесь не участвуют.
+ */
+@GameTestHolder(Outbreak.MODID)
+@PrefixGameTestTemplate(false)
+public class TextureRegistryGameTest {
+
+    @GameTest(template = "empty_test")
+    public void priorityDoubleOverVariant(GameTestHelper helper) {
+        TextureRegistry.Entry entry = TextureRegistry.pick(true, "runner", MobOrigins.ZOMBIE);
+        helper.assertTrue("player_double".equals(entry.id()),
+                "двойник игрока должен быть приоритетнее вида и origin, получено " + entry.id());
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test")
+    public void priorityVariantOverOrigin(GameTestHelper helper) {
+        TextureRegistry.Entry entry = TextureRegistry.pick(false, "runner", MobOrigins.SKELETON);
+        helper.assertTrue("runner".equals(entry.id()),
+                "вид должен быть приоритетнее origin, получено " + entry.id());
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test")
+    public void originUsedWhenNoVariant(GameTestHelper helper) {
+        TextureRegistry.Entry entry = TextureRegistry.pick(false, null, MobOrigins.COW);
+        helper.assertTrue("origin_cow".equals(entry.id()),
+                "без вида должен выбираться носитель по origin, получено " + entry.id());
+        helper.assertTrue(entry.archetype() == TextureRegistry.Archetype.COW,
+                "у коровы архетип COW, получено " + entry.archetype());
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test")
+    public void baseFallback(GameTestHelper helper) {
+        TextureRegistry.Entry entry = TextureRegistry.pick(false, null, 0);
+        helper.assertTrue("infected_zombie".equals(entry.id()),
+                "без вида и origin должна быть база, получено " + entry.id());
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test")
+    public void unknownVariantFallsBackToBase(GameTestHelper helper) {
+        TextureRegistry.Entry entry = TextureRegistry.pick(false, "нет_такого_вида", 0);
+        helper.assertTrue("infected_zombie".equals(entry.id()),
+                "неизвестный вид должен давать базу, получено " + entry.id());
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test")
+    public void bossesMarkedAsBosses(GameTestHelper helper) {
+        String[] bosses = {"patient_zero", "colossus", "hive_queen", "executioner", "necromancer"};
+        for (String id : bosses) {
+            TextureRegistry.Entry entry = TextureRegistry.byVariant(id);
+            helper.assertTrue(entry != null, "босс " + id + " не зарегистрирован");
+            helper.assertTrue(entry.boss(), "босс " + id + " должен быть помечен как босс");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test")
+    public void allVariantsAreHumanoid(GameTestHelper helper) {
+        // Все 19 видов и боссов рисуются ванильным гуманоидом (PLAN 5.3).
+        String[] variants = {"runner", "brute", "digger", "spitter", "screamer", "foreman",
+                "climber", "tracker", "bomber", "phantom", "toxic", "armadillo", "mutant", "queen"};
+        for (String id : variants) {
+            TextureRegistry.Entry entry = TextureRegistry.byVariant(id);
+            helper.assertTrue(entry != null, "вид " + id + " не зарегистрирован");
+            helper.assertTrue(entry.archetype() == TextureRegistry.Archetype.HUMANOID,
+                    "вид " + id + " должен быть гуманоидом, получено " + entry.archetype());
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test")
+    public void countsMatchCatalog(GameTestHelper helper) {
+        // 19 видов и боссов + база + двойник = 21; носителей 16 (без жителя).
+        helper.assertTrue(TextureRegistry.variantCount() == 21,
+                "ожидалось 21 запись видов/боссов, получено " + TextureRegistry.variantCount());
+        helper.assertTrue(TextureRegistry.carrierCount() == 16,
+                "ожидалось 16 носителей, получено " + TextureRegistry.carrierCount());
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test")
+    public void texturePathIsNamespaced(GameTestHelper helper) {
+        TextureRegistry.Entry entry = TextureRegistry.byVariant("runner");
+        helper.assertTrue(entry.textureLocation().getNamespace().equals(Outbreak.MODID),
+                "текстура должна быть в пространстве имён мода: " + entry.textureLocation());
+        helper.assertTrue(entry.textureLocation().getPath().endsWith(".png"),
+                "путь текстуры должен оканчиваться на .png: " + entry.textureLocation());
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test")
+    public void archetypeSizesMatchModels(GameTestHelper helper) {
+        // Размеры сверены с LayerDefinitions 1.21.1 (docs/models/ARCHETYPES.md).
+        helper.assertTrue(TextureRegistry.Archetype.HUMANOID.width() == 64
+                        && TextureRegistry.Archetype.HUMANOID.height() == 64,
+                "гуманоид 64x64");
+        helper.assertTrue(TextureRegistry.Archetype.SKELETON.width() == 64
+                        && TextureRegistry.Archetype.SKELETON.height() == 32,
+                "скелет 64x32");
+        helper.assertTrue(TextureRegistry.Archetype.WITCH.height() == 128,
+                "ведьма 64x128");
+        helper.assertTrue(TextureRegistry.Archetype.HORSE.height() == 64,
+                "лошадь 64x64");
+        helper.succeed();
+    }
+}
