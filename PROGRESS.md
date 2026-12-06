@@ -105,7 +105,7 @@ python3 scripts/progress.py report-pack BUG-S16.2-01
 | Текущая задача | S13.5 |
 | Выполнено задач | 4 из 46 |
 | Последняя успешная сборка | 2026-12-06 20:28 |
-| Последний коммит | daca617 |
+| Последний коммит | 701a9f6 |
 | Версия мода               | 1.0.0 (в разработке 1.1.0-dev) |
 | Открытых блокеров | 0 |
 
@@ -159,7 +159,7 @@ python3 scripts/progress.py report-pack BUG-S16.2-01
 | S13.2 | Реестр: ванильная модель-владелец для каждого id | ✅ | 7da59c9 | docs/models/ARCHETYPES.md: 38 id, у каждого модель-владелец и размер PNG. Сверено с net/minecraft/client/model/*.java и LayerDefinitions.createRoots() (строки 121-310), размеры подтверждены ванильными PNG из клиента 1.21.1 (skeleton 64x32, zombie 64x64, witch 64x128, horse 64x64, zombie_villager 64x64). ./gradlew build — успешно |
 | S13.3 | Инвентаризация текстур 1.0 и план замены | ✅ | 4303321 | zombie_textures.py inventory: 20 PNG, 19 заглушек по 4 цвета, залиты 100%; infected_zombie.png 38 цветов при лимите 32. docs/models/TEXTURES_1.0.md с планом замены. md5: 507 ванильных PNG в индексе, 0 совпадений. ./gradlew build успешно |
 | S13.4 | Спецификация моделей | ✅ | daca617 | docs/models/MODEL_SPEC.md: точные texOffs/addBox всех архетипов из createMesh/createBodyLayer 1.21.1; docs/models/STYLE.md: палитра, приёмы, акценты 14 видов и 5 боссов, тест узнаваемости. Генератор zombie_textures.py сверен с спецификацией (исправлены enderman legs, rabbit, pig snout, cow udder, horse tail, villager hat_rim). ./gradlew build успешно |
-| S13.5 | Каталог моделей из кода | ⬜ |  |  |
+| S13.5 | Каталог моделей из кода | 🟦 |  |  |
 
 **Проверка этапа:** `ARCHETYPES.md` покрывает все id, каталог совпадает с кодом, сборка зелёная
 
