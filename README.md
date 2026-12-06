@@ -7,7 +7,7 @@
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-62B47A?style=for-the-badge&logo=minecraft&logoColor=white)
 ![NeoForge](https://img.shields.io/badge/NeoForge-21.1.x-E68C2A?style=for-the-badge)
 ![Java](https://img.shields.io/badge/Java-21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
-![Release](https://img.shields.io/badge/release-1.0.0-green?style=for-the-badge)
+![Release](https://img.shields.io/badge/release-1.1.0-green?style=for-the-badge)
 ![License](https://img.shields.io/badge/license-MIT-blue?style=for-the-badge)
 ![AI](https://img.shields.io/badge/developed%20with-AI%20agent-8A2BE2?style=for-the-badge)
 
@@ -22,7 +22,10 @@
 ---
 
 > [!NOTE]
-> Версия 1.0.0 готова. Этот README описывает весь функционал релиза; скриншоты геймплея будут добавлены по списку `docs/_meta/screenshots-needed.md`.
+> Версия **1.1.0**: у каждого зомби теперь **свой внешний вид** — 39
+> собственных текстур вместо одной, свечение, маркеры происхождения и
+> габариты по видам. Скриншоты геймплея — по списку
+> `docs/_meta/screenshots-needed.md`.
 
 > [!NOTE]
 > **Мод разрабатывается с помощью ИИ-агента** под контролем человека. Подробнее в разделе [Разработка с помощью ИИ](#-разработка-с-помощью-ии).
@@ -159,7 +162,7 @@
 ## Установка
 
 1. Установите [NeoForge](https://neoforged.net/) `21.1.x` для Minecraft **1.21.1**
-2. Скачайте `outbreak-1.0.0.jar` из раздела [Releases](../../releases)
+2. Скачайте `outbreak-1.1.0.jar` из раздела [Releases](../../releases)
 3. Положите `.jar` в папку `mods`
 4. Запустите игру с профилем NeoForge. Для сервера положите файл в папку `mods` сервера
 
