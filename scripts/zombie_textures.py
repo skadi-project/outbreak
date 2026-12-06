@@ -483,6 +483,8 @@ ORIGIN_MARKS = {
     "spitter": ("spitter", "sac"),
     "foreman": ("foreman", "tools"),
     "screamer": ("screamer", "throat"),
+    "climber": ("climber", "hooks"),
+    "tracker": ("tracker", "snout"),
 }
 
 
@@ -603,6 +605,18 @@ def draw_origin_marks(c, spec, vid, pal, rnd):
             for dx in range(1, fw - 1, 2):
                 c.set(fx + dx, fy + fh // 2, light)
                 c.set(fx + dx, fy + fh - 2, light)
+        elif face_mark == "climber":
+            # Скалолаз: узкое лицо с глубокими впадинами — холодный, хищный.
+            for dy in range(1, fh - 1):
+                c.set(fx + 1, fy + dy, dark)
+                c.set(fx + fw - 2, fy + dy, dark)
+        elif face_mark == "tracker":
+            # Следопыт: собачья морда — вытянутый нос светлым блоком.
+            for dy in range(fh // 2, fh):
+                for dx in range(fw // 2 - 1, fw // 2 + 2):
+                    c.set(fx + dx, fy + dy, light)
+            for dx in (fw // 2 - 1, fw // 2 + 1):
+                c.set(fx + dx, fy + fh - 1, dark)
         elif face_mark == "drowned":
             # Утопленник: водоросли на лице.
             for _ in range(4):
@@ -710,6 +724,22 @@ def draw_origin_marks(c, spec, vid, pal, rnd):
                     c.set(dx, by + dy, pal["eye"])
             for dx in range(bx + 1, bx + bw - 1, 2):
                 c.set(dx, by + 4, pal["eye_hot"])
+        elif body_mark == "hooks":
+            # Скалолаз: крюки — тёмные блоки на кистях и ступнях.
+            for part in ("right_arm", "left_arm", "right_leg", "left_leg"):
+                cells = zones.get(part)
+                if not cells:
+                    continue
+                ys = [p[1] for p in cells]
+                ymax = max(ys)
+                for (x, y) in cells:
+                    if y >= ymax - 1:
+                        c.set(x, y, dark)
+        elif body_mark == "snout":
+            # Следопыт: сутулая спина — тёмная полоса сверху корпуса.
+            for xx in range(bx, bx + bw):
+                c.set(xx, by, dark)
+                c.set(xx, by + 1, pal["cloth_dark"])
         elif body_mark == "spots":
             for _ in range(5):
                 c.set(bx + rnd.randint(0, bw - 1), by + rnd.randint(0, bh - 1), dark)
