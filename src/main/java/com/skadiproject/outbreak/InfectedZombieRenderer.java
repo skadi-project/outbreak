@@ -36,6 +36,8 @@ public class InfectedZombieRenderer extends ZombieRenderer {
         super(context);
         // S14.5: слой свечения (глаза и вены) поверх основной текстуры
         this.addLayer((net.minecraft.client.renderer.entity.layers.RenderLayer) new ZombieGlowLayer(this));
+        // S16.1: слой «гниль» поверх скина двойника игрока
+        this.addLayer((net.minecraft.client.renderer.entity.layers.RenderLayer) new ZombieRotLayer(this));
     }
 
     @Override

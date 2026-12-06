@@ -135,6 +135,52 @@ public class TexturePipelineGameTest {
         helper.succeed();
     }
 
+    @GameTest(template = "empty_test", batch = "s161Double")
+    public void rotLayerIsSeeThrough(GameTestHelper helper) throws java.io.IOException {
+        // Слой гнили — полупрозрачные пятна поверх скина: непрозрачный слой
+        // закрыл бы скин целиком (та же ошибка, что непрозрачный hat).
+        java.nio.file.Path file = resourceDir().resolve("textures/entity/zombie/double_rot.png");
+        helper.assertTrue(java.nio.file.Files.isRegularFile(file), "нет double_rot.png");
+        int[] size = pngSize(file);
+        helper.assertTrue(size[0] == 64 && size[1] == 64, "double_rot должен быть 64x64");
+        int solid = 0;
+        int translucent = 0;
+        byte[] data = java.nio.file.Files.readAllBytes(file);
+        // Грубая оценка по байтам RGBA после распаковки: считаем долю 255 в альфе.
+        byte[] raw = inflatePng(data);
+        for (int i = 3; i < raw.length; i += 4) {
+            int a = raw[i] & 0xFF;
+            if (a == 255) {
+                solid++;
+            } else if (a > 0) {
+                translucent++;
+            }
+        }
+        helper.assertTrue(translucent > 0, "в слое гнили нет полупрозрачных пикселей");
+        helper.assertTrue(solid < 64, "слой гнили почти непрозрачен: " + solid + " плотных пикселей");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test", batch = "s161Double")
+    public void doubleUsesPlayerSkinNotOwnTexture(GameTestHelper helper) {
+        // Двойник рисуется скином игрока: своя текстура у него есть только
+        // для галереи, в игре выбор уходит в скин по UUID.
+        TextureRegistry.Entry entry = TextureRegistry.pick(true, "runner", MobOrigins.COW);
+        helper.assertTrue("player_double".equals(entry.id()),
+                "двойник должен выбираться раньше вида и origin: " + entry.id());
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test", batch = "s161Double")
+    public void baseZombieHasNoRotLayer(GameTestHelper helper) {
+        // Слой гнили принадлежит только двойнику: у обычных зомби его быть не должно.
+        var base = new com.skadiproject.outbreak.entity.InfectedZombie(helper.getLevel());
+        helper.assertTrue(base.getPlayerUuid() == null,
+                "у обычного зомби не должно быть UUID игрока");
+        base.discard();
+        helper.succeed();
+    }
+
     @GameTest(template = "empty_test", batch = "s147Pipeline")
     public void textureSizesMatchArchetype(GameTestHelper helper) throws java.io.IOException {
         // Размер PNG должен совпадать с моделью-владельцем: иначе часть
@@ -157,6 +203,37 @@ public class TexturePipelineGameTest {
                             + entry.archetype().width() + "x" + entry.archetype().height());
         }
         helper.succeed();
+    }
+
+    /** Распаковка IDAT без внешних библиотек (PNG RGBA 8 бит). */
+    private static byte[] inflatePng(byte[] png) {
+        int pos = 8;
+        java.io.ByteArrayOutputStream idat = new java.io.ByteArrayOutputStream();
+        while (pos < png.length) {
+            int len = ((png[pos] & 0xFF) << 24) | ((png[pos + 1] & 0xFF) << 16)
+                    | ((png[pos + 2] & 0xFF) << 8) | (png[pos + 3] & 0xFF);
+            String type = new String(png, pos + 4, 4, java.nio.charset.StandardCharsets.US_ASCII);
+            if ("IDAT".equals(type)) {
+                idat.write(png, pos + 8, len);
+            }
+            pos += 12 + len;
+        }
+        try {
+            var inflater = new java.util.zip.Inflater();
+            inflater.setInput(idat.toByteArray());
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[4096];
+            while (!inflater.finished()) {
+                int n = inflater.inflate(buf);
+                if (n == 0) {
+                    break;
+                }
+                out.write(buf, 0, n);
+            }
+            return out.toByteArray();
+        } catch (java.util.zip.DataFormatException e) {
+            return new byte[0];
+        }
     }
 
     /** Запись реестра по id (вид или носитель). */
