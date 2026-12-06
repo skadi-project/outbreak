@@ -44,6 +44,44 @@ class TestPalette(unittest.TestCase):
         self.assertEqual(missing, [])
 
 
+class TestBudget(unittest.TestCase):
+    """S19.1: бюджеты PLAN 4.2 — кубы на модель и цвета на текстуру."""
+
+    def test_cubes_within_limit(self):
+        """Каждая модель-владелец не превышает лимит кубов своей группы."""
+        for vid, (model_key, group) in z.ENTRIES.items():
+            with self.subTest(vid=vid):
+                spec = z.MODELS[model_key]
+                limit = z.MAX_CUBES[group]
+                self.assertLessEqual(len(spec.boxes), limit,
+                        f"{vid}: {len(spec.boxes)} кубов, лимит {limit}")
+
+    def test_humanoid_has_exactly_seven_boxes(self):
+        """Гуманоид — 7 кубов, как HumanoidModel (голова, шапка, тело, 2 руки, 2 ноги)."""
+        self.assertEqual(len(z.humanoid_boxes()), 7)
+
+    def test_all_variants_use_humanoid(self):
+        """Решение 18: все виды, боссы и носители на HUMANOID 64x64.
+
+        Исключение — зомби-житель: у него отдельный рендерер и своя модель.
+        """
+        for vid, (model_key, _group) in z.ENTRIES.items():
+            if vid == "zombie_villager":
+                continue
+            with self.subTest(vid=vid):
+                self.assertEqual(model_key, "humanoid")
+
+    def test_texture_memory_small(self):
+        """39 текстур по 64x64 RGBA — меньше 1 МБ видеопамяти на все виды сразу."""
+        total = len(z.ENTRIES) * 64 * 64 * 4
+        self.assertLess(total, 1024 * 1024)
+
+    def test_humans_format(self):
+        self.assertEqual(z._humans(0), "0 Б")
+        self.assertEqual(z._humans(1024), "1.0 КБ")
+        self.assertEqual(z._humans(1024 * 1024), "1.0 МБ")
+
+
 class TestBoxUV(unittest.TestCase):
     def test_humanoid_face_rect(self):
         """Передняя грань головы гуманоида — (8,8,8,8), как у скина."""

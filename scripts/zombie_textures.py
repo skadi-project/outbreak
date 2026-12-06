@@ -1511,6 +1511,92 @@ def cmd_rot(a):
     return 0
 
 
+# Бюджеты моделей (PLAN.md 4.2): кубов на модель и цветов на текстуру.
+MAX_CUBES = {"носитель": 60, "вид": 80, "база": 70, "житель": 70, "босс": 200, "двойник": 70}
+MAX_COLORS = 32
+
+
+def layer_files(vid):
+    """Файлы слоёв вида: (основная, свечение, усиление)."""
+    glow = TEXTURES / f"{vid}_glow.png"
+    emp = TEXTURES / f"{vid}_empowered.png"
+    return (
+        TEXTURES / f"{vid}.png",
+        glow if glow.exists() else None,
+        emp if emp.exists() else None,
+    )
+
+
+def cmd_budget(a):
+    """Бюджет моделей и текстур: кубы, размеры, память, слои (S19.1).
+
+    Геометрия ванильная (решение 12), поэтому кубы фиксированы моделью-
+    владельцем и не растут с числом видов. Считаем худший случай по
+    каждому архетипу и суммарную память всех PNG мода.
+    """
+    print(f"{'архетип':18s} {'кубов':6s} {'лимит':6s} {'текстура':9s} {'RGBA':9s} видов")
+    total_bytes = 0
+    over = []
+    for key, spec in sorted(MODELS.items()):
+        cubes = len(spec.boxes)
+        # Лимит берём по самой строгой группе, которая использует архетип.
+        groups = {ENTRIES[v][1] for v in ENTRIES if ENTRIES[v][0] == key}
+        limits = [MAX_CUBES.get(g, 200) for g in groups] or [200]
+        limit = min(limits)
+        w, h = spec.png
+        rgba = w * h * 4
+        users = sum(1 for v in ENTRIES if ENTRIES[v][0] == key)
+        flag = "" if cubes <= limit else "  ПРЕВЫШЕНИЕ"
+        if cubes > limit:
+            over.append(f"{key}: {cubes} кубов при лимите {limit}")
+        print(f"{key:18s} {cubes:<6d} {limit:<6d} {f'{w}x{h}':9s} {rgba:<9d} {users}{flag}")
+
+    print(f"\n{'вид':18s} {'группа':10s} {'цветов':7s} {'файл, КБ':9s} слои")
+    rows = 0
+    for vid in sorted(ENTRIES):
+        model_key, group = ENTRIES[vid]
+        base, glow, emp = layer_files(vid)
+        if not base.exists():
+            continue
+        rows += 1
+        colors = read_png_colors(base) or 0
+        size_kb = base.stat().st_size / 1024
+        total_bytes += base.stat().st_size
+        layers = ["база"]
+        if glow:
+            layers.append("свечение")
+            total_bytes += glow.stat().st_size
+        if emp:
+            layers.append("усиление")
+            total_bytes += emp.stat().st_size
+        if colors > MAX_COLORS:
+            over.append(f"{vid}: {colors} цветов при лимите {MAX_COLORS}")
+        print(f"{vid:18s} {group:10s} {colors:<7d} {size_kb:<9.1f} {'+'.join(layers)}")
+
+    print(f"\nТекстур: {rows} видов, файлов PNG с слоями: "
+          f"{len(list(TEXTURES.glob('*.png')))}")
+    print(f"Память в виде RGBA на видеокарте (худший случай, все виды сразу): "
+          f"{_humans(rows * 64 * 64 * 4)}")
+    print(f"Память файлов на диске: {_humans(total_bytes)}")
+    if a.verbose:
+        print(f"Средний размер файла: {total_bytes / max(1, rows) / 1024:.1f} КБ")
+    if over:
+        print("\nПРЕВЫШЕНИЯ БЮДЖЕТА:")
+        for o in over:
+            print(" -", o)
+        return 1
+    print("\nВсе бюджеты соблюдены (PLAN.md 4.2).")
+    return 0
+
+
+def _humans(n):
+    for unit in ("Б", "КБ", "МБ", "ГБ"):
+        if n < 1024 or unit == "ГБ":
+            return f"{n:.1f} {unit}" if unit != "Б" else f"{n} {unit}"
+        n /= 1024.0
+    return f"{n} ГБ"
+
+
 def cmd_status(_a):
     ready, missing = [], []
     for vid in sorted(ENTRIES):
@@ -1536,6 +1622,8 @@ def main():
     sp = sub.add_parser("empowered"); sp.add_argument("ids", nargs="*"); sp.set_defaults(func=cmd_empowered)
     sp = sub.add_parser("rot"); sp.set_defaults(func=cmd_rot)
     sp = sub.add_parser("status"); sp.set_defaults(func=cmd_status)
+    sp = sub.add_parser("budget"); sp.add_argument("-v", "--verbose", action="store_true")
+    sp.set_defaults(func=cmd_budget)
     a = ap.parse_args()
     sys.exit(a.func(a))
 

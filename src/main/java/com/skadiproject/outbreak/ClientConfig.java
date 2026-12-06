@@ -53,5 +53,10 @@ public class ClientConfig {
             .comment("Use the Outbreak zombie villager texture (profession layers stay)")
             .define("customZombieVillager", true);
 
+    // S19.1: порог падения FPS при замере (PLAN 0.3)
+    public static final ModConfigSpec.IntValue MAX_FPS_DROP_PERCENT = BUILDER
+            .comment("Allowed FPS loss with custom models on, percent (S19.1)")
+            .defineInRange("maxFpsDropPercent", 15, 0, 100);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 }

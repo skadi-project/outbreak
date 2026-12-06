@@ -436,8 +436,11 @@ python3 scripts/progress.py report-pack BUG-S17.2-01      # → reports/BUG-S17.
 ### Задачи
 
 - **S19.1. Бюджет и производительность клиента.**
-  `models.py budget`: суммарные кубы, размеры и память текстур. Человек измеряет FPS при `/outbreak stress 100` с `customModels=true` и `false` на одной машине. Результат в «Измерения производительности» и `PERF.md`.
-  Готово, когда: потеря FPS не больше `perf.client.maxFpsDropPercent`; при превышении оптимизируй (кубы, слои) и повтори.
+  `zombie_textures.py budget`: суммарные кубы, размеры и память текстур. Человек измеряет FPS при `/outbreak stress 100` с `customModels=true` и `false` на одной машине. Результат в «Измерения производительности» и `PERF.md`.
+  Замер на клиенте: `/outbreak perf measure 20` сам считает мин/средн/макс и сравнивает
+  потерю с порогом `maxFpsDropPercent` (клиентский конфиг, 15%). `/outbreak perf models on|off`
+  переключает вид на лету. `stress` раздаёт виды по кругу, чтобы в замер попали слои свечения.
+  Готово, когда: потеря FPS не больше `maxFpsDropPercent`; при превышении оптимизируй (кубы, слои) и повтори.
 
 - **S19.2. Старые миры и сервер.**
   Создай мир на версии 1.0.0 (тег `v1.0.0`) с зомби всех групп (команда `/outbreak gallery all` в 1.0 нет: используй `/outbreak summon` и `/summon`), открой его в 1.1 на клиенте и выделенном сервере.
@@ -533,13 +536,14 @@ python3 scripts/progress.py report-pack BUG-S17.2-01      # → reports/BUG-S17.
 | Сборка / чистая сборка | `./gradlew build` / `./gradlew clean build` |
 | GameTest | `./gradlew runGameTestServer` |
 | Клиент / сервер | `./gradlew runClient` / `./gradlew runServer` |
-| Конвертировать модели | `python3 scripts/models.py convert [id]` |
-| Проверить модели | `python3 scripts/models.py check [id|--all]` |
-| Проверить текстуру | `python3 scripts/models.py check-texture <id>` |
-| Прогресс каталога | `python3 scripts/models.py status` |
-| Бюджет моделей | `python3 scripts/models.py budget` |
+| Сгенерировать текстуры | `python3 scripts/zombie_textures.py generate [id...]` |
+| Проверить текстуры | `python3 scripts/zombie_textures.py check [id...]` |
+| Прогресс рисунков | `python3 scripts/zombie_textures.py status` |
+| Бюджет моделей и памяти | `python3 scripts/zombie_textures.py budget -v` |
+| Слои | `python3 scripts/zombie_textures.py glow` / `empowered` / `rot` |
+| Сверка с ванильными PNG | `python3 scripts/zombie_textures.py md5` |
 | Каталог из кода | `python3 scripts/model_catalog.py generate` и `check` |
-| Тесты скриптов | `python3 -m unittest discover -s scripts/tests` |
+| Тесты скриптов | `python3 -m unittest discover -s scripts -p "test_*.py"` |
 | Галерея | `/outbreak gallery [variants|bosses|carriers|all]`, `/outbreak gallery clear` |
 | Одна модель | `/outbreak model <id>` |
 | Волна / сутки / призыв | `/outbreak wave set <n>`, `/outbreak day set <n>`, `/outbreak summon <вид>` |

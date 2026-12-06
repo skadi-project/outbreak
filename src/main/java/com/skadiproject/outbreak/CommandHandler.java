@@ -269,7 +269,9 @@ public class CommandHandler {
             var zombie = new com.skadiproject.outbreak.entity.InfectedZombie(level);
             zombie.moveTo(x, y, z, 0.0F, 0.0F);
             zombie.setOrigin(MobOrigins.ZOMBIE);
-            zombie.setVariantId(ZombieVariants.BASE_ID);
+            // S19.1: раздать разные виды, иначе замер FPS проверяет только
+            // базовую текстуру и не считает слои свечения и усиления.
+            zombie.setVariantId(variantForStress(i));
             ZombieSkillManager.applySkills(zombie, wave);
             zombie.setTarget(player);
             level.addFreshEntity(zombie);
@@ -281,6 +283,18 @@ public class CommandHandler {
                 "§aЗаспавнено " + spawnedCount + " зомби с умениями волны " + waveValue
                         + ". Смотри плавность: F3, действия, поведение зомби."), false);
         return 1;
+    }
+
+    /**
+     * Вид для зомби в замере FPS (S19.1): по кругу по всем загруженным видам,
+     * если они есть, иначе база. Слои свечения — часть боевой нагрузки.
+     */
+    private static String variantForStress(int index) {
+        var variants = ZombieVariants.all();
+        if (variants.isEmpty()) {
+            return ZombieVariants.BASE_ID;
+        }
+        return variants.get(index % variants.size()).id();
     }
 
     /**
