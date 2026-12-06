@@ -4,7 +4,7 @@ audience: admin
 status: draft
 source: [src/main/java/com/skadiproject/outbreak, README.md, src/main/java/com/skadiproject/outbreak/TextureRegistry.java]
 updated: 2026-12-07
-commit: 13088df
+commit: 50be428
 ---
 
 # Администрирование сервера

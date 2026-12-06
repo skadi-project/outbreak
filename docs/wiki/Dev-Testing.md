@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [build.gradle, src/main/java/com/skadiproject/outbreak, PROGRESS.md, src/main/java/com/skadiproject/outbreak/TextureRegistryGameTest.java, src/main/java/com/skadiproject/outbreak/ModelGalleryGameTest.java, src/main/java/com/skadiproject/outbreak/PerfVerdictGameTest.java]
 updated: 2026-12-07
-commit: 13088df
+commit: 50be428
 ---
 
 # Тестирование
