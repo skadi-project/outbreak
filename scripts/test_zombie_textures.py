@@ -299,6 +299,78 @@ class TestVariantsAreDistinguishable(unittest.TestCase):
             seen[vid] = skin
 
 
+class TestReadabilityAtDistance(unittest.TestCase):
+    """S19.4: узнаваемость с 20 блоков.
+
+    На 20 блоках моб занимает ~24 px по высоте, поэтому видны только крупные
+    цветовые пятна — палитра, а не пиксельные детали. Пара видов с близкой
+    светимостью и близким цветом сольётся на глаз, даже если пиксельно
+    отличается. Проверяем прокси: светимость + цвет кожи и одежды.
+
+    Это не заменяет приёмку человеком (S19.4), но ловит регрессию: если
+    поменять палитру и два вида станут неразличимы, тест упадёт.
+    """
+
+    @staticmethod
+    def lum(c):
+        """Воспринимаемая светимость (Rec. 601)."""
+        return 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
+
+    def sig(self, vid):
+        pal = z.PALETTES[vid]
+        return (self.lum(pal["skin"]) + self.lum(pal["cloth"])) / 2, \
+               tuple(pal["skin"]) + tuple(pal["cloth"])
+
+    def test_no_pair_merges_at_20_blocks(self):
+        """Ни одна пара видов не сливается по светимости и цвету одновременно."""
+        ids = ["runner", "brute", "digger", "spitter", "screamer", "foreman",
+               "climber", "tracker", "bomber", "phantom", "toxic", "armadillo",
+               "mutant", "queen"]
+        seen = {v: self.sig(v) for v in ids}
+        for i, a in enumerate(ids):
+            for b in ids[i + 1:]:
+                d_l = abs(seen[a][0] - seen[b][0])
+                d_c = sum(abs(x - y) for x, y in zip(seen[a][1], seen[b][1]))
+                with self.subTest(a=a, b=b):
+                    # Слива только если мало и по светимости, И по цвету.
+                    merge = d_l < 12 and d_c < 40
+                    self.assertTrue(not merge,
+                            f"{a} и {b} сольются с 20 блоков: "
+                            f"dL={d_l:.0f}, dcolor={d_c}")
+
+    def test_same_mark_pairs_differ_by_palette(self):
+        """Виды с одинаковым узором (скелет/зимогор, паук/пещерный) различаются цветом."""
+        from collections import defaultdict
+        groups = defaultdict(list)
+        for vid, marks in z.ORIGIN_MARKS.items():
+            groups[marks].append(vid)
+        for marks, ids in groups.items():
+            if len(ids) < 2:
+                continue
+            for i, a in enumerate(ids):
+                for b in ids[i + 1:]:
+                    pa, pb = z.PALETTES[a], z.PALETTES[b]
+
+                    def allc(p):
+                        return tuple(p["skin"]) + tuple(p["cloth"]) + tuple(p["vein"])
+                    diff = sum(abs(x - y) for x, y in zip(allc(pa), allc(pb)))
+                    with self.subTest(a=a, b=b, marks=marks):
+                        self.assertGreaterEqual(diff, 60,
+                                f"{a} и {b} одинаковы узором и близки цветом ({diff})")
+
+    def test_bosses_differ_from_each_other(self):
+        """Пять боссов обязаны отличаться палитрой: их не спутать на арене."""
+        ids = ["patient_zero", "colossus", "hive_queen", "executioner", "necromancer"]
+
+        def allc(p):
+            return tuple(p["skin"]) + tuple(p["cloth"]) + tuple(p["eye"])
+        for i, a in enumerate(ids):
+            for b in ids[i + 1:]:
+                diff = sum(abs(x - y) for x, y in zip(allc(z.PALETTES[a]), allc(z.PALETTES[b])))
+                with self.subTest(a=a, b=b):
+                    self.assertGreaterEqual(diff, 60, f"боссы {a} и {b} слишком похожи ({diff})")
+
+
 class TestGlowEyesMatchMainEyes(unittest.TestCase):
     """Слой свечения рисует глаза там же, где основная текстура (замечание S15.1).
 

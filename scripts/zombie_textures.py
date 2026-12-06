@@ -304,10 +304,10 @@ ENTRIES.update({
 # Цвета — RGB. Палитра вида задаёт 4-6 основных тонов; производные тона
 # (тени, блики) вычисляются затемнением/осветлением, чтобы держаться в 32 цветах.
 PALETTES = {
-    "runner":         dict(skin=(112, 124, 92), cloth=(74, 46, 46), vein=(52, 24, 30), eye=(196, 210, 90)),
+    "runner":         dict(skin=(150, 170, 96), cloth=(74, 46, 46), vein=(52, 24, 30), eye=(196, 210, 90)),
     "brute":          dict(skin=(140, 96, 58), cloth=(58, 42, 30), vein=(36, 24, 16), eye=(236, 176, 70)),
     "digger":         dict(skin=(118, 104, 80), cloth=(80, 64, 40), vein=(48, 34, 20), eye=(240, 200, 80)),
-    "spitter":        dict(skin=(104, 120, 74), cloth=(60, 72, 44), vein=(38, 52, 30), eye=(198, 226, 70)),
+    "spitter":        dict(skin=(140, 156, 52), cloth=(88, 92, 30), vein=(52, 60, 22), eye=(230, 240, 80)),
     "screamer":       dict(skin=(126, 118, 96), cloth=(84, 62, 44), vein=(56, 32, 32), eye=(244, 210, 96)),
     "foreman":        dict(skin=(168, 158, 132), cloth=(212, 138, 40), vein=(72, 46, 26), eye=(250, 214, 96)),
     "climber":        dict(skin=(96, 112, 116), cloth=(70, 78, 100), vein=(38, 42, 60), eye=(150, 210, 230)),
@@ -478,6 +478,7 @@ ORIGIN_MARKS = {
     "origin_zombie": ("zombie", None),
     "origin_husk": ("zombie", "cracks"),
     # Виды с узнаваемыми деталями (PLAN 5.3)
+    "runner": ("runner", "belt"),
     "brute": ("brute", "armor"),
     "digger": ("digger", "gear"),
     "spitter": ("spitter", "sac"),
@@ -739,6 +740,11 @@ def draw_origin_marks(c, spec, vid, pal, rnd):
             for xx in (bx + bw // 3, bx + 2 * bw // 3):
                 for yy in range(by, by + bh):
                     c.set(xx, yy, dark)
+        elif body_mark == "belt":
+            # Бегун: перекинутый через грудь ремень (диагональ из тёмных пикселей).
+            for step in range(min(bw, bh) - 1):
+                c.set(bx + step, by + step, dark)
+                c.set(bx + step + 1, by + step, dark)
         elif body_mark == "patches":
             # Пятна коровы: крупные блоки.
             for _ in range(4):
