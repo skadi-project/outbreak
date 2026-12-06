@@ -105,7 +105,7 @@ python3 scripts/progress.py report-pack BUG-S16.2-01
 | Текущая задача | S13.4 |
 | Выполнено задач | 3 из 46 |
 | Последняя успешная сборка | 2026-12-06 20:26 |
-| Последний коммит | 4303321 |
+| Последний коммит | d774d71 |
 | Версия мода               | 1.0.0 (в разработке 1.1.0-dev) |
 | Открытых блокеров | 0 |
 
@@ -158,7 +158,7 @@ python3 scripts/progress.py report-pack BUG-S16.2-01
 | S13.1 | Проверка базы 1.0.0 | ✅ | cf72944 | git tag v1.0.0 → 172814f; ./gradlew build BUILD SUCCESSFUL; ./gradlew runGameTestServer → All 112 required tests passed; ветка dev-1.1-fix создана от main; mod_version=1.1.0-dev |
 | S13.2 | Реестр: ванильная модель-владелец для каждого id | ✅ | 7da59c9 | docs/models/ARCHETYPES.md: 38 id, у каждого модель-владелец и размер PNG. Сверено с net/minecraft/client/model/*.java и LayerDefinitions.createRoots() (строки 121-310), размеры подтверждены ванильными PNG из клиента 1.21.1 (skeleton 64x32, zombie 64x64, witch 64x128, horse 64x64, zombie_villager 64x64). ./gradlew build — успешно |
 | S13.3 | Инвентаризация текстур 1.0 и план замены | ✅ | 4303321 | zombie_textures.py inventory: 20 PNG, 19 заглушек по 4 цвета, залиты 100%; infected_zombie.png 38 цветов при лимите 32. docs/models/TEXTURES_1.0.md с планом замены. md5: 507 ванильных PNG в индексе, 0 совпадений. ./gradlew build успешно |
-| S13.4 | Спецификация моделей | ⬜ |  |  |
+| S13.4 | Спецификация моделей | 🟦 |  |  |
 | S13.5 | Каталог моделей из кода | ⬜ |  |  |
 
 **Проверка этапа:** `ARCHETYPES.md` покрывает все id, каталог совпадает с кодом, сборка зелёная

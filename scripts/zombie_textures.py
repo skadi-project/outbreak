@@ -95,8 +95,8 @@ def enderman_boxes():
         Box("body", 32, 16, 8, 12, 4),
         Box("right_arm", 56, 0, 2, 30, 2),
         Box("left_arm", 56, 0, 2, 30, 2, mirror=True),
-        Box("right_leg", 56, 16, 2, 30, 2),
-        Box("left_leg", 56, 16, 2, 30, 2, mirror=True),
+        Box("right_leg", 56, 0, 2, 30, 2),
+        Box("left_leg", 56, 0, 2, 30, 2, mirror=True),
     ]
 
 
@@ -141,15 +141,15 @@ def chicken_boxes():
 def rabbit_boxes():
     """RabbitModel.createBodyLayer() — 64x32."""
     return [
-        Box("head", 32, 0, 4, 5, 5),
-        Box("body", 0, 0, 6, 6, 10),
-        Box("right_front_leg", 8, 24, 2, 4, 5),
-        Box("left_front_leg", 8, 24, 2, 4, 5, mirror=True),
-        Box("right_hind_leg", 8, 24, 2, 4, 5),
-        Box("left_hind_leg", 8, 24, 2, 4, 5, mirror=True),
-        Box("right_ear", 16, 15, 2, 4, 5),
-        Box("left_ear", 30, 15, 2, 4, 5, mirror=True),
-        Box("tail", 16, 15, 2, 2, 2),
+        Box("head", 32, 0, 5, 4, 5),
+        Box("body", 0, 0, 6, 5, 10),
+        Box("left_hind_foot", 26, 24, 2, 1, 7),
+        Box("right_hind_foot", 8, 24, 2, 1, 7),
+        Box("right_front_leg", 8, 15, 2, 7, 2),
+        Box("left_front_leg", 0, 15, 2, 7, 2, mirror=True),
+        Box("right_ear", 52, 0, 2, 5, 1),
+        Box("left_ear", 58, 0, 2, 5, 1),
+        Box("tail", 52, 6, 3, 3, 2),
     ]
 
 
@@ -171,6 +171,7 @@ def cow_boxes():
         Box("right_horn", 22, 0, 1, 3, 1),
         Box("left_horn", 22, 0, 1, 3, 1, mirror=True),
         Box("body", 18, 4, 12, 18, 10),
+        Box("udder", 52, 0, 4, 6, 1),
         Box("right_front_leg", 0, 16, 4, 12, 4),
         Box("left_front_leg", 0, 16, 4, 12, 4, mirror=True),
         Box("right_hind_leg", 0, 16, 4, 12, 4),
@@ -182,6 +183,7 @@ def pig_boxes():
     """PigModel.createBodyLayer(NONE) — 64x32."""
     return [
         Box("head", 0, 0, 8, 8, 8),
+        Box("snout", 16, 16, 4, 3, 1),
         Box("body", 28, 8, 10, 16, 8),
         Box("leg0", 0, 16, 4, 6, 4),
         Box("leg1", 0, 16, 4, 6, 4, mirror=True),
@@ -208,6 +210,7 @@ def horse_boxes():
         Box("head", 0, 13, 6, 5, 7),
         Box("mane", 56, 36, 2, 16, 2),
         Box("upper_mouth", 0, 25, 4, 5, 5),
+        Box("tail", 42, 36, 3, 14, 4),
         Box("leg0", 48, 21, 4, 11, 4),
         Box("leg1", 48, 21, 4, 11, 4, mirror=True),
         Box("leg2", 48, 21, 4, 11, 4),
@@ -221,6 +224,7 @@ def zombie_villager_boxes():
         Box("head", 0, 0, 8, 10, 8),
         Box("nose", 24, 0, 2, 4, 2),
         Box("hat", 32, 0, 8, 10, 8),
+        Box("hat_rim", 30, 47, 16, 16, 1),
         Box("body", 16, 20, 8, 12, 6),
         Box("right_arm", 44, 22, 4, 12, 4),
         Box("left_arm", 44, 22, 4, 12, 4, mirror=True),
