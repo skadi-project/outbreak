@@ -46,6 +46,11 @@ public class ZombieGlowLayer<T extends Zombie, M extends ZombieModel<T>>
         if (glow == null) {
             return;
         }
+        // S19.5: пропавший слой свечения не рисуем вовсе, а не фиолетовым.
+        if (!TextureFallback.exists(
+                net.minecraft.client.Minecraft.getInstance().getResourceManager(), glow)) {
+            return;
+        }
         VertexConsumer consumer = buffer.getBuffer(RenderType.eyes(glow));
         this.getParentModel().renderToBuffer(poseStack, consumer, 0xF000F0,
                 OverlayTexture.NO_OVERLAY);

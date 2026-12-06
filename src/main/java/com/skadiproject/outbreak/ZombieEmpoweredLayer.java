@@ -45,6 +45,11 @@ public class ZombieEmpoweredLayer<T extends net.minecraft.world.entity.monster.Z
         if (layer == null) {
             return;
         }
+        // S19.5: пропавший слой усиления не рисуем, а не фиолетовым.
+        if (!TextureFallback.exists(
+                net.minecraft.client.Minecraft.getInstance().getResourceManager(), layer)) {
+            return;
+        }
         VertexConsumer consumer = buffer.getBuffer(RenderType.entityTranslucent(layer));
         this.getParentModel().renderToBuffer(poseStack, consumer, packedLight,
                 OverlayTexture.NO_OVERLAY);

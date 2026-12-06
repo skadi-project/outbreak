@@ -77,7 +77,11 @@ public class InfectedZombieRenderer extends ZombieRenderer {
         if (entry == null) {
             return LEGACY_LOCATION;
         }
-        return entry.textureLocation();
+        // S19.5: если файл текстуры пропал (битый ресурспак, неполная сборка),
+        // отдаём вид 1.0 и один раз предупреждаем — вместо фиолетового шаблона.
+        return TextureFallback.resolve(
+                Minecraft.getInstance().getResourceManager(),
+                entry.id(), entry.textureLocation(), LEGACY_LOCATION);
     }
 
     /**
