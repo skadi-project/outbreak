@@ -167,6 +167,41 @@ class TestHatDoesNotHideFace(unittest.TestCase):
                 self.assertIn(eye, seen, f"{vid}: нет глаз на лице")
 
 
+class TestVariantsAreDistinguishable(unittest.TestCase):
+    """Виды должны отличаться палитрой: иначе на ванильном силуэте их не узнать."""
+
+    def test_carrier_palettes_differ(self):
+        # Животные одного архетипа (все на гуманоиде после решения 18)
+        # различаются тоном кожи не меньше чем на 20 по сумме каналов.
+        ids = ["origin_cow", "origin_pig", "origin_sheep", "origin_horse",
+               "origin_rabbit", "origin_chicken"]
+        # Овца и курица обе светлые, но различаются одеждой (серая шерсть
+        # против оранжевого оперения), поэтому сравниваем пару «кожа + одежда».
+        skins = {vid: tuple(z.PALETTES[vid]["skin"]) + tuple(z.PALETTES[vid]["cloth"])
+                 for vid in ids}
+        for i, a in enumerate(ids):
+            for b in ids[i + 1:]:
+                diff = sum(abs(x - y) for x, y in zip(skins[a], skins[b]))
+                with self.subTest(a=a, b=b):
+                    self.assertGreaterEqual(diff, 20,
+                                            f"{a} и {b} слишком похожи по коже (разница {diff})")
+
+    def test_all_variant_palettes_differ(self):
+        # 14 видов: пары одного архетипа должны отличаться заметно.
+        ids = ["runner", "brute", "digger", "spitter", "screamer", "foreman",
+               "climber", "tracker", "bomber", "phantom", "toxic", "armadillo",
+               "mutant", "queen"]
+        seen = {}
+        for vid in ids:
+            skin = z.PALETTES[vid]["skin"]
+            for other, other_skin in seen.items():
+                diff = sum(abs(x - y) for x, y in zip(skin, other_skin))
+                with self.subTest(a=vid, b=other):
+                    self.assertGreaterEqual(diff, 15,
+                                            f"{vid} и {other} слишком похожи (разница {diff})")
+            seen[vid] = skin
+
+
 class TestGlowEyesMatchMainEyes(unittest.TestCase):
     """Слой свечения рисует глаза там же, где основная текстура (замечание S15.1).
 
