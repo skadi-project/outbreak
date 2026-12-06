@@ -55,6 +55,8 @@ public class ZombieClimbGoal extends Goal {
     @Override
     public void start() {
         zombie.setClimbing(true);
+        // S14.4: поза лазания (конечности врозь)
+        zombie.setAbilityState(com.skadiproject.outbreak.AbilityState.CLIMB, 20);
     }
 
     @Override
@@ -63,6 +65,7 @@ public class ZombieClimbGoal extends Goal {
             return;
         }
         zombie.setClimbing(true);
+        zombie.setAbilityState(com.skadiproject.outbreak.AbilityState.CLIMB, 20);
         // Подъём: ванильный handleOnClimbable пропускает положительную
         // вертикальную скорость как есть (клампит только падение до -0.15)
         var motion = zombie.getDeltaMovement();

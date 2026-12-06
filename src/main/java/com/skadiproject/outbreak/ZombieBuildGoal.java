@@ -167,6 +167,8 @@ public class ZombieBuildGoal extends Goal {
         if (!(zombie.level() instanceof ServerLevel level)) {
             return;
         }
+        // S14.4: поза стройки (руки ставят блок)
+        zombie.setAbilityState(com.skadiproject.outbreak.AbilityState.BUILD, 30);
         if (this.mode == Mode.POLE) {
             // Столбик: прыжок делается в poleTick на следующих тиках
             this.poling = true;

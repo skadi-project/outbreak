@@ -37,6 +37,11 @@ public class InfectedZombie extends Zombie {
     // S6.1: идентификатор вида из реестра ZombieVariants ("base" — базовый вид)
     private static final EntityDataAccessor<String> DATA_ID_VARIANT_ID = SynchedEntityData.defineId(InfectedZombie.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Integer> DATA_ID_ORIGIN = SynchedEntityData.defineId(InfectedZombie.class, EntityDataSerializers.INT);
+    // S14.4: состояние способности для клиентской позы (не сохраняется в NBT)
+    private static final EntityDataAccessor<Byte> DATA_ID_ABILITY = SynchedEntityData.defineId(InfectedZombie.class, EntityDataSerializers.BYTE);
+    /** Тики до сброса abilityState в NONE. */
+    private static final int ABILITY_TICKS = com.skadiproject.outbreak.AbilityState.DEFAULT_TICKS;
+    private int abilityTicks;
     // S4.5: игрок, из которого получился этот зомби (для скина в рендерере)
     private static final EntityDataAccessor<java.util.Optional<UUID>> DATA_ID_PLAYER_UUID =
             SynchedEntityData.defineId(InfectedZombie.class, EntityDataSerializers.OPTIONAL_UUID);
@@ -422,6 +427,15 @@ public class InfectedZombie extends Zombie {
     @Override
     public void tick() {
         super.tick();
+        // S14.4: сброс состояния способности по таймеру
+        if (this.abilityTicks > 0) {
+            this.abilityTicks--;
+            if (this.abilityTicks == 0
+                    && getAbilityState() != com.skadiproject.outbreak.AbilityState.NONE) {
+                this.entityData.set(DATA_ID_ABILITY,
+                        (byte) com.skadiproject.outbreak.AbilityState.NONE.ordinal());
+            }
+        }
         if (!this.level().isClientSide()) {
             // S7.1: умения применяются один раз после спавна (волна уже
             // известна — виды и умения выбираются в момент спавна)
@@ -494,12 +508,40 @@ public class InfectedZombie extends Zombie {
         return this.entityData.get(DATA_ID_ORIGIN);
     }
 
+    /**
+     * Текущее состояние способности (S14.4). Клиент по нему включает позу.
+     */
+    public com.skadiproject.outbreak.AbilityState getAbilityState() {
+        byte id = this.entityData.get(DATA_ID_ABILITY);
+        return id >= 0 && id < com.skadiproject.outbreak.AbilityState.values().length
+                ? com.skadiproject.outbreak.AbilityState.values()[id]
+                : com.skadiproject.outbreak.AbilityState.NONE;
+    }
+
+    /**
+     * Включает состояние способности на {@code ticks} тиков (по умолчанию
+     * {@link com.skadiproject.outbreak.AbilityState#DEFAULT_TICKS}).
+     * Логику способности не меняет: только синхронизирует позу.
+     */
+    public void setAbilityState(com.skadiproject.outbreak.AbilityState state, int ticks) {
+        this.entityData.set(DATA_ID_ABILITY, (byte) (state == null
+                ? com.skadiproject.outbreak.AbilityState.NONE.ordinal()
+                : state.ordinal()));
+        this.abilityTicks = Math.max(1, ticks);
+    }
+
+    /** Включает состояние на время по умолчанию. */
+    public void setAbilityState(com.skadiproject.outbreak.AbilityState state) {
+        setAbilityState(state, ABILITY_TICKS);
+    }
+
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(DATA_ID_VARIANT, 0);
         builder.define(DATA_ID_VARIANT_ID, com.skadiproject.outbreak.ZombieVariants.BASE_ID);
         builder.define(DATA_ID_ORIGIN, 0);
+        builder.define(DATA_ID_ABILITY, (byte) 0);
         builder.define(DATA_ID_PLAYER_UUID, java.util.Optional.empty());
         builder.define(DATA_ID_PLAYER_NAME, "");
     }

@@ -283,6 +283,8 @@ public final class VariantAbilities {
         double dz = target.getZ() - zombie.getZ();
         potion.shoot(dx, dy + 0.2, dz, 1.0F, 4.0F);
         level.addFreshEntity(potion);
+        // S14.4: поза плевка (челюсть и мешок)
+        zombie.setAbilityState(AbilityState.SPIT);
         zombie.playSound(SoundEvents.WITCH_THROW, 1.0F, 1.0F);
         if (Config.DEBUG.get()) {
             Outbreak.LOGGER.debug("[Outbreak] Spitter {} threw poison at {}",
@@ -304,6 +306,8 @@ public final class VariantAbilities {
         if (!cooldownReady(zombie)) {
             return 0;
         }
+        // S14.4: поза крика (голова назад, пасть открыта)
+        zombie.setAbilityState(AbilityState.SCREAM);
         int called = 0;
         for (var entity : zombie.level().getEntitiesOfClass(InfectedZombie.class,
                 zombie.getBoundingBox().inflate(SCREAM_RADIUS))) {

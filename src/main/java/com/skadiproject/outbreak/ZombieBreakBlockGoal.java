@@ -160,6 +160,7 @@ public class ZombieBreakBlockGoal extends Goal {
                 ? HAND_TICKS_PER_HARDNESS : HAND_TICKS_PER_HARDNESS * WRONG_TOOL_PENALTY;
         totalTicks = Math.max(1, (int) Math.ceil(hardness * ticksPerHardness / kindMultiplier()));
         progressTicks = 0;
+        zombie.setAbilityState(com.skadiproject.outbreak.AbilityState.BREAK, 10);
         return true;
     }
 
@@ -184,6 +185,8 @@ public class ZombieBreakBlockGoal extends Goal {
         zombie.swing(zombie.getUsedItemHand());
 
         progressTicks++;
+        // S14.4: держим позу ломки, пока копаем
+        zombie.setAbilityState(com.skadiproject.outbreak.AbilityState.BREAK, 10);
         soundCooldown--;
         if (soundCooldown <= 0) {
             BlockState state = level.getBlockState(targetPos);
@@ -209,6 +212,7 @@ public class ZombieBreakBlockGoal extends Goal {
             }
             targetPos = null;
             progressTicks = 0;
+        zombie.setAbilityState(com.skadiproject.outbreak.AbilityState.BREAK, 10);
         }
     }
 
@@ -219,6 +223,7 @@ public class ZombieBreakBlockGoal extends Goal {
         }
         targetPos = null;
         progressTicks = 0;
+        zombie.setAbilityState(com.skadiproject.outbreak.AbilityState.BREAK, 10);
     }
 
     /**
