@@ -7,21 +7,21 @@
 | `infected_zombie` | A | гуманоид | HumanoidModel | 64×64 | ✅ | рендерер по умолчанию | базовый заражённый без вида и origin |
 | `player_double` | B | гуманоид | HumanoidModel (скин игрока) | 64×64 | ✅ | S4.5 | скин игрока плюс слой double_rot.png |
 | `origin_zombie` | C | гуманоид | HumanoidModel | 64×64 | ✅ | MobOrigins zombie = 1 | базовый заражённый, зелёная кожа |
-| `origin_skeleton` | C | гуманоид | SkeletonModel | 64×32 | ✅ | MobOrigins skeleton = 2 | обтянутый кожей скелет, гнилые лоскуты |
-| `origin_creeper` | C | особое | CreeperModel | 64×32 | ✅ | MobOrigins creeper = 3 | осевшее тело, лопнувшие швы, зелёная слизь в трещинах |
-| `origin_spider` | C | паукообразное | SpiderModel | 64×32 | ✅ | MobOrigins spider = 4 | вздутое брюшко в пятнах, часть лап темнее |
-| `origin_enderman` | C | гуманоид | EndermanModel | 64×32 | ✅ | MobOrigins enderman = 5 | почти чёрный, светящиеся пурпурные вены |
-| `origin_witch` | C | гуманоид | WitchModel | 64×128 | 🟥 | MobOrigins witch = 6 | ряса в пятнах, зелёная кожа, тёмный капюшон |
+| `origin_skeleton` | C | гуманоид | HumanoidModel | 64×64 | ✅ | MobOrigins skeleton = 2 | обтянутый кожей скелет, гнилые лоскуты |
+| `origin_creeper` | C | гуманоид | HumanoidModel | 64×64 | ✅ | MobOrigins creeper = 3 | осевшее тело, лопнувшие швы, зелёная слизь в трещинах |
+| `origin_spider` | C | гуманоид | HumanoidModel | 64×64 | ✅ | MobOrigins spider = 4 | вздутое брюшко в пятнах, часть лап темнее |
+| `origin_enderman` | C | гуманоид | HumanoidModel | 64×64 | ✅ | MobOrigins enderman = 5 | почти чёрный, светящиеся пурпурные вены |
+| `origin_witch` | C | гуманоид | HumanoidModel | 64×64 | ✅ | MobOrigins witch = 6 | ряса в пятнах, зелёная кожа, тёмный капюшон |
 | `origin_drowned` | C | гуманоид | DrownedModel | 64×64 | ✅ | MobOrigins drowned = 7 | разбухший, водоросли и сине-зелёные пятна |
 | `origin_husk` | C | гуманоид | HumanoidModel (HUSK) | 64×64 | ✅ | MobOrigins husk = 8 | песочная сухая кожа, трещины |
-| `origin_stray` | C | гуманоид | SkeletonModel (STRAY) | 64×32 | ✅ | MobOrigins stray = 9 | морозный синеватый скелет, иней на рёбрах |
-| `origin_cave_spider` | C | паукообразное | SpiderModel (CAVE_SPIDER) | 64×32 | ✅ | MobOrigins cave_spider = 10 | мелкий, сине-серый, багровые пятна |
-| `origin_cow` | D | четвероногое | CowModel | 64×32 | ✅ | MobOrigins cow = 21 | облезлая шкура, проступающие рёбра |
-| `origin_pig` | D | четвероногое | PigModel | 64×32 | ✅ | MobOrigins pig = 22 | грязно-розовая кожа, тёмные пятна |
-| `origin_sheep` | D | четвероногое | SheepModel | 64×32 | ✅ | MobOrigins sheep = 23 | свалявшаяся шерсть клоками, серые разводы |
-| `origin_chicken` | D | птица | ChickenModel | 64×32 | ✅ | MobOrigins chicken = 24 | облезлые перья, красный гребень тускнеет |
+| `origin_stray` | C | гуманоид | HumanoidModel | 64×64 | ✅ | MobOrigins stray = 9 | морозный синеватый скелет, иней на рёбрах |
+| `origin_cave_spider` | C | гуманоид | HumanoidModel | 64×64 | ✅ | MobOrigins cave_spider = 10 | мелкий, сине-серый, багровые пятна |
+| `origin_cow` | D | гуманоид | HumanoidModel | 64×64 | ✅ | MobOrigins cow = 21 | облезлая шкура, проступающие рёбра |
+| `origin_pig` | D | гуманоид | HumanoidModel | 64×64 | ✅ | MobOrigins pig = 22 | грязно-розовая кожа, тёмные пятна |
+| `origin_sheep` | D | гуманоид | HumanoidModel | 64×64 | ✅ | MobOrigins sheep = 23 | свалявшаяся шерсть клоками, серые разводы |
+| `origin_chicken` | D | гуманоид | HumanoidModel | 64×64 | ✅ | MobOrigins chicken = 24 | облезлые перья, красный гребень тускнеет |
 | `origin_horse` | D | четвероногое | HorseModel | 64×64 | ✅ | MobOrigins horse = 25 | впалые бока, тёмная грива, копыта с гнилью |
-| `origin_rabbit` | D | мелкое | RabbitModel | 64×32 | ✅ | MobOrigins rabbit = 26 | свалявшийся мех, красные глаза |
+| `origin_rabbit` | D | гуманоид | HumanoidModel | 64×64 | ✅ | MobOrigins rabbit = 26 | свалявшийся мех, красные глаза |
 | `armadillo` | E | гуманоид | HumanoidModel | 64×64 | ✅ | zombie_variants/armadillo.json волна 8 | глиняные пластины |
 | `bomber` | E | гуманоид | HumanoidModel | 64×64 | ✅ | zombie_variants/bomber.json волна 7 | красно-оранжевый фитиль |
 | `brute` | E | гуманоид | HumanoidModel | 64×64 | ✅ | zombie_variants/brute.json волна 3 | охра, тёмная броня |

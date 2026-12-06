@@ -280,21 +280,21 @@ ENTRIES.update({
     "infected_zombie": ("humanoid", "база"),
     "origin_zombie": ("humanoid", "носитель"),
     "origin_husk": ("humanoid", "носитель"),
-    "origin_skeleton": ("skeleton", "носитель"),
-    "origin_stray": ("skeleton", "носитель"),
-    "origin_enderman": ("enderman", "носитель"),
-    "origin_creeper": ("creeper", "носитель"),
-    "origin_spider": ("spider", "носитель"),
-    "origin_cave_spider": ("spider", "носитель"),
-    "origin_chicken": ("chicken", "носитель"),
-    "origin_rabbit": ("rabbit", "носитель"),
-    "origin_cow": ("cow", "носитель"),
-    "origin_pig": ("pig", "носитель"),
-    "origin_sheep": ("sheep", "носитель"),
-    "origin_horse": ("horse", "носитель"),
+    "origin_skeleton": ("humanoid", "носитель"),
+    "origin_stray": ("humanoid", "носитель"),
+    "origin_enderman": ("humanoid", "носитель"),
+    "origin_creeper": ("humanoid", "носитель"),
+    "origin_spider": ("humanoid", "носитель"),
+    "origin_cave_spider": ("humanoid", "носитель"),
+    "origin_chicken": ("humanoid", "носитель"),
+    "origin_rabbit": ("humanoid", "носитель"),
+    "origin_cow": ("humanoid", "носитель"),
+    "origin_pig": ("humanoid", "носитель"),
+    "origin_sheep": ("humanoid", "носитель"),
+    "origin_horse": ("humanoid", "носитель"),
     "zombie_villager": ("zombie_villager", "житель"),
     # Носители, чья модель совпадает с ванильным гуманоидом/утопленником
-    "origin_witch": ("witch", "носитель"),
+    "origin_witch": ("humanoid", "носитель"),
     "origin_drowned": ("humanoid", "носитель"),
     # Двойник игрока: скин рисуется рендерером, но нужен файл-заглушка для
     # галереи и проверок (на деле используется скин игрока + слой гнили).
@@ -452,7 +452,170 @@ def face_layout(spec):
     return eyes, mouth
 
 
-def paint(spec, palette, seed, glow=False):
+# Маркеры оригинала (решение 18): что нарисовать поверх гуманоида, чтобы
+# носитель оставался узнаваемым без своей геометрии. Зона → приём.
+ORIGIN_MARKS = {
+    # (лицо, корпус): тип рисунка
+    "origin_skeleton": ("bones", "ribs"),
+    "origin_stray": ("bones", "ribs"),
+    "origin_creeper": ("creeper", "seams"),
+    "origin_spider": ("spider", "spots"),
+    "origin_cave_spider": ("spider", "spots"),
+    "origin_enderman": ("enderman", "veins"),
+    "origin_cow": ("snout", "patches"),
+    "origin_pig": ("pig", "spots"),
+    "origin_sheep": ("wool", "wool"),
+    "origin_chicken": ("beak", "feathers"),
+    "origin_horse": ("horse", "mane"),
+    "origin_rabbit": ("rabbit", "fur"),
+    "origin_witch": ("witch", "robe"),
+    "origin_drowned": ("drowned", "seaweed"),
+    "origin_zombie": ("zombie", None),
+    "origin_husk": ("zombie", "cracks"),
+}
+
+
+def draw_origin_marks(c, spec, vid, pal, rnd):
+    """Рисует маркеры оригинала на гуманоиде (решение 18)."""
+    marks = ORIGIN_MARKS.get(vid)
+    if not marks:
+        return
+    face_mark, body_mark = marks
+    zones = zone_mask(spec)
+    head = next((b for b in spec.boxes if b.name == "head"), None)
+    body = next((b for b in spec.boxes if b.name == "body"), None)
+
+    if head is not None:
+        fx, fy, fw, fh = head.rects()["front"]
+        light = pal["bone"]
+        dark = pal["vein"]
+
+        if face_mark == "bones":
+            # Череп: тёмные глазницы квадратами и линия зубов.
+            for ex in (fx + 1, fx + fw - 3):
+                for dx in range(2):
+                    for dy in range(2):
+                        c.set(ex + dx, fy + 2 + dy, dark)
+            for dx in range(fw - 2):
+                c.set(fx + 1 + dx, fy + fh - 2, light)
+        elif face_mark == "creeper":
+            # Лицо крипера: два квадрата глаз и характерный рот.
+            for ex in (fx + 1, fx + fw - 3):
+                for dx in range(2):
+                    for dy in range(2):
+                        c.set(ex + dx, fy + 2 + dy, dark)
+            for dx in range(2, fw - 2):
+                c.set(fx + dx, fy + fh - 3, dark)
+                c.set(fx + dx, fy + fh - 2, dark)
+            c.set(fx + fw // 2, fy + fh - 4, dark)
+        elif face_mark == "spider":
+            # Восемь глаз паука: две дуги по три и два по краям.
+            for ex, ey in ((1, 3), (2, 2), (3, 2), (fw - 2, 3),
+                           (fw - 3, 2), (fw - 4, 2), (1, 4), (fw - 2, 4)):
+                c.set(fx + ex, fy + ey, pal["eye"])
+        elif face_mark == "enderman":
+            # Светящиеся прямоугольные глаза.
+            for ex in (1, fw - 3):
+                for dy in range(2):
+                    c.set(fx + ex, fy + 2 + dy, pal["eye"])
+                    c.set(fx + ex + 1, fy + 2 + dy, pal["eye"])
+        elif face_mark == "snout":
+            # Морда коровы: широкий нос снизу.
+            for dx in range(2, fw - 2):
+                c.set(fx + dx, fy + fh - 3, light)
+                c.set(fx + dx, fy + fh - 2, pal["vein_light"])
+            for dx in (2, fw - 3):
+                c.set(fx + dx, fy + fh - 3, dark)
+        elif face_mark == "pig":
+            # Пятак свиньи.
+            for dx in range(fw // 2 - 1, fw // 2 + 1):
+                for dy in range(2):
+                    c.set(fx + dx, fy + fh - 3 + dy, pal["eye"])
+        elif face_mark == "wool":
+            # Овечья «шерсть»: светлые кудри по лицу.
+            for _ in range(6):
+                c.set(fx + rnd.randint(0, fw - 1), fy + rnd.randint(0, fh - 1), light)
+        elif face_mark == "beak":
+            # Клюв курицы.
+            for dx in range(fw // 2 - 1, fw // 2 + 1):
+                c.set(fx + dx, fy + fh - 2, pal["eye"])
+        elif face_mark == "horse":
+            # Вытянутая морда: тёмная полоса по центру лица.
+            for dy in range(fh):
+                c.set(fx + fw // 2, fy + dy, dark)
+        elif face_mark == "rabbit":
+            # Кроличьи зубы.
+            for dx in range(fw // 2 - 1, fw // 2 + 1):
+                c.set(fx + dx, fy + fh - 2, light)
+        elif face_mark == "witch":
+            # Ведьма: остроконечная шляпа светлым треугольником.
+            for dy in range(fh // 2):
+                half = max(0, dy // 2)
+                for dx in range(fw // 2 - half, fw // 2 + half + 1):
+                    c.set(fx + dx, fy + dy, pal["cloth"])
+        elif face_mark == "drowned":
+            # Утопленник: водоросли на лице.
+            for _ in range(4):
+                x = fx + rnd.randint(0, fw - 1)
+                for dy in range(rnd.randint(1, 3)):
+                    c.set(x, fy + dy, pal["vein_light"])
+
+    if body is not None:
+        bx, by, bw, bh = body.rects()["front"]
+        light = pal["bone"]
+        dark = pal["vein"]
+        if body_mark == "ribs":
+            # Рёбра: горизонтальные светлые полосы.
+            for yy in range(by + 1, by + bh - 1, 3):
+                for xx in range(bx + 1, bx + bw - 1):
+                    c.set(xx, yy, light)
+        elif body_mark in ("seams",):
+            # Швы крипера: вертикальные и горизонтальные линии.
+            for xx in (bx + bw // 3, bx + 2 * bw // 3):
+                for yy in range(by, by + bh):
+                    c.set(xx, yy, dark)
+        elif body_mark == "patches":
+            # Пятна коровы: крупные блоки.
+            for _ in range(4):
+                px = rnd.randint(bx, bx + bw - 3)
+                py = rnd.randint(by, by + bh - 3)
+                for dy in range(rnd.randint(2, 3)):
+                    for dx in range(rnd.randint(2, 3)):
+                        c.set(px + dx, py + dy, light)
+        elif body_mark == "wool":
+            for _ in range(10):
+                c.set(bx + rnd.randint(0, bw - 1), by + rnd.randint(0, bh - 1), light)
+        elif body_mark == "feathers":
+            for yy in range(by, by + bh, 2):
+                for xx in range(bx, bx + bw, 2):
+                    c.set(xx, yy, pal["cloth_light"])
+        elif body_mark == "mane":
+            for yy in range(by, by + bh):
+                c.set(bx, yy, dark)
+                c.set(bx + 1, yy, dark)
+        elif body_mark == "fur":
+            for _ in range(8):
+                c.set(bx + rnd.randint(0, bw - 1), by + rnd.randint(0, bh - 1), light)
+        elif body_mark == "robe":
+            for yy in range(by, by + bh):
+                c.set(bx, yy, pal["cloth_dark"])
+                c.set(bx + bw - 1, yy, pal["cloth_dark"])
+        elif body_mark == "seaweed":
+            for _ in range(5):
+                x = bx + rnd.randint(0, bw - 1)
+                for dy in range(rnd.randint(2, 4)):
+                    c.set(x, by + dy, pal["vein_light"])
+        elif body_mark == "cracks":
+            for _ in range(3):
+                x = bx + rnd.randint(1, bw - 2)
+                for dy in range(rnd.randint(2, 4)):
+                    c.set(x, by + rnd.randint(0, bh - 1), dark)
+        elif body_mark == "spots":
+            for _ in range(5):
+                c.set(bx + rnd.randint(0, bw - 1), by + rnd.randint(0, bh - 1), dark)
+
+
+def paint(spec, palette, seed, glow=False, vid=None):
     """Собирает текстуру по зонам модели. Возвращает Canvas.
 
     Рисунок строится слоями, а не шумом:
@@ -541,6 +704,10 @@ def paint(spec, palette, seed, glow=False):
             c.set(ex, ey, eye_color)
     for (mx, my) in mouth or ():
         c.set(mx, my, pal["vein"])
+
+    # 5а) Маркеры оригинала для носителей (решение 18)
+    if vid:
+        draw_origin_marks(c, spec, vid, pal, rnd)
 
     # 6) Фон вне зон модели всегда прозрачен: рисунок слоёв мог задеть
     # соседние координаты (пятна, глазницы). Иначе между кубами виден мусор.
@@ -753,7 +920,7 @@ def cmd_generate(a):
         if pal is None:
             print(f"{vid}: нет палитры, пропуск")
             continue
-        canvas = paint(spec, pal, seed=stable_seed(vid), glow=False)
+        canvas = paint(spec, pal, seed=stable_seed(vid), glow=False, vid=vid)
         path = TEXTURES / f"{vid}.png"
         path.write_bytes(render_png(canvas))
         print(f"{vid}: {spec.png[0]}x{spec.png[1]}, цветов {len(canvas.colors())} → {path.name}")

@@ -35,8 +35,9 @@ public class TextureRegistryGameTest {
         TextureRegistry.Entry entry = TextureRegistry.pick(false, null, MobOrigins.COW);
         helper.assertTrue("origin_cow".equals(entry.id()),
                 "без вида должен выбираться носитель по origin, получено " + entry.id());
-        helper.assertTrue(entry.archetype() == TextureRegistry.Archetype.COW,
-                "у коровы архетип COW, получено " + entry.archetype());
+        // Решение 18: носители тоже на гуманоидной модели 64x64.
+        helper.assertTrue(entry.archetype() == TextureRegistry.Archetype.HUMANOID,
+                "у носителя должен быть архетип HUMANOID, получено " + entry.archetype());
         helper.succeed();
     }
 
@@ -153,6 +154,26 @@ public class TextureRegistryGameTest {
             helper.assertTrue(entry != null && entry.id().equals(id),
                     "носитель " + id + " не зарегистрирован по origin");
             helper.assertTrue(!entry.hasGlow(), "у носителя " + id + " не должно быть свечения");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test")
+    public void allCarriersUseHumanoidModel(GameTestHelper helper) {
+        // Решение 18: рендерер один (ZombieModel 64x64), поэтому текстуры
+        // всех носителей обязаны быть 64x64 с гуманоидной раскладкой.
+        int[] origins = {MobOrigins.ZOMBIE, MobOrigins.SKELETON, MobOrigins.CREEPER,
+                MobOrigins.SPIDER, MobOrigins.ENDERMAN, MobOrigins.WITCH, MobOrigins.DROWNED,
+                MobOrigins.HUSK, MobOrigins.STRAY, MobOrigins.CAVE_SPIDER, MobOrigins.COW,
+                MobOrigins.PIG, MobOrigins.SHEEP, MobOrigins.CHICKEN, MobOrigins.HORSE,
+                MobOrigins.RABBIT};
+        for (int origin : origins) {
+            TextureRegistry.Entry entry = TextureRegistry.byOrigin(origin);
+            helper.assertTrue(entry != null, "нет носителя для origin " + origin);
+            helper.assertTrue(entry.archetype() == TextureRegistry.Archetype.HUMANOID,
+                    entry.id() + ": архетип " + entry.archetype() + ", ожидался HUMANOID");
+            helper.assertTrue(entry.archetype().width() == 64 && entry.archetype().height() == 64,
+                    entry.id() + ": размер текстуры должен быть 64x64");
         }
         helper.succeed();
     }

@@ -137,21 +137,21 @@ public final class TextureRegistry {
 
         // C, D. Носители по коду origin (MobOrigins)
         carrier(MobOrigins.ZOMBIE, "origin_zombie", Archetype.HUMANOID);
-        carrier(MobOrigins.SKELETON, "origin_skeleton", Archetype.SKELETON);
-        carrier(MobOrigins.CREEPER, "origin_creeper", Archetype.CREEPER);
-        carrier(MobOrigins.SPIDER, "origin_spider", Archetype.SPIDER);
-        carrier(MobOrigins.ENDERMAN, "origin_enderman", Archetype.ENDERMAN);
-        carrier(MobOrigins.WITCH, "origin_witch", Archetype.WITCH);
+        carrier(MobOrigins.SKELETON, "origin_skeleton", Archetype.HUMANOID);
+        carrier(MobOrigins.CREEPER, "origin_creeper", Archetype.HUMANOID);
+        carrier(MobOrigins.SPIDER, "origin_spider", Archetype.HUMANOID);
+        carrier(MobOrigins.ENDERMAN, "origin_enderman", Archetype.HUMANOID);
+        carrier(MobOrigins.WITCH, "origin_witch", Archetype.HUMANOID);
         carrier(MobOrigins.DROWNED, "origin_drowned", Archetype.HUMANOID);
         carrier(MobOrigins.HUSK, "origin_husk", Archetype.HUMANOID);
-        carrier(MobOrigins.STRAY, "origin_stray", Archetype.SKELETON);
-        carrier(MobOrigins.CAVE_SPIDER, "origin_cave_spider", Archetype.SPIDER);
-        carrier(MobOrigins.COW, "origin_cow", Archetype.COW);
-        carrier(MobOrigins.PIG, "origin_pig", Archetype.PIG);
-        carrier(MobOrigins.SHEEP, "origin_sheep", Archetype.SHEEP);
-        carrier(MobOrigins.CHICKEN, "origin_chicken", Archetype.CHICKEN);
-        carrier(MobOrigins.HORSE, "origin_horse", Archetype.HORSE);
-        carrier(MobOrigins.RABBIT, "origin_rabbit", Archetype.RABBIT);
+        carrier(MobOrigins.STRAY, "origin_stray", Archetype.HUMANOID);
+        carrier(MobOrigins.CAVE_SPIDER, "origin_cave_spider", Archetype.HUMANOID);
+        carrier(MobOrigins.COW, "origin_cow", Archetype.HUMANOID);
+        carrier(MobOrigins.PIG, "origin_pig", Archetype.HUMANOID);
+        carrier(MobOrigins.SHEEP, "origin_sheep", Archetype.HUMANOID);
+        carrier(MobOrigins.CHICKEN, "origin_chicken", Archetype.HUMANOID);
+        carrier(MobOrigins.HORSE, "origin_horse", Archetype.HUMANOID);
+        carrier(MobOrigins.RABBIT, "origin_rabbit", Archetype.HUMANOID);
     }
 
     private TextureRegistry() {
@@ -169,6 +169,13 @@ public final class TextureRegistry {
     public static Entry byOrigin(int origin) {
         return BY_ORIGIN.get(origin);
     }
+
+    /*
+     * Ветка dev-1.1-fix, решение 18: все зомби, включая носителей, рисуются
+     * ванильной гуманоидной моделью 64x64 (ZombieModel), потому что рендерер
+     * один на всех. Поэтому у всех записей архетип HUMANOID — размер текстуры
+     * и раскладка UV единые. Отличимость оригинала задаётся раскраской зон.
+     */
 
     /**
      * Выбор записи с приоритетом: двойник игрока, босс, вид, origin, база.

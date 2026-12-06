@@ -29,22 +29,22 @@ ARCHETYPES = ROOT / "docs/models/ARCHETYPES.md"
 
 ORIGIN_MODEL = {
     1: ("гуманоид", "HumanoidModel", (64, 64), "C"),
-    2: ("гуманоид", "SkeletonModel", (64, 32), "C"),
-    3: ("особое", "CreeperModel", (64, 32), "C"),
-    4: ("паукообразное", "SpiderModel", (64, 32), "C"),
-    5: ("гуманоид", "EndermanModel", (64, 32), "C"),
-    6: ("гуманоид", "WitchModel", (64, 128), "C"),
+    2: ("гуманоид", "HumanoidModel", (64, 64), "C"),
+    3: ("гуманоид", "HumanoidModel", (64, 64), "C"),
+    4: ("гуманоид", "HumanoidModel", (64, 64), "C"),
+    5: ("гуманоид", "HumanoidModel", (64, 64), "C"),
+    6: ("гуманоид", "HumanoidModel", (64, 64), "C"),
     7: ("гуманоид", "DrownedModel", (64, 64), "C"),
     8: ("гуманоид", "HumanoidModel (HUSK)", (64, 64), "C"),
-    9: ("гуманоид", "SkeletonModel (STRAY)", (64, 32), "C"),
-    10: ("паукообразное", "SpiderModel (CAVE_SPIDER)", (64, 32), "C"),
+    9: ("гуманоид", "HumanoidModel", (64, 64), "C"),
+    10: ("гуманоид", "HumanoidModel", (64, 64), "C"),
     11: None,  # житель → зомби-житель, отдельная запись G
-    21: ("четвероногое", "CowModel", (64, 32), "D"),
-    22: ("четвероногое", "PigModel", (64, 32), "D"),
-    23: ("четвероногое", "SheepModel", (64, 32), "D"),
-    24: ("птица", "ChickenModel", (64, 32), "D"),
+    21: ("гуманоид", "HumanoidModel", (64, 64), "D"),
+    22: ("гуманоид", "HumanoidModel", (64, 64), "D"),
+    23: ("гуманоид", "HumanoidModel", (64, 64), "D"),
+    24: ("гуманоид", "HumanoidModel", (64, 64), "D"),
     25: ("четвероногое", "HorseModel", (64, 64), "D"),
-    26: ("мелкое", "RabbitModel", (64, 32), "D"),
+    26: ("гуманоид", "HumanoidModel", (64, 64), "D"),
 }
 
 ORIGIN_NAMES = {
