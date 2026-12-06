@@ -481,6 +481,8 @@ ORIGIN_MARKS = {
     "brute": ("brute", "armor"),
     "digger": ("digger", "gear"),
     "spitter": ("spitter", "sac"),
+    "foreman": ("foreman", "tools"),
+    "screamer": ("screamer", "throat"),
 }
 
 
@@ -586,6 +588,21 @@ def draw_origin_marks(c, spec, vid, pal, rnd):
             for dx in range(1, fw - 1):
                 c.set(fx + dx, fy + fh - 2, dark)
                 c.set(fx + dx, fy + fh - 1, pal["eye"])
+        elif face_mark == "foreman":
+            # Прораб: каска — светлая полоса поперёк лба с козырьком.
+            for dx in range(fw):
+                c.set(fx + dx, fy + 1, pal["eye_hot"])
+                c.set(fx + dx, fy, pal["eye"])
+            for dx in range(fw // 3, fw - fw // 3):
+                c.set(fx + dx, fy + 2, pal["eye"])
+        elif face_mark == "screamer":
+            # Крикун: огромная пасть на всё лицо.
+            for dy in range(fh // 2, fh - 1):
+                for dx in range(0, fw):
+                    c.set(fx + dx, fy + dy, dark)
+            for dx in range(1, fw - 1, 2):
+                c.set(fx + dx, fy + fh // 2, light)
+                c.set(fx + dx, fy + fh - 2, light)
         elif face_mark == "drowned":
             # Утопленник: водоросли на лице.
             for _ in range(4):
@@ -677,6 +694,22 @@ def draw_origin_marks(c, spec, vid, pal, rnd):
             for dx in range(-3, 4):
                 if abs(dx) <= 3:
                     c.set(cx + dx, cy + 4, pal["eye_hot"])
+        elif body_mark == "tools":
+            # Прораб: жилет с инструментами — вертикальные светлые полосы.
+            for xx in range(bx + 2, bx + bw - 1, 3):
+                for yy in range(by + 1, by + bh - 1):
+                    c.set(xx, yy, light)
+            # Рюкзак: тёмный блок у левого края корпуса
+            for yy in range(by + 2, by + bh // 2 + 2):
+                for xx in range(bx, bx + 2):
+                    c.set(xx, yy, pal["cloth_dark"])
+        elif body_mark == "throat":
+            # Крикун: раздутое горло — светлый блок у верха корпуса.
+            for dy in range(0, 4):
+                for dx in range(bx + 1, bx + bw - 1):
+                    c.set(dx, by + dy, pal["eye"])
+            for dx in range(bx + 1, bx + bw - 1, 2):
+                c.set(dx, by + 4, pal["eye_hot"])
         elif body_mark == "spots":
             for _ in range(5):
                 c.set(bx + rnd.randint(0, bw - 1), by + rnd.randint(0, bh - 1), dark)
