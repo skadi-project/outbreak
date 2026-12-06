@@ -143,7 +143,11 @@ public class CommandHandler {
                 .then(Commands.argument("id", StringArgumentType.word())
                     .suggests((context, builder) -> SharedSuggestionProvider.suggest(
                             ModelGallery.ids(ModelGallery.Group.ALL), builder))
-                    .executes(CommandHandler::modelShow)
+                    .executes(ctx -> modelShow(ctx, 0))
+                    .then(Commands.argument("round", IntegerArgumentType.integer(0, 5))
+                        .executes(ctx -> modelShow(ctx,
+                                IntegerArgumentType.getInteger(ctx, "round")))
+                    )
                 )
             )
             .then(Commands.literal("stress")
@@ -590,7 +594,8 @@ public class CommandHandler {
     /**
      * /outbreak model <id> — один зомби указанной модели перед игроком.
      */
-    private static int modelShow(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+    private static int modelShow(CommandContext<CommandSourceStack> context, int bossRound)
+            throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
         ServerLevel level = context.getSource().getLevel();
         String id = StringArgumentType.getString(context, "id");
@@ -618,10 +623,15 @@ public class CommandHandler {
                 zombie.applyVariant(variant);
             }
         }
-        zombie.setCustomName(Component.literal(id));
+        // S18.6: круг босса для проверки усиленного облика
+        if (bossRound > 0) {
+            zombie.setBossRound(bossRound);
+        }
+        String label = bossRound > 0 ? id + " (круг " + bossRound + ")" : id;
+        zombie.setCustomName(Component.literal(label));
         zombie.setCustomNameVisible(true);
         level.addFreshEntity(zombie);
-        context.getSource().sendSuccess(() -> Component.literal("§aМодель " + id + " призвана"), false);
+        context.getSource().sendSuccess(() -> Component.literal("§aМодель " + label + " призвана"), false);
         return 1;
     }
 
