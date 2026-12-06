@@ -499,20 +499,26 @@ def draw_origin_marks(c, spec, vid, pal, rnd):
             for dx in range(fw - 2):
                 c.set(fx + 1 + dx, fy + fh - 2, light)
         elif face_mark == "creeper":
-            # Лицо крипера: два квадрата глаз и характерный рот.
+            # Лицо крипера — классическое чёрное, как у ванильного крипера.
+            # Цвет глаз крипера тёмно-зелёный и на коже не читается.
+            black = (18, 18, 18)
             for ex in (fx + 1, fx + fw - 3):
                 for dx in range(2):
                     for dy in range(2):
-                        c.set(ex + dx, fy + 2 + dy, dark)
+                        c.set(ex + dx, fy + 2 + dy, black)
             for dx in range(2, fw - 2):
-                c.set(fx + dx, fy + fh - 3, dark)
-                c.set(fx + dx, fy + fh - 2, dark)
-            c.set(fx + fw // 2, fy + fh - 4, dark)
+                c.set(fx + dx, fy + fh - 3, black)
+                c.set(fx + dx, fy + fh - 2, black)
+            c.set(fx + fw // 2 - 1, fy + fh - 4, black)
+            c.set(fx + fw // 2, fy + fh - 4, black)
         elif face_mark == "spider":
-            # Восемь глаз паука: две дуги по три и два по краям.
-            for ex, ey in ((1, 3), (2, 2), (3, 2), (fw - 2, 3),
-                           (fw - 3, 2), (fw - 4, 2), (1, 4), (fw - 2, 4)):
-                c.set(fx + ex, fy + ey, pal["eye"])
+            # Глаза паука: четыре блока 2×2 (классическая «маска» паука).
+            # Восемь одиночных пикселей в голове 8×8 сливались в кашу.
+            for ex in (1, fw - 3):
+                for ey in (2, 4):
+                    for dx in range(2):
+                        for dy in range(2):
+                            c.set(fx + ex + dx, fy + ey + dy, pal["eye"])
         elif face_mark == "enderman":
             # Светящиеся прямоугольные глаза.
             for ex in (1, fw - 3):
