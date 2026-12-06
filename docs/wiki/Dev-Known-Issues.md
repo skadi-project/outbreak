@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [CHANGELOG.md, PROGRESS.md, src/main/java/com/skadiproject/outbreak/TextureRegistry.java, src/main/java/com/skadiproject/outbreak/TextureFallback.java]
 updated: 2026-12-07
-commit: 50be428
+commit: 0d2c83e
 ---
 
 # Известные проблемы

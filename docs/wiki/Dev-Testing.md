@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [build.gradle, src/main/java/com/skadiproject/outbreak, PROGRESS.md, src/main/java/com/skadiproject/outbreak/TextureRegistryGameTest.java, src/main/java/com/skadiproject/outbreak/ModelGalleryGameTest.java, src/main/java/com/skadiproject/outbreak/PerfVerdictGameTest.java]
 updated: 2026-12-07
-commit: 50be428
+commit: 0d2c83e
 ---
 
 # Тестирование
@@ -19,12 +19,12 @@ commit: 50be428
 | Только юнит-тесты (JUnit 5) | `./gradlew test` |
 | Все GameTest (сервер без экрана) | `./gradlew runGameTestServer` |
 
-Последний прогон: 205 методов `@GameTest` в 23 классах плюс 50 модульных
+Последний прогон: 182 метода `@GameTest` в 23 классах плюс 50 модульных
 тестов `python3 -m unittest discover -s scripts -p "test_*.py"` (версия 1.1.0).
 GameTest падает сборкой при провале (сервер крашится по умолчанию при
 отсутствии тестов — включено в run-конфигурации ModDevGradle).
 
-## Что покрыто GameTest (23 класса, 205 методов `@GameTest`)
+## Что покрыто GameTest (23 класса, 182 метода `@GameTest`)
 
 | Класс | Система |
 |---|---|
