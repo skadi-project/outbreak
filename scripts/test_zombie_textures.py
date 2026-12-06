@@ -167,6 +167,35 @@ class TestHatDoesNotHideFace(unittest.TestCase):
                 self.assertIn(eye, seen, f"{vid}: нет глаз на лице")
 
 
+class TestZombieVillagerFace(unittest.TestCase):
+    """Глаза зомби-жителя ниже, чем у зомби (замечание человека, этап S16).
+
+    У жителя голова 8x10: верхняя часть — высокий лоб под шляпу, глаза
+    на 6-м ряду из 10 (проверено по ванильной zombie_villager.png, белки = 255).
+    Формула «треть высоты» ставила глаза на лоб, и они оказывались выше шляпы.
+    """
+
+    def test_villager_eyes_lower_than_third(self):
+        spec = z.MODELS["zombie_villager"]
+        head = next(b for b in spec.boxes if b.name == "head")
+        x, y, w, h = head.rects()["front"]
+        eyes, _ = z.face_layout(spec)
+        self.assertTrue(eyes, "у жителя нет глаз в раскладке")
+        rel = eyes[0][1] - y
+        self.assertGreaterEqual(rel, 5,
+                                f"глаза жителя на строке {rel} из {h}, ожидалось не выше 5")
+        self.assertLess(rel, h, "глаза вышли за пределы лица")
+
+    def test_plain_zombie_eyes_stay_high(self):
+        # У обычного зомби лба нет: глаза на трети, как у пилота.
+        spec = z.MODELS["humanoid"]
+        head = next(b for b in spec.boxes if b.name == "head")
+        x, y, w, h = head.rects()["front"]
+        eyes, _ = z.face_layout(spec)
+        rel = eyes[0][1] - y
+        self.assertEqual(rel, h // 3, f"у зомби глаза на {rel}, ожидалось {h // 3}")
+
+
 class TestVariantsAreDistinguishable(unittest.TestCase):
     """Виды должны отличаться палитрой: иначе на ванильном силуэте их не узнать."""
 

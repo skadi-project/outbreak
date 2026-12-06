@@ -438,7 +438,12 @@ def face_layout(spec):
     if head_box is None:
         return None, None
     fx0, fy0, fw, fh = head_box.rects()["front"]
-    eye_y = fy0 + max(1, fh // 3)
+    # Где по вертикали лицо: у обычного зомби глаза на трети высоты,
+    # у зомби-жителя — ниже (высокий лоб под шляпу; по ванильной
+    # zombie_villager.png белки на 6-й строке из 10).
+    EYE_ROW = {"zombie_villager": 6}
+    eye_y = fy0 + EYE_ROW.get(spec.key, max(1, fh // 3))
+    eye_y = min(eye_y, fy0 + fh - 2)
     margin = 1 if fw >= 6 else 0
     left_eye = fx0 + margin
     right_eye = fx0 + fw - 1 - margin
