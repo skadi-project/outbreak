@@ -40,6 +40,23 @@ public class InfectedZombieRenderer extends ZombieRenderer {
         this.addLayer((net.minecraft.client.renderer.entity.layers.RenderLayer) new ZombieRotLayer(this));
     }
 
+    /**
+     * Масштаб модели босса (S18.2): без него Колосс ростом 5,5 блока
+     * рисовался моделью 1,95 и «проваливался» в собственный хитбокс.
+     * Хитбокс не затрагивается — он задаётся габаритами вида.
+     */
+    @Override
+    protected void scale(Zombie entity, com.mojang.blaze3d.vertex.PoseStack poseStack,
+                         float partialTick) {
+        super.scale(entity, poseStack, partialTick);
+        if (entity instanceof InfectedZombie zombie) {
+            float scale = zombie.getRenderScale();
+            if (scale > 1.001F) {
+                poseStack.scale(scale, scale, scale);
+            }
+        }
+    }
+
     @Override
     public ResourceLocation getTextureLocation(Zombie entity) {
         if (!ClientConfig.SPEC.isLoaded() || !ClientConfig.CUSTOM_MODELS.get()) {

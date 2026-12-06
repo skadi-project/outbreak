@@ -130,6 +130,41 @@ public class ZombieDimensionsGameTest {
         helper.succeed();
     }
 
+    /**
+     * Босс рисуется моделью больше обычной: без масштабирования хитбокс
+     * Колосса 5,5 блока, а модель 1,95 — расхождение видно в игре (S18.2).
+     */
+    @GameTest(template = "empty_test", batch = "s182Bosses")
+    public void bossModelScaleMatchesHitbox(GameTestHelper helper) {
+        var zombie = new com.skadiproject.outbreak.entity.InfectedZombie(helper.getLevel());
+        zombie.moveTo(helper.absolutePos(new BlockPos(2, 2, 2)).getX() + 0.5,
+                helper.absolutePos(new BlockPos(2, 2, 2)).getY(),
+                helper.absolutePos(new BlockPos(2, 2, 2)).getZ() + 0.5);
+        helper.getLevel().addFreshEntity(zombie);
+
+        zombie.setVariantId("colossus");
+        float expected = ZombieDimensions.forVariant("colossus").height() / 1.95F;
+        helper.assertTrue(Math.abs(zombie.getRenderScale() - expected) < 0.05F,
+                "Колосс: масштаб модели " + zombie.getRenderScale() + ", ожидался " + expected);
+        helper.assertTrue(zombie.getRenderScale() > 1.5F,
+                "модель Колосса должна быть заметно крупнее обычной");
+        // Хитбокс остаётся заявленным: getScale не переопределён
+        helper.assertTrue(Math.abs(zombie.getBbHeight() - 5.50F) < 0.05F,
+                "хитбокс Колосса " + zombie.getBbHeight() + ", ожидался 5.50");
+
+        zombie.setVariantId("necromancer");
+        float necro = ZombieDimensions.forVariant("necromancer").height() / 1.95F;
+        helper.assertTrue(Math.abs(zombie.getRenderScale() - necro) < 0.05F,
+                "Некромант: масштаб " + zombie.getRenderScale() + ", ожидался " + necro);
+
+        zombie.setVariantId("runner");
+        helper.assertTrue(Math.abs(zombie.getRenderScale() - 1.0F) < 0.01F,
+                "у обычного вида масштаб 1.0, получено " + zombie.getRenderScale());
+
+        zombie.discard();
+        helper.succeed();
+    }
+
     @GameTest(template = "empty_test", batch = "s143Dimensions")
     public void babyIsHalfSize(GameTestHelper helper) {
         EntityDimensions adult = ZombieDimensions.forVariant("brute");

@@ -396,6 +396,28 @@ public class InfectedZombie extends Zombie {
     }
 
     /**
+     * Масштаб модели босса (S18.2).
+     *
+     * <p>{@code getDimension}' ванильно уже умножает габариты на
+     * {@code getScale()}, поэтому переопределять сам {@code getScale()}
+     * нельзя: хитбокс вырос бы дважды. Вместо этого габариты вида делятся
+     * на масштаб — рендерер рисует модель крупнее, а хитбокс остаётся
+     * заявленным в {@link com.skadiproject.outbreak.ZombieDimensions}.
+     */
+    private float modelScale() {
+        var dims = com.skadiproject.outbreak.ZombieDimensions.forVariant(this.getVariantId());
+        return Math.max(1.0F, dims.height() / 1.95F);
+    }
+
+    /**
+     * Масштаб отрисовки: используется рендерером через {@code getScale()}.
+     * Хитбокс при этом не меняется — он задан {@code getDimensions()}.
+     */
+    public float getRenderScale() {
+        return this.modelScale();
+    }
+
+    /**
      * Применяет атрибуты вида (S6.1): здоровье, скорость, урон — с
      * конфиг-множителями. Вызывается при спавне; текущее здоровье
      * выставляется на максимум вида.
