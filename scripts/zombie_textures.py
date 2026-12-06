@@ -413,13 +413,34 @@ def zone_mask(spec):
     return zones
 
 
+# Части тела и их роль: кожа, одежда, «служебные».
+SKIN_PARTS = {"head", "right_arm", "left_arm", "right_leg", "left_leg",
+              "leg0", "leg1", "leg2", "leg3", "leg4", "leg5", "leg6", "leg7",
+              "left_hind_foot", "right_hind_foot", "right_front_leg", "left_front_leg",
+              "right_hind_leg", "left_hind_leg", "leg"}
+CLOTH_PARTS = {"body", "neck", "body0", "body1", "hat", "hat2", "hat3", "hat_rim",
+               "mane", "tail", "upper_mouth", "snout", "nose", "beak", "red_thing",
+               "right_wing", "left_wing", "right_ear", "left_ear", "udder",
+               "right_horn", "left_horn"}
+FACE_PARTS = {"head", "beak"}
+
+
 def paint(spec, palette, seed, glow=False):
-    """Собирает текстуру по зонам модели. Возвращает Canvas."""
+    """Собирает текстуру по зонам модели. Возвращает Canvas.
+
+    Рисунок строится слоями, а не шумом:
+      1) ровная заливка зоны с редкими вариациями тона;
+      2) затемнение краёв грани — объём;
+      3) рёбра и швы (только у гуманоида и скелета);
+      4) пятна гнили и вены — редкие, кучные;
+      5) лицо: глаза и рот по передней грани головы.
+    """
     w, h = spec.png
     pal = palette_map(palette)
     c = Canvas(w, h, (0, 0, 0, 0))
     rnd = random.Random(seed)
     zones = zone_mask(spec)
+    is_humanoid = spec.key in ("humanoid", "skeleton", "enderman", "witch", "zombie_villager")
 
     for part, cells in zones.items():
         if not cells:
@@ -429,61 +450,62 @@ def paint(spec, palette, seed, glow=False):
         x0, x1 = min(xs), max(xs)
         y0, y1 = min(ys), max(ys)
 
-        # Базовая заливка с лёгким шумом тона.
+        # 1) Основа зоны: кожа или одежда, ровный тон с редким шумом.
+        base = pal["skin"] if part in SKIN_PARTS else pal["cloth"]
+        dark = pal["skin_dark"] if part in SKIN_PARTS else pal["cloth_dark"]
         for (x, y) in cells:
-            if part in ("hat",):
-                c.set(x, y, pal["cloth_dark"])
-            elif part in ("right_arm", "left_arm", "right_leg", "left_leg",
-                          "leg0", "leg1", "leg2", "leg3"):
-                c.set(x, y, pal["skin_dark"] if rnd.random() < 0.35 else pal["skin"])
-            elif part in ("leg4", "leg5", "leg6", "leg7"):
-                c.set(x, y, pal["skin_deep"] if rnd.random() < 0.45 else pal["skin_dark"])
-            elif part in ("body", "neck"):
-                c.set(x, y, pal["cloth"] if rnd.random() < 0.7 else pal["cloth_dark"])
-            else:
-                # голова и мелкие детали: три тона, чтобы силуэт читался
-                r = rnd.random()
-                c.set(x, y, pal["skin"] if r < 0.6 else
-                      (pal["skin_dark"] if r < 0.85 else pal["skin_light"]))
+            c.set(x, y, dark if rnd.random() < 0.12 else base)
 
-        # Швы по краям зоны — приём гнили (край каждой грани).
+        # 2) Затемнение краёв грани: объём без освещения.
         for (x, y) in cells:
-            if ((x, y - 1) not in cells or (x, y + 1) not in cells
-                    or (x - 1, y) not in cells or (x + 1, y) not in cells):
-                if rnd.random() < 0.35:
-                    c.set(x, y, pal["skin_deep"])
+            if (x in (x0, x1) or y in (y0, y1)):
+                c.set(x, y, dark)
 
-        # Пятна гнили на коже.
-        if part not in ("hat", "body", "neck"):
-            n = max(1, len(cells) // 40)
-            for _ in range(n):
-                bx = rnd.randint(x0, x1)
-                by = rnd.randint(y0, y1)
-                for dx in range(rnd.randint(1, 3)):
-                    for dy in range(rnd.randint(1, 3)):
-                        c.set(bx + dx, by + dy, pal["vein_light"] if rnd.random() < 0.6 else pal["skin_deep"])
+        # 3) Рваньё одежды — редкие короткие разрывы, а не полосы на весь куб.
+        if part in ("body", "neck") and is_humanoid:
+            for _ in range(max(1, len(cells) // 45)):
+                bx = rnd.randint(x0 + 1, max(x0 + 1, x1 - 3))
+                by = rnd.randint(y0 + 2, max(y0 + 2, y1 - 1))
+                for dx in range(rnd.randint(2, 3)):
+                    c.set(bx + dx, by, pal["cloth_dark"])
 
-        # Вены: короткие случайные дорожки.
-        for _ in range(max(1, len(cells) // 60)):
+        # 4) Пятна гнили и вены: немного, кучно, только на коже и одежде.
+        spots = max(1, len(cells) // 70)
+        for _ in range(spots):
+            bx = rnd.randint(x0, x1 - 1)
+            by = rnd.randint(y0, y1 - 1)
+            shade = pal["vein_light"] if rnd.random() < 0.5 else pal["skin_deep"]
+            for _ in range(rnd.randint(2, 5)):
+                c.set(bx, by, shade)
+                bx = min(x1, max(x0, bx + rnd.choice((-1, 0, 1))))
+                by = min(y1, max(y0, by + rnd.choice((0, 1))))
+        for _ in range(max(0, len(cells) // 120)):
             x, y = rnd.randint(x0, x1), rnd.randint(y0, y1)
-            for _ in range(rnd.randint(3, 7)):
+            for _ in range(rnd.randint(3, 6)):
                 c.set(x, y, pal["vein"])
-                x += rnd.choice((-1, 0, 1))
-                y += rnd.choice((0, 1))
+                x = min(x1, max(x0, x + rnd.choice((-1, 0, 1))))
+                y = min(y1, max(y0, y + rnd.choice((0, 1))))
 
-    # Лицо: глаза и рот на передней грани головы (rect «front» куба head).
+    # 5) Лицо: глаза и рот на передней грани головы.
     head_box = next((b for b in spec.boxes if b.name == "head"), None)
     if head_box is not None:
         fx0, fy0, fw, fh = head_box.rects()["front"]
+        # Глаза: две пары по 1–2 пикселя на трети высоты лица.
         eye_y = fy0 + max(2, fh // 3)
-        for dx in (2, 3, fw - 4, fw - 3):
-            c.set(fx0 + dx, eye_y, pal["eye_hot" if glow else "eye"])
-        mouth_y = fy0 + min(fh - 2, eye_y + 2)
-        for dx in range(fw // 3, fw // 3 + 3):
+        left_eye = fx0 + max(1, fw // 5)
+        right_eye = fx0 + fw - max(2, fw // 5) - 1
+        # Тёмные глазницы: рисуем раньше глаз, чтобы глаза были ярче.
+        for ex in (left_eye, right_eye):
+            c.set(ex - 1, eye_y, pal["vein"])
+            c.set(ex + 1, eye_y, pal["vein"])
+            c.set(ex, eye_y - 1, pal["vein"])
+        for ex in (left_eye, right_eye):
+            c.set(ex, eye_y, pal["eye_hot" if glow else "eye"])
+        # Рот — горизонтальная линия по центру, ниже глаз.
+        mouth_y = fy0 + min(fh - 2, eye_y + 3)
+        for dx in range(fw // 2 - 1, fw // 2 + 2):
             c.set(fx0 + dx, mouth_y, pal["vein"])
 
-    if glow:
-        return c
     return c
 
 
