@@ -321,7 +321,7 @@ PALETTES = {
     "patient_zero":   dict(skin=(150, 158, 142), cloth=(70, 90, 70), vein=(40, 62, 42), eye=(220, 250, 200)),
     "colossus":       dict(skin=(104, 104, 108), cloth=(74, 74, 80), vein=(40, 40, 44), eye=(255, 170, 90)),
     "hive_queen":     dict(skin=(196, 154, 78), cloth=(140, 96, 40), vein=(84, 52, 20), eye=(255, 210, 90)),
-    "executioner":    dict(skin=(96, 98, 104), cloth=(48, 48, 54), vein=(34, 34, 40), eye=(250, 160, 90)),
+    "executioner":    dict(skin=(72, 62, 66), cloth=(30, 26, 32), vein=(46, 18, 24), eye=(255, 150, 70)),
     "necromancer":    dict(skin=(112, 106, 128), cloth=(58, 52, 82), vein=(38, 34, 60), eye=(150, 240, 220)),
     "base":           dict(skin=(96, 128, 90), cloth=(76, 70, 54), vein=(44, 38, 30), eye=(180, 200, 96)),
     "infected_zombie": dict(skin=(96, 128, 90), cloth=(76, 70, 54), vein=(44, 38, 30), eye=(180, 200, 96)),
@@ -495,7 +495,7 @@ ORIGIN_MARKS = {
     "patient_zero": ("patient_zero", "hospital"),
     "colossus": ("colossus", "stone"),
     "hive_queen": ("hive_queen", "hives"),
-    "executioner": ("executioner", "armor_plate"),
+    "executioner": ("executioner", "axe"),
     "necromancer": ("necromancer", "runes"),
 }
 
@@ -910,6 +910,18 @@ def draw_origin_marks(c, spec, vid, pal, rnd):
                     c.set(xx, yy, light)
                 for xx in range(bx + 1, bx + bw - 1, 4):
                     c.set(xx, yy + 1, pal["cloth_dark"])
+        elif body_mark == "axe":
+            # Палач: топор в руке — лезвие светлым блоком на правой руке.
+            cells = zones.get("right_arm")
+            if cells:
+                xs = [p[0] for p in cells]
+                ys = [p[1] for p in cells]
+                ax, ay = min(xs), max(ys) - 4
+                for dy in range(4):
+                    for dx in range(3):
+                        c.set(ax + dx, ay + dy, light)
+                for dy in range(4, 10):
+                    c.set(ax + 1, ay + dy, pal["cloth_dark"])
         elif body_mark == "runes":
             # Некромант: рваная мантия с рунами.
             for _ in range(12):
