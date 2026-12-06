@@ -489,6 +489,8 @@ ORIGIN_MARKS = {
     "phantom": ("phantom", "tatters"),
     "armadillo": ("armadillo", "plates"),
     "toxic": ("toxic", "tanks"),
+    "mutant": ("mutant", "asymmetry"),
+    "queen": ("queen", "sacs"),
 }
 
 
@@ -645,6 +647,20 @@ def draw_origin_marks(c, spec, vid, pal, rnd):
             for ex in (2, fw - 3):
                 c.set(fx + ex, fy + fh // 3 + 1, pal["eye"])
                 c.set(fx + ex + 1, fy + fh // 3 + 1, pal["eye"])
+        elif face_mark == "mutant":
+            # Мутант: асимметрия — левая половина лица темнее и «наросты».
+            for dy in range(fh):
+                for dx in range(fw // 2):
+                    r, g, b, a = c.get(fx + dx, fy + dy)
+                    c.set(fx + dx, fy + dy, shift((r, g, b), -30))
+            for _ in range(3):
+                c.set(fx + rnd.randint(0, fw // 2 - 1), fy + rnd.randint(0, fh - 1), light)
+        elif face_mark == "queen":
+            # Матка: мешки-яйца на щеках — светлые круги по бокам лица.
+            for ex in (1, fw - 3):
+                for dy in range(fh // 3, fh // 3 + 3):
+                    for dx in range(2):
+                        c.set(fx + ex + dx, fy + dy, pal["eye"])
         elif face_mark == "drowned":
             # Утопленник: водоросли на лице.
             for _ in range(4):
@@ -801,6 +817,25 @@ def draw_origin_marks(c, spec, vid, pal, rnd):
                 for dx in range(3):
                     c.set(tx + dx, by + 2, pal["eye_hot"])
                     c.set(tx + dx, by + bh // 2 + 1, pal["eye_hot"])
+        elif body_mark == "asymmetry":
+            # Мутант: правая половина корпуса темнее, лишние наросты.
+            for dy in range(bh):
+                for dx in range(bw // 2):
+                    r, g, b, a = c.get(bx + dx, by + dy)
+                    c.set(bx + dx, by + dy, shift((r, g, b), -34))
+            for _ in range(8):
+                px = bx + rnd.randint(0, bw // 2 - 1)
+                py = by + rnd.randint(0, bh - 1)
+                c.set(px, py, pal["vein_light"])
+        elif body_mark == "sacs":
+            # Матка: раздутое брюшко — крупные светлые мешки по корпусу.
+            for sy in range(by + 2, by + bh - 2, 5):
+                for sx in range(bx + 2, bx + bw - 2, 4):
+                    for dy in range(3):
+                        for dx in range(3):
+                            if abs(dx - 1) + abs(dy - 1) <= 2:
+                                c.set(sx + dx, sy + dy, pal["eye"])
+                    c.set(sx + 1, sy + 1, pal["eye_hot"])
         elif body_mark == "spots":
             for _ in range(5):
                 c.set(bx + rnd.randint(0, bw - 1), by + rnd.randint(0, bh - 1), dark)
