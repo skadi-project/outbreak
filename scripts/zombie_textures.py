@@ -502,35 +502,53 @@ def paint(spec, palette, seed, glow=False):
                     c.set(bx + dx, by, pal["cloth_dark"])
 
         # 4) Пятна гнили и вены: немного, кучно, только на коже и одежде.
+        # Координаты берутся из реальных пикселей зоны, а не из габарита:
+        # у зоны несколько граней, и габарит захватывает промежутки между ними.
+        cell_list = sorted(cells)
         spots = max(1, len(cells) // 70)
         for _ in range(spots):
-            bx = rnd.randint(x0, x1 - 1)
-            by = rnd.randint(y0, y1 - 1)
+            bx, by = cell_list[rnd.randrange(len(cell_list))]
             shade = pal["vein_light"] if rnd.random() < 0.5 else pal["skin_deep"]
             for _ in range(rnd.randint(2, 5)):
                 c.set(bx, by, shade)
-                bx = min(x1, max(x0, bx + rnd.choice((-1, 0, 1))))
-                by = min(y1, max(y0, by + rnd.choice((0, 1))))
+                bx += rnd.choice((-1, 0, 1))
+                by += rnd.choice((0, 1))
+                if (bx, by) not in cells:
+                    bx, by = cell_list[rnd.randrange(len(cell_list))]
         for _ in range(max(0, len(cells) // 120)):
-            x, y = rnd.randint(x0, x1), rnd.randint(y0, y1)
+            x, y = cell_list[rnd.randrange(len(cell_list))]
             for _ in range(rnd.randint(3, 6)):
                 c.set(x, y, pal["vein"])
-                x = min(x1, max(x0, x + rnd.choice((-1, 0, 1))))
-                y = min(y1, max(y0, y + rnd.choice((0, 1))))
+                nx, ny = x + rnd.choice((-1, 0, 1)), y + rnd.choice((0, 1))
+                if (nx, ny) not in cells:
+                    break
+                x, y = nx, ny
 
     # 5) Лицо: глаза и рот по единой раскладке face_layout.
     eyes, mouth = face_layout(spec)
     eye_color = pal["eye_hot"] if glow else pal["eye"]
     if eyes:
         # Тёмные глазницы вокруг глаз: читаемость с 20 блоков.
+        # Рисуются только внутри передней грани головы, иначе вылезают
+        # на соседние зоны полотна (нашла проверка S15.2).
+        head_box = next(b for b in spec.boxes if b.name == "head")
+        fx0, fy0, fw, fh = head_box.rects()["front"]
         for (ex, ey) in eyes:
             for (nx, ny) in ((ex - 1, ey), (ex + 1, ey), (ex, ey - 1)):
-                if 0 <= nx < w and 0 <= ny < h and c.get(nx, ny)[3] > 0:
+                if fx0 <= nx < fx0 + fw and fy0 <= ny < fy0 + fh:
                     c.set(nx, ny, pal["vein"])
         for (ex, ey) in eyes:
             c.set(ex, ey, eye_color)
     for (mx, my) in mouth or ():
         c.set(mx, my, pal["vein"])
+
+    # 6) Фон вне зон модели всегда прозрачен: рисунок слоёв мог задеть
+    # соседние координаты (пятна, глазницы). Иначе между кубами виден мусор.
+    canvas_mask = set().union(*zones.values())
+    for y in range(h):
+        for x in range(w):
+            if (x, y) not in canvas_mask and c.get(x, y)[3] > 0:
+                c.set(x, y, (0, 0, 0, 0))
 
     return c
 
@@ -766,10 +784,68 @@ def check_one(vid, vanilla=None):
         errors.append(f"{vid}: {colors} цветов — похоже на заглушку (минимум {STUB_COLORS + 1})")
     if not head_filled(path, spec):
         errors.append(f"{vid}: зона головы пустая (нет пикселей рисунка)")
+    errors.extend(f"{vid}: {e}" for e in check_texture_quality(path, spec))
     if vanilla:
         h = hashlib.md5(path.read_bytes()).hexdigest()
         if h in vanilla:
             errors.append(f"{vid}: копия ванильного PNG ({vanilla[h]})")
+    return errors
+
+
+MAGENTA = (255, 0, 255)
+
+
+def check_texture_quality(path, spec):
+    """Дополнительные проверки S15.2 поверх размера и палитры.
+
+    Возвращает список ошибок:
+      - фон вне зон модели должен быть прозрачным;
+      - не должно быть «фиолетовой заглушки» (magenta);
+      - каждая зона модели должна быть закрашена (кроме hat: он прозрачен);
+      - в текстуре не должно быть полупрозрачных пикселей
+        (кроме слоёв свечения и гнили, они проверяются отдельно).
+    """
+    errors = []
+    parsed = read_png_pixels(path)
+    if parsed is None:
+        return errors
+    w, h, bpp, rows = parsed
+    if bpp != 4:
+        errors.append("текстура должна быть RGBA (8 бит на канал)")
+        return errors
+
+    def px(x, y):
+        o = (x * bpp)
+        return (rows[y][o], rows[y][o + 1], rows[y][o + 2], rows[y][o + 3])
+
+    zones = zone_mask(spec)
+    mask = set().union(*zones.values())
+
+    # 1) фон вне зон прозрачен
+    painted_outside = sum(1 for y in range(h) for x in range(w)
+                          if (x, y) not in mask and px(x, y)[3] > 0)
+    if painted_outside:
+        errors.append(f"{painted_outside} пикселей вне зон модели (фон должен быть прозрачным)")
+
+    # 2) фиолетовая заглушка
+    magenta = sum(1 for y in range(h) for x in range(w) if px(x, y)[:3] == MAGENTA)
+    if magenta:
+        errors.append(f"{magenta} пикселей фиолетовой заглушки (255,0,255)")
+
+    # 3) каждая зона закрашена (hat в ванили прозрачен — пропускаем)
+    for part, cells in zones.items():
+        if part == "hat" or not cells:
+            continue
+        filled = sum(1 for (x, y) in cells if px(x, y)[3] > 0)
+        if filled < len(cells) // 2:
+            errors.append(f"зона {part} не закрашена ({filled} из {len(cells)} пикселей)")
+
+    # 4) полупрозрачные пиксели в основной текстуре
+    partial = sum(1 for y in range(h) for x in range(w)
+                  if 0 < px(x, y)[3] < 255)
+    if partial:
+        errors.append(f"{partial} полупрозрачных пикселей (основная текстура — только 0 или 255)")
+
     return errors
 
 

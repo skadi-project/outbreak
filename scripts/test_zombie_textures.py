@@ -307,6 +307,22 @@ class TestFixtures(unittest.TestCase):
         self.place("bad_flat.png")
         self.assertTrue(any("заглушк" in e for e in z.check_one("runner")))
 
+    def test_bad_magenta(self):
+        self.place("bad_magenta.png")
+        self.assertTrue(any("фиолетов" in e for e in z.check_one("runner")))
+
+    def test_bad_opaque_background(self):
+        self.place("bad_opaque_bg.png")
+        self.assertTrue(any("фон" in e for e in z.check_one("runner")))
+
+    def test_bad_alpha(self):
+        self.place("bad_alpha.png")
+        self.assertTrue(any("полупрозрач" in e for e in z.check_one("runner")))
+
+    def test_bad_empty_zone(self):
+        self.place("bad_empty_zone.png")
+        self.assertTrue(any("не закрашена" in e for e in z.check_one("runner")))
+
     def test_bad_headonly_is_stub(self):
         """Закрашена только голова — тоже заглушка по числу цветов."""
         self.place("bad_headonly.png")
