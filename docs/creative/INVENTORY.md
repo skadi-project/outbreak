@@ -6,21 +6,21 @@
 
 | Идентификатор | Тип | Группа (PLAN 2) | en_us | ru_ru | Модель | Текстура | Ванильные вкладки сейчас | Решение |
 |---|---|---|---|---|---|---|---|---|
-| `outbreak:antidote_syringe` | предмет | Лечение | есть | есть | есть | outbreak:item/antidote_syringe (16x16) | minecraft:tools_and_utilities | в вкладку |
-| `outbreak:antiseptic` | предмет | Лечение | есть | есть | есть | outbreak:item/antiseptic (16x16) | minecraft:tools_and_utilities | в вкладку |
-| `outbreak:bandage` | предмет | Лечение | есть | есть | есть | outbreak:item/bandage (16x16) | minecraft:tools_and_utilities | в вкладку |
-| `outbreak:boss_serum` | предмет | Трофеи | есть | есть | есть | outbreak:item/boss_serum (16x16) | minecraft:tools_and_utilities | в вкладку |
-| `outbreak:empty_syringe` | предмет | Лечение | есть | есть | есть | outbreak:item/empty_syringe (16x16) | minecraft:tools_and_utilities | в вкладку |
-| `outbreak:example_block` | блок (BlockItem) | (исключить: служебный) | есть | есть | НЕТ | НЕТ | minecraft:building_blocks | исключить (шаблонный предмет MDK, не входит в план 1.2) |
-| `outbreak:example_item` | предмет | (исключить: служебный) | есть | есть | НЕТ | НЕТ | outbreak:example_tab | исключить (шаблонный предмет MDK, не входит в план 1.2) |
-| `outbreak:infected_meat` | предмет | Еда и материалы | есть | есть | НЕТ | НЕТ | minecraft:tools_and_utilities | в вкладку |
-| `outbreak:medkit` | предмет | Лечение | есть | есть | есть | outbreak:item/medkit (16x16) | minecraft:tools_and_utilities | в вкладку |
-| `outbreak:pills` | предмет | Лечение | есть | есть | есть | outbreak:item/pills (16x16) | minecraft:tools_and_utilities | в вкладку |
+| `outbreak:antidote_syringe` | предмет | Лечение | есть | есть | есть | outbreak:item/antidote_syringe (16x16) | — (ни в одной) | в вкладку |
+| `outbreak:antiseptic` | предмет | Лечение | есть | есть | есть | outbreak:item/antiseptic (16x16) | — (ни в одной) | в вкладку |
+| `outbreak:bandage` | предмет | Лечение | есть | есть | есть | outbreak:item/bandage (16x16) | — (ни в одной) | в вкладку |
+| `outbreak:boss_serum` | предмет | Трофеи | есть | есть | есть | outbreak:item/boss_serum (16x16) | — (ни в одной) | в вкладку |
+| `outbreak:empty_syringe` | предмет | Лечение | есть | есть | есть | outbreak:item/empty_syringe (16x16) | — (ни в одной) | в вкладку |
+| `outbreak:example_block` | блок (BlockItem) | (исключить: служебный) | есть | есть | НЕТ | НЕТ | — (ни в одной) | исключить (шаблонный предмет MDK, не входит в план 1.2) |
+| `outbreak:example_item` | предмет | (исключить: служебный) | есть | есть | НЕТ | НЕТ | — (ни в одной) | исключить (шаблонный предмет MDK, не входит в план 1.2) |
+| `outbreak:infected_meat` | предмет | Еда и материалы | есть | есть | есть | outbreak:item/infected_meat (16x16) | — (ни в одной) | в вкладку |
+| `outbreak:medkit` | предмет | Лечение | есть | есть | есть | outbreak:item/medkit (16x16) | — (ни в одной) | в вкладку |
+| `outbreak:pills` | предмет | Лечение | есть | есть | есть | outbreak:item/pills (16x16) | — (ни в одной) | в вкладку |
 | `outbreak:supply_crate` | блок (BlockItem) | Блоки | есть | есть | есть | minecraft:block/barrel_side (ванильная) | — (ни в одной) | в вкладку |
 
 Блоков зарегистрировано: 2 (`outbreak:example_block`, `outbreak:supply_crate`)
 
-Внимание: шаблонная вкладка `outbreak:example_tab` (MDK) использует ключ названия `itemGroup.outbreak` — тот же, что требуется вкладке 1.2 (`itemGroup.outbreak`). Вкладку-шаблон нужно удалить при S22.1, иначе название и содержимое задублируются.
+Вкладки мода: `outbreak:outbreak` (ключ `itemGroup.outbreak`, предметов: 0)
 
 ## Каталог зомби для яиц призыва
 
@@ -109,5 +109,4 @@
 |---|---|
 | `outbreak:example_block` | нет модели предмета |
 | `outbreak:example_item` | нет модели предмета |
-| `outbreak:infected_meat` | нет модели предмета |
 

@@ -125,31 +125,33 @@ def field_to_id(text):
 
 def parse_vanilla_tabs(text):
     """В каких ванильных вкладках предметы сейчас: обработчик addCreative
-    (BuildCreativeModeTabContentsEvent) и шаблонная вкладка example_tab."""
+    (BuildCreativeModeTabContentsEvent); после S22.3 обработчика нет.
+    Также собирает зарегистрированные вкладки мода (название, ключ, предметы)."""
     result = {}
     mapping = field_to_id(text)
 
     marker = "private void addCreative"
-    end = text.find("@SubscribeEvent", text.index(marker))
-    segment = text[text.index(marker) : end]
-    for tab, vanilla_id in VANILLA_TAB_KEYS.items():
-        for m in re.finditer(rf"CreativeModeTabs\.{tab}\) \{{(.*?)\}}", segment, re.DOTALL):
-            for acc in re.finditer(r"event\.accept\((\w+)\)", m.group(1)):
-                item_id = mapping.get(acc.group(1), acc.group(1))
-                result.setdefault(item_id, []).append(vanilla_id)
+    pos = text.find(marker)
+    if pos != -1:
+        end = text.find("@SubscribeEvent", pos)
+        segment = text[pos : end if end != -1 else len(text)]
+        for tab, vanilla_id in VANILLA_TAB_KEYS.items():
+            for m in re.finditer(rf"CreativeModeTabs\.{tab}\) \{{(.*?)\}}", segment, re.DOTALL):
+                for acc in re.finditer(r"event\.accept\((\w+)\)", m.group(1)):
+                    item_id = mapping.get(acc.group(1), acc.group(1))
+                    result.setdefault(item_id, []).append(vanilla_id)
 
-    mtab = re.search(r'CREATIVE_MODE_TABS\.register\("(\w+)"', text)
-    example_tab = None
-    if mtab:
-        seg = text[mtab.start() : mtab.start() + 1200]
+    tabs = []
+    for mtab in re.finditer(r'CREATIVE_MODE_TABS\.register\("(\w+)"', text):
+        seg = text[mtab.start() : mtab.start() + 1500]
         title = re.search(r'Component\.translatable\("([^"]+)"\)', seg)
         accepts = re.findall(r"output\.accept\((\w+)\.get\(\)\)", seg)
-        example_tab = {"tab": mtab.group(1), "title": title.group(1) if title else "?",
-                       "items": [mapping.get(a, a) for a in accepts]}
+        items = [mapping.get(a, a) for a in accepts]
         for a in accepts:
             item_id = mapping.get(a, a)
             result.setdefault(item_id, []).append(f"outbreak:{mtab.group(1)}")
-    return result, example_tab
+        tabs.append({"tab": mtab.group(1), "title": title.group(1) if title else "?", "items": items})
+    return result, tabs
 
 
 def parse_zombie_variants_java(text):
@@ -257,7 +259,7 @@ def classify(row):
 def collect():
     text = read(OUTBREAK_JAVA)
     items, blocks = parse_registrations(text)
-    vanilla_tabs, example_tab = parse_vanilla_tabs(text)
+    vanilla_tabs, mod_tabs = parse_vanilla_tabs(text)
     lang_en = json.loads(read(ASSETS / "lang/en_us.json"))
     lang_ru = json.loads(read(ASSETS / "lang/ru_ru.json"))
     base_id, kinds, bosses = load_variant_catalog()
@@ -289,7 +291,7 @@ def collect():
         "kinds": kinds,
         "bosses": bosses,
         "origins": origins,
-        "example_tab": example_tab,
+        "mod_tabs": mod_tabs,
     }
 
 
@@ -319,12 +321,10 @@ def render(data):
         )
     lines.append("")
     lines.append(f"Блоков зарегистрировано: {len(data['blocks'])} ({', '.join('`outbreak:' + b + '`' for b in data['blocks'])})")
-    if data["example_tab"]:
-        et = data["example_tab"]
+    if data["mod_tabs"]:
         lines.append("")
-        lines.append(f"Внимание: шаблонная вкладка `outbreak:{et['tab']}` (MDK) использует ключ названия "
-                     f"`{et['title']}` — тот же, что требуется вкладке 1.2 (`itemGroup.outbreak`). "
-                     f"Вкладку-шаблон нужно удалить при S22.1, иначе название и содержимое задублируются.")
+        lines.append("Вкладки мода: " + "; ".join(
+            f"`outbreak:{t['tab']}` (ключ `{t['title']}`, предметов: {len(t['items'])})" for t in data["mod_tabs"]))
     lines.append("")
     lines.append("## Каталог зомби для яиц призыва")
     lines.append("")
@@ -449,6 +449,49 @@ def cmd_generate(_args):
     cmd_check(_args, quiet_header=True)
 
 
+def vanilla_png_hashes():
+    """Хэши всех PNG ванили из ресурсов клиента (jar из ModDevGradle).
+    None — ресурсы клиента недоступны, сверка пропускается."""
+    import hashlib
+    import zipfile
+    jars = sorted((ROOT / "build/moddev/artifacts").glob("*client-extra*.jar"))
+    if not jars:
+        return None
+    hashes = set()
+    with zipfile.ZipFile(jars[0]) as archive:
+        for name in archive.namelist():
+            if name.startswith("assets/") and name.endswith(".png"):
+                hashes.add(hashlib.sha256(archive.read(name)).hexdigest())
+    return hashes
+
+
+def problems_of(row, vanilla_hashes):
+    """Проблемы предмета: перевод, модель, текстура (существование, путь,
+    размер 16x16 для предметов, совпадение хэша с ванилью)."""
+    found = []
+    if row.group != GROUP_EXCLUDE:
+        if row.lang_en == "НЕТ" or row.lang_ru == "НЕТ":
+            missed = [l for l, v in (("en_us", row.lang_en), ("ru_ru", row.lang_ru)) if v == "НЕТ"]
+            found.append(f"нет перевода ({' '.join(missed)})")
+        if row.model == "НЕТ":
+            found.append("нет модели предмета (заполнитель в игре)")
+    if row.texture and "ФАЙЛ ОТСУТСТВУЕТ" in row.texture:
+        found.append("текстура объявлена в модели, но файл отсутствует")
+    if row.texture and re.search(r"\((\d+)x(\d+)\)", row.texture):
+        w, h = map(int, re.search(r"\((\d+)x(\d+)\)", row.texture).groups())
+        if not row.is_block_item and (w, h) != (16, 16):
+            found.append(f"размер текстуры {w}x{h}, ожидается 16x16")
+    if vanilla_hashes is not None and row.texture:
+        for m in re.finditer(r"`?outbreak:[\w/]+", row.texture):
+            png = ASSETS / "textures" / m.group(0).split("outbreak:", 1)[1]
+            png = Path(str(png) + ".png") if png.suffix != ".png" else png
+            if png.exists():
+                import hashlib
+                if hashlib.sha256(png.read_bytes()).hexdigest() in vanilla_hashes:
+                    found.append(f"хэш {png.name} совпадает с ванильной текстурой (не собственная)")
+    return found
+
+
 def cmd_check(_args, quiet_header=False):
     data = collect()
     file_data = parse_inventory_tables()
@@ -478,20 +521,19 @@ def cmd_check(_args, quiet_header=False):
             for zid in sorted(file_set - code_set):
                 errors.append(f"в каталоге есть {title} `{zid}`, но его нет в коде")
 
+    vanilla_hashes = vanilla_png_hashes()
     problems = []
     for row in data["items"]:
-        if row.group == GROUP_EXCLUDE:
-            continue
-        if row.lang_en == "НЕТ" or row.lang_ru == "НЕТ":
-            problems.append(f"outbreak:{row.item_id}: нет перевода ({'en_us' if row.lang_en == 'НЕТ' else ''}{' ' if row.lang_en == 'НЕТ' and row.lang_ru == 'НЕТ' else ''}{'ru_ru' if row.lang_ru == 'НЕТ' else ''})")
-        if row.model == "НЕТ":
-            problems.append(f"outbreak:{row.item_id}: нет модели предмета (заполнитель в игре)")
-        elif "ФАЙЛ ОТСУТСТВУЕТ" in row.texture or row.texture in ("нет", ""):
-            problems.append(f"outbreak:{row.item_id}: текстура отсутствует или не найдена по пути модели")
+        for p in problems_of(row, vanilla_hashes):
+            problems.append(f"outbreak:{row.item_id}: {p}")
 
     if not quiet_header:
         print(f"Предметов и блоков в коде: {len(data['items'])}; в каталоге: {len(file_data[0]) if file_data else 0}")
         print(f"Каталог зомби: видов {len(data['kinds'])}, боссов {len(data['bosses'])}, носителей {len(data['origins'])}")
+        if vanilla_hashes is None:
+            print("Хэш-сверка с ванилью пропущена: ресурсы клиента не найдены (build/moddev/artifacts/*client-extra*.jar)")
+        else:
+            print(f"Хэш-сверка с ванилью: {len(vanilla_hashes)} ванильных PNG, ресурсы клиента доступны")
     if problems:
         print("\nПроблемы ресурсов (для «Известные проблемы» PROGRESS.md):")
         for p in problems:
