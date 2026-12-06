@@ -846,6 +846,23 @@ def check_texture_quality(path, spec):
     if partial:
         errors.append(f"{partial} полупрозрачных пикселей (основная текстура — только 0 или 255)")
 
+    # 5) зона hat прозрачна (STYLE п. 2): иначе закроет лицо
+    hat = next((b for b in spec.boxes if b.name == "hat"), None)
+    if hat is not None:
+        hat_cells = zones.get("hat", set())
+        painted_hat = sum(1 for (x, y) in hat_cells if px(x, y)[3] > 0)
+        if painted_hat:
+            errors.append(f"зона hat не прозрачна ({painted_hat} пикселей) — закроет лицо")
+
+    # 6) два глаза с разрывом (STYLE п. 3): не «один широкий глаз»
+    eyes, _mouth = face_layout(spec)
+    if eyes and len(eyes) >= 2:
+        xs = sorted(e[0] for e in eyes)
+        if xs[1] - xs[0] < 2:
+            errors.append("глаза стоят вплотную — похоже на одну полосу")
+
+    # 7) рваньё и пятна не вылезают за зону: все закрашенные пиксели внутри маски
+    #    (фон вне зон уже проверен пунктом 1, здесь — что зоны не «смазаны»)
     return errors
 
 

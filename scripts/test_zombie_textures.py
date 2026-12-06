@@ -323,6 +323,11 @@ class TestFixtures(unittest.TestCase):
         self.place("bad_empty_zone.png")
         self.assertTrue(any("не закрашена" in e for e in z.check_one("runner")))
 
+    def test_bad_hat_painted(self):
+        """Ошибка пилота S15.1: непрозрачный hat закрывает лицо."""
+        self.place("bad_hat_painted.png")
+        self.assertTrue(any("hat" in e for e in z.check_one("runner")))
+
     def test_bad_headonly_is_stub(self):
         """Закрашена только голова — тоже заглушка по числу цветов."""
         self.place("bad_headonly.png")
