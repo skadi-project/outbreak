@@ -175,9 +175,8 @@ public class Outbreak {
                     .icon(Outbreak::tabIcon)
                     .withSearchBar()
                     .withTabsBefore(CreativeModeTabs.SPAWN_EGGS)
-                    .displayItems((parameters, output) -> {
-                        // S22.2: наполнение из реестров по группам TAB_SPEC.md
-                    }).build());
+                    .displayItems(CreativeTabContent::displayItems)
+                    .build());
 
     /**
      * S22.1: иконка вкладки — шприц с антидотом. Создаётся лениво при

@@ -46,6 +46,11 @@ public class MedicalItem extends Item {
         this.useKind = useKind;
     }
 
+    /** S22.2: вид применения — для классификации предметов в группах вкладки. */
+    public UseKind useKind() {
+        return useKind;
+    }
+
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         // Описание — серым, как у ванильных особых предметов
