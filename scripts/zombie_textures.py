@@ -418,7 +418,7 @@ SKIN_PARTS = {"head", "right_arm", "left_arm", "right_leg", "left_leg",
               "leg0", "leg1", "leg2", "leg3", "leg4", "leg5", "leg6", "leg7",
               "left_hind_foot", "right_hind_foot", "right_front_leg", "left_front_leg",
               "right_hind_leg", "left_hind_leg", "leg"}
-CLOTH_PARTS = {"body", "neck", "body0", "body1", "hat", "hat2", "hat3", "hat_rim",
+CLOTH_PARTS = {"body", "neck", "body0", "body1", "hat2", "hat3", "hat_rim",
                "mane", "tail", "upper_mouth", "snout", "nose", "beak", "red_thing",
                "right_wing", "left_wing", "right_ear", "left_ear", "udder",
                "right_horn", "left_horn"}
@@ -444,6 +444,11 @@ def paint(spec, palette, seed, glow=False):
 
     for part, cells in zones.items():
         if not cells:
+            continue
+        # Второй слой головы (hat) в ванили прозрачен: HumanoidModel.hat
+        # копирует позу головы и накладывается поверх, поэтому непрозрачный
+        # hat закрывал бы лицо, глаза и рот.
+        if part == "hat":
             continue
         xs = [p[0] for p in cells]
         ys = [p[1] for p in cells]
@@ -490,21 +495,25 @@ def paint(spec, palette, seed, glow=False):
     head_box = next((b for b in spec.boxes if b.name == "head"), None)
     if head_box is not None:
         fx0, fy0, fw, fh = head_box.rects()["front"]
-        # Глаза: две пары по 1–2 пикселя на трети высоты лица.
-        eye_y = fy0 + max(2, fh // 3)
-        left_eye = fx0 + max(1, fw // 5)
-        right_eye = fx0 + fw - max(2, fw // 5) - 1
+        # Глаза: пара пикселей на трети высоты лица. Для мелких голов
+        # (кролик 5x4, курица 4x6) шаг ужимается, иначе глаза не помещаются.
+        eye_y = fy0 + max(1, fh // 3)
+        margin = 1 if fw >= 6 else 0
+        left_eye = fx0 + margin
+        right_eye = fx0 + fw - 1 - margin
+        eye_color = pal["eye_hot"] if glow else pal["eye"]
         # Тёмные глазницы: рисуем раньше глаз, чтобы глаза были ярче.
-        for ex in (left_eye, right_eye):
-            c.set(ex - 1, eye_y, pal["vein"])
-            c.set(ex + 1, eye_y, pal["vein"])
-            c.set(ex, eye_y - 1, pal["vein"])
-        for ex in (left_eye, right_eye):
-            c.set(ex, eye_y, pal["eye_hot" if glow else "eye"])
-        # Рот — горизонтальная линия по центру, ниже глаз.
-        mouth_y = fy0 + min(fh - 2, eye_y + 3)
-        for dx in range(fw // 2 - 1, fw // 2 + 2):
-            c.set(fx0 + dx, mouth_y, pal["vein"])
+        if fw >= 5:
+            for ex in (left_eye, right_eye):
+                c.set(ex - 1 if ex > fx0 else ex + 1, eye_y, pal["vein"])
+        for ex in {left_eye, right_eye}:
+            c.set(ex, eye_y, eye_color)
+        # Рот — короткая линия по центру, ниже глаз (если есть место).
+        mouth_y = fy0 + min(fh - 1, eye_y + 2)
+        if fh >= 3:
+            half = 1 if fw >= 6 else 0
+            for dx in range(fw // 2 - half, fw // 2 + half + (1 if half == 0 else 1)):
+                c.set(fx0 + dx, mouth_y, pal["vein"])
 
     return c
 

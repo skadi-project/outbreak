@@ -129,6 +129,44 @@ class TestPaint(unittest.TestCase):
                 self.assertLessEqual(len(c.colors()), z.MAX_COLORS)
 
 
+class TestHatDoesNotHideFace(unittest.TestCase):
+    """Второй слой головы (hat) не должен закрывать лицо (замечание человека S15.1).
+
+    В ванили HumanoidModel.hat копирует позу head и накладывается сверху;
+    непрозрачный hat закрашивает глаза и рот.
+    """
+
+    def test_hat_is_transparent_for_humanoids(self):
+        for vid, model in (("runner", "humanoid"), ("brute", "humanoid"),
+                           ("origin_skeleton", "skeleton"), ("origin_enderman", "enderman"),
+                           ("zombie_villager", "zombie_villager")):
+            spec = z.MODELS[model]
+            if not any(b.name == "hat" for b in spec.boxes):
+                continue
+            with self.subTest(vid=vid):
+                c = z.paint(spec, z.PALETTES[vid], seed=z.stable_seed(vid))
+                hat = next(b for b in spec.boxes if b.name == "hat")
+                x, y, w, h = hat.rects()["front"]
+                opaque = sum(1 for yy in range(y, y + h) for xx in range(x, x + w)
+                             if c.get(xx, yy)[3] > 0)
+                self.assertEqual(opaque, 0, f"{vid}: hat закрывает лицо ({opaque} пикселей)")
+
+    def test_eyes_survive_on_head_face(self):
+        """Глаза нарисованы на передней грани head у всех видов-гуманоидов."""
+        for vid, pal in list(z.PALETTES.items()):
+            model = z.ENTRIES.get(vid, ("humanoid", ""))[0]
+            spec = z.MODELS[model]
+            head = next((b for b in spec.boxes if b.name == "head"), None)
+            if head is None:
+                continue
+            with self.subTest(vid=vid):
+                c = z.paint(spec, pal, seed=z.stable_seed(vid))
+                eye = z.palette_map(pal)["eye"]
+                x, y, w, h = head.rects()["front"]
+                seen = {c.get(x + dx, y + dy)[:3] for dx in range(w) for dy in range(h)}
+                self.assertIn(eye, seen, f"{vid}: нет глаз на лице")
+
+
 class TestCheck(unittest.TestCase):
     """Проверки `check` на заведомо неверных файлах."""
 
