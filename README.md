@@ -102,8 +102,8 @@
 оператора). Вернуть внешний вид 1.0 — настройкой `customModels = false`
 в клиентском конфиге.
 
-Подробнее о моделях: [docs/models/MODEL_SPEC.md](docs/models/MODEL_SPEC.md)
-и [docs/models/CATALOG.md](docs/models/CATALOG.md).
+Подробнее о моделях: [спецификация](docs/wiki/Dev-Model-Spec.md) и
+[каталог](docs/wiki/Ref-Model-Catalog.md) в вики.
 
 ## Новые виды зомби
 
