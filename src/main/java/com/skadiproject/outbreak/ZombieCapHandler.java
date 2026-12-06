@@ -79,6 +79,7 @@ public class ZombieCapHandler {
         int count = 0;
         for (var entity : level.getEntities().getAll()) {
             if (entity instanceof Mob mob && isCapped(mob.getType())
+                    && !ModelGallery.isGallery(mob)
                     && mob.distanceToSqr(player) <= r2) {
                 count++;
             }
@@ -97,6 +98,7 @@ public class ZombieCapHandler {
         int count = 0;
         for (var entity : level.getEntities().getAll()) {
             if (entity instanceof Mob mob && isCapped(mob.getType())
+                    && !ModelGallery.isGallery(mob)
                     && (box == null || box.contains(mob.position()))) {
                 count++;
             }

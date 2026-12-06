@@ -124,6 +124,28 @@ public class CommandHandler {
                     .executes(CommandHandler::summonVariant)
                 )
             )
+            // S14.6: стенд просмотра моделей
+            .then(Commands.literal("gallery")
+                .requires(source -> source.hasPermission(2))
+                .then(Commands.literal("clear")
+                    .executes(CommandHandler::galleryClear)
+                )
+                .then(Commands.argument("group", StringArgumentType.word())
+                    .suggests((context, builder) -> SharedSuggestionProvider.suggest(
+                            java.util.Arrays.stream(ModelGallery.Group.values()).map(ModelGallery.Group::key).toList(),
+                            builder))
+                    .executes(CommandHandler::gallerySpawn)
+                )
+                .executes(ctx -> gallerySpawnGroup(ctx, ModelGallery.Group.ALL))
+            )
+            .then(Commands.literal("model")
+                .requires(source -> source.hasPermission(2))
+                .then(Commands.argument("id", StringArgumentType.word())
+                    .suggests((context, builder) -> SharedSuggestionProvider.suggest(
+                            ModelGallery.ids(ModelGallery.Group.ALL), builder))
+                    .executes(CommandHandler::modelShow)
+                )
+            )
             .then(Commands.literal("stress")
                 .then(Commands.argument("count", IntegerArgumentType.integer(1, 300))
                     .executes(CommandHandler::stressZombies)
@@ -536,6 +558,73 @@ public class CommandHandler {
      * S6.3: призыв зомби вида в 5 блоках от игрока (для проверки особенностей).
      * /outbreak summon base — обычный заражённый зомби.
      */
+    /**
+     * /outbreak gallery <group> — стенд моделей перед игроком (S14.6).
+     */
+    private static int gallerySpawn(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        ModelGallery.Group group = ModelGallery.Group.byKey(StringArgumentType.getString(context, "group"));
+        return gallerySpawnGroup(context, group);
+    }
+
+    private static int gallerySpawnGroup(CommandContext<CommandSourceStack> context, ModelGallery.Group group)
+            throws CommandSyntaxException {
+        ServerPlayer player = context.getSource().getPlayerOrException();
+        ServerLevel level = context.getSource().getLevel();
+        int placed = ModelGallery.spawn(level, player, group, 1.8);
+        context.getSource().sendSuccess(
+                () -> Component.literal("§aГалерея " + group.key() + ": " + placed + " зомби"), false);
+        return placed;
+    }
+
+    /**
+     * /outbreak gallery clear — убрать стенд.
+     */
+    private static int galleryClear(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        ServerPlayer player = context.getSource().getPlayerOrException();
+        int removed = ModelGallery.clear(context.getSource().getLevel());
+        context.getSource().sendSuccess(
+                () -> Component.literal("§aГалерея убрана: " + removed + " зомби"), false);
+        return removed;
+    }
+
+    /**
+     * /outbreak model <id> — один зомби указанной модели перед игроком.
+     */
+    private static int modelShow(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        ServerPlayer player = context.getSource().getPlayerOrException();
+        ServerLevel level = context.getSource().getLevel();
+        String id = StringArgumentType.getString(context, "id");
+        if (!ModelGallery.ids(ModelGallery.Group.ALL).contains(id)) {
+            context.getSource().sendFailure(Component.literal("§cНеизвестная модель: " + id));
+            return 0;
+        }
+        double yaw = player.getYRot();
+        double forwardX = -Math.sin(Math.toRadians(yaw));
+        double forwardZ = Math.cos(Math.toRadians(yaw));
+        var zombie = new com.skadiproject.outbreak.entity.InfectedZombie(level);
+        zombie.moveTo(player.getX() + forwardX * 4.0, player.getY(), player.getZ() + forwardZ * 4.0,
+                (float) yaw + 180.0F, 0.0F);
+        zombie.addTag(ModelGallery.TAG);
+        zombie.setNoAi(true);
+        zombie.setInvulnerable(true);
+        zombie.setPersistenceRequired();
+        zombie.setSilent(true);
+        if (id.startsWith("origin_")) {
+            zombie.setOrigin(ModelGallery.originFor(id));
+        } else if (!"zombie_villager".equals(id)) {
+            zombie.setVariantId(id);
+            var variant = ZombieVariants.byId(id);
+            if (variant != null) {
+                zombie.applyVariant(variant);
+            }
+        }
+        zombie.setCustomName(Component.literal(id));
+        zombie.setCustomNameVisible(true);
+        level.addFreshEntity(zombie);
+        context.getSource().sendSuccess(() -> Component.literal("§aМодель " + id + " призвана"), false);
+        return 1;
+    }
+
     private static int summonVariant(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         CommandSourceStack source = context.getSource();
         ServerPlayer player = source.getPlayerOrException();
