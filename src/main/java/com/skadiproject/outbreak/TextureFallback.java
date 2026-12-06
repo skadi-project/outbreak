@@ -28,6 +28,28 @@ public final class TextureFallback {
     private static final java.util.concurrent.atomic.AtomicLong CHECKS =
             new java.util.concurrent.atomic.AtomicLong();
 
+    /**
+     * Кеш решения: id → годная текстура или запасная (S19.1, замер FPS).
+     *
+     * <p>Без кеша {@link #resolve} открывал файл на каждый кадр для каждого
+     * зомби: замер дал 190 FPS против 310 без моделей — потеря 39% при
+     * пороге 15%. С кешем проверка идёт один раз на вид, дальше это
+     * обращение к map.
+     *
+     * <p>Кеш сбрасывается при перезагрузке ресурспаков (F3+T), иначе
+     * включённый пак не подменил бы текстуру до перезапуска.
+     */
+    private static final java.util.Map<String, ResourceLocation> CACHE =
+            new ConcurrentHashMap<>();
+
+    /**
+     * Кеш «файл годен» для слоёв (свечение, усиление): те же причины, что
+     * у {@link #CACHE}. Слои спрашивают только наличие, но без кеша это
+     * было открытие PNG на каждый кадр каждого светящегося зомби.
+     */
+    private static final java.util.Map<ResourceLocation, Boolean> EXISTS_CACHE =
+            new ConcurrentHashMap<>();
+
     private TextureFallback() {
     }
 
@@ -37,7 +59,13 @@ public final class TextureFallback {
      * работает и для ресурспаков, подменяющих текстуру.
      */
     public static boolean exists(ResourceManager resources, ResourceLocation location) {
-        return check(resources, location) == Problem.NONE;
+        Boolean cached = EXISTS_CACHE.get(location);
+        if (cached != null) {
+            return cached;
+        }
+        boolean ok = check(resources, location) == Problem.NONE;
+        EXISTS_CACHE.put(location, ok);
+        return ok;
     }
 
     /** Что не так с файлом текстуры. */
@@ -86,8 +114,14 @@ public final class TextureFallback {
         if (wanted == null) {
             return fallback;
         }
+        // Быстрый путь: решение уже принято для этого id (один раз на вид).
+        ResourceLocation cached = CACHE.get(id);
+        if (cached != null) {
+            return cached;
+        }
         Problem problem = check(resources, wanted);
         if (problem == Problem.NONE) {
+            CACHE.put(id, wanted);
             return wanted;
         }
         if (WARNED.add(id)) {
@@ -96,11 +130,25 @@ public final class TextureFallback {
                     + "Это предупреждение выводится один раз на вид.",
                     id, what, wanted);
         }
+        CACHE.put(id, fallback);
         return fallback;
     }
 
-    /** Сбросить память предупреждений (для тестов). */
+    /**
+     * Сбросить кеш при перезагрузке ресурсов (F3+T, смена ресурспака).
+     * Предупреждения тоже сбрасываются: если файл починили, о нём снова
+     * стоит сказать, если он опять пропал.
+     */
+    public static void invalidate() {
+        CACHE.clear();
+        EXISTS_CACHE.clear();
+        WARNED.clear();
+    }
+
+    /** Сбросить всё (для тестов). */
     static void resetForTests() {
+        CACHE.clear();
+        EXISTS_CACHE.clear();
         WARNED.clear();
         CHECKS.set(0);
     }

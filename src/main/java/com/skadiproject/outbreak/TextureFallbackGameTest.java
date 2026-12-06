@@ -154,6 +154,80 @@ public class TextureFallbackGameTest {
         helper.succeed();
     }
 
+    /**
+     * Кеш: после первого решения файл больше не открывается (S19.1).
+     *
+     * <p>Регресс производительности: без кеша проверка открывала PNG на
+     * каждый кадр каждого зомби — замер дал 190 FPS против 310 без моделей
+     * (потеря 39% при пороге 15%). Здесь 1000 вызовов должны стоить
+     * ноль проверок файла после первого.
+     */
+    @GameTest(template = "empty_test", batch = "s195Fallback")
+    public void cacheAvoidsRepeatedFileChecks(GameTestHelper helper) {
+        TextureFallback.resetForTests();
+        ResourceManager resources = pngResourceManager();
+        ResourceLocation present = ResourceLocation.fromNamespaceAndPath(
+                Outbreak.MODID, "test/runner.png");
+
+        TextureFallback.resolve(resources, "cache_test", present, FALLBACK);
+        long afterFirst = TextureFallback.checkCount();
+        helper.assertTrue(afterFirst == 1,
+                "первый вызов должен проверить файл один раз, было " + afterFirst);
+
+        for (int i = 0; i < 1000; i++) {
+            TextureFallback.resolve(resources, "cache_test", present, FALLBACK);
+        }
+        long afterThousand = TextureFallback.checkCount();
+        helper.assertTrue(afterThousand == afterFirst,
+                "кеш должен исключить проверки файла: было " + afterFirst
+                        + ", стало " + afterThousand);
+        helper.succeed();
+    }
+
+    /**
+     * Слой свечения тоже не должен открывать файл каждый кадр: он спрашивает
+     * {@link TextureFallback#exists}, и без кеша это была та же ошибка, что
+     * с основной текстурой (S19.1: 190 против 310 FPS).
+     */
+    @GameTest(template = "empty_test", batch = "s195Fallback")
+    public void glowLayerLookupIsCached(GameTestHelper helper) {
+        TextureFallback.resetForTests();
+        ResourceManager resources = pngResourceManager();
+        ResourceLocation glow = ResourceLocation.fromNamespaceAndPath(
+                Outbreak.MODID, "test/runner_glow.png");
+
+        boolean first = TextureFallback.exists(resources, glow);
+        long afterFirst = TextureFallback.checkCount();
+        for (int i = 0; i < 1000; i++) {
+            TextureFallback.exists(resources, glow);
+        }
+        helper.assertTrue(TextureFallback.checkCount() == afterFirst,
+                "exists должен кешироваться: проверок было " + afterFirst
+                        + ", стало " + TextureFallback.checkCount());
+        helper.assertTrue(first, "файл существует в подставном менеджере");
+        helper.succeed();
+    }
+
+    /**
+     * Сброс кеша при перезагрузке ресурсов: иначе включённый ресурспак
+     * не подменил бы текстуру, а починенный файл остался бы пропавшим.
+     */
+    @GameTest(template = "empty_test", batch = "s195Fallback")
+    public void invalidateForcesRecheck(GameTestHelper helper) {
+        TextureFallback.resetForTests();
+        ResourceManager resources = pngResourceManager();
+        ResourceLocation present = ResourceLocation.fromNamespaceAndPath(
+                Outbreak.MODID, "test/runner.png");
+
+        TextureFallback.resolve(resources, "reload_test", present, FALLBACK);
+        long before = TextureFallback.checkCount();
+        TextureFallback.invalidate();
+        TextureFallback.resolve(resources, "reload_test", present, FALLBACK);
+        helper.assertTrue(TextureFallback.checkCount() > before,
+                "после invalidate файл должен проверяться заново");
+        helper.succeed();
+    }
+
     /** null вместо пути — сразу запасной вариант, без падения. */
     @GameTest(template = "empty_test", batch = "s195Fallback")
     public void nullTextureReturnsFallback(GameTestHelper helper) {

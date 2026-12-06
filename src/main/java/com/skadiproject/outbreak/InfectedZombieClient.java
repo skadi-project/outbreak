@@ -5,6 +5,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 
 /**
  * Клиентская регистрация рендерера InfectedZombie.
@@ -21,5 +22,28 @@ public class InfectedZombieClient {
         // меняется только текстура; слои профессии и уровня сохраняются.
         event.registerEntityRenderer(net.minecraft.world.entity.EntityType.ZOMBIE_VILLAGER,
                 InfectedZombieVillagerRenderer::new);
+    }
+
+    /**
+     * S19.5: сброс кеша текстур при перезагрузке ресурсов (F3+T, смена
+     * ресурспака). Иначе включённый пак не подменил бы текстуру до
+     * перезапуска игры, а починенный файл остался бы «пропавшим».
+     */
+    @SubscribeEvent
+    public static void onRegisterReloadListeners(RegisterClientReloadListenersEvent event) {
+        event.registerReloadListener(new net.minecraft.server.packs.resources.SimplePreparableReloadListener<Void>() {
+            @Override
+            protected Void prepare(net.minecraft.server.packs.resources.ResourceManager manager,
+                                   net.minecraft.util.profiling.ProfilerFiller profiler) {
+                return null;
+            }
+
+            @Override
+            protected void apply(Void data,
+                                 net.minecraft.server.packs.resources.ResourceManager manager,
+                                 net.minecraft.util.profiling.ProfilerFiller profiler) {
+                TextureFallback.invalidate();
+            }
+        });
     }
 }
