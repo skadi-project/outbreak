@@ -219,6 +219,22 @@ def horse_boxes():
     ]
 
 
+def witch_boxes():
+    """WitchModel.createBodyLayer() — 64x128 (шляпа на y=64..87)."""
+    return [
+        Box("head", 0, 0, 8, 10, 8),
+        Box("nose", 24, 0, 2, 4, 2),
+        Box("hat", 0, 64, 10, 2, 10),
+        Box("hat2", 0, 76, 7, 4, 7),
+        Box("hat3", 0, 87, 4, 4, 4),
+        Box("body", 16, 20, 8, 12, 6),
+        Box("right_arm", 44, 22, 4, 12, 4),
+        Box("left_arm", 44, 22, 4, 12, 4, mirror=True),
+        Box("right_leg", 0, 22, 4, 12, 4),
+        Box("left_leg", 0, 22, 4, 12, 4, mirror=True),
+    ]
+
+
 def zombie_villager_boxes():
     """ZombieVillagerModel.createBodyLayer() — 64x64."""
     return [
@@ -248,6 +264,7 @@ MODELS = {
     "sheep": ModelSpec("sheep", (64, 32), sheep_boxes(), "четвероногое"),
     "horse": ModelSpec("horse", (64, 64), horse_boxes(), "четвероногое"),
     "zombie_villager": ModelSpec("zombie_villager", (64, 64), zombie_villager_boxes(), "гуманоид"),
+    "witch": ModelSpec("witch", (64, 128), witch_boxes(), "гуманоид"),
 }
 
 # id → модель. Источник — docs/models/ARCHETYPES.md.
@@ -276,6 +293,12 @@ ENTRIES.update({
     "origin_sheep": ("sheep", "носитель"),
     "origin_horse": ("horse", "носитель"),
     "zombie_villager": ("zombie_villager", "житель"),
+    # Носители, чья модель совпадает с ванильным гуманоидом/утопленником
+    "origin_witch": ("witch", "носитель"),
+    "origin_drowned": ("humanoid", "носитель"),
+    # Двойник игрока: скин рисуется рендерером, но нужен файл-заглушка для
+    # галереи и проверок (на деле используется скин игрока + слой гнили).
+    "player_double": ("humanoid", "двойник"),
 })
 
 # Цвета — RGB. Палитра вида задаёт 4-6 основных тонов; производные тона
@@ -317,6 +340,9 @@ PALETTES = {
     "origin_sheep":   dict(skin=(200, 196, 184), cloth=(150, 146, 136), vein=(110, 100, 90), eye=(220, 200, 140)),
     "origin_horse":   dict(skin=(120, 92, 66), cloth=(86, 62, 44), vein=(64, 42, 28), eye=(230, 200, 120)),
     "zombie_villager": dict(skin=(112, 136, 102), cloth=(96, 78, 48), vein=(50, 44, 30), eye=(190, 210, 110)),
+    "origin_witch": dict(skin=(126, 146, 118), cloth=(62, 46, 74), vein=(44, 32, 52), eye=(170, 220, 200)),
+    "origin_drowned": dict(skin=(88, 122, 116), cloth=(58, 78, 76), vein=(36, 58, 56), eye=(150, 230, 220)),
+    "player_double": dict(skin=(96, 128, 90), cloth=(76, 70, 54), vein=(44, 38, 30), eye=(180, 200, 96)),
 }
 
 

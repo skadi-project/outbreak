@@ -105,7 +105,7 @@ python3 scripts/progress.py report-pack BUG-S16.2-01
 | Текущая задача | S14.7 |
 | Выполнено задач | 11 из 46 |
 | Последняя успешная сборка | 2026-12-06 20:55 |
-| Последний коммит | 00333df |
+| Последний коммит | cc36dcd |
 | Версия мода               | 1.0.0 (в разработке 1.1.0-dev) |
 | Открытых блокеров | 0 |
 
@@ -187,7 +187,7 @@ python3 scripts/progress.py report-pack BUG-S16.2-01
 | S14.4 | Позы поверх ванильных моделей и поле `abilityState` | ✅ | 23d694c | runGameTestServer: 138 тестов (было 129, +9 AbilityStateGameTest): старт NONE, установка/чтение всех состояний, сброс по таймеру (2 тика → NONE), длинное состояние выживает, spit/scream ставят SPIT/SCREAM, старый NBT без поля читается как NONE (ключ AbilityState не пишется), byName с null и мусором. Состояния только для реально существующих способностей: CALL/STOMP/RAISE в коде 1.0 нет. ./gradlew build успешно |
 | S14.5 | Слои: броня, предметы, свечение, эффекты | ✅ | 7ee3001 | zombie_textures.py glow: 17 файлов *_glow.png (только глаза и вены, остальное прозрачно); rot: double_rot.png 64x64 полупрозрачные пятна. ZombieGlowLayer на RenderType.eyes с полной яркостью, включается по hasGlow и modelGlow. runGameTestServer: 140 тестов (было 138, +2): свечение ровно у 13 видов/боссов и 4 носителей, у базы и обычных видов glowLocation=null. Визуальная часть — проверка этапа. ./gradlew build успешно |
 | S14.6 | Галерея и команды стенда | ✅ | 00333df | runGameTestServer: 149 тестов (было 140, +9 ModelGalleryGameTest): variants=14, bosses=5, carriers=16, all=36; clear убирает все; переспавн заменяет предыдущую галерею; ZombieCapHandler.countInWorld не меняется после спавна галереи; зомби без ИИ, неуязвимы, persistence; originFor совпадает с MobOrigins. Команды /outbreak gallery [variants/bosses/carriers/all/clear] и /outbreak model <id> с подсказками, права 2. ./gradlew build успешно |
-| S14.7 | Автотесты конвейера | ⬜ |  |  |
+| S14.7 | Автотесты конвейера | 🟦 |  |  |
 
 **Проверка этапа:** заглушки отображаются в игре через галерею, проверено человеком
 
