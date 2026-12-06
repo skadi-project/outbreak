@@ -487,6 +487,8 @@ ORIGIN_MARKS = {
     "tracker": ("tracker", "snout"),
     "bomber": ("bomber", "dynamite"),
     "phantom": ("phantom", "tatters"),
+    "armadillo": ("armadillo", "plates"),
+    "toxic": ("toxic", "tanks"),
 }
 
 
@@ -630,6 +632,19 @@ def draw_origin_marks(c, spec, vid, pal, rnd):
                 for dy in range(fh):
                     r, g, b, a = c.get(fx + dx, fy + dy)
                     c.set(fx + dx, fy + dy, (r, g, b, 150))
+        elif face_mark == "armadillo":
+            # Броненосец: костяные бляхи на лбу — крупные светлые блоки.
+            for dy in (1, 3):
+                for dx in range(1, fw - 1):
+                    c.set(fx + dx, fy + dy, light)
+        elif face_mark == "toxic":
+            # Токсик: противогаз — тёмная маска с круглыми стёклами.
+            for dy in range(fh // 3, fh - 1):
+                for dx in range(fw):
+                    c.set(fx + dx, fy + dy, dark)
+            for ex in (2, fw - 3):
+                c.set(fx + ex, fy + fh // 3 + 1, pal["eye"])
+                c.set(fx + ex + 1, fy + fh // 3 + 1, pal["eye"])
         elif face_mark == "drowned":
             # Утопленник: водоросли на лице.
             for _ in range(4):
@@ -770,6 +785,22 @@ def draw_origin_marks(c, spec, vid, pal, rnd):
                 px = bx + rnd.randint(0, bw - 1)
                 py = by + rnd.randint(0, bh - 1)
                 c.set(px, py, (0, 0, 0, 0))
+        elif body_mark == "plates":
+            # Броненосец: панцирные пластины — крупные блоки 3x3 в шахматку.
+            for yy in range(by + 1, by + bh - 2, 4):
+                for xx in range(bx + 1, bx + bw - 2, 4):
+                    for dy in range(3):
+                        for dx in range(3):
+                            c.set(xx + dx, yy + dy, light)
+        elif body_mark == "tanks":
+            # Токсик: баки яда на спине — два тёмных блока со светлым ободом.
+            for tx in (bx + 2, bx + bw - 5):
+                for dy in range(2, bh // 2 + 2):
+                    for dx in range(3):
+                        c.set(tx + dx, by + dy, pal["vein"])
+                for dx in range(3):
+                    c.set(tx + dx, by + 2, pal["eye_hot"])
+                    c.set(tx + dx, by + bh // 2 + 1, pal["eye_hot"])
         elif body_mark == "spots":
             for _ in range(5):
                 c.set(bx + rnd.randint(0, bw - 1), by + rnd.randint(0, bh - 1), dark)
