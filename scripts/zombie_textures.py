@@ -320,7 +320,7 @@ PALETTES = {
     "queen":          dict(skin=(120, 96, 92), cloth=(112, 62, 72), vein=(62, 28, 36), eye=(246, 130, 150)),
     "patient_zero":   dict(skin=(150, 158, 142), cloth=(70, 90, 70), vein=(40, 62, 42), eye=(220, 250, 200)),
     "colossus":       dict(skin=(104, 104, 108), cloth=(74, 74, 80), vein=(40, 40, 44), eye=(255, 170, 90)),
-    "hive_queen":     dict(skin=(132, 108, 96), cloth=(140, 78, 100), vein=(70, 30, 48), eye=(250, 140, 190)),
+    "hive_queen":     dict(skin=(196, 154, 78), cloth=(140, 96, 40), vein=(84, 52, 20), eye=(255, 210, 90)),
     "executioner":    dict(skin=(96, 98, 104), cloth=(48, 48, 54), vein=(34, 34, 40), eye=(250, 160, 90)),
     "necromancer":    dict(skin=(112, 106, 128), cloth=(58, 52, 82), vein=(38, 34, 60), eye=(150, 240, 220)),
     "base":           dict(skin=(96, 128, 90), cloth=(76, 70, 54), vein=(44, 38, 30), eye=(180, 200, 96)),
