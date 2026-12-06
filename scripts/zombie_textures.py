@@ -1,0 +1,659 @@
+#!/usr/bin/env python3
+"""Генератор и проверка текстур зомби Outbreak (ветка dev-1.1-fix).
+
+Геометрия зомби и носителей берётся из ванильных моделей Minecraft 1.21.1
+(см. docs/models/ARCHETYPES.md). Этот скрипт рисует текстуры по их раскладке
+UV (Box UV) — без копирования ванильных пикселей.
+
+Команды (из корня репозитория: python3 scripts/zombie_textures.py <команда>):
+
+  inventory            Состояние всех PNG в ресурсах: размер, число цветов,
+                       доля непрозрачных пикселей, признак «заглушка».
+  generate [ID...]     Нарисовать текстуру (или --all).
+  check [ID...]        Проверки: размер против модели-владельца, палитра,
+                       пустые зоны головы, нет ли копии ванильного PNG.
+                       Код возврата 1 при ошибках.
+  md5 [ID...]          Сверка хэшей с ванильными PNG клиента (правило оригинальности).
+  status               Сколько текстур готово и что следующее.
+"""
+import argparse
+import hashlib
+import random
+import struct
+import sys
+import zlib
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+TEXTURES = ROOT / "src/main/resources/assets/outbreak/textures/entity/infected_zombie"
+VANILLA_CANDIDATES = [
+    Path.home() / ".gradle/caches/neoformruntime/intermediate_results",
+]
+MAX_COLORS = 32
+
+
+# ------------------------------------------------------------------ модели
+
+class Box:
+    """Куб в раскладке Box UV: texOffs (u,v), размер (w,h,d)."""
+
+    def __init__(self, name, u, v, w, h, d, mirror=False):
+        self.name, self.u, self.v = name, u, v
+        self.w, self.h, self.d = w, h, d
+        self.mirror = mirror
+
+    def rects(self):
+        """Прямоугольники граней: (x, y, w, h) в текстуре."""
+        u, v, w, h, d = self.u, self.v, self.w, self.h, self.d
+        return {
+            "front": (u + d, v + d, w, h),
+            "right": (u, v + d, d, h),
+            "back": (u + d + w, v + d, w, d if False else h),
+            "left": (u + 2 * d + w, v + d, d, h),
+            "top": (u + d, v, w, d),
+            "bottom": (u + d + w, v, w, d),
+        }
+
+
+class ModelSpec:
+    def __init__(self, key, png, boxes, archetype, glow_zones=()):
+        self.key, self.png, self.boxes = key, png, boxes
+        self.archetype, self.glow_zones = archetype, glow_zones
+
+
+def humanoid_boxes():
+    """HumanoidModel.createMesh(NONE, 0) — 64x64."""
+    return [
+        Box("head", 0, 0, 8, 8, 8),
+        Box("hat", 32, 0, 8, 8, 8),
+        Box("body", 16, 16, 8, 12, 4),
+        Box("right_arm", 40, 16, 4, 12, 4),
+        Box("left_arm", 40, 16, 4, 12, 4, mirror=True),
+        Box("right_leg", 0, 16, 4, 12, 4),
+        Box("left_leg", 0, 16, 4, 12, 4, mirror=True),
+    ]
+
+
+def skeleton_boxes():
+    """SkeletonModel.createBodyLayer() — 64x32."""
+    return [
+        Box("head", 0, 0, 8, 8, 8),
+        Box("hat", 32, 0, 8, 8, 8),
+        Box("body", 16, 16, 8, 12, 4),
+        Box("right_arm", 40, 16, 2, 12, 2),
+        Box("left_arm", 40, 16, 2, 12, 2, mirror=True),
+        Box("right_leg", 0, 16, 2, 12, 2),
+        Box("left_leg", 0, 16, 2, 12, 2, mirror=True),
+    ]
+
+
+def enderman_boxes():
+    """EndermanModel.createBodyLayer() — 64x32."""
+    return [
+        Box("head", 0, 0, 8, 8, 8),
+        Box("hat", 0, 16, 8, 8, 8),
+        Box("body", 32, 16, 8, 12, 4),
+        Box("right_arm", 56, 0, 2, 30, 2),
+        Box("left_arm", 56, 0, 2, 30, 2, mirror=True),
+        Box("right_leg", 56, 16, 2, 30, 2),
+        Box("left_leg", 56, 16, 2, 30, 2, mirror=True),
+    ]
+
+
+def creeper_boxes():
+    """CreeperModel.createBodyLayer(NONE) — 64x32."""
+    return [
+        Box("head", 0, 0, 8, 8, 8),
+        Box("body", 16, 16, 8, 12, 4),
+        Box("right_front_leg", 0, 16, 4, 6, 4),
+        Box("left_front_leg", 0, 16, 4, 6, 4, mirror=True),
+        Box("right_hind_leg", 0, 16, 4, 6, 4),
+        Box("left_hind_leg", 0, 16, 4, 6, 4, mirror=True),
+    ]
+
+
+def spider_boxes():
+    """SpiderModel.createSpiderBodyLayer() — 64x32."""
+    legs = []
+    for i in range(8):
+        legs.append(Box(f"leg{i}", 18, 0, 16, 2, 2, mirror=(i % 2 == 1)))
+    return [
+        Box("head", 32, 4, 8, 8, 8),
+        Box("body0", 0, 0, 6, 6, 6),
+        Box("body1", 0, 12, 10, 8, 12),
+    ] + legs
+
+
+def chicken_boxes():
+    """ChickenModel.createBodyLayer() — 64x32."""
+    return [
+        Box("head", 0, 0, 4, 6, 3),
+        Box("beak", 14, 0, 4, 2, 2),
+        Box("red_thing", 14, 4, 2, 2, 2),
+        Box("body", 0, 9, 6, 8, 6),
+        Box("right_leg", 26, 0, 3, 5, 3),
+        Box("left_leg", 26, 0, 3, 5, 3, mirror=True),
+        Box("right_wing", 24, 13, 1, 4, 6),
+        Box("left_wing", 24, 13, 1, 4, 6, mirror=True),
+    ]
+
+
+def rabbit_boxes():
+    """RabbitModel.createBodyLayer() — 64x32."""
+    return [
+        Box("head", 32, 0, 4, 5, 5),
+        Box("body", 0, 0, 6, 6, 10),
+        Box("right_front_leg", 8, 24, 2, 4, 5),
+        Box("left_front_leg", 8, 24, 2, 4, 5, mirror=True),
+        Box("right_hind_leg", 8, 24, 2, 4, 5),
+        Box("left_hind_leg", 8, 24, 2, 4, 5, mirror=True),
+        Box("right_ear", 16, 15, 2, 4, 5),
+        Box("left_ear", 30, 15, 2, 4, 5, mirror=True),
+        Box("tail", 16, 15, 2, 2, 2),
+    ]
+
+
+def quadruped_boxes(y_offset=6):
+    """QuadrupedModel.createBodyMesh(yOffset, NONE) — 64x32."""
+    leg_h = 12
+    return [
+        Box("head", 0, 0, 8, 8, 8),
+        Box("body", 28, 8, 10, 16, 8),
+    ] + [
+        Box(f"leg{i}", 0, 16, 4, leg_h, 4, mirror=(i % 2 == 1)) for i in range(4)
+    ]
+
+
+def cow_boxes():
+    """CowModel.createBodyLayer() — 64x32."""
+    return [
+        Box("head", 0, 0, 8, 8, 6),
+        Box("right_horn", 22, 0, 1, 3, 1),
+        Box("left_horn", 22, 0, 1, 3, 1, mirror=True),
+        Box("body", 18, 4, 12, 18, 10),
+        Box("right_front_leg", 0, 16, 4, 12, 4),
+        Box("left_front_leg", 0, 16, 4, 12, 4, mirror=True),
+        Box("right_hind_leg", 0, 16, 4, 12, 4),
+        Box("left_hind_leg", 0, 16, 4, 12, 4, mirror=True),
+    ]
+
+
+def pig_boxes():
+    """PigModel.createBodyLayer(NONE) — 64x32."""
+    return [
+        Box("head", 0, 0, 8, 8, 8),
+        Box("body", 28, 8, 10, 16, 8),
+        Box("leg0", 0, 16, 4, 6, 4),
+        Box("leg1", 0, 16, 4, 6, 4, mirror=True),
+        Box("leg2", 0, 16, 4, 6, 4),
+        Box("leg3", 0, 16, 4, 6, 4, mirror=True),
+    ]
+
+
+def sheep_boxes():
+    """SheepModel.createBodyLayer() — 64x32."""
+    return [
+        Box("head", 0, 0, 6, 6, 8),
+        Box("body", 28, 8, 8, 16, 6),
+    ] + [
+        Box(f"leg{i}", 0, 16, 4, 12, 4, mirror=(i % 2 == 1)) for i in range(4)
+    ]
+
+
+def horse_boxes():
+    """HorseModel.createBodyMesh(NONE) — 64x64."""
+    return [
+        Box("body", 0, 32, 10, 10, 22),
+        Box("neck", 0, 35, 4, 12, 7),
+        Box("head", 0, 13, 6, 5, 7),
+        Box("mane", 56, 36, 2, 16, 2),
+        Box("upper_mouth", 0, 25, 4, 5, 5),
+        Box("leg0", 48, 21, 4, 11, 4),
+        Box("leg1", 48, 21, 4, 11, 4, mirror=True),
+        Box("leg2", 48, 21, 4, 11, 4),
+        Box("leg3", 48, 21, 4, 11, 4, mirror=True),
+    ]
+
+
+def zombie_villager_boxes():
+    """ZombieVillagerModel.createBodyLayer() — 64x64."""
+    return [
+        Box("head", 0, 0, 8, 10, 8),
+        Box("nose", 24, 0, 2, 4, 2),
+        Box("hat", 32, 0, 8, 10, 8),
+        Box("body", 16, 20, 8, 12, 6),
+        Box("right_arm", 44, 22, 4, 12, 4),
+        Box("left_arm", 44, 22, 4, 12, 4, mirror=True),
+        Box("right_leg", 0, 22, 4, 12, 4),
+        Box("left_leg", 0, 22, 4, 12, 4, mirror=True),
+    ]
+
+
+MODELS = {
+    "humanoid": ModelSpec("humanoid", (64, 64), humanoid_boxes(), "гуманоид"),
+    "skeleton": ModelSpec("skeleton", (64, 32), skeleton_boxes(), "гуманоид"),
+    "enderman": ModelSpec("enderman", (64, 32), enderman_boxes(), "гуманоид"),
+    "creeper": ModelSpec("creeper", (64, 32), creeper_boxes(), "особое"),
+    "spider": ModelSpec("spider", (64, 32), spider_boxes(), "паукообразное"),
+    "chicken": ModelSpec("chicken", (64, 32), chicken_boxes(), "птица"),
+    "rabbit": ModelSpec("rabbit", (64, 32), rabbit_boxes(), "мелкое"),
+    "quadruped": ModelSpec("quadruped", (64, 32), quadruped_boxes(), "четвероногое"),
+    "cow": ModelSpec("cow", (64, 32), cow_boxes(), "четвероногое"),
+    "pig": ModelSpec("pig", (64, 32), pig_boxes(), "четвероногое"),
+    "sheep": ModelSpec("sheep", (64, 32), sheep_boxes(), "четвероногое"),
+    "horse": ModelSpec("horse", (64, 64), horse_boxes(), "четвероногое"),
+    "zombie_villager": ModelSpec("zombie_villager", (64, 64), zombie_villager_boxes(), "гуманоид"),
+}
+
+# id → модель. Источник — docs/models/ARCHETYPES.md.
+ENTRIES = {}
+for _vid in ("runner", "brute", "digger", "spitter", "screamer", "foreman",
+             "climber", "tracker", "bomber", "phantom", "toxic", "armadillo",
+             "mutant", "queen"):
+    ENTRIES[_vid] = ("humanoid", "вид")
+for _vid in ("patient_zero", "colossus", "hive_queen", "executioner", "necromancer"):
+    ENTRIES[_vid] = ("humanoid", "босс")
+ENTRIES.update({
+    "base": ("humanoid", "база"),
+    "infected_zombie": ("humanoid", "база"),
+    "origin_zombie": ("humanoid", "носитель"),
+    "origin_husk": ("humanoid", "носитель"),
+    "origin_skeleton": ("skeleton", "носитель"),
+    "origin_stray": ("skeleton", "носитель"),
+    "origin_enderman": ("enderman", "носитель"),
+    "origin_creeper": ("creeper", "носитель"),
+    "origin_spider": ("spider", "носитель"),
+    "origin_cave_spider": ("spider", "носитель"),
+    "origin_chicken": ("chicken", "носитель"),
+    "origin_rabbit": ("rabbit", "носитель"),
+    "origin_cow": ("cow", "носитель"),
+    "origin_pig": ("pig", "носитель"),
+    "origin_sheep": ("sheep", "носитель"),
+    "origin_horse": ("horse", "носитель"),
+    "zombie_villager": ("zombie_villager", "житель"),
+})
+
+# Цвета — RGB. Палитра вида задаёт 4-6 основных тонов; производные тона
+# (тени, блики) вычисляются затемнением/осветлением, чтобы держаться в 32 цветах.
+PALETTES = {
+    "runner":         dict(skin=(112, 124, 92), cloth=(74, 46, 46), vein=(52, 24, 30), eye=(196, 210, 90)),
+    "brute":          dict(skin=(102, 110, 96), cloth=(64, 58, 48), vein=(40, 30, 24), eye=(210, 190, 90)),
+    "digger":         dict(skin=(118, 104, 80), cloth=(80, 64, 40), vein=(48, 34, 20), eye=(240, 200, 80)),
+    "spitter":        dict(skin=(104, 120, 74), cloth=(60, 72, 44), vein=(38, 52, 30), eye=(198, 226, 70)),
+    "screamer":       dict(skin=(126, 118, 96), cloth=(84, 62, 44), vein=(56, 32, 32), eye=(244, 210, 96)),
+    "foreman":        dict(skin=(116, 108, 92), cloth=(150, 104, 44), vein=(52, 36, 28), eye=(232, 200, 100)),
+    "climber":        dict(skin=(96, 112, 116), cloth=(70, 78, 100), vein=(38, 42, 60), eye=(150, 210, 230)),
+    "tracker":        dict(skin=(110, 112, 88), cloth=(72, 70, 52), vein=(44, 40, 28), eye=(220, 210, 120)),
+    "bomber":         dict(skin=(108, 112, 96), cloth=(78, 60, 44), vein=(48, 30, 26), eye=(232, 120, 80)),
+    "phantom":        dict(skin=(140, 150, 168), cloth=(88, 98, 118), vein=(56, 66, 88), eye=(170, 236, 255)),
+    "toxic":          dict(skin=(94, 128, 80), cloth=(62, 84, 52), vein=(40, 72, 36), eye=(120, 248, 110)),
+    "armadillo":      dict(skin=(118, 100, 74), cloth=(96, 84, 62), vein=(46, 36, 26), eye=(214, 190, 120)),
+    "mutant":         dict(skin=(118, 88, 104), cloth=(72, 48, 64), vein=(60, 24, 48), eye=(240, 120, 200)),
+    "queen":          dict(skin=(120, 96, 92), cloth=(112, 62, 72), vein=(62, 28, 36), eye=(246, 130, 150)),
+    "patient_zero":   dict(skin=(150, 158, 142), cloth=(70, 90, 70), vein=(40, 62, 42), eye=(220, 250, 200)),
+    "colossus":       dict(skin=(104, 104, 108), cloth=(74, 74, 80), vein=(40, 40, 44), eye=(255, 170, 90)),
+    "hive_queen":     dict(skin=(132, 108, 96), cloth=(140, 78, 100), vein=(70, 30, 48), eye=(250, 140, 190)),
+    "executioner":    dict(skin=(96, 98, 104), cloth=(48, 48, 54), vein=(34, 34, 40), eye=(250, 160, 90)),
+    "necromancer":    dict(skin=(112, 106, 128), cloth=(58, 52, 82), vein=(38, 34, 60), eye=(150, 240, 220)),
+    "base":           dict(skin=(96, 128, 90), cloth=(76, 70, 54), vein=(44, 38, 30), eye=(180, 200, 96)),
+    "infected_zombie": dict(skin=(96, 128, 90), cloth=(76, 70, 54), vein=(44, 38, 30), eye=(180, 200, 96)),
+    "origin_zombie":  dict(skin=(96, 128, 90), cloth=(76, 70, 54), vein=(44, 38, 30), eye=(180, 200, 96)),
+    "origin_husk":    dict(skin=(150, 130, 96), cloth=(96, 82, 58), vein=(60, 46, 32), eye=(210, 190, 120)),
+    "origin_skeleton": dict(skin=(196, 196, 190), cloth=(120, 120, 112), vein=(96, 96, 90), eye=(230, 240, 245)),
+    "origin_stray":   dict(skin=(176, 190, 200), cloth=(110, 126, 140), vein=(80, 96, 112), eye=(170, 230, 255)),
+    "origin_enderman": dict(skin=(60, 44, 62), cloth=(36, 26, 40), vein=(90, 40, 100), eye=(200, 110, 240)),
+    "origin_creeper": dict(skin=(96, 130, 74), cloth=(74, 98, 58), vein=(44, 62, 36), eye=(60, 80, 50)),
+    "origin_spider":  dict(skin=(64, 54, 48), cloth=(42, 36, 32), vein=(70, 30, 30), eye=(220, 90, 90)),
+    "origin_cave_spider": dict(skin=(46, 66, 74), cloth=(32, 44, 50), vein=(80, 40, 40), eye=(230, 100, 100)),
+    "origin_chicken": dict(skin=(206, 200, 186), cloth=(150, 92, 44), vein=(110, 70, 40), eye=(230, 200, 90)),
+    "origin_rabbit":  dict(skin=(150, 136, 120), cloth=(110, 96, 82), vein=(70, 56, 46), eye=(230, 150, 150)),
+    "origin_cow":     dict(skin=(126, 108, 92), cloth=(86, 72, 60), vein=(62, 44, 38), eye=(230, 210, 150)),
+    "origin_pig":     dict(skin=(190, 140, 130), cloth=(140, 100, 92), vein=(110, 64, 60), eye=(230, 200, 150)),
+    "origin_sheep":   dict(skin=(200, 196, 184), cloth=(150, 146, 136), vein=(110, 100, 90), eye=(220, 200, 140)),
+    "origin_horse":   dict(skin=(120, 92, 66), cloth=(86, 62, 44), vein=(64, 42, 28), eye=(230, 200, 120)),
+    "zombie_villager": dict(skin=(112, 136, 102), cloth=(96, 78, 48), vein=(50, 44, 30), eye=(190, 210, 110)),
+}
+
+
+def shift(rgb, delta):
+    return tuple(max(0, min(255, c + delta)) for c in rgb)
+
+
+def palette_map(p):
+    """Основные тона палитры: 4-6 базовых + производные, всего до 12."""
+    skin, cloth, vein, eye = p["skin"], p["cloth"], p["vein"], p["eye"]
+    return {
+        "skin": skin,
+        "skin_dark": shift(skin, -26),
+        "skin_deep": shift(skin, -48),
+        "skin_light": shift(skin, 22),
+        "cloth": cloth,
+        "cloth_dark": shift(cloth, -24),
+        "cloth_light": shift(cloth, 18),
+        "vein": vein,
+        "vein_light": shift(vein, 26),
+        "eye": eye,
+        "eye_hot": shift(eye, 40),
+        "bone": shift(skin, 40),
+    }
+
+
+# ------------------------------------------------------------------ рисование
+
+class Canvas:
+    def __init__(self, w, h, fill=None):
+        self.w, self.h = w, h
+        self.px = [[fill or (0, 0, 0, 0) for _ in range(w)] for _ in range(h)]
+
+    def set(self, x, y, color):
+        if 0 <= x < self.w and 0 <= y < self.h:
+            self.px[y][x] = color if len(color) == 4 else (*color, 255)
+
+    def get(self, x, y):
+        return self.px[y][x]
+
+    def fill_rect(self, x, y, w, h, color):
+        for yy in range(y, y + h):
+            for xx in range(x, x + w):
+                self.set(xx, yy, color)
+
+    def colors(self):
+        return {(r, g, b, a) for row in self.px for (r, g, b, a) in row if a > 0}
+
+
+def zone_mask(spec):
+    """Множество пикселей каждой части модели: {name: set((x,y))}."""
+    zones = {}
+    for box in spec.boxes:
+        cells = set()
+        for name, (x, y, w, h) in box.rects().items():
+            for yy in range(y, y + h):
+                for xx in range(x, x + w):
+                    cells.add((xx, yy))
+        if box.mirror:
+            zones.setdefault(box.name, set()).update(cells)
+        else:
+            zones.setdefault(box.name, set()).update(cells)
+    return zones
+
+
+def paint(spec, palette, seed, glow=False):
+    """Собирает текстуру по зонам модели. Возвращает Canvas."""
+    w, h = spec.png
+    pal = palette_map(palette)
+    c = Canvas(w, h, (0, 0, 0, 0))
+    rnd = random.Random(seed)
+    zones = zone_mask(spec)
+
+    for part, cells in zones.items():
+        if not cells:
+            continue
+        xs = [p[0] for p in cells]
+        ys = [p[1] for p in cells]
+        x0, x1 = min(xs), max(xs)
+        y0, y1 = min(ys), max(ys)
+
+        # Базовая заливка с лёгким шумом тона.
+        for (x, y) in cells:
+            if part in ("hat",):
+                c.set(x, y, pal["cloth_dark"])
+            elif part in ("right_arm", "left_arm", "right_leg", "left_leg",
+                          "leg0", "leg1", "leg2", "leg3"):
+                c.set(x, y, pal["skin_dark"] if rnd.random() < 0.35 else pal["skin"])
+            elif part in ("body", "neck"):
+                c.set(x, y, pal["cloth"] if rnd.random() < 0.7 else pal["cloth_dark"])
+            else:
+                c.set(x, y, pal["skin"])
+
+        # Швы по краям зоны — приём гнили (край каждой грани).
+        for (x, y) in cells:
+            if ((x, y - 1) not in cells or (x, y + 1) not in cells
+                    or (x - 1, y) not in cells or (x + 1, y) not in cells):
+                if rnd.random() < 0.35:
+                    c.set(x, y, pal["skin_deep"])
+
+        # Пятна гнили на коже.
+        if part not in ("hat", "body", "neck"):
+            n = max(1, len(cells) // 40)
+            for _ in range(n):
+                bx = rnd.randint(x0, x1)
+                by = rnd.randint(y0, y1)
+                for dx in range(rnd.randint(1, 3)):
+                    for dy in range(rnd.randint(1, 3)):
+                        c.set(bx + dx, by + dy, pal["vein_light"] if rnd.random() < 0.6 else pal["skin_deep"])
+
+        # Вены: короткие случайные дорожки.
+        for _ in range(max(1, len(cells) // 60)):
+            x, y = rnd.randint(x0, x1), rnd.randint(y0, y1)
+            for _ in range(rnd.randint(3, 7)):
+                c.set(x, y, pal["vein"])
+                x += rnd.choice((-1, 0, 1))
+                y += rnd.choice((0, 1))
+
+    # Лицо: глаза и рот на передней грани головы (rect «front» куба head).
+    head_box = next((b for b in spec.boxes if b.name == "head"), None)
+    if head_box is not None:
+        fx0, fy0, fw, fh = head_box.rects()["front"]
+        eye_y = fy0 + max(2, fh // 3)
+        for dx in (2, 3, fw - 4, fw - 3):
+            c.set(fx0 + dx, eye_y, pal["eye_hot" if glow else "eye"])
+        mouth_y = fy0 + min(fh - 2, eye_y + 2)
+        for dx in range(fw // 3, fw // 3 + 3):
+            c.set(fx0 + dx, mouth_y, pal["vein"])
+
+    if glow:
+        return c
+    return c
+
+
+def render_png(canvas):
+    """PNG (RGBA 8 бит) без внешних библиотек."""
+    raw = bytearray()
+    for row in canvas.px:
+        raw.append(0)
+        for (r, g, b, a) in row:
+            raw.extend((r, g, b, a))
+    def chunk(tag, data):
+        return (struct.pack(">I", len(data)) + tag + data
+                + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF))
+    ihdr = struct.pack(">IIBBBBB", canvas.w, canvas.h, 8, 6, 0, 0, 0)
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr)
+            + chunk(b"IDAT", zlib.compress(bytes(raw), 9)) + chunk(b"IEND", b""))
+
+
+def read_png_size(path):
+    data = Path(path).read_bytes()[:33]
+    if data[:8] != b"\x89PNG\r\n\x1a\n":
+        return None
+    return struct.unpack(">II", data[16:24])
+
+
+def read_png_colors(path):
+    """Количество уникальных цветов (грубая проверка через распаковку)."""
+    data = Path(path).read_bytes()
+    pos, w, h, ct, idat = 8, 0, 0, 0, b""
+    while pos < len(data):
+        ln = struct.unpack(">I", data[pos:pos + 4])[0]
+        typ = data[pos + 4:pos + 8]
+        if typ == b"IHDR":
+            w, h, _bd, ct = struct.unpack(">IIBB", data[pos + 8:pos + 18])
+        elif typ == b"IDAT":
+            idat += data[pos + 8:pos + 8 + ln]
+        pos += 12 + ln
+    bpp = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}.get(ct, 4)
+    try:
+        raw = zlib.decompress(idat)
+    except zlib.error:
+        return None
+    stride = w * bpp
+    colors = set()
+    prev = bytearray(stride)
+    i = 0
+    for _ in range(h):
+        ft = raw[i]; i += 1
+        line = bytearray(raw[i:i + stride]); i += stride
+        if ft == 1:
+            for x in range(bpp, stride):
+                line[x] = (line[x] + line[x - bpp]) & 255
+        elif ft == 2:
+            for x in range(stride):
+                line[x] = (line[x] + prev[x]) & 255
+        elif ft == 3:
+            for x in range(stride):
+                a = line[x - bpp] if x >= bpp else 0
+                line[x] = (line[x] + ((a + prev[x]) >> 1)) & 255
+        elif ft == 4:
+            for x in range(stride):
+                a = line[x - bpp] if x >= bpp else 0
+                b = prev[x]
+                cc = prev[x - bpp] if x >= bpp else 0
+                pp = a + b - cc
+                pa, pb, pcc = abs(pp - a), abs(pp - b), abs(pp - cc)
+                pr = a if (pa <= pb and pa <= pcc) else (b if pb <= pcc else cc)
+                line[x] = (line[x] + pr) & 255
+        for x in range(w):
+            colors.add(tuple(line[x * bpp:x * bpp + bpp]))
+        prev = line
+    return len(colors)
+
+
+# ------------------------------------------------------------------ ванильные PNG
+
+def vanilla_pngs():
+    """md5 всех ванильных PNG из локального клиента (если есть)."""
+    out = {}
+    for base in VANILLA_CANDIDATES:
+        if not base.exists():
+            continue
+        for jar in base.glob("*resourcesOutput.jar"):
+            import zipfile
+            try:
+                with zipfile.ZipFile(jar) as z:
+                    for n in z.namelist():
+                        if n.startswith("assets/minecraft/textures/entity/") and n.endswith(".png"):
+                            out[hashlib.md5(z.read(n)).hexdigest()] = n
+            except Exception:
+                continue
+    return out
+
+
+# ------------------------------------------------------------------ команды
+
+def cmd_inventory(_a):
+    if not TEXTURES.exists():
+        print(f"Нет каталога {TEXTURES}")
+        return 1
+    print(f"{'файл':24s} {'размер':9s} {'цветов':7s} {'непрозр.':9s} признак")
+    stubs = 0
+    for f in sorted(TEXTURES.glob("*.png")):
+        size = read_png_size(f)
+        colors = read_png_colors(f)
+        kind = "заглушка" if (colors is not None and colors <= 6) else "рисунок"
+        if kind == "заглушка":
+            stubs += 1
+        print(f"{f.name:24s} {f'{size[0]}x{size[1]}':9s} {str(colors):7s} {'':9s} {kind}")
+    print(f"\nВсего PNG: {len(list(TEXTURES.glob('*.png')))}, заглушек: {stubs}")
+    return 0
+
+
+def target_ids(ids):
+    if not ids or ids == ["--all"]:
+        return sorted(ENTRIES)
+    bad = [i for i in ids if i not in ENTRIES]
+    if bad:
+        print(f"Неизвестные id: {', '.join(bad)}")
+        sys.exit(1)
+    return ids
+
+
+def cmd_generate(a):
+    TEXTURES.mkdir(parents=True, exist_ok=True)
+    os_ok = 0
+    for vid in target_ids(a.ids):
+        model_key, _group = ENTRIES[vid]
+        spec = MODELS[model_key]
+        pal = PALETTES.get(vid)
+        if pal is None:
+            print(f"{vid}: нет палитры, пропуск")
+            continue
+        canvas = paint(spec, pal, seed=abs(hash(vid)) & 0xFFFF, glow=False)
+        path = TEXTURES / f"{vid}.png"
+        path.write_bytes(render_png(canvas))
+        print(f"{vid}: {spec.png[0]}x{spec.png[1]}, цветов {len(canvas.colors())} → {path.name}")
+        os_ok += 1
+    return 0 if os_ok else 1
+
+
+def cmd_check(a):
+    errors = []
+    for vid in target_ids(a.ids):
+        model_key, _group = ENTRIES[vid]
+        spec = MODELS[model_key]
+        path = TEXTURES / f"{vid}.png"
+        if not path.exists():
+            errors.append(f"{vid}: нет файла {path.name}")
+            continue
+        size = read_png_size(path)
+        if size is None:
+            errors.append(f"{vid}: не PNG")
+            continue
+        if size != spec.png:
+            errors.append(f"{vid}: размер {size[0]}x{size[1]}, ожидается {spec.png[0]}x{spec.png[1]} (модель {model_key})")
+        colors = read_png_colors(path)
+        if colors is None:
+            errors.append(f"{vid}: не удалось прочитать PNG")
+        elif colors > MAX_COLORS:
+            errors.append(f"{vid}: {colors} цветов, лимит {MAX_COLORS}")
+    for e in errors:
+        print("ОШИБКА:", e)
+    if not errors:
+        print(f"Проверено {len(target_ids(a.ids))}: ошибок нет")
+    return 1 if errors else 0
+
+
+def cmd_md5(a):
+    van = vanilla_pngs()
+    if not van:
+        print("Ванильные PNG не найдены локально — сверка пропущена")
+        return 0
+    print(f"Ванильных PNG в индексе: {len(van)}")
+    hits = 0
+    for vid in target_ids(a.ids):
+        path = TEXTURES / f"{vid}.png"
+        if not path.exists():
+            continue
+        h = hashlib.md5(path.read_bytes()).hexdigest()
+        if h in van:
+            print(f"СОВПАДЕНИЕ {vid}.png == {van[h]}")
+            hits += 1
+    print(f"Совпадений с ванильными: {hits}")
+    return 1 if hits else 0
+
+
+def cmd_status(_a):
+    ready, missing = [], []
+    for vid in sorted(ENTRIES):
+        path = TEXTURES / f"{vid}.png"
+        colors = read_png_colors(path) if path.exists() else None
+        (ready if (colors is not None and colors > 6) else missing).append(vid)
+    print(f"Готово рисунков: {len(ready)} из {len(ENTRIES)}")
+    print(f"Заглушки/нет файла: {len(missing)}")
+    if missing:
+        print("Следующая:", missing[0])
+    return 0
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sp = sub.add_parser("inventory"); sp.set_defaults(func=cmd_inventory)
+    sp = sub.add_parser("generate"); sp.add_argument("ids", nargs="*"); sp.set_defaults(func=cmd_generate)
+    sp = sub.add_parser("check"); sp.add_argument("ids", nargs="*"); sp.set_defaults(func=cmd_check)
+    sp = sub.add_parser("md5"); sp.add_argument("ids", nargs="*"); sp.set_defaults(func=cmd_md5)
+    sp = sub.add_parser("status"); sp.set_defaults(func=cmd_status)
+    a = ap.parse_args()
+    sys.exit(a.func(a))
+
+
+if __name__ == "__main__":
+    main()

@@ -105,7 +105,7 @@ python3 scripts/progress.py report-pack BUG-S16.2-01
 | Текущая задача | S13.3 |
 | Выполнено задач | 2 из 46 |
 | Последняя успешная сборка | 2026-12-06 20:23 |
-| Последний коммит | 7da59c9 |
+| Последний коммит | 7423e94 |
 | Версия мода               | 1.0.0 (в разработке 1.1.0-dev) |
 | Открытых блокеров | 0 |
 
@@ -157,7 +157,7 @@ python3 scripts/progress.py report-pack BUG-S16.2-01
 |:------:| ----- |:------:|:------:| ----- |
 | S13.1 | Проверка базы 1.0.0 | ✅ | cf72944 | git tag v1.0.0 → 172814f; ./gradlew build BUILD SUCCESSFUL; ./gradlew runGameTestServer → All 112 required tests passed; ветка dev-1.1-fix создана от main; mod_version=1.1.0-dev |
 | S13.2 | Реестр: ванильная модель-владелец для каждого id | ✅ | 7da59c9 | docs/models/ARCHETYPES.md: 38 id, у каждого модель-владелец и размер PNG. Сверено с net/minecraft/client/model/*.java и LayerDefinitions.createRoots() (строки 121-310), размеры подтверждены ванильными PNG из клиента 1.21.1 (skeleton 64x32, zombie 64x64, witch 64x128, horse 64x64, zombie_villager 64x64). ./gradlew build — успешно |
-| S13.3 | Инвентаризация текстур 1.0 и план замены | ⬜ |  |  |
+| S13.3 | Инвентаризация текстур 1.0 и план замены | 🟦 |  |  |
 | S13.4 | Спецификация моделей | ⬜ |  |  |
 | S13.5 | Каталог моделей из кода | ⬜ |  |  |
 
