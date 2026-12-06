@@ -16,7 +16,13 @@ commit: 8824161
 | `images/hud-wave.png` | HUD волны в левом верхнем углу днём (волна 0) | `Player-Installation.md`, `About-Waves.md` |
 | `images/hud-madness.png` | HUD в Безумии (титул «БЕЗУМИЕ» или статус) | `About-Waves.md` |
 | `images/hud-infection.png` | Бейдж стадии заражения на HUD | `About-Infection.md` |
+| `images/gallery-all.png` | `/outbreak gallery all` — полный ряд зомби мода | `About-Zombies.md`, `Dev-System-Render.md` |
+| `images/gallery-bosses.png` | `/outbreak gallery bosses` — пять боссов | `About-Zombies.md` |
+| `images/gallery-carriers.png` | `/outbreak gallery carriers` — 16 носителей | `About-Zombies.md` |
 | `images/zombie-variants.png` | Коллаж/серия скриншотов видов: runner, brute, digger, screamer, climber | `About-Zombies.md` |
+| `images/zombie-glow-night.png` | Ночь, свечение глаз и вен у видов со свечением | `About-Zombies.md` |
+| `images/boss-empowered.png` | Босс второго круга в багровых шипах (`/outbreak model colossus 1`) | `About-Zombies.md` |
+| `images/colossus-scale.png` | Колосс рядом с обычным зомби — сравнение роста | `About-Zombies.md` |
 | `images/boss-patient-zero.png` | Босс на 10-й волне с боссбаром | `About-Zombies.md` |
 | `images/boss-trophy.png` | Дроп босса: Редкая сыворотка и звезда Нижнего мира | `About-Zombies.md`, `About-Items-And-Recipes.md` |
 | `images/blood-moon-sky.png` | Красное небо кровавой луны | `About-Events.md` |
@@ -32,4 +38,5 @@ commit: 8824161
 | `images/config-screen.png` | Открытый `outbreak-common.toml` в редакторе | `Config-Overview.md` |
 | `images/event-announce.png` | Сообщение события в чате + титул | `Player-Events-Guide.md` |
 
-Скриншоты временных ванильных текстур (известная проблема 1.0.0) — обновить при замене текстур.
+Скриншоты 1.0.0 со старыми временными текстурами больше не действительны:
+в 1.1.0 у каждого зомби своя текстура, снимать заново.
