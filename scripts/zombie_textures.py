@@ -543,6 +543,67 @@ def read_png_colors(path):
     return len({tuple(line[x * bpp:x * bpp + bpp]) for line in rows for x in range(w)})
 
 
+# ------------------------------------------------------------------ слои
+
+# Виды со свечением (PLAN 5.3 / 5.4): только у них есть *_glow.png.
+GLOW_IDS = {
+    "digger", "spitter", "screamer", "bomber", "phantom", "toxic", "mutant", "queen",
+    "patient_zero", "colossus", "hive_queen", "executioner", "necromancer",
+    "origin_enderman", "origin_spider", "origin_cave_spider", "origin_stray",
+}
+
+
+def paint_glow(spec, palette, seed):
+    """Слой свечения: только глаза, вены и акцентные зоны, остальное прозрачно."""
+    w, h = spec.png
+    pal = palette_map(palette)
+    c = Canvas(w, h, (0, 0, 0, 0))
+    rnd = random.Random(seed)
+    zones = zone_mask(spec)
+
+    # Глаза на передней грани головы — самый яркий элемент слоя.
+    head_box = next((b for b in spec.boxes if b.name == "head"), None)
+    if head_box is not None:
+        fx0, fy0, fw, fh = head_box.rects()["front"]
+        eye_y = fy0 + max(2, fh // 3)
+        for dx in (2, 3, fw - 4, fw - 3):
+            c.set(fx0 + dx, eye_y, (*pal["eye_hot"], 255))
+
+    # Вены: редкие дорожки на теле и конечностях.
+    for part in ("body", "right_arm", "left_arm", "right_leg", "left_leg",
+                 "leg0", "leg1", "leg2", "leg3", "body0", "body1"):
+        cells = zones.get(part)
+        if not cells:
+            continue
+        xs = [p[0] for p in cells]
+        ys = [p[1] for p in cells]
+        for _ in range(max(1, len(cells) // 90)):
+            x, y = rnd.randint(min(xs), max(xs)), rnd.randint(min(ys), max(ys))
+            for _ in range(rnd.randint(2, 5)):
+                c.set(x, y, (*pal["vein_light"], 255))
+                x += rnd.choice((-1, 0, 1))
+                y += rnd.choice((0, 1))
+    return c
+
+
+def paint_rot_overlay(size, seed):
+    """Слой «гниль» двойника игрока: полупрозрачные пятна поверх скина."""
+    w, h = size
+    c = Canvas(w, h, (0, 0, 0, 0))
+    rnd = random.Random(seed)
+    # Пятна гнили сгруппированы: голова, корпус, конечности.
+    for _ in range(70):
+        bx = rnd.randint(0, w - 1)
+        by = rnd.randint(0, h - 1)
+        for _ in range(rnd.randint(1, 6)):
+            for _ in range(rnd.randint(1, 4)):
+                x = bx + rnd.randint(0, 2)
+                y = by + rnd.randint(0, 2)
+                a = rnd.choice((70, 100, 130))
+                c.set(x % w, y % h, (46, 62, 34, a))
+    return c
+
+
 # ------------------------------------------------------------------ ванильные PNG
 
 def vanilla_pngs():
@@ -694,6 +755,29 @@ def cmd_md5(a):
     return 1 if hits else 0
 
 
+def cmd_glow(a):
+    """Сгенерировать слои свечения *_glow.png для видов из GLOW_IDS."""
+    TEXTURES.mkdir(parents=True, exist_ok=True)
+    ids = [i for i in target_ids(a.ids) if i in GLOW_IDS]
+    for vid in ids:
+        model_key, _ = ENTRIES[vid]
+        spec = MODELS[model_key]
+        canvas = paint_glow(spec, PALETTES[vid], stable_seed(vid + ":glow"))
+        (TEXTURES / f"{vid}_glow.png").write_bytes(render_png(canvas))
+        print(f"{vid}_glow: {spec.png[0]}x{spec.png[1]}, цветов {len(canvas.colors())}")
+    return 0
+
+
+def cmd_rot(a):
+    """Сгенерировать слой «гниль» двойника игрока (double_rot.png)."""
+    target = ROOT / "src/main/resources/assets/outbreak/textures/entity/zombie"
+    target.mkdir(parents=True, exist_ok=True)
+    canvas = paint_rot_overlay((64, 64), stable_seed("double_rot"))
+    (target / "double_rot.png").write_bytes(render_png(canvas))
+    print(f"double_rot: 64x64, цветов {len(canvas.colors())}")
+    return 0
+
+
 def cmd_status(_a):
     ready, missing = [], []
     for vid in sorted(ENTRIES):
@@ -715,6 +799,8 @@ def main():
     sp = sub.add_parser("check"); sp.add_argument("ids", nargs="*")
     sp.add_argument("--no-vanilla", action="store_true"); sp.set_defaults(func=cmd_check)
     sp = sub.add_parser("md5"); sp.add_argument("ids", nargs="*"); sp.set_defaults(func=cmd_md5)
+    sp = sub.add_parser("glow"); sp.add_argument("ids", nargs="*"); sp.set_defaults(func=cmd_glow)
+    sp = sub.add_parser("rot"); sp.set_defaults(func=cmd_rot)
     sp = sub.add_parser("status"); sp.set_defaults(func=cmd_status)
     a = ap.parse_args()
     sys.exit(a.func(a))

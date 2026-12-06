@@ -116,4 +116,44 @@ public class TextureRegistryGameTest {
                 "лошадь 64x64");
         helper.succeed();
     }
+
+    @GameTest(template = "empty_test")
+    public void glowOnlyForListedVariants(GameTestHelper helper) {
+        // Свечение есть только у видов из PLAN 5.3/5.4, у базового — нет.
+        TextureRegistry.Entry base = TextureRegistry.byVariant("infected_zombie");
+        helper.assertTrue(!base.hasGlow(), "у базового зомби не должно быть свечения");
+
+        String[] glowing = {"digger", "spitter", "screamer", "bomber", "phantom", "toxic",
+                "mutant", "queen", "patient_zero", "colossus", "hive_queen",
+                "executioner", "necromancer"};
+        for (String id : glowing) {
+            TextureRegistry.Entry entry = TextureRegistry.byVariant(id);
+            helper.assertTrue(entry.hasGlow(), "у " + id + " должен быть слой свечения");
+            helper.assertTrue(entry.glowLocation().getPath().endsWith("_glow.png"),
+                    "путь свечения " + id + " должен оканчиваться на _glow.png");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test")
+    public void noGlowForPlainVariants(GameTestHelper helper) {
+        String[] plainVariants = {"runner", "brute", "foreman", "climber", "tracker", "armadillo"};
+        for (String id : plainVariants) {
+            TextureRegistry.Entry entry = TextureRegistry.byVariant(id);
+            helper.assertTrue(entry != null, "вид " + id + " не зарегистрирован");
+            helper.assertTrue(!entry.hasGlow(), "у вида " + id + " не должно быть свечения");
+            helper.assertTrue(entry.glowLocation() == null,
+                    "glowLocation вида " + id + " должен быть null");
+        }
+        String[] plainCarriers = {"origin_zombie", "origin_cow", "origin_sheep"};
+        for (String id : plainCarriers) {
+            TextureRegistry.Entry entry = TextureRegistry.byOrigin(
+                    id.equals("origin_zombie") ? MobOrigins.ZOMBIE
+                            : id.equals("origin_cow") ? MobOrigins.COW : MobOrigins.SHEEP);
+            helper.assertTrue(entry != null && entry.id().equals(id),
+                    "носитель " + id + " не зарегистрирован по origin");
+            helper.assertTrue(!entry.hasGlow(), "у носителя " + id + " не должно быть свечения");
+        }
+        helper.succeed();
+    }
 }

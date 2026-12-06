@@ -31,8 +31,11 @@ public class InfectedZombieRenderer extends ZombieRenderer {
             ResourceLocation.fromNamespaceAndPath(Outbreak.MODID,
                     "textures/entity/infected_zombie/infected_zombie.png");
 
+    @SuppressWarnings({"unchecked", "rawtypes"})
     public InfectedZombieRenderer(EntityRendererProvider.Context context) {
         super(context);
+        // S14.5: слой свечения (глаза и вены) поверх основной текстуры
+        this.addLayer((net.minecraft.client.renderer.entity.layers.RenderLayer) new ZombieGlowLayer(this));
     }
 
     @Override

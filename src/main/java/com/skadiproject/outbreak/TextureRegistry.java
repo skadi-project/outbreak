@@ -63,7 +63,25 @@ public final class TextureRegistry {
         public ResourceLocation textureLocation() {
             return ResourceLocation.fromNamespaceAndPath(Outbreak.MODID, texture + ".png");
         }
+
+        /** Есть ли у вида слой свечения (S14.5). */
+        public boolean hasGlow() {
+            return GLOW_IDS.contains(id);
+        }
+
+        /** Локация слоя свечения; null — слоя нет. */
+        public ResourceLocation glowLocation() {
+            return hasGlow()
+                    ? ResourceLocation.fromNamespaceAndPath(Outbreak.MODID, texture + "_glow.png")
+                    : null;
+        }
     }
+
+    /** Виды и носители со слоем свечения (совпадает с GLOW_IDS генератора). */
+    private static final java.util.Set<String> GLOW_IDS = java.util.Set.of(
+            "digger", "spitter", "screamer", "bomber", "phantom", "toxic", "mutant", "queen",
+            "patient_zero", "colossus", "hive_queen", "executioner", "necromancer",
+            "origin_enderman", "origin_spider", "origin_cave_spider", "origin_stray");
 
     /** Текстура базового заражённого: используется, если вида нет. */
     public static final String BASE_TEXTURE = "textures/entity/infected_zombie/infected_zombie";
