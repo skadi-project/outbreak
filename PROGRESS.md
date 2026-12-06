@@ -99,16 +99,16 @@ python3 scripts/progress.py report-pack BUG-S22.2-01
 
 | Параметр                  | Значение         |
 | ------------------------- | ---------------- |
-| Обновлено | 2026-12-07 03:39 |
+| Обновлено | 2026-12-07 03:42 |
 | Текущий этап | S22 |
-| Текущая задача | S22.4 |
-| Выполнено задач | 6 из 25 |
-| Последняя успешная сборка | 2026-12-07 03:37 |
-| Последний коммит | 347071c |
+| Текущая задача | S22.5 |
+| Выполнено задач | 7 из 25 |
+| Последняя успешная сборка | 2026-12-07 03:42 |
+| Последний коммит | da324b0 |
 | Версия мода               | 1.1.0 (в разработке 1.2.0-dev) |
 | Открытых блокеров | 0 |
 
-**Следующий шаг:** S22.4, Текстуры предметов: заражённое мясо и остальное.
+**Следующий шаг:** S22.5, Иконка, оформление и приёмка текстуры.
 
 ---
 
@@ -133,11 +133,11 @@ python3 scripts/progress.py report-pack BUG-S22.2-01
 | Этап | Название | Выполнено | Статус | Версия |
 |:----:| ----- |:---------:|:------:|:------:|
 | S21 | Подготовка, инвентаризация, спецификация | 3 / 3 | ✅ | 1.2.0-dev.1 |
-| S22 | Вкладка Креатива и текстуры предметов | 3 / 6 | 🟦 | 1.2.0-dev.1 |
+| S22 | Вкладка Креатива и текстуры предметов | 4 / 6 | 🟦 | 1.2.0-dev.1 |
 | S23 | Яйца призыва для всех зомби мода | 0 / 5 | ⬜ | 1.2.0-dev.2 |
 | S24 | Креатив, совместимость, приёмка, ошибки | 0 / 4 | ⬜ | 1.2.0-dev.2 |
 | S25 | Релиз 1.2.0 | 0 / 7 | ⬜ | 1.2.0 |
-|  | **Итого** | **6 / 25** |  |  |
+|  | **Итого** | **7 / 25** |  |  |
 
 ---
 
@@ -176,7 +176,7 @@ python3 scripts/progress.py report-pack BUG-S22.2-01
 | S22.1 | Регистрация вкладки | ✅ | 7be098b | gradlew build: успех; runGameTestServer: 183 теста пройдены (новый CreativeTabGameTest.tabRegisteredAndIconBuilds подтверждает регистрацию outbreak:outbreak и создание иконки); вкладка на шине мода, серверные логи без клиентских классов; example_tab удалён, ключ itemGroup.outbreak теперь за вкладкой 1.2, переводы en/ru = Outbreak |
 | S22.2 | Наполнение вкладки | ✅ | adc9c8d | gradlew build: успех; runGameTestServer: 184 теста, новый tabContentsMatchRegistryInGroupOrder проверяет перестроенное содержимое вкладки: 9 предметов в порядке групп TAB_SPEC.md (Лечение 6, Еда 1, Трофеи 1, Блоки 1), без дублей; наполнение перебором реестра outbreak с классификацией по коду, исключения example_* из TAB_SPEC |
 | S22.3 | Ванильные вкладки | ✅ | 6aaccef | Обработчик BuildCreativeModeTabContentsEvent удалён (был: 8 предметов в Tools and Utilities + example_block в Building Blocks); новый тест CreativeTabGameTest.vanillaTabsHaveNoModItems проверяет все ванильные вкладки-категории; gradlew build и runGameTestServer (185 тестов) зелёные |
-| S22.4 | Текстуры предметов: заражённое мясо и остальное | 🟦 |  |  |
+| S22.4 | Текстуры предметов: заражённое мясо и остальное | ✅ | da324b0 | python3 scripts/textures/infected_meat.py: PNG 16x16, 10 цветов, 0 полупрозрачных пикселей; модель models/item/infected_meat.json создана; creative_inventory.py check: 0 проблем (мясо имеет модель и текстуру), хэш-сверка с 2953 ванильными PNG: 0 совпадений; gradlew build зелёная |
 | S22.5 | Иконка, оформление и приёмка текстуры | ⬜ |  |  |
 | S22.6 | Автотесты вкладки | ⬜ |  |  |
 
@@ -286,6 +286,7 @@ python3 scripts/progress.py report-pack BUG-S22.2-01
 | 5 | 2026-12-07 03:31 | S22.1 | 7be098b | gradlew build: успех; runGameTestServer: 183 теста пройдены (новый CreativeTabGameTest.tabRegisteredAndIconBuilds подтверждает регистрацию outbreak:outbreak и создание иконки); вкладка на шине мода, серверные логи без клиентских классов; example_tab удалён, ключ itemGroup.outbreak теперь за вкладкой 1.2, переводы en/ru = Outbreak |
 | 6 | 2026-12-07 03:34 | S22.2 | adc9c8d | gradlew build: успех; runGameTestServer: 184 теста, новый tabContentsMatchRegistryInGroupOrder проверяет перестроенное содержимое вкладки: 9 предметов в порядке групп TAB_SPEC.md (Лечение 6, Еда 1, Трофеи 1, Блоки 1), без дублей; наполнение перебором реестра outbreak с классификацией по коду, исключения example_* из TAB_SPEC |
 | 7 | 2026-12-07 03:37 | S22.3 | 6aaccef | Обработчик BuildCreativeModeTabContentsEvent удалён (был: 8 предметов в Tools and Utilities + example_block в Building Blocks); новый тест CreativeTabGameTest.vanillaTabsHaveNoModItems проверяет все ванильные вкладки-категории; gradlew build и runGameTestServer (185 тестов) зелёные |
+| 8 | 2026-12-07 03:42 | S22.4 | da324b0 | python3 scripts/textures/infected_meat.py: PNG 16x16, 10 цветов, 0 полупрозрачных пикселей; модель models/item/infected_meat.json создана; creative_inventory.py check: 0 проблем (мясо имеет модель и текстуру), хэш-сверка с 2953 ванильными PNG: 0 совпадений; gradlew build зелёная |
 
 ---
 
