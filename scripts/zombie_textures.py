@@ -477,6 +477,8 @@ ORIGIN_MARKS = {
     "origin_drowned": ("drowned", "seaweed"),
     "origin_zombie": ("zombie", None),
     "origin_husk": ("zombie", "cracks"),
+    # Виды с узнаваемыми деталями (PLAN 5.3)
+    "brute": ("brute", "armor"),
 }
 
 
@@ -564,6 +566,12 @@ def draw_origin_marks(c, spec, vid, pal, rnd):
                 half = max(0, dy // 2)
                 for dx in range(fw // 2 - half, fw // 2 + half + 1):
                     c.set(fx + dx, fy + dy, pal["cloth"])
+        elif face_mark == "brute":
+            # Тяжеловес: низкий нахмуренный взгляд — брови и тяжёлая челюсть.
+            for dx in range(1, fw - 1):
+                c.set(fx + dx, fy + max(1, fh // 3) - 2, dark)
+            for dx in range(fw // 3, fw - fw // 3):
+                c.set(fx + dx, fy + fh - 2, light)
         elif face_mark == "drowned":
             # Утопленник: водоросли на лице.
             for _ in range(4):
@@ -621,6 +629,23 @@ def draw_origin_marks(c, spec, vid, pal, rnd):
                 x = bx + rnd.randint(1, bw - 2)
                 for dy in range(rnd.randint(2, 4)):
                     c.set(x, by + rnd.randint(0, bh - 1), dark)
+        elif body_mark == "armor":
+            # Лохмотья брони Тяжеловеса: две ШИРОКИЕ пластины с рваными
+            # прорехами. Тонкие полосы через весь корпус читались как рёбра
+            # скелета (нашла визуальная проверка S17.1).
+            for yy in (by + 2, by + bh // 2 + 1):
+                for xx in range(bx + 1, bx + bw - 1):
+                    for dy in range(3):
+                        c.set(xx, yy + dy, light)
+            # Прорехи: вырезаем пятна, чтобы пластина была рваной
+            for _ in range(6):
+                px = bx + rnd.randint(1, bw - 2)
+                py = rnd.choice((by + 2, by + bh // 2 + 1)) + rnd.randint(0, 2)
+                c.set(px, py, pal["cloth_dark"])
+            # Горб: уплотнение в верхней части корпуса
+            for xx in range(bx + bw // 3, bx + bw - bw // 3):
+                c.set(xx, by, light)
+                c.set(xx, by + 1, pal["cloth_light"])
         elif body_mark == "spots":
             for _ in range(5):
                 c.set(bx + rnd.randint(0, bw - 1), by + rnd.randint(0, bh - 1), dark)
