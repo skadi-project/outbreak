@@ -1,9 +1,6 @@
 package com.skadiproject.outbreak;
 
-import java.util.List;
-
 import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.context.CommandContext;
 import com.skadiproject.outbreak.entity.InfectedZombie;
 
 import net.minecraft.client.Minecraft;
@@ -20,15 +17,22 @@ import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 
 /**
  * Замер FPS клиента (S19.1): команда {@code /outbreak perf measure <секунды>}
- * считает минимум, среднее и максимум кадров и печатает результат в чат.
+ * считает кадры за окно и печатает результат в чат.
  *
  * <p>Зачем своя команда, а не F3: человек должен прогнать один и тот же
  * сценарий дважды — с {@code customModels=true} и {@code false} — и получить
  * числа, которые можно записать в «Измерения производительности». F3 даёт
  * мгновенное значение, а нужен диапазон за фиксированное окно.
  *
- * <p>Дополнительно {@code /outbreak perf models on|off} переключает вид
- * на лету, чтобы сценарий совпадал по всем прочим условиям.
+ * <p>Считаем <b>время кадра</b> ({@link Minecraft#getFrameTimeNs()}), а не
+ * {@code getFps()}: целые FPS округляются, и на большой частоте разница в
+ * 2-3% теряется. Вдобавок {@code getFps()} обновляется раз в секунду и
+ * никогда не превышает лимит кадров.
+ *
+ * <p>Если оба замера упёрлись в лимит FPS (VSync или «Макс. FPS»), сравнение
+ * ничего не измеряет — команда прямо об этом говорит и просит снять лимит.
+ * Дополнительно {@code /outbreak perf models on|off} переключает вид на лету,
+ * чтобы сценарий совпадал по всем прочим условиям.
  */
 @EventBusSubscriber(modid = Outbreak.MODID, value = Dist.CLIENT)
 public final class ClientPerfHandler {
@@ -36,17 +40,23 @@ public final class ClientPerfHandler {
     private ClientPerfHandler() {
     }
 
+    /** Значение «без ограничения» в окне Minecraft. */
+    private static final int UNLIMITED = 260;
+
     /** Окно замера (тиков); 0 — замер не идёт. */
     private static int ticksLeft;
     private static int seconds;
-    private static int frames;
-    private static int minFps = Integer.MAX_VALUE;
-    private static int maxFps;
+    /** Сумма и число замеров времени кадра (наносекунды). */
+    private static long frameTimeSumNs;
+    private static int frameSamples;
+    private static long frameTimeMaxNs;
     private static int zombieCount;
     private static boolean modelsAtStart;
-    /** Средний FPS прошлых замеров: сначала модели вкл, потом выкл. */
-    private static int lastAvgModelsOn = -1;
-    private static int lastAvgModelsOff = -1;
+    /** Лимит кадров на момент запуска (0 — без ограничения). */
+    private static int framerateLimitAtStart;
+    /** Результаты двух замеров: наносекунды на кадр (0 — не было). */
+    private static long lastNsModelsOn;
+    private static long lastNsModelsOff;
 
     @SubscribeEvent
     public static void onRegisterCommands(RegisterClientCommandsEvent event) {
@@ -80,17 +90,24 @@ public final class ClientPerfHandler {
             return 0;
         }
         AABB box = mc.player.getBoundingBox().inflate(64.0);
-        List<InfectedZombie> nearby = mc.level.getEntitiesOfClass(InfectedZombie.class, box);
-        zombieCount = nearby.size();
+        zombieCount = mc.level.getEntitiesOfClass(InfectedZombie.class, box).size();
         modelsAtStart = !ClientConfig.SPEC.isLoaded() || ClientConfig.CUSTOM_MODELS.get();
+        framerateLimitAtStart = mc.getWindow().getFramerateLimit();
+        if (framerateLimitAtStart >= UNLIMITED) {
+            framerateLimitAtStart = 0;
+        }
         seconds = secs;
         ticksLeft = secs * 20;
-        frames = 0;
-        minFps = Integer.MAX_VALUE;
-        maxFps = 0;
-        source.sendSuccess(() -> Component.literal("§eЗамер FPS: " + secs + " с, зомби рядом: "
+        frameTimeSumNs = 0;
+        frameSamples = 0;
+        frameTimeMaxNs = 0;
+        String cap = framerateLimitAtStart > 0
+                ? "§cВНИМАНИЕ: лимит FPS " + framerateLimitAtStart + " — замер упрётся в потолок. "
+                  + "Снимите ограничение (Настройки → Графика → Макс. FPS: без ограничений, VSync выкл)."
+                : "§7Лимит FPS снят — замер честный.";
+        source.sendSuccess(() -> Component.literal("§eЗамер " + secs + " с, зомби рядом: "
                 + zombieCount + ", собственные модели: " + (modelsAtStart ? "вкл" : "выкл")
-                + ". Не двигайтесь и не открывайте инвентарь."), false);
+                + ". Не двигайтесь и не открывайте инвентарь. " + cap), false);
         return 1;
     }
 
@@ -104,47 +121,80 @@ public final class ClientPerfHandler {
             ticksLeft = 0;
             return;
         }
-        int fps = mc.getFps();
-        minFps = Math.min(minFps, fps);
-        maxFps = Math.max(maxFps, fps);
-        frames += fps;
+        // Время кадра точнее целых FPS: 4.2 мс и 4.0 мс дают 238 и 250 FPS,
+        // а getFps() вернёт одинаковое округлённое значение.
+        long ns = mc.getFrameTimeNs();
+        if (ns > 0) {
+            frameTimeSumNs += ns;
+            frameSamples++;
+            frameTimeMaxNs = Math.max(frameTimeMaxNs, ns);
+        }
         ticksLeft--;
         if (ticksLeft > 0) {
             return;
         }
-        int ticks = seconds * 20;
-        int avg = frames / Math.max(1, ticks);
-        int min = minFps == Integer.MAX_VALUE ? 0 : minFps;
-        String mode = modelsAtStart ? "customModels=true" : "customModels=false";
-        String line = String.format(
-                "§aFPS (%s, %d с, зомби %d): мин %d, средн %d, макс %d",
-                mode, seconds, zombieCount, min, avg, maxFps);
-        if (mc.player != null) {
-            mc.player.sendSystemMessage(Component.literal(line));
-        }
-        Outbreak.LOGGER.info("FPS замер: {} | мин {}, средн {}, макс {}",
-                mode, min, avg, maxFps);
+        finish(mc);
+    }
 
-        // Сравнение с порогом, когда есть оба замера: сначала модели вкл,
-        // потом выкл — иначе просим второй замер.
-        String verdict = "";
-        if (modelsAtStart) {
-            lastAvgModelsOn = avg;
-            verdict = "§eТеперь выключите модели и повторите: "
-                    + "§f/outbreak perf models off§e, затем §f/outbreak perf measure " + seconds;
-        } else if (lastAvgModelsOn > 0) {
-            lastAvgModelsOff = avg;
-            int drop = Math.max(0, (lastAvgModelsOn - lastAvgModelsOff) * 100
-                    / Math.max(1, lastAvgModelsOn));
-            int limit = ClientConfig.SPEC.isLoaded()
-                    ? ClientConfig.MAX_FPS_DROP_PERCENT.get() : 15;
-            verdict = drop <= limit
-                    ? String.format("§aПотеря FPS %d%% при пороге %d%% — в пределах бюджета", drop, limit)
-                    : String.format("§cПотеря FPS %d%% при пороге %d%% — СВЕРХ бюджета", drop, limit);
+    private static void finish(Minecraft mc) {
+        long avgNs = frameSamples == 0 ? 0 : frameTimeSumNs / frameSamples;
+        int avgFps = avgNs <= 0 ? 0 : (int) Math.round(1_000_000_000.0 / avgNs);
+        int minFps = frameTimeMaxNs <= 0 ? 0
+                : (int) Math.round(1_000_000_000.0 / frameTimeMaxNs);
+        double avgMs = avgNs / 1_000_000.0;
+        String mode = modelsAtStart ? "customModels=true" : "customModels=false";
+
+        String line = String.format(
+                "§aFPS (%s, %d с, зомби %d): мин %d, средн %d, кадр %.2f мс (замеров %d)",
+                mode, seconds, zombieCount, minFps, avgFps, avgMs, frameSamples);
+        String capNote = framerateLimitAtStart > 0
+                ? " §c(лимит " + framerateLimitAtStart + " FPS — числа недостоверны)"
+                : "";
+        if (mc.player != null) {
+            mc.player.sendSystemMessage(Component.literal(line + capNote));
         }
-        if (!verdict.isEmpty() && mc.player != null) {
+        Outbreak.LOGGER.info("FPS замер: {} | мин {}, средн {}, кадр {} мс, лимит {}",
+                mode, minFps, avgFps, String.format("%.2f", avgMs),
+                framerateLimitAtStart > 0 ? framerateLimitAtStart : "нет");
+
+        if (modelsAtStart) {
+            lastNsModelsOn = avgNs;
+            String next = framerateLimitAtStart > 0
+                    ? "§cСначала снимите лимит FPS, иначе сравнение бессмысленно."
+                    : "§eТеперь: §f/outbreak perf models off§e, затем §f/outbreak perf measure " + seconds;
+            if (mc.player != null) {
+                mc.player.sendSystemMessage(Component.literal(next));
+            }
+            return;
+        }
+
+        lastNsModelsOff = avgNs;
+        if (lastNsModelsOn <= 0) {
+            if (mc.player != null) {
+                mc.player.sendSystemMessage(Component.literal(
+                        "§eНет первого замера с моделями — начните с §f/outbreak perf models on"));
+            }
+            return;
+        }
+        String verdict = verdictText(lastNsModelsOn, lastNsModelsOff, framerateLimitAtStart > 0);
+        if (mc.player != null) {
             mc.player.sendSystemMessage(Component.literal(verdict));
         }
+        Outbreak.LOGGER.info("FPS вердикт: {}", verdict.replaceAll("§.", ""));
+    }
+
+    /** Текст вердикта для чата, с цветом по категории. */
+    static String verdictText(long nsOn, long nsOff, boolean capped) {
+        int limit = ClientConfig.SPEC.isLoaded()
+                ? ClientConfig.MAX_FPS_DROP_PERCENT.get() : 15;
+        PerfVerdict.Verdict v = PerfVerdict.evaluate(nsOn, nsOff, capped, limit);
+        String color = switch (v.kind()) {
+            case WITHIN, IDENTICAL, FASTER -> "§a";
+            case OVER -> "§c";
+            case CAPPED -> "§c";
+            case NO_DATA -> "§e";
+        };
+        return color + v.message();
     }
 
     /** Идёт ли замер (для тестов и других подписчиков). */
