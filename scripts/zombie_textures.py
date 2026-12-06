@@ -414,7 +414,7 @@ def zone_mask(spec):
 
 
 # Части тела и их роль: кожа, одежда, «служебные».
-SKIN_PARTS = {"head", "right_arm", "left_arm", "right_leg", "left_leg",
+SKIN_PARTS = {"head", "nose", "right_arm", "left_arm", "right_leg", "left_leg",
               "leg0", "leg1", "leg2", "leg3", "leg4", "leg5", "leg6", "leg7",
               "left_hind_foot", "right_hind_foot", "right_front_leg", "left_front_leg",
               "right_hind_leg", "left_hind_leg", "leg"}
@@ -645,6 +645,8 @@ def paint(spec, palette, seed, glow=False, vid=None):
         # копирует позу головы и накладывается поверх, поэтому непрозрачный
         # hat закрывал бы лицо, глаза и рот.
         if part == "hat":
+            # Второй слой головы: копирует позу head и рисуется поверх лица.
+            # У зомби он прозрачен; зомби-житель тоже рисуется без него.
             continue
         xs = [p[0] for p in cells]
         ys = [p[1] for p in cells]

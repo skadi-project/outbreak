@@ -49,5 +49,9 @@ public class ClientConfig {
             .comment("Use glow layers (eyes, veins) on zombie textures")
             .define("modelGlow", true);
 
+    public static final ModConfigSpec.BooleanValue CUSTOM_ZOMBIE_VILLAGER = BUILDER
+            .comment("Use the Outbreak zombie villager texture (profession layers stay)")
+            .define("customZombieVillager", true);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 }
