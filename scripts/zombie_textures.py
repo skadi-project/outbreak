@@ -30,6 +30,7 @@ VANILLA_CANDIDATES = [
     Path.home() / ".gradle/caches/neoformruntime/intermediate_results",
 ]
 MAX_COLORS = 32
+STUB_COLORS = 6   # столько цветов у заглушек версии 1.0
 
 
 # ------------------------------------------------------------------ модели
@@ -43,15 +44,15 @@ class Box:
         self.mirror = mirror
 
     def rects(self):
-        """Прямоугольники граней: (x, y, w, h) в текстуре."""
+        """Прямоугольники граней: (x, y, w, h) в текстуре (Box UV)."""
         u, v, w, h, d = self.u, self.v, self.w, self.h, self.d
         return {
-            "front": (u + d, v + d, w, h),
-            "right": (u, v + d, d, h),
-            "back": (u + d + w, v + d, w, d if False else h),
-            "left": (u + 2 * d + w, v + d, d, h),
             "top": (u + d, v, w, d),
             "bottom": (u + d + w, v, w, d),
+            "right": (u, v + d, d, h),
+            "front": (u + d, v + d, w, h),
+            "left": (u + d + w, v + d, d, h),
+            "back": (u + 2 * d + w, v + d, w, h),
         }
 
 
@@ -319,6 +320,11 @@ PALETTES = {
 }
 
 
+def stable_seed(vid):
+    """Детерминированный seed из id: не зависит от PYTHONHASHSEED."""
+    return int(hashlib.sha256(vid.encode("utf-8")).hexdigest()[:8], 16)
+
+
 def shift(rgb, delta):
     return tuple(max(0, min(255, c + delta)) for c in rgb)
 
@@ -404,10 +410,15 @@ def paint(spec, palette, seed, glow=False):
             elif part in ("right_arm", "left_arm", "right_leg", "left_leg",
                           "leg0", "leg1", "leg2", "leg3"):
                 c.set(x, y, pal["skin_dark"] if rnd.random() < 0.35 else pal["skin"])
+            elif part in ("leg4", "leg5", "leg6", "leg7"):
+                c.set(x, y, pal["skin_deep"] if rnd.random() < 0.45 else pal["skin_dark"])
             elif part in ("body", "neck"):
                 c.set(x, y, pal["cloth"] if rnd.random() < 0.7 else pal["cloth_dark"])
             else:
-                c.set(x, y, pal["skin"])
+                # голова и мелкие детали: три тона, чтобы силуэт читался
+                r = rnd.random()
+                c.set(x, y, pal["skin"] if r < 0.6 else
+                      (pal["skin_dark"] if r < 0.85 else pal["skin_light"]))
 
         # Швы по краям зоны — приём гнили (край каждой грани).
         for (x, y) in cells:
@@ -472,9 +483,12 @@ def read_png_size(path):
     return struct.unpack(">II", data[16:24])
 
 
-def read_png_colors(path):
-    """Количество уникальных цветов (грубая проверка через распаковку)."""
-    data = Path(path).read_bytes()
+def read_png_pixels(path):
+    """Распакованные строки PNG: (w, h, bpp, [bytes-строки]) или None."""
+    try:
+        data = Path(path).read_bytes()
+    except FileNotFoundError:
+        return None
     pos, w, h, ct, idat = 8, 0, 0, 0, b""
     while pos < len(data):
         ln = struct.unpack(">I", data[pos:pos + 4])[0]
@@ -490,7 +504,7 @@ def read_png_colors(path):
     except zlib.error:
         return None
     stride = w * bpp
-    colors = set()
+    out = []
     prev = bytearray(stride)
     i = 0
     for _ in range(h):
@@ -515,10 +529,18 @@ def read_png_colors(path):
                 pa, pb, pcc = abs(pp - a), abs(pp - b), abs(pp - cc)
                 pr = a if (pa <= pb and pa <= pcc) else (b if pb <= pcc else cc)
                 line[x] = (line[x] + pr) & 255
-        for x in range(w):
-            colors.add(tuple(line[x * bpp:x * bpp + bpp]))
+        out.append(bytes(line))
         prev = line
-    return len(colors)
+    return w, h, bpp, out
+
+
+def read_png_colors(path):
+    """Количество уникальных цветов."""
+    parsed = read_png_pixels(path)
+    if parsed is None:
+        return None
+    w, h, bpp, rows = parsed
+    return len({tuple(line[x * bpp:x * bpp + bpp]) for line in rows for x in range(w)})
 
 
 # ------------------------------------------------------------------ ванильные PNG
@@ -580,7 +602,7 @@ def cmd_generate(a):
         if pal is None:
             print(f"{vid}: нет палитры, пропуск")
             continue
-        canvas = paint(spec, pal, seed=abs(hash(vid)) & 0xFFFF, glow=False)
+        canvas = paint(spec, pal, seed=stable_seed(vid), glow=False)
         path = TEXTURES / f"{vid}.png"
         path.write_bytes(render_png(canvas))
         print(f"{vid}: {spec.png[0]}x{spec.png[1]}, цветов {len(canvas.colors())} → {path.name}")
@@ -588,30 +610,68 @@ def cmd_generate(a):
     return 0 if os_ok else 1
 
 
-def cmd_check(a):
+def check_one(vid, vanilla=None):
+    """Проверки одной текстуры. Возвращает список ошибок (пусто — всё хорошо)."""
     errors = []
-    for vid in target_ids(a.ids):
-        model_key, _group = ENTRIES[vid]
-        spec = MODELS[model_key]
-        path = TEXTURES / f"{vid}.png"
-        if not path.exists():
-            errors.append(f"{vid}: нет файла {path.name}")
-            continue
-        size = read_png_size(path)
-        if size is None:
-            errors.append(f"{vid}: не PNG")
-            continue
-        if size != spec.png:
-            errors.append(f"{vid}: размер {size[0]}x{size[1]}, ожидается {spec.png[0]}x{spec.png[1]} (модель {model_key})")
-        colors = read_png_colors(path)
-        if colors is None:
-            errors.append(f"{vid}: не удалось прочитать PNG")
-        elif colors > MAX_COLORS:
-            errors.append(f"{vid}: {colors} цветов, лимит {MAX_COLORS}")
+    model_key, _group = ENTRIES[vid]
+    spec = MODELS[model_key]
+    path = TEXTURES / f"{vid}.png"
+    if not path.exists():
+        return [f"{vid}: нет файла {path.name}"]
+    size = read_png_size(path)
+    if size is None:
+        return [f"{vid}: не PNG"]
+    if size != spec.png:
+        errors.append(f"{vid}: размер {size[0]}x{size[1]}, ожидается "
+                      f"{spec.png[0]}x{spec.png[1]} (модель {model_key})")
+    colors = read_png_colors(path)
+    if colors is None:
+        errors.append(f"{vid}: не удалось прочитать PNG")
+    elif colors > MAX_COLORS:
+        errors.append(f"{vid}: {colors} цветов, лимит {MAX_COLORS}")
+    elif colors <= STUB_COLORS:
+        errors.append(f"{vid}: {colors} цветов — похоже на заглушку (минимум {STUB_COLORS + 1})")
+    if not head_filled(path, spec):
+        errors.append(f"{vid}: зона головы пустая (нет пикселей рисунка)")
+    if vanilla:
+        h = hashlib.md5(path.read_bytes()).hexdigest()
+        if h in vanilla:
+            errors.append(f"{vid}: копия ванильного PNG ({vanilla[h]})")
+    return errors
+
+
+def head_filled(path, spec):
+    """Закрашена ли зона головы хотя бы на половину непрозрачными пикселями."""
+    head = next((b for b in spec.boxes if b.name == "head"), None)
+    if head is None:
+        return True
+    rows = read_png_pixels(path)
+    if rows is None:
+        return False
+    w, h, bpp, data = rows
+    x, y, rw, rh = head.rects()["front"]
+    if x + rw > w or y + rh > h:
+        return False
+    filled = 0
+    total = rw * rh
+    for yy in range(y, y + rh):
+        for xx in range(x, x + rw):
+            a = data[yy][xx * bpp + 3] if bpp == 4 else 255
+            if a > 0:
+                filled += 1
+    return filled >= total // 2
+
+
+def cmd_check(a):
+    vanilla = vanilla_pngs() if not a.no_vanilla else {}
+    ids = target_ids(a.ids)
+    errors = []
+    for vid in ids:
+        errors.extend(check_one(vid, vanilla))
     for e in errors:
         print("ОШИБКА:", e)
     if not errors:
-        print(f"Проверено {len(target_ids(a.ids))}: ошибок нет")
+        print(f"Проверено {len(ids)}: ошибок нет")
     return 1 if errors else 0
 
 
@@ -652,7 +712,8 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     sp = sub.add_parser("inventory"); sp.set_defaults(func=cmd_inventory)
     sp = sub.add_parser("generate"); sp.add_argument("ids", nargs="*"); sp.set_defaults(func=cmd_generate)
-    sp = sub.add_parser("check"); sp.add_argument("ids", nargs="*"); sp.set_defaults(func=cmd_check)
+    sp = sub.add_parser("check"); sp.add_argument("ids", nargs="*")
+    sp.add_argument("--no-vanilla", action="store_true"); sp.set_defaults(func=cmd_check)
     sp = sub.add_parser("md5"); sp.add_argument("ids", nargs="*"); sp.set_defaults(func=cmd_md5)
     sp = sub.add_parser("status"); sp.set_defaults(func=cmd_status)
     a = ap.parse_args()

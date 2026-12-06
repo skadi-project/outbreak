@@ -1,0 +1,236 @@
+#!/usr/bin/env python3
+"""Тесты генератора и проверок текстур (S14.1).
+
+Запуск: python3 -m unittest discover -s scripts -p "test_*.py" -v
+   или: python3 scripts/test_zombie_textures.py
+"""
+import io
+import sys
+import tempfile
+import unittest
+import zlib
+from contextlib import redirect_stdout
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import zombie_textures as z
+
+
+def png_bytes(w, h, fill=(0, 0, 0, 255)):
+    c = z.Canvas(w, h, fill)
+    return z.render_png(c)
+
+
+def write_png(path, w, h, fill=(0, 0, 0, 255)):
+    Path(path).write_bytes(png_bytes(w, h, fill))
+
+
+class TestPalette(unittest.TestCase):
+    def test_palette_within_budget(self):
+        """Каждая палитра вида даёт <= 16 цветов (лимит 32 по PLAN 4.2)."""
+        for vid, pal in z.PALETTES.items():
+            with self.subTest(vid=vid):
+                m = z.palette_map(pal)
+                self.assertLessEqual(len(set(m.values())), 16)
+
+    def test_shift_clamps(self):
+        self.assertEqual(z.shift((0, 0, 0), -50), (0, 0, 0))
+        self.assertEqual(z.shift((250, 250, 250), 50), (255, 255, 255))
+
+    def test_every_entry_has_palette(self):
+        """У каждой записи каталога есть палитра — иначе generate молча пропустит."""
+        missing = [vid for vid in z.ENTRIES if vid not in z.PALETTES]
+        self.assertEqual(missing, [])
+
+
+class TestBoxUV(unittest.TestCase):
+    def test_humanoid_face_rect(self):
+        """Передняя грань головы гуманоида — (8,8,8,8), как у скина."""
+        head = next(b for b in z.humanoid_boxes() if b.name == "head")
+        self.assertEqual(head.rects()["front"], (8, 8, 8, 8))
+
+    def test_rects_cover_cube(self):
+        """Сумма площадей шести граней = 2*(w*h + w*d + h*d)."""
+        for key, spec in z.MODELS.items():
+            for box in spec.boxes:
+                with self.subTest(model=key, box=box.name):
+                    total = sum(w * h for (_, _, w, h) in box.rects().values())
+                    expect = 2 * (box.w * box.h + box.w * box.d + box.h * box.d)
+                    self.assertEqual(total, expect)
+
+    def test_zones_inside_canvas(self):
+        """Ни одна зона не выходит за полотно модели."""
+        for key, spec in z.MODELS.items():
+            w, h = spec.png
+            for box in spec.boxes:
+                for name, (x, y, rw, rh) in box.rects().items():
+                    with self.subTest(model=key, box=box.name, face=name):
+                        self.assertGreaterEqual(x, 0)
+                        self.assertGreaterEqual(y, 0)
+                        self.assertLessEqual(x + rw, w, f"{box.name}.{name} шире полотна")
+                        self.assertLessEqual(y + rh, h, f"{box.name}.{name} выше полотна")
+
+
+class TestReproducibility(unittest.TestCase):
+    def test_same_id_same_bytes(self):
+        """Один id → побайтно одинаковый PNG (seed не зависит от PYTHONHASHSEED)."""
+        spec = z.MODELS["humanoid"]
+        pal = z.PALETTES["runner"]
+        a = z.render_png(z.paint(spec, pal, seed=z.stable_seed("runner")))
+        b = z.render_png(z.paint(spec, pal, seed=z.stable_seed("runner")))
+        self.assertEqual(a, b)
+
+    def test_stable_seed_not_hash_builtin(self):
+        """seed считается от содержимого строки, а не от встроенного hash()."""
+        self.assertEqual(z.stable_seed("runner"), z.stable_seed("runner"))
+        self.assertNotEqual(z.stable_seed("runner"), z.stable_seed("brute"))
+
+    def test_generated_in_subprocess_matches(self):
+        """Дочерний процесс с другим PYTHONHASHSEED даёт тот же PNG."""
+        import subprocess
+        code = ("import sys; sys.path.insert(0,'scripts'); import zombie_textures as z;"
+                "print(z.render_png(z.paint(z.MODELS['humanoid'], z.PALETTES['runner'], "
+                "z.stable_seed('runner'))).hex())")
+        root = Path(__file__).resolve().parent.parent
+        runs = []
+        for hs in ("0", "12345"):
+            env = {"PYTHONHASHSEED": hs, "PATH": "/usr/bin:/bin"}
+            r = subprocess.run([sys.executable, "-c", code], cwd=root,
+                               capture_output=True, text=True, env=env)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            runs.append(r.stdout.strip())
+        self.assertEqual(runs[0], runs[1])
+
+
+class TestPaint(unittest.TestCase):
+    def test_background_transparent(self):
+        """Пиксель вне зон модели прозрачен, а не чёрный."""
+        spec = z.MODELS["humanoid"]
+        c = z.paint(spec, z.PALETTES["runner"], seed=1)
+        self.assertEqual(c.get(63, 63)[3], 0, "угол полотна должен быть прозрачным")
+
+    def test_head_has_eyes(self):
+        """На передней грани головы есть акцентный цвет глаз."""
+        spec = z.MODELS["humanoid"]
+        pal = z.PALETTES["runner"]
+        c = z.paint(spec, pal, seed=1)
+        eye = z.palette_map(pal)["eye"]
+        head = next(b for b in spec.boxes if b.name == "head")
+        x, y, w, h = head.rects()["front"]
+        seen = {c.get(x + dx, y + dy)[:3] for dx in range(w) for dy in range(h)}
+        self.assertIn(eye, seen, "глаза не нарисованы на передней грани head")
+
+    def test_colors_within_limit(self):
+        for vid in ("runner", "brute", "origin_skeleton", "origin_cow"):
+            with self.subTest(vid=vid):
+                spec = z.MODELS[z.ENTRIES[vid][0]]
+                c = z.paint(spec, z.PALETTES[vid], seed=z.stable_seed(vid))
+                self.assertLessEqual(len(c.colors()), z.MAX_COLORS)
+
+
+class TestCheck(unittest.TestCase):
+    """Проверки `check` на заведомо неверных файлах."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
+        self.orig = z.TEXTURES
+        z.TEXTURES = self.dir
+
+    def tearDown(self):
+        z.TEXTURES = self.orig
+        self.tmp.cleanup()
+
+    def run_check(self, vid, vanilla=None):
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            code = z.check_one(vid, vanilla)
+        return code, buf.getvalue()
+
+    def test_ok_texture_passes(self):
+        spec = z.MODELS["humanoid"]
+        canvas = z.paint(spec, z.PALETTES["runner"], seed=z.stable_seed("runner"))
+        (self.dir / "runner.png").write_bytes(z.render_png(canvas))
+        code, out = self.run_check("runner")
+        self.assertEqual(code, [], out)
+
+    def test_wrong_size_fails(self):
+        write_png(self.dir / "runner.png", 64, 32)
+        errors, _ = self.run_check("runner")
+        self.assertTrue(any("размер" in e for e in errors), errors)
+
+    def test_missing_file_fails(self):
+        errors, _ = self.run_check("runner")
+        self.assertTrue(errors)
+
+    def test_blank_head_fails(self):
+        """Полотно нужного размера, но голова не закрашена."""
+        w, h = z.MODELS["humanoid"].png
+        write_png(self.dir / "runner.png", w, h, (0, 0, 0, 0))
+        errors, _ = self.run_check("runner")
+        self.assertTrue(any("голов" in e.lower() for e in errors), errors)
+
+    def test_too_many_colors_fails(self):
+        """Полотно с 40 случайными цветами превышает лимит."""
+        w, h = z.MODELS["humanoid"].png
+        c = z.Canvas(w, h, (0, 0, 0, 0))
+        for i in range(40):
+            c.set(i, 0, (i * 6, 255 - i * 6, i * 3, 255))
+        for x in range(8):
+            for y in range(8):
+                c.set(8 + x, 8 + y, (i, i, i, 255))
+        (self.dir / "runner.png").write_bytes(z.render_png(c))
+        errors, _ = self.run_check("runner")
+        self.assertTrue(any("цвет" in e for e in errors), errors)
+
+    def test_vanilla_copy_fails(self):
+        """Точная копия ванильного PNG отклоняется по md5."""
+        (self.dir / "runner.png").write_bytes(png_bytes(64, 64, (1, 2, 3, 255)))
+        fake = {z.hashlib.md5((self.dir / "runner.png").read_bytes()).hexdigest(): "vanilla/test.png"}
+        errors, _ = self.run_check("runner", vanilla=fake)
+        self.assertTrue(any("ванильн" in e.lower() for e in errors), errors)
+
+
+class TestFixtures(unittest.TestCase):
+    """Фикстуры из models/tests/fixtures отклоняются по своим причинам."""
+
+    FIXTURES = Path(__file__).resolve().parent.parent / "models/tests/fixtures"
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
+        self.orig = z.TEXTURES
+        z.TEXTURES = self.dir
+
+    def tearDown(self):
+        z.TEXTURES = self.orig
+        self.tmp.cleanup()
+
+    def place(self, name):
+        (self.dir / "runner.png").write_bytes((self.FIXTURES / name).read_bytes())
+
+    def test_bad_size(self):
+        self.place("bad_size.png")
+        self.assertTrue(any("размер" in e for e in z.check_one("runner")))
+
+    def test_bad_empty(self):
+        self.place("bad_empty.png")
+        self.assertTrue(any("зона головы" in e for e in z.check_one("runner")))
+
+    def test_bad_colors(self):
+        self.place("bad_colors.png")
+        self.assertTrue(any("цвет" in e for e in z.check_one("runner")))
+
+    def test_bad_flat(self):
+        self.place("bad_flat.png")
+        self.assertTrue(any("заглушк" in e for e in z.check_one("runner")))
+
+    def test_bad_headonly_is_stub(self):
+        """Закрашена только голова — тоже заглушка по числу цветов."""
+        self.place("bad_headonly.png")
+        self.assertTrue(any("заглушк" in e for e in z.check_one("runner")))
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
