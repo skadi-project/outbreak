@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/TextureRegistry.java, src/main/java/com/skadiproject/outbreak/ModelGallery.java, scripts/zombie_textures.py]
 updated: 2026-12-07
-commit: 13088df
+commit: 2830401
 ---
 
 # Архетипы и модели-владельцы

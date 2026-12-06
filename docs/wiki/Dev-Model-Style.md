@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [scripts/zombie_textures.py]
 updated: 2026-12-07
-commit: 13088df
+commit: 2830401
 ---
 
 # Стиль-гайд текстур
