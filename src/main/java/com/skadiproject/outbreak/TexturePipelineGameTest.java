@@ -116,8 +116,10 @@ public class TexturePipelineGameTest {
                     continue;
                 }
                 String id = name.substring(0, name.length() - 4);
-                if (id.endsWith("_glow")) {
-                    id = id.substring(0, id.length() - "_glow".length());
+                for (String suffix : new String[]{"_glow", "_empowered"}) {
+                    if (id.endsWith(suffix)) {
+                        id = id.substring(0, id.length() - suffix.length());
+                    }
                 }
                 if (!known.contains(id) && !id.equals("base") && !id.equals("zombie_villager")) {
                     orphans.add(name);

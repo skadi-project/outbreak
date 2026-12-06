@@ -1443,6 +1443,51 @@ def cmd_md5(a):
     return 1 if hits else 0
 
 
+def paint_empowered(spec, palette, seed):
+    """Слой усиления второго круга: багровые шипы и вены поверх босса.
+
+    Рисуется как отдельный слой (S18.6): 18 полупрозрачных пикселей сильно
+    багрового цвета по голове и корпусу, плюс тёмный контур.
+    """
+    w, h = spec.png
+    pal = palette_map(palette)
+    c = Canvas(w, h, (0, 0, 0, 0))
+    rnd = random.Random(seed)
+    zones = zone_mask(spec)
+    spike = (190, 30, 40)
+
+    for part in ("head", "body"):
+        cells = zones.get(part)
+        if not cells:
+            continue
+        for _ in range(18):
+            x, y = sorted(cells)[rnd.randrange(len(cells))]
+            c.set(x, y, (*spike, 210))
+            # Шип: пиксель выступает вверх
+            c.set(x, y - 1, (120, 16, 24, 170))
+
+    # Глаза усиленного — ярче
+    head = next((b for b in spec.boxes if b.name == "head"), None)
+    if head is not None:
+        fx, fy, fw, fh = head.rects()["front"]
+        eyes, _ = face_layout(spec)
+        for (ex, ey) in eyes or ():
+            c.set(ex, ey, (255, 60, 60, 255))
+    return c
+
+
+def cmd_empowered(a):
+    """Сгенерировать слои усиления для 5 боссов (_empowered.png)."""
+    TEXTURES.mkdir(parents=True, exist_ok=True)
+    boses = ["patient_zero", "colossus", "hive_queen", "executioner", "necromancer"]
+    for vid in boses:
+        spec = MODELS["humanoid"]
+        canvas = paint_empowered(spec, PALETTES[vid], stable_seed(vid + ":empowered"))
+        (TEXTURES / f"{vid}_empowered.png").write_bytes(render_png(canvas))
+        print(f"{vid}_empowered: {spec.png[0]}x{spec.png[1]}, цветов {len(canvas.colors())}")
+    return 0
+
+
 def cmd_glow(a):
     """Сгенерировать слои свечения *_glow.png для видов из GLOW_IDS."""
     TEXTURES.mkdir(parents=True, exist_ok=True)
@@ -1488,6 +1533,7 @@ def main():
     sp.add_argument("--no-vanilla", action="store_true"); sp.set_defaults(func=cmd_check)
     sp = sub.add_parser("md5"); sp.add_argument("ids", nargs="*"); sp.set_defaults(func=cmd_md5)
     sp = sub.add_parser("glow"); sp.add_argument("ids", nargs="*"); sp.set_defaults(func=cmd_glow)
+    sp = sub.add_parser("empowered"); sp.add_argument("ids", nargs="*"); sp.set_defaults(func=cmd_empowered)
     sp = sub.add_parser("rot"); sp.set_defaults(func=cmd_rot)
     sp = sub.add_parser("status"); sp.set_defaults(func=cmd_status)
     a = ap.parse_args()

@@ -165,6 +165,60 @@ public class ZombieDimensionsGameTest {
         helper.succeed();
     }
 
+    @GameTest(template = "empty_test", batch = "s186Empowered")
+    public void bossRoundMarksEmpowered(GameTestHelper helper) {
+        var zombie = new com.skadiproject.outbreak.entity.InfectedZombie(helper.getLevel());
+        zombie.moveTo(helper.absolutePos(new BlockPos(2, 2, 2)).getX() + 0.5,
+                helper.absolutePos(new BlockPos(2, 2, 2)).getY(),
+                helper.absolutePos(new BlockPos(2, 2, 2)).getZ() + 0.5);
+        zombie.setVariantId("colossus");
+
+        helper.assertTrue(!zombie.isEmpowered(), "новый босс не должен быть усилен");
+        zombie.setBossRound(1);
+        helper.assertTrue(zombie.isEmpowered(), "круг 1 — усиленный облик");
+        zombie.setBossRound(0);
+        helper.assertTrue(!zombie.isEmpowered(), "круг 0 — обычный облик");
+        zombie.discard();
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test", batch = "s186Empowered")
+    public void bossRoundSurvivesSave(GameTestHelper helper) {
+        var zombie = new com.skadiproject.outbreak.entity.InfectedZombie(helper.getLevel());
+        zombie.setVariantId("necromancer");
+        zombie.setBossRound(2);
+
+        net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+        zombie.saveWithoutId(tag);
+        helper.assertTrue(tag.contains("BossRound"), "круг босса должен попадать в NBT");
+
+        var loaded = new com.skadiproject.outbreak.entity.InfectedZombie(helper.getLevel());
+        loaded.load(tag);
+        helper.assertTrue(loaded.getBossRound() == 2,
+                "после загрузки круг " + loaded.getBossRound() + ", ожидался 2");
+        loaded.discard();
+        zombie.discard();
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test", batch = "s186Empowered")
+    public void onlyBossesHaveEmpoweredLayer(GameTestHelper helper) {
+        // Слой усиления — только у боссов; у обычных видов его нет.
+        for (String id : new String[]{"patient_zero", "colossus", "hive_queen",
+                "executioner", "necromancer"}) {
+            TextureRegistry.Entry entry = TextureRegistry.byVariant(id);
+            helper.assertTrue(entry.hasEmpoweredLayer(), "у босса " + id + " нет слоя усиления");
+            helper.assertTrue(entry.empoweredLocation().getPath().endsWith("_empowered.png"),
+                    "путь слоя усиления " + id);
+        }
+        for (String id : new String[]{"runner", "brute", "queen", "origin_cow"}) {
+            TextureRegistry.Entry entry = TextureRegistry.byVariant(id);
+            helper.assertTrue(entry == null || !entry.hasEmpoweredLayer(),
+                    "у " + id + " не должно быть слоя усиления");
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = "empty_test", batch = "s143Dimensions")
     public void babyIsHalfSize(GameTestHelper helper) {
         EntityDimensions adult = ZombieDimensions.forVariant("brute");

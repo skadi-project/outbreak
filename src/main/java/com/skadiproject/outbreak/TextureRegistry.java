@@ -75,6 +75,19 @@ public final class TextureRegistry {
                     ? ResourceLocation.fromNamespaceAndPath(Outbreak.MODID, texture + "_glow.png")
                     : null;
         }
+
+        /** Есть ли слой усиленного облика (S18.6). */
+        public boolean hasEmpoweredLayer() {
+            return boss;
+        }
+
+        /** Локация слоя усиления; null — слоя нет. */
+        public ResourceLocation empoweredLocation() {
+            return hasEmpoweredLayer()
+                    ? ResourceLocation.fromNamespaceAndPath(Outbreak.MODID,
+                            texture + "_empowered.png")
+                    : null;
+        }
     }
 
     /** Виды и носители со слоем свечения (совпадает с GLOW_IDS генератора). */

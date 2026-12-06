@@ -38,6 +38,8 @@ public class InfectedZombieRenderer extends ZombieRenderer {
         this.addLayer((net.minecraft.client.renderer.entity.layers.RenderLayer) new ZombieGlowLayer(this));
         // S16.1: слой «гниль» поверх скина двойника игрока
         this.addLayer((net.minecraft.client.renderer.entity.layers.RenderLayer) new ZombieRotLayer(this));
+        // S18.6: багровое усиление босса второго круга
+        this.addLayer((net.minecraft.client.renderer.entity.layers.RenderLayer) new ZombieEmpoweredLayer(this));
     }
 
     /**

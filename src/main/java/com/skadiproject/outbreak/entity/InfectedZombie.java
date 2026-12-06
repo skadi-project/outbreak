@@ -39,6 +39,8 @@ public class InfectedZombie extends Zombie {
     private static final EntityDataAccessor<Integer> DATA_ID_ORIGIN = SynchedEntityData.defineId(InfectedZombie.class, EntityDataSerializers.INT);
     // S14.4: состояние способности для клиентской позы (не сохраняется в NBT)
     private static final EntityDataAccessor<Byte> DATA_ID_ABILITY = SynchedEntityData.defineId(InfectedZombie.class, EntityDataSerializers.BYTE);
+    // S18.6: круг босса (0 — первый, 1+ — усиленный облик второго круга)
+    private static final EntityDataAccessor<Byte> DATA_ID_BOSS_ROUND = SynchedEntityData.defineId(InfectedZombie.class, EntityDataSerializers.BYTE);
     /** Тики до сброса abilityState в NONE. */
     private static final int ABILITY_TICKS = com.skadiproject.outbreak.AbilityState.DEFAULT_TICKS;
     private int abilityTicks;
@@ -530,6 +532,21 @@ public class InfectedZombie extends Zombie {
         return this.entityData.get(DATA_ID_ORIGIN);
     }
 
+    /** Круг босса: 0 — первый, 1 и выше — усиленный (S18.6). */
+    public int getBossRound() {
+        return this.entityData.get(DATA_ID_BOSS_ROUND);
+    }
+
+    /** Усиленный ли облик (второй круг и дальше). */
+    public boolean isEmpowered() {
+        return getBossRound() >= 1;
+    }
+
+    /** Устанавливает круг босса; синхронизируется клиенту. */
+    public void setBossRound(int round) {
+        this.entityData.set(DATA_ID_BOSS_ROUND, (byte) Math.max(0, Math.min(127, round)));
+    }
+
     /**
      * Текущее состояние способности (S14.4). Клиент по нему включает позу.
      */
@@ -564,6 +581,7 @@ public class InfectedZombie extends Zombie {
         builder.define(DATA_ID_VARIANT_ID, com.skadiproject.outbreak.ZombieVariants.BASE_ID);
         builder.define(DATA_ID_ORIGIN, 0);
         builder.define(DATA_ID_ABILITY, (byte) 0);
+        builder.define(DATA_ID_BOSS_ROUND, (byte) 0);
         builder.define(DATA_ID_PLAYER_UUID, java.util.Optional.empty());
         builder.define(DATA_ID_PLAYER_NAME, "");
     }
@@ -574,6 +592,7 @@ public class InfectedZombie extends Zombie {
         tag.putInt("Variant", getVariant());
         tag.putString("VariantId", getVariantId());
         tag.putInt("Origin", getOrigin());
+        tag.putInt("BossRound", getBossRound());
         if (getPlayerUuid() != null) {
             tag.putUUID("SourcePlayer", getPlayerUuid());
             tag.putString("SourcePlayerName", getPlayerName());
@@ -590,6 +609,10 @@ public class InfectedZombie extends Zombie {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        // S18.6: усиленный облик переживает перезагрузку
+        if (tag.contains("BossRound")) {
+            setBossRound(tag.getInt("BossRound"));
+        }
         if (tag.contains("Variant")) {
             this.entityData.set(DATA_ID_VARIANT, tag.getInt("Variant"));
         }

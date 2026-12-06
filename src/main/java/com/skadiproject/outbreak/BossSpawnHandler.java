@@ -152,6 +152,7 @@ public final class BossSpawnHandler {
 
         // Усиленный круг (волны после 50): здоровье и урон выше
         int round = enhancedRound(wave);
+        boss.setBossRound(round);
         if (round >= 1) {
             double mult = Config.BOSS_ENHANCED_MULTIPLIER.get();
             var health = boss.getAttribute(Attributes.MAX_HEALTH);
