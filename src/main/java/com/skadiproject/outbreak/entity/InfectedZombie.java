@@ -375,6 +375,19 @@ public class InfectedZombie extends Zombie {
     public void setVariantId(String variantId) {
         this.entityData.set(DATA_ID_VARIANT_ID,
                 variantId == null || variantId.isEmpty() ? com.skadiproject.outbreak.ZombieVariants.BASE_ID : variantId);
+        refreshDimensions();
+    }
+
+    /**
+     * Габариты по виду (S14.3). Вызывается при спавне и после загрузки
+     * из NBT; детёныш уменьшается ванильным {@code isBaby()}.
+     */
+    @Override
+    public net.minecraft.world.entity.EntityDimensions getDefaultDimensions(
+            net.minecraft.world.entity.Pose pose) {
+        net.minecraft.world.entity.EntityDimensions dims =
+                com.skadiproject.outbreak.ZombieDimensions.forVariant(this.getVariantId());
+        return this.isBaby() ? dims.scale(0.5F) : dims;
     }
 
     /**
