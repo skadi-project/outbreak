@@ -167,6 +167,49 @@ class TestHatDoesNotHideFace(unittest.TestCase):
                 self.assertIn(eye, seen, f"{vid}: нет глаз на лице")
 
 
+class TestGlowEyesMatchMainEyes(unittest.TestCase):
+    """Слой свечения рисует глаза там же, где основная текстура (замечание S15.1).
+
+    Раньше формула глаз была продублирована в paint_glow и расходилась:
+    получалось четыре пикселя в ряд — «один широкий глаз» у светящихся видов.
+    """
+
+    def glow_eye_pixels(self, spec, pal):
+        c = z.paint_glow(spec, pal, z.stable_seed("glow-test"))
+        head = next(b for b in spec.boxes if b.name == "head")
+        x, y, w, h = head.rects()["front"]
+        return {(x + dx, y + dy) for dx in range(w) for dy in range(h)
+                if c.get(x + dx, y + dy)[3] > 0}
+
+    def test_glow_eyes_same_as_main_for_humanoids(self):
+        for vid in ("digger", "spitter", "screamer", "bomber", "phantom", "toxic",
+                    "mutant", "queen", "patient_zero", "colossus", "hive_queen",
+                    "executioner", "necromancer"):
+            spec = z.MODELS[z.ENTRIES[vid][0]]
+            pal = z.PALETTES[vid]
+            with self.subTest(vid=vid):
+                main = z.paint(spec, pal, z.stable_seed(vid))
+                eye = z.palette_map(pal)["eye"]
+                x, y, w, h = next(b for b in spec.boxes if b.name == "head").rects()["front"]
+                main_eyes = {(x + dx, y + dy) for dx in range(w) for dy in range(h)
+                             if main.get(x + dx, y + dy)[:3] == eye}
+                glow_eyes = self.glow_eye_pixels(spec, pal)
+                self.assertEqual(glow_eyes, main_eyes,
+                                 f"{vid}: свечение {sorted(glow_eyes)} не совпадает "
+                                 f"с основными глазами {sorted(main_eyes)}")
+
+    def test_glow_has_two_separate_eyes(self):
+        """Не один широкий глаз: пиксели глаз не должны идти непрерывной полосой."""
+        spec = z.MODELS["humanoid"]
+        pal = z.PALETTES["phantom"]
+        eyes = self.glow_eye_pixels(spec, pal)
+        self.assertLessEqual(len(eyes), 4, f"слишком много пикселей глаз: {sorted(eyes)}")
+        xs = sorted(p[0] for p in eyes)
+        gaps = [b - a for a, b in zip(xs, xs[1:])]
+        self.assertTrue(any(g > 1 for g in gaps),
+                        f"глаза идут вплотную — похоже на одну полосу: {sorted(eyes)}")
+
+
 class TestCheck(unittest.TestCase):
     """Проверки `check` на заведомо неверных файлах."""
 

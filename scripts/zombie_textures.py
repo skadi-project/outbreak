@@ -425,6 +425,33 @@ CLOTH_PARTS = {"body", "neck", "body0", "body1", "hat2", "hat3", "hat_rim",
 FACE_PARTS = {"head", "beak"}
 
 
+def face_layout(spec):
+    """Раскладка лица: координаты глаз и рта на передней грани головы.
+
+    Единственное место, где считается геометрия лица. И основная текстура,
+    и слой свечения используют её — иначе глаза расходятся (замечание S15.1:
+    «у половины зомби один широкий глаз»).
+
+    Возвращает (eyes, mouth) — списки координат пикселей, либо None.
+    """
+    head_box = next((b for b in spec.boxes if b.name == "head"), None)
+    if head_box is None:
+        return None, None
+    fx0, fy0, fw, fh = head_box.rects()["front"]
+    eye_y = fy0 + max(1, fh // 3)
+    margin = 1 if fw >= 6 else 0
+    left_eye = fx0 + margin
+    right_eye = fx0 + fw - 1 - margin
+    eyes = [(left_eye, eye_y), (right_eye, eye_y)] if left_eye != right_eye else [(left_eye, eye_y)]
+    mouth = []
+    if fh >= 3:
+        mouth_y = fy0 + min(fh - 1, eye_y + 2)
+        half = 1 if fw >= 6 else 0
+        for dx in range(fw // 2 - half, fw // 2 + half + 1):
+            mouth.append((fx0 + dx, mouth_y))
+    return eyes, mouth
+
+
 def paint(spec, palette, seed, glow=False):
     """Собирает текстуру по зонам модели. Возвращает Canvas.
 
@@ -491,29 +518,19 @@ def paint(spec, palette, seed, glow=False):
                 x = min(x1, max(x0, x + rnd.choice((-1, 0, 1))))
                 y = min(y1, max(y0, y + rnd.choice((0, 1))))
 
-    # 5) Лицо: глаза и рот на передней грани головы.
-    head_box = next((b for b in spec.boxes if b.name == "head"), None)
-    if head_box is not None:
-        fx0, fy0, fw, fh = head_box.rects()["front"]
-        # Глаза: пара пикселей на трети высоты лица. Для мелких голов
-        # (кролик 5x4, курица 4x6) шаг ужимается, иначе глаза не помещаются.
-        eye_y = fy0 + max(1, fh // 3)
-        margin = 1 if fw >= 6 else 0
-        left_eye = fx0 + margin
-        right_eye = fx0 + fw - 1 - margin
-        eye_color = pal["eye_hot"] if glow else pal["eye"]
-        # Тёмные глазницы: рисуем раньше глаз, чтобы глаза были ярче.
-        if fw >= 5:
-            for ex in (left_eye, right_eye):
-                c.set(ex - 1 if ex > fx0 else ex + 1, eye_y, pal["vein"])
-        for ex in {left_eye, right_eye}:
-            c.set(ex, eye_y, eye_color)
-        # Рот — короткая линия по центру, ниже глаз (если есть место).
-        mouth_y = fy0 + min(fh - 1, eye_y + 2)
-        if fh >= 3:
-            half = 1 if fw >= 6 else 0
-            for dx in range(fw // 2 - half, fw // 2 + half + (1 if half == 0 else 1)):
-                c.set(fx0 + dx, mouth_y, pal["vein"])
+    # 5) Лицо: глаза и рот по единой раскладке face_layout.
+    eyes, mouth = face_layout(spec)
+    eye_color = pal["eye_hot"] if glow else pal["eye"]
+    if eyes:
+        # Тёмные глазницы вокруг глаз: читаемость с 20 блоков.
+        for (ex, ey) in eyes:
+            for (nx, ny) in ((ex - 1, ey), (ex + 1, ey), (ex, ey - 1)):
+                if 0 <= nx < w and 0 <= ny < h and c.get(nx, ny)[3] > 0:
+                    c.set(nx, ny, pal["vein"])
+        for (ex, ey) in eyes:
+            c.set(ex, ey, eye_color)
+    for (mx, my) in mouth or ():
+        c.set(mx, my, pal["vein"])
 
     return c
 
@@ -618,13 +635,11 @@ def paint_glow(spec, palette, seed):
     rnd = random.Random(seed)
     zones = zone_mask(spec)
 
-    # Глаза на передней грани головы — самый яркий элемент слоя.
-    head_box = next((b for b in spec.boxes if b.name == "head"), None)
-    if head_box is not None:
-        fx0, fy0, fw, fh = head_box.rects()["front"]
-        eye_y = fy0 + max(2, fh // 3)
-        for dx in (2, 3, fw - 4, fw - 3):
-            c.set(fx0 + dx, eye_y, (*pal["eye_hot"], 255))
+    # Глаза — по той же раскладке, что и основная текстура (face_layout),
+    # иначе слой свечения рисует «один широкий глаз» поверх двух обычных.
+    eyes, _mouth = face_layout(spec)
+    for (ex, ey) in eyes or ():
+        c.set(ex, ey, (*pal["eye_hot"], 255))
 
     # Вены: редкие дорожки на теле и конечностях.
     for part in ("body", "right_arm", "left_arm", "right_leg", "left_leg",
