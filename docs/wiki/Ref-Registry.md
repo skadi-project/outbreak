@@ -1,10 +1,10 @@
 ---
 title: Реестр идентификаторов
 audience: developer
-status: reviewed
-source: [src/main/java/com/skadiproject/outbreak/Outbreak.java, src/main/java/com/skadiproject/outbreak/OutbreakSounds.java]
-updated: 2026-12-05
-commit: 4873d83
+status: draft
+source: [src/main/java/com/skadiproject/outbreak/Outbreak.java, src/main/java/com/skadiproject/outbreak/OutbreakSounds.java, src/main/java/com/skadiproject/outbreak/TextureRegistry.java]
+updated: 2026-12-07
+commit: 13088df
 ---
 
 # Реестр идентификаторов
@@ -99,5 +99,24 @@ commit: 4873d83
 
 ## См. также
 
-- [01-about/zombies.md](About-Zombies) — описание видов для игроков
-- [05-developer/extending/how-to-add-zombie-variant.md](Dev-HowTo-Zombie-Variant) — как добавить вид
+- [Зомби](About-Zombies) — описание видов для игроков
+- [Новый вид зомби](Dev-HowTo-Zombie-Variant) — как добавить вид
+- [Каталог моделей и текстур](Ref-Model-Catalog) — все id и их PNG
+- [Файлы данных](Ref-Data-Files) — где лежат текстуры и JSON
+
+## Текстуры зомби (1.1)
+
+Текстуры не регистрируются через `DeferredRegister`: путь строится из id
+(`textures/entity/infected_zombie/<id>.png`), поэтому это данные ресурсов, а
+не реестр. Полный список id — в [каталоге](Ref-Model-Catalog).
+
+| Что | Путь | Сколько |
+|---|---|---|
+| Основные текстуры | `assets/outbreak/textures/entity/infected_zombie/<id>.png` | 39 |
+| Слои свечения | `…/<id>_glow.png` | 17 |
+| Слои усиления | `…/<id>_empowered.png` | 5 |
+| Гниль двойника | `assets/outbreak/textures/entity/zombie/double_rot.png` | 1 |
+
+Выбор текстуры по id (двойник → босс → вид → origin → база) выполняет
+`TextureRegistry`, проверку существования файла и откат к 1.0 —
+`TextureFallback`.

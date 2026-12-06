@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/EventState.java]
 updated: 2026-12-05
-commit: 4521d12
+commit: 13088df
 ---
 
 # Система событий
@@ -57,5 +57,5 @@ commit: 4521d12
 
 ## См. также
 
-- [01-about/events.md](About-Events) — для игроков
-- [wave-system.md](Dev-System-Wave) — откуда берётся смена дня
+- [События](About-Events) — для игроков
+- [Система волн](Dev-System-Wave) — откуда берётся смена дня

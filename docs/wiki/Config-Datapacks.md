@@ -4,7 +4,7 @@ audience: admin
 status: reviewed
 source: [src/main/resources/data/outbreak, src/main/java/com/skadiproject/outbreak/ZombieVariants.java]
 updated: 2026-12-05
-commit: 4873d83
+commit: 13088df
 ---
 
 # Датапаки
@@ -93,5 +93,5 @@ commit: 4873d83
 
 ## См. также
 
-- [06-reference/data-files-reference.md](Ref-Data-Files) — полный список файлов мода
-- [06-reference/registry-reference.md](Ref-Registry) — ID видов
+- [Файлы данных](Ref-Data-Files) — полный список файлов мода
+- [Реестр идентификаторов](Ref-Registry) — ID видов

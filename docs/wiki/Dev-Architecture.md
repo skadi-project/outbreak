@@ -2,14 +2,16 @@
 title: Архитектура
 audience: developer
 status: draft
-source: [src/main/java/com/skadiproject/outbreak]
-updated: 2026-12-05
-commit: 4521d12
+source: [src/main/java/com/skadiproject/outbreak, src/main/java/com/skadiproject/outbreak/TextureRegistry.java, src/main/java/com/skadiproject/outbreak/InfectedZombieRenderer.java]
+updated: 2026-12-07
+commit: 13088df
 ---
 
 # Архитектура
 
-Код мода находится в одном пакете `com.skadiproject.outbreak`; логически делится на слои ниже. Разделение client/server строгое: клиентские классы (`WaveHUD`, `WaveHUDRenderer`, `InfectionSymptomsHandler`, `EventClientHandler`, `InfectedZombieClient`, `InfectedZombieRenderer`, `EventClientState`) помечены `@EventBusSubscriber(value = Dist.CLIENT)` или регистрируются на клиенте.
+Код мода находится в одном пакете `com.skadiproject.outbreak`; логически делится на слои ниже. Разделение client/server строгое: клиентские классы (`WaveHUD`, `WaveHUDRenderer`, `InfectionSymptomsHandler`, `EventClientHandler`, `InfectedZombieClient`, `InfectedZombieRenderer`, `EventClientState`, `ClientPerfHandler`, `ZombieGlowLayer`, `ZombieEmpoweredLayer`, `ZombieRotLayer`, `InfectedZombieVillagerRenderer`) помечены `@EventBusSubscriber(value = Dist.CLIENT)` или регистрируются на клиенте.
+
+С версии 1.1 внешний вид зомби вынесен в данные: `TextureRegistry` (id → архетип, текстура) не имеет клиентских зависимостей и проверяется серверным GameTest, а `InfectedZombieRenderer` только читает его. Поэтому на выделенном сервере нет ни одной текстуры — и это правильно.
 
 ## Слои
 
@@ -25,6 +27,25 @@ flowchart TD
 - **Данные** — `SavedData` мира (`WaveState`, `EventState`, `WaveEventState`), attachment игрока (`InfectionData`), индекс хранилищ (`StorageIndex`). Всё переживает перезапуск.
 - **Серверная логика** — обработчики `ServerTickEvent.Post` и событий сущностей. Вся игровая логика только на сервере.
 - **Клиент** — HUD, симптомы, рендеры, эффекты тумана. Читает данные, пришедшие пакетами.
+
+## Внешний вид зомби: выбор текстуры
+
+```mermaid
+flowchart LR
+    Z[InfectedZombie: variantId, origin, bossRound, playerUuid] --> R[TextureRegistry.select]
+    R --> F[TextureFallback.resolve: кэш по id]
+    F -->|файл есть| T[Текстура вида 1.1]
+    F -->|файла нет| L[Текстура 1.0 + одно предупреждение]
+    T --> RD[InfectedZombieRenderer]
+    RD --> G[ZombieGlowLayer: 17 видов]
+    RD --> E[ZombieEmpoweredLayer: боссы 2-го круга]
+    RD --> RT[ZombieRotLayer: двойник игрока]
+```
+
+Приоритет выбора — двойник игрока → босс → вид → origin → база. Слой
+включается проверкой записи реестра, поэтому у вида без слоя прохода нет.
+Клиентский ключ `customModels=false` полностью возвращает вид 1.0;
+кэш `TextureFallback` сбрасывается при перезагрузке ресурсов (`F3+T`).
 
 ## Шины событий
 
@@ -64,5 +85,5 @@ stateDiagram-v2
 
 ## См. также
 
-- [code-map.md](Dev-Code-Map) — все классы
+- [Карта кода](Dev-Code-Map) — все классы
 - [systems/](Dev-System-Wave) — сквозные описания

@@ -2,9 +2,9 @@
 title: Проблемы настройки
 audience: admin
 status: draft
-source: [src/main/java/com/skadiproject/outbreak/Config.java, src/main/java/com/skadiproject/outbreak/CommandHandler.java]
-updated: 2026-12-05
-commit: bb37a1d
+source: [src/main/java/com/skadiproject/outbreak/Config.java, src/main/java/com/skadiproject/outbreak/CommandHandler.java, src/main/java/com/skadiproject/outbreak/ClientConfig.java]
+updated: 2026-12-07
+commit: 13088df
 ---
 
 # Проблемы настройки
@@ -21,8 +21,13 @@ commit: bb37a1d
 | Ванильные зомби продолжают спавниться | `replaceHostileMobs = false` | Установите `true` и `/outbreak reload` |
 | Дракон/Иссушитель не спавнятся | Они в `removedBosses` по умолчанию | Удалите записи из списка `removedBosses` |
 | Энд-портал не активируется | `endBlocked = true` | Установите `false` и `/outbreak reload` |
-| Слишком много зомби, TPS падает | Большие лимиты или ночные толпы | Снизьте `maxZombiesPerPlayer`, `maxZombiesPerWorld`, `nightCrowdBase`, `repathBudgetPerTick` (см. [server-admin.md](Config-Server-Admin)) |
+| Слишком много зомби, TPS падает | Большие лимиты или ночные толпы | Снизьте `maxZombiesPerPlayer`, `maxZombiesPerWorld`, `nightCrowdBase`, `repathBudgetPerTick` (см. [Администрирование](Config-Server-Admin)) |
 | HUD волны не показывает лимит | `hudShowCap = false` | Включите в `config/outbreak-client.toml` |
+| Зомби выглядят как в версии 1.0 (одна текстура) | Клиентский `customModels = false` или ресурспак не загрузился | Проверьте `config/outbreak-client.toml`; `/outbreak perf models on` |
+| Нет свечения глаз | `modelGlow = false` или у вида нет слоя | Проверьте `modelGlow`; список светящихся видов — в [командах](Ref-Commands) |
+| Зомби-житель без своей текстуры | `customZombieVillager = false` | Включите ключ в клиентском конфиге |
+| В логе предупреждение о текстуре, зомби «старый» | Пропал или битый PNG вида (`TextureFallback` откатился на 1.0) | Верните файл `assets/outbreak/textures/entity/infected_zombie/<id>.png`; перезагрузите ресурсы `F3+T` |
+| `/outbreak perf` не существует | Команда клиентская, на выделенном сервере её нет | Запускайте замер в клиенте/одиночной игре |
 | События не запускаются случайно | Все базовые шансы 0 | Проверьте `eventSupplyDropBase` и аналогичные |
 | Кровавая луна не начинается через команду | Уже активна Голубая луна (конфликт) | `/outbreak event stop blue_moon`, затем start |
 | Босс не пришёл на 10-й волне | Босс спавнится ночью (`bossDue`: ночь + боссовая волна) | Дождитесь ночи или `/outbreak event list`, `/outbreak info` |
@@ -32,5 +37,5 @@ commit: bb37a1d
 
 ## См. также
 
-- [overview.md](About-Overview) — как менять конфиг
-- [../02-player-guide/troubleshooting.md](Player-Troubleshooting) — проблемы игрока
+- [О моде](About-Overview) — как менять конфиг
+- [Проблемы игрока](Player-Troubleshooting) — проблемы игрока

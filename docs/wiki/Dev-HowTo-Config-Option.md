@@ -3,8 +3,8 @@ title: Как добавить ключ конфига
 audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/Config.java, src/main/java/com/skadiproject/outbreak/ClientConfig.java]
-updated: 2026-12-05
-commit: 9301647
+updated: 2026-12-07
+commit: 13088df
 ---
 
 # Как добавить ключ конфига
@@ -37,7 +37,7 @@ public static final ModConfigSpec.DoubleValue WALKER_ARMOR = BUILDER
 
 ## Шаг 3. Документация
 
-Добавьте ключ в `docs/06-reference/config-reference.md` (таблица соответствующего конфига) и, по смыслу, в `docs/03-configuration/server-config.md`.
+Добавьте ключ в [справочник конфига](Ref-Config) (таблица соответствующего конфига) и, по смыслу, в [серверный конфиг](Config-Server).
 
 ## Проверка
 
@@ -57,5 +57,5 @@ public static final ModConfigSpec.DoubleValue WALKER_ARMOR = BUILDER
 
 ## См. также
 
-- [06-reference/config-reference.md](Ref-Config)
-- [03-configuration/overview.md](Config-Overview)
+- [Справочник конфига](Ref-Config)
+- [Обзор конфигов](Config-Overview)

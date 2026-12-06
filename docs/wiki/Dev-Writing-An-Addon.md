@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/Outbreak.java, src/main/templates/META-INF/neoforge.mods.toml, build.gradle]
 updated: 2026-12-05
-commit: 9301647
+commit: 13088df
 ---
 
 # Свой мод-дополнение
@@ -31,11 +31,11 @@ repositories {
     flatDir { dirs 'libs' }
 }
 dependencies {
-    implementation name: 'outbreak-1.0.0'
+    implementation name: 'outbreak-1.1.0'
 }
 ```
 
-Положите собранный jar (`./gradlew build` в репозитории Outbreak → `build/libs/outbreak-1.0.0.jar`) в `libs/` аддона.
+Положите собранный jar (`./gradlew build` в репозитории Outbreak → `build/libs/outbreak-1.1.0.jar`) в `libs/` аддона.
 
 ## Зависимость в neoforge.mods.toml
 
@@ -45,43 +45,5 @@ dependencies {
 [[dependencies.outbreak_addon]]
     modId="outbreak"
     type="required"
-    versionRange="[1.0.0,)"
-    ordering="AFTER"
-```
-
-## Что использовать в аддоне
-
-| Способ | Пример |
-|---|---|
-| Data-driven виды зомби | Свой JSON в `data/outbreak/zombie_variants/` в jar аддона (data-driven реестр мода подхватит его через reload-листенер) |
-| Рецепты, лут | `data/outbreak/...` в аддоне |
-| Конфиг-совместимость | Читайте только документированные ключи (см. config-reference) |
-| Свои системы | Свой `@Mod`-класс, свои обработчики; не заменяйте логику Outbreak |
-
-## Минимальный пример: свой вид зомби аддоном
-
-Даже без кода: в jar аддона — `data/outbreak/zombie_variants/mutant_strong.json`:
-
-```json
-{ "wave": 5, "maxHealth": 60.0, "speed": 0.3, "weight": 4,
-  "texture": "outbreak_addon:textures/entity/mutant_strong" }
-```
-
-и текстура в `assets/outbreak_addon/textures/entity/mutant_strong.png`. Аддон зависит от Outbreak (`type="required"`) — вид появится в пуле спавна с 5-й волны.
-
-## Порядок загрузки
-
-NeoForge загружает моды по зависимостям: аддон с `ordering="AFTER"` инициализируется после Outbreak; data-driven контент (рецепты, виды) загружается на reload-этапе сервера — порядок модов не важен.
-
-## Проверка
-
-```bash
-./gradlew build   # в репозитории аддона
-```
-
-Запуск с обоими модами в `mods/`; вид аддона — `/outbreak summon mutant_strong`.
-
-## См. также
-
-- [extension-points.md](Dev-Extension-Points)
-- [how-to-add-zombie-variant.md](Dev-HowTo-Zombie-Variant)
+    versionRange="[Точки расширения](Dev-Extension-Points)
+- [Новый вид зомби](Dev-HowTo-Zombie-Variant)

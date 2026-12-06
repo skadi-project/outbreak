@@ -4,7 +4,7 @@ audience: all
 status: reviewed
 source: [src/main/java/com/skadiproject/outbreak/PlayerInfectionHandler.java, src/main/java/com/skadiproject/outbreak/PlayerDebuffHandler.java]
 updated: 2026-12-05
-commit: 4873d83
+commit: 13088df
 ---
 
 # Заражение игрока
@@ -63,6 +63,6 @@ commit: 4873d83
 
 ## См. также
 
-- [items-and-recipes.md](About-Items-And-Recipes) — рецепты
-- [healing-guide.md](Player-Healing-Guide) — тактика лечения
-- [../03-configuration/server-config.md](Config-Server) — все шансы настраиваются
+- [Предметы и рецепты](About-Items-And-Recipes) — рецепты
+- [Лечение](Player-Healing-Guide) — тактика лечения
+- [Серверный конфиг](Config-Server) — все шансы настраиваются

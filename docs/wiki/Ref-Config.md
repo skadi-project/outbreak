@@ -3,8 +3,8 @@ title: Справочник конфига
 audience: admin
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/Config.java, src/main/java/com/skadiproject/outbreak/ClientConfig.java]
-updated: 2026-12-05
-commit: e6da418
+updated: 2026-12-07
+commit: 13088df
 ---
 
 # Справочник конфига
@@ -16,7 +16,7 @@ commit: e6da418
 - Общий (COMMON): `config/outbreak-common.toml` (в папке игры или сервера; применяется ко всему запуску)
 - Клиентский (CLIENT): `config/outbreak-client.toml`
 
-Практические пояснения: [03-configuration/overview.md](Config-Overview), [03-configuration/server-config.md](Config-Server), [03-configuration/client-config.md](Config-Client).
+Практические пояснения: [Обзор конфигов](Config-Overview), [Серверный конфиг](Config-Server), [Клиентский конфиг](Config-Client).
 
 ## Общий конфиг (`Config.java`, `config/outbreak-common.toml`)
 
@@ -171,9 +171,13 @@ commit: e6da418
 | `heartbeatEnabled` | Boolean | `true` | — | Play the infection heartbeat sound (faster and louder per stage) |
 | `screenEffectsEnabled` | Boolean | `true` | — | Screen darkening pulse while infected (red overlay at stage 3) |
 | `symptomsBadgeEnabled` | Boolean | `true` | — | Show the infection stage badge in the HUD |
+| `customModels` | Boolean | `true` | — | Use the 1.1 zombie textures. `false` returns the 1.0 look |
+| `modelGlow` | Boolean | `true` | — | Use glow layers (eyes, veins) on zombie textures |
+| `customZombieVillager` | Boolean | `true` | — | Use the Outbreak zombie villager texture (profession layers stay) |
+| `maxFpsDropPercent` | Int | `15, 0, 100` | 0–100 | Allowed FPS loss with custom models on, percent (S19.1) |
 
 ## См. также
 
-- [03-configuration/overview.md](Config-Overview) — как менять конфиг
-- [03-configuration/presets.md](Config-Presets) — готовые наборы значений
-- [03-configuration/recipes-cookbook.md](Config-Cookbook) — типовые задачи
+- [Обзор конфигов](Config-Overview) — как менять конфиг
+- [Пресеты](Config-Presets) — готовые наборы значений
+- [Рецепты настроек](Config-Cookbook) — типовые задачи

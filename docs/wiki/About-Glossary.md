@@ -2,9 +2,9 @@
 title: Глоссарий
 audience: all
 status: draft
-source: [src/main/java/com/skadiproject/outbreak]
-updated: 2026-12-05
-commit: d3cece3
+source: [src/main/java/com/skadiproject/outbreak, src/main/java/com/skadiproject/outbreak/TextureRegistry.java]
+updated: 2026-12-07
+commit: 13088df
 ---
 
 # Глоссарий
@@ -31,7 +31,15 @@ commit: d3cece3
 | **Умение** | Поведение зомби, включающееся с пороговой волны: двери, прыжки, ломка, стройка, лазание, толпы, хранилища |
 | **Защищённые блоки** | Список `protectedBlocks`: блоки, которые зомби не ломают никогда |
 | **`/outbreak`** | Команда оператора: волны, сутки, события, заражение, стресс-тест |
+| **Архетип** | Ванильная модель, которой рисуется запись каталога (`HumanoidModel`, `HorseModel`, …); задаёт размер PNG |
+| **Модель-владелец** | Конкретный ванильный класс модели, по чьей UV-раскладке сгенерирована текстура |
+| **Слой свечения** | Файл `*_glow.png`, рисуемый поверх текстуры в `RenderType.eyes`: глаза и вены горят в темноте |
+| **Усиленный облик** | Слой `*_empowered.png` у боссов второго круга (после 50-й волны) |
+| **Гниль двойника** | Слой `double_rot.png` поверх скина игрока у зомби-двойника |
+| **Галерея** | Стенд моделей перед игроком: `/outbreak gallery [variants\|bosses\|carriers\|all]` |
+| **Замер FPS** | Клиентская команда `/outbreak perf measure <сек>`: сравнивает кадр с текстурами и без, сверяет с `maxFpsDropPercent` |
+| **`customModels`** | Клиентский ключ: `false` возвращает внешний вид версии 1.0 |
 
 ## См. также
 
-- [faq.md](About-FAQ)
+- [FAQ](About-FAQ)

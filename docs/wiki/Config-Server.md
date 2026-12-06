@@ -4,12 +4,12 @@ audience: admin
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/Config.java]
 updated: 2026-12-05
-commit: bb37a1d
+commit: 13088df
 ---
 
 # Серверный конфиг по разделам
 
-Практические пояснения к общему конфигу `config/outbreak-common.toml` (`Config.java`). Полные таблицы всех 134 ключей — [06-reference/config-reference.md](Ref-Config).
+Практические пояснения к общему конфигу `config/outbreak-common.toml` (`Config.java`). Полные таблицы всех 138 ключей — [Справочник конфига](Ref-Config).
 
 ## Спавн и лимиты зомби
 
@@ -79,5 +79,5 @@ commit: bb37a1d
 
 ## См. также
 
-- [06-reference/config-reference.md](Ref-Config) — все ключи таблицами
-- [presets.md](Config-Presets), [recipes-cookbook.md](Config-Cookbook)
+- [Справочник конфига](Ref-Config) — все ключи таблицами
+- [Пресеты](Config-Presets), [Рецепты настроек](Config-Cookbook)

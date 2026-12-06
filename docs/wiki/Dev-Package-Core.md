@@ -2,9 +2,9 @@
 title: Пакет core
 audience: developer
 status: draft
-source: [src/main/java/com/skadiproject/outbreak/Outbreak.java, src/main/java/com/skadiproject/outbreak/CommandHandler.java, src/main/java/com/skadiproject/outbreak/OutbreakSounds.java, src/main/java/com/skadiproject/outbreak/PerformanceBudget.java]
-updated: 2026-12-05
-commit: 4521d12
+source: [src/main/java/com/skadiproject/outbreak/Outbreak.java, src/main/java/com/skadiproject/outbreak/CommandHandler.java, src/main/java/com/skadiproject/outbreak/OutbreakSounds.java, src/main/java/com/skadiproject/outbreak/PerformanceBudget.java, src/main/java/com/skadiproject/outbreak/ModelGallery.java]
+updated: 2026-12-07
+commit: 13088df
 ---
 
 # Пакет core
@@ -20,10 +20,12 @@ commit: 4521d12
 | Класс | Роль | Важные методы |
 |---|---|---|
 | `Outbreak` | `@Mod("outbreak")`: регистрация реестров, конфигов, пакетов, `commonSetup` | конструктор, `sendToClient(ServerPlayer)` |
-| `CommandHandler` | Команда `/outbreak` (уровень 2) | `register(dispatcher)` |
+| `CommandHandler` | Команда `/outbreak` (уровень 2): волны, сутки, события, заражение, галерея, модель, стресс-тест | `register(dispatcher)` |
 | `OutbreakSounds` | DeferredRegister 11 звуковых событий | `SOUND_EVENTS` |
 | `PerformanceBudget` | Бюджет пересчётов путей в тик | — |
 | `DebugLogListener` | Лог волн/суток при `debug = true` | `onWaveStart`, `onDayStart` |
+| `ModelGallery` | Стенд моделей: группы `VARIANTS`/`BOSSES`/`CARRIERS`/`ALL`, метка `TAG` (не считается лимитом) | `spawn`, `clear`, `ids`, `isGallery` |
+| `PerfVerdict` | Вердикт по двум замерам кадра (порог `maxFpsDropPercent`, баннер «упёрся в лимит FPS»); без клиентских зависимостей | `evaluate` |
 
 ## Как это работает
 

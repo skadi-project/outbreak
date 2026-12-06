@@ -2,9 +2,9 @@
 title: Волны и расписание
 audience: all
 status: reviewed
-source: [src/main/java/com/skadiproject/outbreak/WaveCalculator.java, src/main/java/com/skadiproject/outbreak/WaveState.java]
-updated: 2026-12-05
-commit: 4873d83
+source: [src/main/java/com/skadiproject/outbreak/WaveCalculator.java, src/main/java/com/skadiproject/outbreak/WaveState.java, src/main/java/com/skadiproject/outbreak/BossSpawnHandler.java]
+updated: 2026-12-07
+commit: 13088df
 ---
 
 # Волны и расписание
@@ -31,7 +31,7 @@ commit: 4873d83
 | 90–99 | 9     | Мутант, Королева; максимальные шансы заражения (20%)                            |
 | 100+  | 10+   | **Безумие**: ночные толпы, боссы на волнах кратных 10                           |
 
-Виды зомби появляются с волны, указанной в их JSON; таблица видов — [zombies.md](About-Zombies). Пороги умений настраиваются (`skillDoorsWave` и т. д.).
+Виды зомби появляются с волны, указанной в их JSON; таблица видов — [Зомби](About-Zombies). Пороги умений настраиваются (`skillDoorsWave` и т. д.).
 
 ## Тихий период
 
@@ -57,6 +57,6 @@ commit: 4873d83
 
 ## См. также
 
-- [zombies.md](About-Zombies) — виды и умения
-- [events.md](About-Events) — случайные события поверх волн
-- [../03-configuration/server-config.md](Config-Server) — какие значения настраиваются
+- [Зомби](About-Zombies) — виды и умения
+- [События](About-Events) — случайные события поверх волн
+- [Серверный конфиг](Config-Server) — какие значения настраиваются

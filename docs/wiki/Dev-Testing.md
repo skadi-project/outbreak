@@ -2,9 +2,9 @@
 title: Тестирование
 audience: developer
 status: draft
-source: [build.gradle, src/main/java/com/skadiproject/outbreak, PROGRESS.md]
-updated: 2026-12-05
-commit: 8824161
+source: [build.gradle, src/main/java/com/skadiproject/outbreak, PROGRESS.md, src/main/java/com/skadiproject/outbreak/TextureRegistryGameTest.java, src/main/java/com/skadiproject/outbreak/ModelGalleryGameTest.java, src/main/java/com/skadiproject/outbreak/PerfVerdictGameTest.java]
+updated: 2026-12-07
+commit: 13088df
 ---
 
 # Тестирование
@@ -19,9 +19,12 @@ commit: 8824161
 | Только юнит-тесты (JUnit 5) | `./gradlew test` |
 | Все GameTest (сервер без экрана) | `./gradlew runGameTestServer` |
 
-Последний прогон: 112 GameTest OK (S12.3, см. PROGRESS.md). GameTest падает сборкой при провале (сервер крашится по умолчанию при отсутствии тестов — включено в run-конфигурации ModDevGradle).
+Последний прогон: 205 методов `@GameTest` в 23 классах плюс 50 модульных
+тестов `python3 -m unittest discover -s scripts -p "test_*.py"` (версия 1.1.0).
+GameTest падает сборкой при провале (сервер крашится по умолчанию при
+отсутствии тестов — включено в run-конфигурации ModDevGradle).
 
-## Что покрыто GameTest (15 классов, 127 методов `@GameTest`)
+## Что покрыто GameTest (23 класса, 205 методов `@GameTest`)
 
 | Класс | Система |
 |---|---|
@@ -35,6 +38,10 @@ commit: 8824161
 | `EndBlockGameTest` / `NetherGameTest` | Измерения |
 | `DimensionConfigGameTest` / `ErrorHandlingGameTest` | Конфиги, устойчивость |
 | `SoundEventsGameTest` | Звуковые события |
+| `TextureRegistryGameTest` / `TexturePipelineGameTest` / `TextureFallbackGameTest` | Реестр текстур, раскладка, откат на 1.0, кэш проверок |
+| `ModelGalleryGameTest` | Галерея, метка `outbreak_gallery`, лимиты |
+| `ZombieDimensionsGameTest` / `AbilityStateGameTest` | Габариты по видам, состояния умений |
+| `PerfVerdictGameTest` / `WorldCompatGameTest` | Вердикт замера, совместимость миров 1.0 |
 
 Шаблон всех тестов: `data/outbreak/structure/empty_test.nbt`, батчи по системам (например `s93BloodMoon`).
 
@@ -54,7 +61,7 @@ public static void myCheck(GameHelper helper) {
 
 ## Ручная проверка в игре
 
-`/outbreak wave set N`, `/outbreak day 100` (Безумие), `/outbreak infect @s 2`, `/outbreak event start <type>`, `/outbreak stress 100` — быстрый прогон состояний. Всё, что требует экрана (HUD, текстуры, звуки), — проверяет человек по `docs/_meta/REVIEW.md`.
+`/outbreak wave N`, `/outbreak day 100` (Безумие), `/outbreak infect @s 2`, `/outbreak event start <type>`, `/outbreak stress 100` — быстрый прогон состояний. Внешний вид смотрится командой `/outbreak gallery all` (стенд моделей), одна модель — `/outbreak model <id>`, усиленный облик — `/outbreak model <id> <круг>`. Замер FPS — `/outbreak perf measure <сек>`. Всё, что требует экрана (HUD, текстуры, звуки), — проверяет человек по `docs/_meta/REVIEW.md`.
 
 ## Исходники
 
@@ -63,5 +70,6 @@ public static void myCheck(GameHelper helper) {
 
 ## См. также
 
-- [debugging.md](Dev-Debugging) — отладка
-- [testing в PROGRESS.md]../../PROGRESS.md — журнал прогонов
+- [Отладка](Dev-Debugging) — отладка
+- [Производительность внешнего вида](Dev-Model-Performance) — замер FPS
+- `PROGRESS.md` — журнал прогонов

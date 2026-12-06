@@ -3,8 +3,8 @@ title: Пакет config
 audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/Config.java, src/main/java/com/skadiproject/outbreak/ClientConfig.java]
-updated: 2026-12-05
-commit: 4521d12
+updated: 2026-12-07
+commit: 13088df
 ---
 
 # Пакет config
@@ -19,8 +19,8 @@ commit: 4521d12
 
 | Класс | Роль | Важные члены |
 |---|---|---|
-| `Config` | 134 ключа геймплея | `SPEC`, статические `*Value`-поля |
-| `ClientConfig` | 11 ключей HUD и симптомов | `SPEC` |
+| `Config` | 138 ключей геймплея | `SPEC`, статические `*Value`-поля |
+| `ClientConfig` | 12 ключей HUD, симптомов и внешнего вида | `SPEC` |
 
 ## Как это работает
 
@@ -29,6 +29,8 @@ commit: 4521d12
 ## Данные
 
 Файл `config/outbreak-common.toml` (один на запуск, без секций — все ключи в корне) и `config/outbreak-client.toml`.
+
+Клиентские ключи внешнего вида (1.1): `customModels`, `modelGlow`, `customZombieVillager`, `maxFpsDropPercent`. `customModels` и `modelGlow` читаются рендерером на каждом кадре, поэтому `false` действует сразу после переключения. Полные таблицы — [справочник конфига](Ref-Config).
 
 ## Как расширять
 

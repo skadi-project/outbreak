@@ -4,7 +4,7 @@ audience: player
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/EventState.java]
 updated: 2026-12-05
-commit: 8479481
+commit: 13088df
 ---
 
 # Как действовать при событиях
@@ -45,5 +45,5 @@ commit: 8479481
 
 ## См. также
 
-- [events.md](About-Events)
-- [first-days.md](Player-First-Days) — база укрытия
+- [События](About-Events)
+- [Первые дни](Player-First-Days) — база укрытия

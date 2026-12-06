@@ -3,8 +3,8 @@ title: Начало работы
 audience: developer
 status: draft
 source: [ENV.md, build.gradle, gradle.properties]
-updated: 2026-12-05
-commit: 4521d12
+updated: 2026-12-07
+commit: 13088df
 ---
 
 # Начало работы
@@ -25,10 +25,10 @@ commit: 4521d12
 ```bash
 ./gradlew build          # компиляция + jar в build/libs/
 ./gradlew test           # юнит-тесты (JUnit 5)
-./gradlew runGameTestServer  # 127 GameTest, сервер без экрана
+./gradlew runGameTestServer  # 205 GameTest, сервер без экрана
 ```
 
-Готовый jar: `build/libs/outbreak-1.0.0.jar`.
+Готовый jar: `build/libs/outbreak-1.1.0.jar`.
 
 ## Запуск в игре
 
@@ -47,6 +47,6 @@ commit: 4521d12
 
 ## См. также
 
-- [architecture.md](Dev-Architecture) — как устроен код
-- [testing.md](Dev-Testing) — тесты
-- [build-and-release.md](Dev-Build-And-Release) — публикация
+- [Архитектура](Dev-Architecture) — как устроен код
+- [Тестирование](Dev-Testing) — тесты
+- [Сборка и публикация](Dev-Build-And-Release) — публикация

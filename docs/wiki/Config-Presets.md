@@ -4,7 +4,7 @@ audience: admin
 status: reviewed
 source: [src/main/java/com/skadiproject/outbreak/Config.java]
 updated: 2026-12-05
-commit: 4873d83
+commit: 13088df
 ---
 
 # Готовые пресеты
@@ -81,5 +81,5 @@ debug = true
 
 ## См. также
 
-- [06-reference/config-reference.md](Ref-Config)
-- [recipes-cookbook.md](Config-Cookbook)
+- [Справочник конфига](Ref-Config)
+- [Рецепты настроек](Config-Cookbook)

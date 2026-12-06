@@ -2,9 +2,9 @@
 title: Спавн и замена мобов
 audience: developer
 status: draft
-source: [src/main/java/com/skadiproject/outbreak/MobReplacementHandler.java, src/main/java/com/skadiproject/outbreak/ZombieCapHandler.java, src/main/java/com/skadiproject/outbreak/ExistingMobReplacer.java, src/main/java/com/skadiproject/outbreak/NightCrowdHandler.java, src/main/java/com/skadiproject/outbreak/BossSpawnHandler.java, src/main/java/com/skadiproject/outbreak/NetherSpawnHandler.java]
-updated: 2026-12-05
-commit: 4521d12
+source: [src/main/java/com/skadiproject/outbreak/MobReplacementHandler.java, src/main/java/com/skadiproject/outbreak/ZombieCapHandler.java, src/main/java/com/skadiproject/outbreak/ExistingMobReplacer.java, src/main/java/com/skadiproject/outbreak/NightCrowdHandler.java, src/main/java/com/skadiproject/outbreak/BossSpawnHandler.java, src/main/java/com/skadiproject/outbreak/NetherSpawnHandler.java, src/main/java/com/skadiproject/outbreak/ModelGallery.java]
+updated: 2026-12-07
+commit: 13088df
 ---
 
 # Спавн и замена мобов
@@ -25,7 +25,9 @@ commit: 4521d12
 
 ## Боссы
 
-`BossSpawnHandler`: ночью на волнах кратных 10 (`NIGHT_CROWD_START_WAVE`) рядом со случайным игроком спавнится босс из круга `BOSS_CYCLE`: `patient_zero` → `colossus` → `hive_queen` → `executioner` → `necromancer`. Защита от повтора: `WaveState.bossWave` (босс одной волны приходит один раз; `/outbreak wave` сбрасывает). После 50-й волны — второй круг с множителем `bossEnhancedMultiplier` (2.0). Боссбар в радиусе `bossBarRange` (48), звук `boss_appear`. Трофеи: `bossSerumDropCount` сывороток и `bossNetherStarDropCount` звёзд Нижнего мира.
+`BossSpawnHandler`: ночью на волнах кратных 10 (`NIGHT_CROWD_START_WAVE`) рядом со случайным игроком спавнится босс из круга `BOSS_CYCLE`: `patient_zero` → `colossus` → `hive_queen` → `executioner` → `necromancer`. Защита от повтора: `WaveState.bossWave` (босс одной волны приходит один раз; `/outbreak wave` сбрасывает). После 50-й волны — второй круг с множителем `bossEnhancedMultiplier` (2.0) и слоем усиленного облика `ZombieEmpoweredLayer`. Боссбар в радиусе `bossBarRange` (48), звук `boss_appear`. Трофеи: `bossSerumDropCount` сывороток и `bossNetherStarDropCount` звёзд Нижнего мира. Круг босса хранится в сущности (`setBossRound`) и синхронизируется клиенту для рендера.
+
+Зомби, поставленные галереей (`ModelGallery.TAG`), не считаются в лимитах `ZombieCapHandler`.
 
 ## Нижний мир
 
@@ -58,5 +60,6 @@ flowchart TD
 
 ## См. также
 
-- [spawning-and-conversion на страницах пакетов](Dev-Package-Mob)
-- [zombie-ai.md](Dev-System-Zombie-AI) — умения после спавна
+- [Пакет mob](Dev-Package-Mob)
+- [ИИ зомби](Dev-System-Zombie-AI) — умения после спавна
+- [Производительность внешнего вида](Dev-Model-Performance) — замер на 100 зомби

@@ -1,6 +1,15 @@
-# Каталог моделей и текстур (сгенерирован `scripts/model_catalog.py`)
+---
+title: Каталог моделей и текстур
+audience: developer
+status: draft
+source: [src/main/java/com/skadiproject/outbreak/MobOrigins.java, src/main/java/com/skadiproject/outbreak/ModelGallery.java, src/main/java/com/skadiproject/outbreak/ZombieVariants.java, scripts/model_catalog.py]
+updated: 2026-12-07
+commit: 13088df
+---
 
-Источник — код: `MobOrigins`, `data/outbreak/zombie_variants/*.json`, `BossSpawnHandler`, ванильный `ZombieVillager`. Модель-владелец и размер PNG — из `ARCHETYPES.md`. Статус: ✅ PNG нужного размера, ⬜ нет файла или заглушка, 🟥 неверный размер.
+# Каталог моделей и текстур
+
+Страница сгенерирована `scripts/model_catalog.py generate`; не правьте таблицу вручную. Источник — код: `MobOrigins`, `data/outbreak/zombie_variants/*.json`, `BossSpawnHandler`, ванильный `ZombieVillager`. Модель-владелец и размер PNG — из `Dev-Model-Archetypes`. Статус: ✅ PNG нужного размера, ⬜ нет файла или заглушка, 🟥 неверный размер.
 
 | id | Гр. | Архетип | Модель | PNG | Статус | Источник | Идея текстуры |
 | --- | :---: | --- | --- | :---: | :---: | --- | --- |
@@ -55,3 +64,11 @@
 | F. Боссы | 5 |
 | G. Зомби-житель | 1 |
 | **Всего** | **38** |
+
+## См. также
+
+- [Архетипы и модели-владельцы](Dev-Model-Archetypes) — модель и размер по архетипу
+- [Стиль-гайд текстур](Dev-Model-Style) — как выглядит каждый вид
+- [Зомби и виды](About-Zombies) — для игроков
+- [Как добавить вид зомби](Dev-HowTo-Zombie-Variant) — новый id и текстура
+

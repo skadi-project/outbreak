@@ -4,7 +4,7 @@ audience: all
 status: reviewed
 source: [src/main/java/com/skadiproject/outbreak/EventState.java, src/main/java/com/skadiproject/outbreak/SupplyDropHandler.java, src/main/java/com/skadiproject/outbreak/BloodMoonHandler.java]
 updated: 2026-12-05
-commit: 4873d83
+commit: 13088df
 ---
 
 # События мира
@@ -44,6 +44,6 @@ commit: 4873d83
 
 ## См. также
 
-- [events-guide.md](Player-Events-Guide) — пошаговые действия
-- [../03-configuration/server-config.md](Config-Server) — все параметры событий
-- [../05-developer/systems/event-system.md](Dev-System-Events) — как устроено внутри
+- [События в игре](Player-Events-Guide) — пошаговые действия
+- [Серверный конфиг](Config-Server) — все параметры событий
+- [Система событий](Dev-System-Events) — как устроено внутри

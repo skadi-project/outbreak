@@ -2,9 +2,9 @@
 title: Система волн
 audience: developer
 status: draft
-source: [src/main/java/com/skadiproject/outbreak/WaveState.java, src/main/java/com/skadiproject/outbreak/WaveCalculator.java, src/main/java/com/skadiproject/outbreak/WaveEventSubscriber.java]
-updated: 2026-12-05
-commit: 4521d12
+source: [src/main/java/com/skadiproject/outbreak/WaveState.java, src/main/java/com/skadiproject/outbreak/WaveCalculator.java, src/main/java/com/skadiproject/outbreak/WaveEventSubscriber.java, src/main/java/com/skadiproject/outbreak/BossSpawnHandler.java]
+updated: 2026-12-07
+commit: 13088df
 ---
 
 # Система волн
@@ -52,5 +52,5 @@ commit: 4521d12
 
 ## См. также
 
-- [01-about/waves.md](About-Waves) — для игроков
-- [event-system.md](Dev-System-Events) — события мира
+- [Волны](About-Waves) — для игроков
+- [Система событий](Dev-System-Events) — события мира

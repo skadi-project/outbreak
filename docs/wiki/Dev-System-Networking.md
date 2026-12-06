@@ -2,9 +2,9 @@
 title: Сеть и пакеты
 audience: developer
 status: draft
-source: [src/main/java/com/skadiproject/outbreak/WaveSyncPacket.java, src/main/java/com/skadiproject/outbreak/ZombieSyncPacket.java, src/main/java/com/skadiproject/outbreak/InfectionSyncPacket.java, src/main/java/com/skadiproject/outbreak/EventSyncPacket.java]
-updated: 2026-12-05
-commit: 4521d12
+source: [src/main/java/com/skadiproject/outbreak/WaveSyncPacket.java, src/main/java/com/skadiproject/outbreak/ZombieSyncPacket.java, src/main/java/com/skadiproject/outbreak/InfectionSyncPacket.java, src/main/java/com/skadiproject/outbreak/EventSyncPacket.java, src/main/java/com/skadiproject/outbreak/entity/InfectedZombie.java]
+updated: 2026-12-07
+commit: 13088df
 ---
 
 # Сеть и пакеты
@@ -53,5 +53,5 @@ registrar.playToClient(TYPE, STREAM_CODEC, WaveSyncPacket::handle);
 
 ## См. также
 
-- [06-reference/network-reference.md](Ref-Network) — таблица
-- [data-and-persistence.md](Dev-System-Persistence) — что хранится на сервере
+- [Сетевые пакеты](Ref-Network) — таблица
+- [Данные и сохранение](Dev-System-Persistence) — что хранится на сервере

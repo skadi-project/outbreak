@@ -1,8 +1,15 @@
-# Производительность 1.1
+---
+title: Производительность внешнего вида
+audience: developer
+status: draft
+source: [src/main/java/com/skadiproject/outbreak/PerfVerdict.java, src/main/java/com/skadiproject/outbreak/ClientPerfHandler.java, src/main/java/com/skadiproject/outbreak/ClientConfig.java, scripts/zombie_textures.py]
+updated: 2026-12-07
+commit: 13088df
+---
 
-Измерения и бюджеты внешнего вида зомби (этап S19). Числа бюджета
-генерируются командой `python3 scripts/zombie_textures.py budget` —
-не переписывай их вручную.
+# Производительность внешнего вида
+
+Измерения и бюджеты внешнего вида зомби (этап S19). Числа бюджета генерируются командой `python3 scripts/zombie_textures.py budget` — не переписывай их вручную на странице.
 
 ## Почему это дёшево
 
@@ -81,3 +88,12 @@
 Сам факт «240 и там, и там» говорит, что при 100 зомби клиент с запасом
 перекрывает 240 FPS: стоимость текстур на кадр лежит далеко за пределами
 лимита монитора.
+
+## См. также
+
+- [Каталог моделей и текстур](Ref-Model-Catalog) — 38 id и их PNG
+- [Архетипы и модели-владельцы](Dev-Model-Archetypes) — какая модель рисует каждый вид
+- [Спецификация текстур](Dev-Model-Spec) — бюджеты полотна и раскладка UV
+- [Стиль-гайд текстур](Dev-Model-Style) — как рисовать
+- [Производительность](Dev-System-Performance) — серверные лимиты и кэши
+- [Админ-команды](Config-Commands) — `/outbreak perf`, `/outbreak stress`

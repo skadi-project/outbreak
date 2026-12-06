@@ -2,9 +2,9 @@
 title: Производительность
 audience: developer
 status: draft
-source: [src/main/java/com/skadiproject/outbreak/PerformanceBudget.java, src/main/java/com/skadiproject/outbreak/Config.java, AGENTS.md]
-updated: 2026-12-05
-commit: 4521d12
+source: [src/main/java/com/skadiproject/outbreak/PerformanceBudget.java, src/main/java/com/skadiproject/outbreak/Config.java, AGENTS.md, src/main/java/com/skadiproject/outbreak/TextureFallback.java, src/main/java/com/skadiproject/outbreak/PerfVerdict.java, src/main/java/com/skadiproject/outbreak/ClientPerfHandler.java]
+updated: 2026-12-07
+commit: 13088df
 ---
 
 # Производительность
@@ -41,10 +41,33 @@ commit: 4521d12
 - `StorageIndex` — позиции хранилищ по чанкам, обновляется событиями `BlockEvent.EntityPlaceEvent`/`BlockDropsEvent`, не сканирует чанки каждые тики.
 - `BossSpawnHandler.lastCheckTick` — одна проверка боссов на тик на сервер.
 - Боссбары в `ConcurrentHashMap` по entityId.
+- `TextureFallback` — id → готовая или запасная текстура, проверка файла один раз на вид, сброс на перезагрузке ресурсов (см. [производительность внешнего вида](Dev-Model-Performance)).
 
 ## Бюджет TPS
 
 Ориентиры: ночные толпы на поздних волнах — главный источник нагрузки. При деградации: уменьшать `maxZombiesPerPlayer`/`nightCrowdBase`, затем `repathBudgetPerTick`. Стресс-проверка — `/outbreak stress 100`. Серверные тесты производительности в GameTest: `MobReplacementGameTest`, `EventSchedulerGameTest`.
+
+## Клиентский бюджет: внешний вид зомби (1.1)
+
+Новые текстуры добавляют нагрузку на клиент, а не на сервер. Бюджет и замер
+описаны отдельно: [производительность внешнего вида](Dev-Model-Performance).
+
+| Что | Значение |
+|---|---|
+| Собственных кубов | 0 (геометрия ванильная) |
+| Стоимость на вид | один проход рендера той же модели (7 кубов) |
+| Слои | + проход `renderToBuffer` только у видов со слоем |
+| Бюджет потери FPS | ≤ 15% (`maxFpsDropPercent`) |
+| Факт (RTX 5060, 100 зомби) | 8,9% |
+
+Главная ловушка, найденная замером: проверка существования файла текстуры в
+`getTextureLocation` открывала PNG на каждый кадр для каждого зомби — потеря
+39% FPS. Лечение — кэш решения в `TextureFallback` (проверка один раз на id,
+сброс при перезагрузке ресурсов). GameTest `cacheAvoidsRepeatedFileChecks`
+проверяет, что 1000 вызовов стоят ноль файловых операций.
+
+Замер с клиента: `/outbreak perf measure <сек>` при включённых и выключенных
+моделях (`/outbreak perf models on|off`), вердикт — `PerfVerdict`.
 
 ## Исходники
 
@@ -54,5 +77,6 @@ commit: 4521d12
 
 ## См. также
 
-- [03-configuration/recipes-cookbook.md](Config-Cookbook) — «уменьшить нагрузку»
-- [zombie-ai.md](Dev-System-Zombie-AI) — где применяются бюджеты
+- [Рецепты настроек](Config-Cookbook) — «уменьшить нагрузку»
+- [ИИ зомби](Dev-System-Zombie-AI) — где применяются бюджеты
+- [Производительность внешнего вида](Dev-Model-Performance) — замеры FPS и бюджет текстур

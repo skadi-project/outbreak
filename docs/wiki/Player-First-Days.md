@@ -4,12 +4,12 @@ audience: player
 status: reviewed
 source: [src/main/java/com/skadiproject/outbreak/WaveCalculator.java, src/main/java/com/skadiproject/outbreak/ZombieSkill.java]
 updated: 2026-12-05
-commit: 4873d83
+commit: 13088df
 ---
 
 # Первые дни
 
-> Раздел — советы по тактике; точные числа механик смотрите в [01-about](About-Overview).
+> Раздел — советы по тактике; точные числа механик смотрите в [О моде](About-Overview).
 
 До 10-х суток (тихий период) эпидемия спит: заражённых почти нет. Это время подготовки — после 10-х суток оно закончится навсегда.
 
@@ -39,6 +39,6 @@ commit: 4873d83
 
 ## См. также
 
-- [healing-guide.md](Player-Healing-Guide) — если заразились
-- [events-guide.md](Player-Events-Guide) — события мира
-- [zombies.md](About-Zombies) — что ждёт по волнам
+- [Лечение](Player-Healing-Guide) — если заразились
+- [События в игре](Player-Events-Guide) — события мира
+- [Зомби](About-Zombies) — что ждёт по волнам

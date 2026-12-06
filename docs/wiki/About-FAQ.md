@@ -2,9 +2,9 @@
 title: Частые вопросы
 audience: all
 status: draft
-source: [src/main/java/com/skadiproject/outbreak]
-updated: 2026-12-05
-commit: d3cece3
+source: [src/main/java/com/skadiproject/outbreak, src/main/java/com/skadiproject/outbreak/ClientConfig.java]
+updated: 2026-12-07
+commit: 13088df
 ---
 
 # Частые вопросы
@@ -43,9 +43,17 @@ commit: d3cece3
 
 **Мод не загружается после правки конфига?** Синтаксическая ошибка TOML: удалите файл или исправьте строку. См. [проблемы настройки](Config-Troubleshooting).
 
-**Текстуры выглядят как ванильные.** Так и задумано в 1.0.0: текстуры временные, собственные появятся в следующем релизе. См. [известные проблемы](Dev-Known-Issues).
+**Текстуры выглядят как ванильные.** Значит, выключены собственные текстуры: в клиентском конфиге `customModels = false` (или старый ресурспак подменяет их). Включите ключ или выполните `/outbreak perf models on`. См. [клиентский конфиг](Config-Client).
+
+**Как посмотреть все виды и боссов?** `/outbreak gallery all` ставит стенд всех моделей перед игроком, `/outbreak gallery variants` — только виды, `/outbreak gallery bosses` — боссов. Одну модель: `/outbreak model <id>`, усиленный облик босса: `/outbreak model colossus 2`. Убирает стенд `/outbreak gallery clear`. См. [команды](Config-Commands).
+
+**Почему у босса необычный вид после 50-й волны?** Это усиленный облик второго круга: поверх текстуры рисуется багровый слой (`ZombieEmpoweredLayer`). Отключается клиентским `customModels = false`.
+
+**Мод снижает FPS?** В 1.1 потеря 8,9% на 100 зомби при бюджете 15%. Проверить на своей машине: `/outbreak perf models on` → `/outbreak perf measure 20`, затем `perf models off` → `measure 20`. Снизить нагрузку можно `customModels = false`. См. [производительность внешнего вида](Dev-Model-Performance).
+
+**Работает ли мод с Sodium/Iris?** На клиенте да (проверено Sodium 0.8.14-beta.3, Iris 1.8.14-beta.1). Sodium на выделенном сервере не запускается — это клиентский мод. См. [администрирование](Config-Server-Admin).
 
 ## См. также
 
-- [glossary.md](About-Glossary)
+- [Глоссарий](About-Glossary)
 - [troubleshooting (игрок)](Player-Troubleshooting)

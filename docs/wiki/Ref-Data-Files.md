@@ -3,8 +3,8 @@ title: Файлы данных
 audience: developer
 status: draft
 source: [src/main/resources]
-updated: 2026-12-05
-commit: 6ee6dcd
+updated: 2026-12-07
+commit: 13088df
 ---
 
 # Файлы данных
@@ -39,11 +39,14 @@ commit: 6ee6dcd
 | `lang/ru_ru.json`, `lang/en_us.json` | 42 ключа перевода каждый | JSON |
 | `sounds.json` | 11 звуковых событий; все ссылаются на ванильные звуки, собственных .ogg нет | JSON |
 | `textures/item/*.png` | Текстуры 7 предметов | PNG |
-| `textures/entity/infected_zombie/*.png` | 17 текстур видов зомби | PNG |
-| `models/item/*.json`, `models/block/supply_crate.json` | Модели предметов и блока | JSON |
+| `textures/entity/infected_zombie/*.png` | 39 текстур зомби (по одной на вид, носителя, босса, базу, зомби-жителя и двойника) | PNG 64×64 RGBA |
+| `textures/entity/infected_zombie/*_glow.png` | 17 слоёв свечения (глаза и вены, `RenderType.eyes`) | PNG |
+| `textures/entity/infected_zombie/*_empowered.png` | 5 слоёв усиленного облика боссов второго круга | PNG |
+| `textures/entity/zombie/double_rot.png` | Слой «гниль» двойника игрока поверх скина | PNG |
+| `models/item/*.json`, `models/block/supply_crate.json` | Модели предметов и блока (геометрия зомби ванильная, своих моделей нет) | JSON |
 | `blockstates/supply_crate.json` | Blockstate ящика | JSON |
 
 ## См. также
 
-- [06-reference/lang-keys-reference.md](Ref-Lang-Keys) — полный список ключей перевода
-- [03-configuration/datapacks.md](Config-Datapacks) — как переопределить рецепты и лут
+- [Ключи локализации](Ref-Lang-Keys) — полный список ключей перевода
+- [Датапаки](Config-Datapacks) — как переопределить рецепты и лут

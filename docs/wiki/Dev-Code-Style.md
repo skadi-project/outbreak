@@ -2,9 +2,9 @@
 title: Стиль кода
 audience: developer
 status: draft
-source: [AGENTS.md, src/main/java/com/skadiproject/outbreak]
-updated: 2026-12-05
-commit: 4521d12
+source: [AGENTS.md, src/main/java/com/skadiproject/outbreak, src/main/java/com/skadiproject/outbreak/TextureFallback.java, scripts/test_compat.py]
+updated: 2026-12-07
+commit: 13088df
 ---
 
 # Стиль кода
@@ -20,9 +20,10 @@ commit: 4521d12
 | Javadoc | У публичных record/методов — назначение и контекст | `ZombieVariant` |
 | Сервер/клиент | Игровая логика только на сервере; клиент — только отображение | `@EventBusSubscriber(value = Dist.CLIENT)` |
 | Данные | Состояние переживает перезапуск: `SavedData`, attachment, сериализация (правило 5) | `WaveState`, `InfectionData` |
-| Производительность | Частотные ключи, бюджеты, кэши (правило 6) | `PerformanceBudget`, `StorageIndex` |
+| Производительность | Частотные ключи, бюджеты, кэши (правило 6) | `PerformanceBudget`, `StorageIndex`, `TextureFallback` (кэш проверок текстуры) |
 | Имена классов | Тематические, без суффиксов Manager/Handler без причины | `WaveStartAnnouncer`, `HordeHandler` |
-| Обработка ошибок | Безопасные fallback (вне диапазона конфига — дефолт NeoForge); `ErrorHandlingGameTest` проверяет устойчивость | — |
+| Обработка ошибок | Безопасные fallback (вне диапазона конфига — дефолт NeoForge; пропавшая текстура — вид 1.0); `ErrorHandlingGameTest` проверяет устойчивость | `TextureFallback` |
+| Клиентский код | Не попадает в общие классы: сторож `scripts/test_compat.py` (иначе падает выделенный сервер) | `TextureRegistry` (без клиентских зависимостей) |
 | Русский в комментариях/сообщениях | Допустим и принят для сообщений игрокам и комментариев задач | `EventState.start` |
 
 ## Как предлагать изменения
@@ -40,5 +41,5 @@ commit: 4521d12
 
 ## См. также
 
-- [../extending/extension-points.md](Dev-Extension-Points)
-- [build-and-release.md](Dev-Build-And-Release)
+- [Точки расширения](Dev-Extension-Points)
+- [Сборка и публикация](Dev-Build-And-Release)

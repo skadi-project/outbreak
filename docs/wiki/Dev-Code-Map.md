@@ -2,9 +2,9 @@
 title: Карта кода
 audience: developer
 status: draft
-source: [src/main/java/com/skadiproject/outbreak, docs/_meta/inventory.md]
-updated: 2026-12-05
-commit: 5eee91f
+source: [src/main/java/com/skadiproject/outbreak, docs/_meta/inventory.md, src/main/java/com/skadiproject/outbreak/TextureRegistry.java, src/main/java/com/skadiproject/outbreak/PerfVerdict.java]
+updated: 2026-12-07
+commit: 13088df
 ---
 
 # Карта кода
@@ -16,10 +16,29 @@ commit: 5eee91f
 | Класс | Роль | Страница пакета |
 |---|---|---|
 | `Outbreak` | Главный класс: реестры, конфиги, пакеты, слушатели шин | [core](Dev-Package-Core) |
-| `Config` | Общий конфиг (134 ключа) | [config](Dev-Package-Config) |
-| `ClientConfig` | Клиентский конфиг HUD/симптомов (11 ключей) | [config](Dev-Package-Config) |
+| `Config` | Общий конфиг (138 ключей) | [config](Dev-Package-Config) |
+| `ClientConfig` | Клиентский конфиг HUD, симптомов, внешнего вида (12 ключей) | [config](Dev-Package-Config) |
 | `PerformanceBudget` | Бюджет тяжёлых операций в тик | [core](Dev-Package-Core) |
 | `DebugLogListener` | Расширенный лог волн | [core](Dev-Package-Core) |
+
+## Внешний вид зомби (1.1)
+
+Сущности и данные внешнего вида не зависят от клиента, поэтому их же проверяет серверный GameTest. Подробности — [производительность внешнего вида](Dev-Model-Performance), [архетипы](Dev-Model-Archetypes), [каталог](Ref-Model-Catalog).
+
+| Класс | Роль | Страница |
+|---|---|---|
+| `TextureRegistry` | Реестр: id → архетип, ванильная модель-владелец, текстура; `GLOW_IDS`, `DOUBLE_ROT_TEXTURE` | [client](Dev-Package-Client) |
+| `TextureFallback` | Проверка наличия текстуры и запасная текстура 1.0; кэш решения по id | [client](Dev-Package-Client) |
+| `ModelGallery` | Стенд моделей: `Group`, `spawn`, `clear`, `ids`, `TAG` | [core](Dev-Package-Core) |
+| `ZombieDimensions` | Габариты и высота глаз по виду, лимиты не-босса | [mob](Dev-Package-Mob) |
+| `PerfVerdict` | Вердикт по двум замерам кадра (баннер «упёрся в лимит», порог) | [производительность](Dev-Model-Performance) |
+| `ClientPerfHandler` | Клиентская команда `/outbreak perf`, замер времени кадра | [client](Dev-Package-Client) |
+| `InfectedZombieRenderer` | Ванильная модель + текстура по реестру, слои | [client](Dev-Package-Client) |
+| `InfectedZombieVillagerRenderer` | Собственная текстура зомби-жителя, слои профессии сохраняются | [client](Dev-Package-Client) |
+| `ZombieGlowLayer` | Слой свечения (`RenderType.eyes`) | [client](Dev-Package-Client) |
+| `ZombieEmpoweredLayer` | Слой усиленного облика босса второго круга | [client](Dev-Package-Client) |
+| `ZombieRotLayer` | Слой «гниль» у двойника игрока | [client](Dev-Package-Client) |
+| `AbilityState` | Состояние умения (SPIT/SCREAM/BREAK/BUILD/CLIMB) для поз | [mob](Dev-Package-Mob) |
 
 ## Волны
 
@@ -106,11 +125,11 @@ commit: 5eee91f
 
 | Класс | Роль | Страница |
 |---|---|---|
-| `CommandHandler` | Команда `/outbreak` | [core](Dev-Package-Core) |
+| `CommandHandler` | Команда `/outbreak` (галерея, модель, стресс-тест) | [core](Dev-Package-Core) |
 | `OutbreakSounds` | Звуковые события | [core](Dev-Package-Core) |
-| 15 классов `*GameTest` | Тесты (127 методов) | [testing](Dev-Testing) |
+| 23 класса `*GameTest` | 205 методов игровых тестов | [testing](Dev-Testing) |
 
 ## См. также
 
-- [architecture.md](Dev-Architecture)
+- [Архитектура](Dev-Architecture)
 - `../_meta/inventory.md` — исходник карты

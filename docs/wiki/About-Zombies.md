@@ -1,10 +1,10 @@
 ---
 title: Заражённые зомби и виды
 audience: all
-status: reviewed
-source: [src/main/resources/data/outbreak/zombie_variants, src/main/java/com/skadiproject/outbreak/ZombieSkill.java, src/main/java/com/skadiproject/outbreak/BossSpawnHandler.java]
-updated: 2026-12-05
-commit: 4873d83
+status: draft
+source: [src/main/resources/data/outbreak/zombie_variants, src/main/java/com/skadiproject/outbreak/ZombieSkill.java, src/main/java/com/skadiproject/outbreak/BossSpawnHandler.java, src/main/java/com/skadiproject/outbreak/TextureRegistry.java, src/main/java/com/skadiproject/outbreak/ZombieDimensions.java]
+updated: 2026-12-07
+commit: 13088df
 ---
 
 # Заражённые зомби и виды
@@ -39,6 +39,40 @@ commit: 4873d83
 | Мутант | `mutant` | 9 | 50 | Регенерация 1 HP/с |
 | Королева | `queen` | 9 | 40 | Спавнит детёнышей, заражение ×3 |
 
+## Как они выглядят (1.1)
+
+Начиная с версии 1.1 у **каждого** зомби своя текстура: 39 PNG в
+`assets/outbreak/textures/entity/infected_zombie/`, геометрия при этом
+ванильная. Силуэт не меняется — вид узнаётся по лицу, цвету и узору.
+
+| Правило | Значение |
+|---|---|
+| Текстур всего | 39 (по одной на вид, носителя, босса, базу и двойника) |
+| Размер | 64×64 RGBA, гуманоидная раскладка |
+| Слои свечения | 17 файлов `*_glow.png` (глаза и вены) |
+| Слои усиления | 5 файлов `*_empowered.png` (боссы второго круга) |
+| Гниль двойника | `textures/entity/zombie/double_rot.png` поверх скина игрока |
+| Цветов в текстуре | 8–20 (лимит 32) |
+| Бюджет видеопамяти | ≈ 624 КБ на все виды сразу |
+
+Свечение есть у видов `digger`, `spitter`, `screamer`, `bomber`, `phantom`,
+`toxic`, `mutant`, `queen`, у всех пяти боссов и у носителей
+`origin_enderman`, `origin_spider`, `origin_cave_spider`, `origin_stray`
+(`GLOW_IDS` в `TextureRegistry`). Усиленный облик второго круга (после
+50-й волны) добавляет багровый слой поверх основной текстуры у боссов.
+
+Посмотреть всё сразу можно в игре: `/outbreak gallery all` ставит стенд
+перед игроком, `/outbreak model <id>` — одну модель, `/outbreak model
+<id> <круг>` — босса в усиленном облике. См. [команды](Config-Commands).
+
+Если файл текстуры пропал (битый ресурспак), клиент не показывает
+фиолетовый шаблон, а откатывается на текстуру 1.0 и пишет одно
+предупреждение в лог (`TextureFallback`). Отключить новые текстуры
+целиком можно клиентским ключом `customModels = false`.
+
+> **Не проверено в игре.** Как именно выглядят конкретные текстуры, решает
+> человек: галерея и замер — единственный способ это увидеть.
+
 ## Боссы (Безумие, волны кратные 10)
 
 | Босс | ID | Здоровье | Урон |
@@ -69,6 +103,9 @@ commit: 4873d83
 
 ## См. также
 
-- [waves.md](About-Waves) — расписание
-- [../05-developer/systems/zombie-ai.md](Dev-System-Zombie-AI) — детали ИИ
-- [../03-configuration/server-config.md](Config-Server) — множители видов
+- [Волны](About-Waves) — расписание
+- [Dev-System-Zombie-AI](Dev-System-Zombie-AI) — детали ИИ
+- [архетипы и модели-владельцы](Dev-Model-Archetypes) — какая ванильная модель рисует каждый вид
+- [каталог моделей и текстур](Ref-Model-Catalog) — все 38 id и их PNG
+- [команды](Config-Commands) — галерея, `/outbreak model`, замер FPS
+- [Серверный конфиг](Config-Server) — множители видов

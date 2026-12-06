@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/OutbreakSounds.java, src/main/resources/assets/outbreak/sounds.json, src/main/resources/assets/outbreak/lang/ru_ru.json]
 updated: 2026-12-05
-commit: 9301647
+commit: 13088df
 ---
 
 # Как добавить звук и перевод
@@ -67,5 +67,5 @@ public static final Supplier<SoundEvent> METEOR_WHISTLE = register("meteor_whist
 
 ## См. также
 
-- [06-reference/lang-keys-reference.md](Ref-Lang-Keys)
-- [06-reference/registry-reference.md](Ref-Registry) — звуковые события
+- [Ключи локализации](Ref-Lang-Keys)
+- [Реестр идентификаторов](Ref-Registry) — звуковые события

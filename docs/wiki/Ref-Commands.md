@@ -2,9 +2,9 @@
 title: Справочник команд
 audience: admin
 status: draft
-source: [src/main/java/com/skadiproject/outbreak/CommandHandler.java]
-updated: 2026-12-05
-commit: f2c82ee
+source: [src/main/java/com/skadiproject/outbreak/CommandHandler.java, src/main/java/com/skadiproject/outbreak/ModelGallery.java, src/main/java/com/skadiproject/outbreak/ClientPerfHandler.java]
+updated: 2026-12-07
+commit: 13088df
 ---
 
 # Справочник команд
@@ -25,7 +25,12 @@ commit: f2c82ee
 | `/outbreak infect <player> [stage]` | уровень 2 | Заразить игрока; `stage` 0–3 (по умолчанию 1). | `/outbreak infect Steve 2` |
 | `/outbreak cure <player>` | уровень 2 | Полностью вылечить игрока от заражения. | `/outbreak cure Steve` |
 | `/outbreak summon <variant>` | уровень 2 | Призвать заражённого зомби указанного вида рядом с игроком. Виды: `base` + все ID из `data/outbreak/zombie_variants/`. | `/outbreak summon brute` |
-| `/outbreak stress <count>` | уровень 2 | Призвать 1–300 зомби (стресс-тест лимитов и производительности). | `/outbreak stress 100` |
+| `/outbreak stress <count>` | уровень 2 | Призвать 1–300 зомби (стресс-тест лимитов и производительности). Виды раздаются по кругу, чтобы в замер попали свечение и усиление. | `/outbreak stress 100` |
+| `/outbreak gallery [group]` | уровень 2 | Стенд моделей перед игроком. Группы: `variants`, `bosses`, `carriers`, `all` (по умолчанию `all`). | `/outbreak gallery all` |
+| `/outbreak gallery clear` | уровень 2 | Убрать стенд моделей. | `/outbreak gallery clear` |
+| `/outbreak model <id> [round]` | уровень 2 | Одна модель по id из галереи в 4 блоках перед игроком; `round` 0–5 — круг босса (для усиленного облика). | `/outbreak model colossus 2` |
+| `/outbreak perf measure <seconds>` | клиент | Замер времени кадра, `seconds` 1–120. Второй замер сравнивается с первым и сверяется с порогом `maxFpsDropPercent`. | `/outbreak perf measure 20` |
+| `/outbreak perf models <on\|off>` | клиент | Переключить `customModels` на лету и сохранить клиентский конфиг. | `/outbreak perf models off` |
 | `/outbreak event start <type>` | уровень 2 | Запустить событие вручную. Типы: `supply_drop`, `blood_moon`, `blue_moon`, `horde`, `fog`. Отказ при конфликте (луны несовместимы). | `/outbreak event start blood_moon` |
 | `/outbreak event stop [type]` | уровень 2 | Остановить указанное событие или все, если тип не задан. | `/outbreak event stop` |
 | `/outbreak event list` | уровень 2 | Показать активные события. | `/outbreak event list` |
@@ -33,10 +38,13 @@ commit: f2c82ee
 ## Заметки
 
 - `/outbreak wave` сбрасывает защиту от повторного спавна босса (`WaveState.setWave`), чтобы боссовая волна всегда выдавала босса при явной установке.
-- `/outbreak day` — удобный способ быстрой проверки: волна = сутки / 10 (см. [система волн](Dev-System-Wave)).
+- `/outbreak day` — удобный способ быстрой проверки: волна = сутки / 10 (см. [Dev-System-Wave](Dev-System-Wave)).
 - Все события видны всем игрокам сервера; при старте события рассылается `event_sync` и сообщение в чат.
+- Галерея и `/outbreak model` спавнят зомби с меткой `ModelGallery.TAG`: они не считаются лимитом зомби, не двигаются и не получают урон. Ставьте их в творческом режиме и убирайте `gallery clear`.
+- `/outbreak perf` — **клиентская** команда (`RegisterClientCommandsEvent`, `ClientPerfHandler`): она есть только в клиенте игрока и в одиночной игре. На выделенном сервере `/outbreak perf` недоступна.
+- Для честного замера: снять лимит FPS (Настройки → Графика → Макс. FPS: без ограничений, VSync выкл), `/outbreak perf models on`, `measure`, затем `models off`, `measure`. При включённом лимите команда предупреждает, что замер упрётся в потолок.
 
 ## См. также
 
-- [03-configuration/commands.md](Config-Commands) — то же с примерами сценариев
-- [06-reference/config-reference.md](Ref-Config) — ключи, которые меняет `reload`
+- [Команды](Config-Commands) — то же с примерами сценариев
+- [Справочник конфига](Ref-Config) — ключи, которые меняет `reload`

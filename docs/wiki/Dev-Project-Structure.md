@@ -2,9 +2,9 @@
 title: Структура проекта
 audience: developer
 status: draft
-source: [build.gradle, gradle.properties, src/main/resources, README.md]
-updated: 2026-12-05
-commit: 5eee91f
+source: [build.gradle, gradle.properties, src/main/resources, README.md, src/main/java/com/skadiproject/outbreak/TextureRegistry.java]
+updated: 2026-12-07
+commit: 13088df
 ---
 
 # Структура проекта
@@ -14,7 +14,7 @@ commit: 5eee91f
 ```
 outbreak/
 ├── build.gradle            сборка (ModDevGradle), run-конфигурации
-├── gradle.properties       версии: minecraft 1.21.1, neo 21.1.268, mod_version 1.0.0
+├── gradle.properties       версии: minecraft 1.21.1, neo 21.1.268, mod_version 1.1.0
 ├── settings.gradle
 ├── gradlew, gradle/        Gradle wrapper
 ├── src/main/               исходники мода
@@ -41,9 +41,9 @@ outbreak/
 
 ## src/main/java/com/skadiproject/outbreak/
 
-Все классы в одной папке, кроме `entity/InfectedZombie.java`. Тематические группы (им соответствуют страницы `packages/`): регистрация и конфиг (`Outbreak`, `Config`, `ClientConfig`), волны (`Wave*`), заражение (`*Infection*`, `InfectionData`, `AntidoteHandler`, `PlayerDebuffHandler`), предметы (`Medical*`, `AntisepticItem`), события мира (`Event*`, `Supply*`, `*Moon*`, `Horde*`), ИИ зомби (`Zombie*Goal`, `ZombieSkill*`, `VariantAbilities`), спавн (`MobReplacement*`, `ZombieCap*`, `ExistingMobReplacer`, `MobOrigins`), мир (`SunRule*`, `SleepRestriction*`, `VillageRaid*`, `RemoteVillage*`, `EndBlock*`, `Nether*`, `Storage*`), сеть (`*Packet`), клиент (`WaveHUD*`, `EventClient*`, `InfectedZombie*Renderer`, `InfectionSymptoms*`), тесты (`*GameTest`).
+Все классы в одной папке, кроме `entity/InfectedZombie.java`. Тематические группы (им соответствуют страницы `Dev-Package-*`): регистрация и конфиг (`Outbreak`, `Config`, `ClientConfig`), волны (`Wave*`), заражение (`*Infection*`, `InfectionData`, `AntidoteHandler`, `PlayerDebuffHandler`), предметы (`Medical*`, `AntisepticItem`), события мира (`Event*`, `Supply*`, `*Moon*`, `Horde*`), ИИ зомби (`Zombie*Goal`, `ZombieSkill*`, `VariantAbilities`, `AbilityState`), спавн (`MobReplacement*`, `ZombieCap*`, `ExistingMobReplacer`, `MobOrigins`, `ZombieDimensions`), мир (`SunRule*`, `SleepRestriction*`, `VillageRaid*`, `RemoteVillage*`, `EndBlock*`, `Nether*`, `Storage*`), сеть (`*Packet`), клиент (`WaveHUD*`, `EventClient*`, `InfectedZombie*Renderer`, `InfectionSymptoms*`, `*Layer`, `ClientPerfHandler`), внешний вид (`TextureRegistry`, `TextureFallback`, `ModelGallery`), тесты (`*GameTest`).
 
 ## См. также
 
-- [code-map.md](Dev-Code-Map) — класс → роль
-- [getting-started.md](Dev-Getting-Started) — сборка
+- [Карта кода](Dev-Code-Map) — класс → роль
+- [Начало работы](Dev-Getting-Started) — сборка

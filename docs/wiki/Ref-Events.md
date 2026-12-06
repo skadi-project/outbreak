@@ -2,9 +2,9 @@
 title: События NeoForge
 audience: developer
 status: draft
-source: [src/main/java/com/skadiproject/outbreak]
-updated: 2026-12-05
-commit: 6ee6dcd
+source: [src/main/java/com/skadiproject/outbreak, src/main/java/com/skadiproject/outbreak/InfectedZombieClient.java, src/main/java/com/skadiproject/outbreak/ClientPerfHandler.java]
+updated: 2026-12-07
+commit: 13088df
 ---
 
 # События NeoForge
@@ -44,12 +44,16 @@ commit: 6ee6dcd
 | `EntityAttributeCreationEvent` (мод-шина) | `Outbreak` (конструктор) | Атрибуты `infected_zombie` как у ванильного зомби |
 | `BuildCreativeModeTabContentsEvent` (мод-шина) | `Outbreak.addCreative` | Предметы мода во вкладке инструментов |
 | `RegisterPayloadHandlersEvent` (мод-шина) | `WaveSyncPacket`, `ZombieSyncPacket`, `InfectionSyncPacket`, `EventSyncPacket` | Регистрация сетевых пакетов (версия «1») |
+| `FinalizeSpawnEvent` | `ZombieCapHandler` | Лимиты спавна; галерейные зомби (`ModelGallery.TAG`) в лимит не входят |
 
 ## Клиентская шина (Dist.CLIENT)
 
 | Событие | Класс-обработчик | Что делает |
 |---|---|---|
-| `RegisterRenderers` | `InfectedZombieClient` | Регистрация рендерера `InfectedZombieRenderer` |
+| `RegisterRenderers` | `InfectedZombieClient` | Регистрация рендереров `InfectedZombieRenderer` и `InfectedZombieVillagerRenderer` |
+| `RegisterClientReloadListenersEvent` | `InfectedZombieClient.onRegisterReloadListeners` | Сброс кэша текстур `TextureFallback.invalidate()` при `F3+T`/смене ресурспака |
+| `RegisterClientCommandsEvent` | `ClientPerfHandler.onRegisterCommands` | Клиентские команды `/outbreak perf measure|models` |
+| `ClientTickEvent.Post` | `ClientPerfHandler.onClientTick` | Подсчёт времени кадра во время замера FPS |
 | `RenderGuiEvent.Post` | `WaveHUD`, `InfectionSymptomsHandler` | HUD волны и бейдж стадии заражения |
 | `ClientTickEvent.Post` | `InfectionSymptomsHandler`, `EventClientHandler` | Звук сердцебиения, затемнение экрана, клиентские эффекты событий |
 | `ViewportEvent.ComputeFogColor` и рендер уровня | `EventClientHandler` | Туман/цвет неба кровавой луны и тумана |
@@ -65,5 +69,6 @@ commit: 6ee6dcd
 
 ## См. также
 
-- [05-developer/systems/event-system.md](Dev-System-Events) — планировщик событий мира
-- [06-reference/network-reference.md](Ref-Network) — пакеты
+- [Система событий](Dev-System-Events) — планировщик событий мира
+- [Сетевые пакеты](Ref-Network) — пакеты
+- [Производительность внешнего вида](Dev-Model-Performance) — замер FPS и слои

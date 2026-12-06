@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/EventState.java, src/main/java/com/skadiproject/outbreak/EventSyncPacket.java, src/main/java/com/skadiproject/outbreak/HordeHandler.java]
 updated: 2026-12-05
-commit: 9301647
+commit: 13088df
 ---
 
 # Как добавить событие
@@ -78,4 +78,4 @@ public final class MeteorHandler {
 ## См. также
 
 - [how-to-add-config-option](Dev-HowTo-Config-Option)
-- [../systems/data-and-persistence.md](Dev-System-Persistence) — персистентность
+- [Данные и сохранение](Dev-System-Persistence) — персистентность

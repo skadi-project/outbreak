@@ -2,9 +2,9 @@
 title: ИИ зомби
 audience: developer
 status: draft
-source: [src/main/java/com/skadiproject/outbreak/ZombieSkillManager.java, src/main/java/com/skadiproject/outbreak/ZombieSkill.java, src/main/java/com/skadiproject/outbreak/VariantAbilities.java, src/main/java/com/skadiproject/outbreak/ZombieBreakBlockGoal.java, src/main/java/com/skadiproject/outbreak/Config.java]
-updated: 2026-12-05
-commit: 4521d12
+source: [src/main/java/com/skadiproject/outbreak/ZombieSkillManager.java, src/main/java/com/skadiproject/outbreak/ZombieSkill.java, src/main/java/com/skadiproject/outbreak/VariantAbilities.java, src/main/java/com/skadiproject/outbreak/ZombieBreakBlockGoal.java, src/main/java/com/skadiproject/outbreak/Config.java, src/main/java/com/skadiproject/outbreak/AbilityState.java]
+updated: 2026-12-07
+commit: 13088df
 ---
 
 # ИИ зомби
@@ -28,6 +28,10 @@ commit: 4521d12
 ## Ломка блоков
 
 Уровни по прочности: L1 ≤ `breakLevel1MaxHardness` (1.0), L2 (с волны `skillBuildWave`) ≤ 2.5, L3 (с `skillClimbWave`) ≤ 5.0, L4 (с `breakLevel4Wave`) — всё кроме `protectedBlocks`. Скорость: `breakSpeedMultiplier`, Диггер ×3 быстрее. `breakStuckDelayTicks` (20) — зомби ломает только если толкается в блок достаточно долго (не ломает «шажки» и не ломает вместо атаки). Лимит `maxBreakingZombiesPerPlayer` (8) в радиусе 128 блоков.
+
+## Состояние умения для рендера
+
+`AbilityState` (enum `NONE`/`SPIT`/`SCREAM`/`BREAK`/`BUILD`/`CLIMB`, S14.4) — поле сущности, которое выставляют реальные способности (`VariantAbilities`, цели ломки/стройки/лазания). Клиент по нему выбирает позу модели: Плевун запрокидывает голову, Крикун открывает рот, зомби в ломке наклоняется. Состояние живёт секунды, синхронизируется через `zombie_sync` и сбрасывается в `NONE`; в NBT не сохраняется. Приступ (CALL), топот (STOMP) и воскрешение (RAISE) в коде 1.0 отсутствуют, поэтому таких состояний нет.
 
 ## Стройка
 
@@ -69,6 +73,6 @@ commit: 4521d12
 
 ## См. также
 
-- [01-about/zombies.md](About-Zombies) — виды для игроков
-- [performance.md](Dev-System-Performance) — бюджеты
+- [Зомби](About-Zombies) — виды для игроков
+- [Производительность](Dev-System-Performance) — бюджеты
 - [how-to-add-ai-skill](Dev-HowTo-AI-Skill)

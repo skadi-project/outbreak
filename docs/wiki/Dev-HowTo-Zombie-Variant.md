@@ -1,10 +1,10 @@
 ---
 title: Как добавить вид зомби
 audience: developer
-status: reviewed
-source: [src/main/java/com/skadiproject/outbreak/ZombieVariant.java, src/main/java/com/skadiproject/outbreak/ZombieVariants.java]
-updated: 2026-12-05
-commit: 4873d83
+status: draft
+source: [src/main/java/com/skadiproject/outbreak/ZombieVariant.java, src/main/java/com/skadiproject/outbreak/ZombieVariants.java, src/main/java/com/skadiproject/outbreak/TextureRegistry.java, src/main/java/com/skadiproject/outbreak/TextureFallback.java]
+updated: 2026-12-07
+commit: 13088df
 ---
 
 # Как добавить вид зомби
@@ -28,9 +28,15 @@ commit: 4873d83
 
 Обязательно только `wave` (1–999). Остальные поля опциональны: незаданные наследуют ванильного зомби (20 HP, скорость 0.23, ванильный урон, вес 10). Диапазоны кодека: `maxHealth` 1–1024, `speed` 0.05–2.0, `attackDamage` 0–100, `weight` 0–1000.
 
-## Шаг 2. Текстура (опционально)
+## Шаг 2. Текстура (обязательно с 1.1)
 
-Положите PNG в `src/main/resources/assets/outbreak/textures/entity/infected_zombie/my_zombie.png` (тот же риг, что `infected_zombie.png`). Без поля `texture` или файла будет стандартная текстура заражённого зомби.
+Положите PNG в `src/main/resources/assets/outbreak/textures/entity/infected_zombie/my_zombie.png` — **64×64 RGBA, гуманоидная раскладка UV** (та же, что у остальных: геометрия ванильная, `ZombieModel`). Без файла клиент откатится к текстуре 1.0 через `TextureFallback` и напишет одно предупреждение в лог.
+
+Текстуру не нужно нигде регистрировать: `TextureRegistry.pick` строит путь из id вида (`DIR + id`, где `DIR = "textures/entity/infected_zombie/"`). Поле `texture` в JSON вида — исторический пережиток 1.0; в 1.1 путь определяется id.
+
+Чтобы вид светился в темноте, положите рядом `my_zombie_glow.png` и добавьте id в `GLOW_IDS` (`TextureRegistry.java`) — без этой записи слой не включится.
+
+Правила рисования и проверки текстуры — [стиль-гайд](Dev-Model-Style) и [спецификация текстур](Dev-Model-Spec); размер и раскладка — [архетипы](Dev-Model-Archetypes).
 
 ## Шаг 3. Способность (опционально)
 
@@ -45,8 +51,9 @@ commit: 4873d83
 В игре (оператор):
 
 1. `/outbreak summon my_zombie` — зомби появился с нужными атрибутами.
-2. `/outbreak wave 3` затем ночь — вид появляется в спавне (вес > 0).
-3. `/outbreak wave 2` — вид ещё не спавнится (волна ниже порога).
+2. `/outbreak model my_zombie` — модель стоит перед игроком, можно осмотреть текстуру (работает после `/reload`).
+3. `/outbreak wave 3` затем ночь — вид появляется в спавне (вес > 0).
+4. `/outbreak wave 2` — вид ещё не спавнится (волна ниже порога).
 
 ## Типичные ошибки
 
@@ -54,10 +61,12 @@ commit: 4873d83
 |---|---|---|
 | JSON не загружается, вид отсутствует | Ошибка синтаксиса или `wave` вне 1–999 | Проверьте `/reload` и лог |
 | Вид не спавнится | `weight: 0` или волна не достигнута | Поставьте вес 1–1000, поднимите волну |
-| Чёрный зомби | Путь `texture` не совпадает с файлом | Путь без `assets/outbreak/` и без `.png` |
+| Чёрный/фиолетовый зомби | Файл текстуры отсутствует или битый | Проверьте `<id>.png` 64×64; смотрите предупреждение `TextureFallback` в логе |
 | Изменение не применилось | Реестр перечитывается на `/reload` | Выполните `/reload` |
 
 ## См. также
 
-- [06-reference/registry-reference.md](Ref-Registry) — существующие виды
-- [how-to-add-config-option](Dev-HowTo-Config-Option) — множители поверх JSON
+- [Реестр идентификаторов](Ref-Registry) — существующие виды
+- [Каталог моделей и текстур](Ref-Model-Catalog) — все зарегистрированные id и их PNG
+- [Как добавить ключ конфига](Dev-HowTo-Config-Option) — множители поверх JSON
+- [Стиль-гайд текстур](Dev-Model-Style) — как рисовать новую текстуру

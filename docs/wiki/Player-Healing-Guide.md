@@ -4,7 +4,7 @@ audience: player
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/MedicalItemEffects.java, src/main/java/com/skadiproject/outbreak/PlayerInfectionHandler.java]
 updated: 2026-12-05
-commit: 8479481
+commit: 13088df
 ---
 
 # Как лечиться
@@ -45,5 +45,5 @@ commit: 8479481
 
 ## См. также
 
-- [items-and-recipes.md](About-Items-And-Recipes) — рецепты
-- [infection.md](About-Infection) — механика заражения
+- [Предметы и рецепты](About-Items-And-Recipes) — рецепты
+- [Заражение](About-Infection) — механика заражения

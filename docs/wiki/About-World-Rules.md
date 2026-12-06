@@ -4,7 +4,7 @@ audience: all
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/VillageRaidHandler.java, src/main/java/com/skadiproject/outbreak/EndBlockHandler.java, src/main/java/com/skadiproject/outbreak/SunRuleHandler.java, src/main/java/com/skadiproject/outbreak/SleepRestrictionHandler.java]
 updated: 2026-12-05
-commit: 8f57bb0
+commit: 13088df
 ---
 
 # Правила мира
@@ -41,5 +41,5 @@ commit: 8f57bb0
 
 ## См. также
 
-- [waves.md](About-Waves), [zombies.md](About-Zombies)
-- [../03-configuration/server-config.md](Config-Server) — ключи правил мира
+- [Волны](About-Waves), [Зомби](About-Zombies)
+- [Серверный конфиг](Config-Server) — ключи правил мира

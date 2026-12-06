@@ -2,9 +2,9 @@
 title: Данные и сохранение
 audience: developer
 status: draft
-source: [src/main/java/com/skadiproject/outbreak/WaveState.java, src/main/java/com/skadiproject/outbreak/EventState.java, src/main/java/com/skadiproject/outbreak/InfectionData.java]
-updated: 2026-12-05
-commit: 4521d12
+source: [src/main/java/com/skadiproject/outbreak/WaveState.java, src/main/java/com/skadiproject/outbreak/EventState.java, src/main/java/com/skadiproject/outbreak/InfectionData.java, src/main/java/com/skadiproject/outbreak/entity/InfectedZombie.java]
+updated: 2026-12-07
+commit: 13088df
 ---
 
 # Данные и сохранение
@@ -35,7 +35,23 @@ commit: 4521d12
 
 - `StorageIndex` (кэш хранилищ) — восстанавливается при сканировании/событиях блоков.
 - Состояние боссбаров `BossSpawnHandler` — пересоздаётся; `bossWave` в `WaveState` защищает от повторного спавна босса.
-- Клиентские состояния (`EventClientState`, данные `WaveHUDPacketHandler`) — приходят пакетами заново при входе.
+- Клиентские состояния (`EventClientState`, данные `WaveHUDPacketHandler`, кэш `TextureFallback`) — приходят пакетами/проверкой заново: кэш текстур сбрасывается при загрузке уровня и перезагрузке ресурсов.
+
+## Данные сущности (NBT зомби)
+
+Из `entity/InfectedZombie.addAdditionalSaveData`:
+
+| Ключ NBT | Что |
+|---|---|
+| `Variant` | числовой код варианта |
+| `VariantId` | строковый id вида; определяет атрибуты и текстуру |
+| `Origin` | код `MobOrigins` (исходный моб носителя) |
+| `BossRound` | круг босса (0 = первый); нужен для слоя усиленного облика |
+| `SourcePlayer`, `SourcePlayerName` | у двойника игрока — от кого скин |
+| `CarriedItems` | переносимые зомби блоки (умение стройки) |
+
+Все поля пишутся в NBT сущности и синхронизируются клиенту, поэтому вид,
+круг и облик сохраняются после перезапуска и перехода между измерениями.
 
 ## Формат NBT
 
@@ -54,5 +70,5 @@ commit: 4521d12
 
 ## См. также
 
-- [03-configuration/server-admin.md](Config-Server-Admin) — бэкапы для администраторов
-- [networking.md](Dev-System-Networking) — как данные доходят до клиента
+- [Администрирование](Config-Server-Admin) — бэкапы для администраторов
+- [Сеть и пакеты](Dev-System-Networking) — как данные доходят до клиента

@@ -36,6 +36,7 @@
 - [Архитектура](Dev-Architecture)
 - [Структура проекта](Dev-Project-Structure)
 - [Карта кода](Dev-Code-Map)
+- [Внешний вид](Dev-Model-Performance)
 - [Расширение](Dev-Extension-Points)
 - [Тестирование](Dev-Testing)
 - [Отладка](Dev-Debugging)

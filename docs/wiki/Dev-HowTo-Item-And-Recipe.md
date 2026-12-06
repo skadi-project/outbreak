@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/Outbreak.java, src/main/java/com/skadiproject/outbreak/MedicalItem.java, src/main/resources/data/outbreak/recipe]
 updated: 2026-12-05
-commit: 9301647
+commit: 13088df
 ---
 
 # Как добавить предмет и рецепт
@@ -71,5 +71,5 @@ public static final DeferredItem<Item> SPLINT = ITEMS.registerItem("splint",
 
 ## См. также
 
-- [06-reference/data-files-reference.md](Ref-Data-Files) — файлы рецептов
+- [Файлы данных](Ref-Data-Files) — файлы рецептов
 - [how-to-add-sound-and-lang](Dev-HowTo-Sound-And-Lang)

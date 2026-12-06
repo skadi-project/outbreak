@@ -2,9 +2,9 @@
 title: Пакет mob
 audience: developer
 status: draft
-source: [src/main/java/com/skadiproject/outbreak/entity/InfectedZombie.java, src/main/java/com/skadiproject/outbreak/ZombieVariant.java, src/main/java/com/skadiproject/outbreak/ZombieVariants.java, src/main/java/com/skadiproject/outbreak/ExistingMobReplacer.java, src/main/java/com/skadiproject/outbreak/MobOrigins.java]
-updated: 2026-12-05
-commit: 4521d12
+source: [src/main/java/com/skadiproject/outbreak/entity/InfectedZombie.java, src/main/java/com/skadiproject/outbreak/ZombieVariant.java, src/main/java/com/skadiproject/outbreak/ZombieVariants.java, src/main/java/com/skadiproject/outbreak/ExistingMobReplacer.java, src/main/java/com/skadiproject/outbreak/MobOrigins.java, src/main/java/com/skadiproject/outbreak/ZombieDimensions.java, src/main/java/com/skadiproject/outbreak/AbilityState.java]
+updated: 2026-12-07
+commit: 13088df
 ---
 
 # Пакет mob
@@ -24,6 +24,8 @@ commit: 4521d12
 | `ZombieVariants` | Реестр видов из `data/outbreak/zombie_variants/`, reload-листенер | `all()`, `BASE_ID`, `register(AddReloadListenerEvent)` |
 | `ExistingMobReplacer` | При старте волны заменяет уже существующих враждебных мобов | `onWaveStart` |
 | `MobOrigins` | Кто был исходным мобом (зомби, житель, животное, эндермен) | — |
+| `ZombieDimensions` | Габариты и высота глаз по виду (`getDefaultDimensions`); лимиты не-босса 0,9×1,95 | `dimensionsFor` |
+| `AbilityState` | enum состояния умения (SPIT/SCREAM/BREAK/BUILD/CLIMB) для поз рендера | — |
 
 ## Как это работает
 
@@ -36,7 +38,7 @@ flowchart LR
     Z -- ZombieSkillManager --> G[Цели ИИ по волнам]
 ```
 
-Атрибуты сущности регистрируются в `EntityAttributeCreationEvent` (`Zombie.createAttributes()`); JSON-описание вида переопределяет здоровье/скорость/урон при спавне. `weight = 0` исключает вид из естественного спавна (так помечены боссы).
+Атрибуты сущности регистрируются в `EntityAttributeCreationEvent` (`Zombie.createAttributes()`); JSON-описание вида переопределяет здоровье/скорость/урон при спавне. `weight = 0` исключает вид из естественного спавна (так помечены боссы). Габариты и высота глаз берутся из `ZombieDimensions` по id вида: у всех, кроме боссов, ширина ≤ 0,9 и высота ≤ 1,95, поэтому зомби проходит дверь 1×2 и умения прыжка/ломки работают без изменений.
 
 ## События
 
@@ -71,3 +73,5 @@ flowchart LR
 - `src/main/java/com/skadiproject/outbreak/ZombieVariants.java`: реестр
 - `src/main/java/com/skadiproject/outbreak/ExistingMobReplacer.java`: замена на волне
 - `src/main/java/com/skadiproject/outbreak/MobOrigins.java`: происхождение
+- `src/main/java/com/skadiproject/outbreak/ZombieDimensions.java`: габариты по виду
+- `src/main/java/com/skadiproject/outbreak/AbilityState.java`: состояние умения для поз

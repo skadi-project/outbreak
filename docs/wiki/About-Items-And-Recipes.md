@@ -4,7 +4,7 @@ audience: all
 status: draft
 source: [src/main/resources/data/outbreak/recipe, src/main/java/com/skadiproject/outbreak/Outbreak.java, src/main/java/com/skadiproject/outbreak/MedicalItemEffects.java]
 updated: 2026-12-05
-commit: 34d6d04
+commit: 13088df
 ---
 
 # Предметы лечения и рецепты
@@ -64,6 +64,6 @@ commit: 34d6d04
 
 ## См. также
 
-- [infection.md](About-Infection) — как использовать
-- [healing-guide.md](Player-Healing-Guide)
-- [../03-configuration/datapacks.md](Config-Datapacks) — переопределение рецептов
+- [Заражение](About-Infection) — как использовать
+- [Лечение](Player-Healing-Guide)
+- [Датапаки](Config-Datapacks) — переопределение рецептов

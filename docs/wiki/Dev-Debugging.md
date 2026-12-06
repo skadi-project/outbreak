@@ -2,9 +2,9 @@
 title: Отладка
 audience: developer
 status: draft
-source: [src/main/java/com/skadiproject/outbreak/Config.java, src/main/java/com/skadiproject/outbreak/DebugLogListener.java, src/main/java/com/skadiproject/outbreak/CommandHandler.java]
-updated: 2026-12-05
-commit: 4521d12
+source: [src/main/java/com/skadiproject/outbreak/Config.java, src/main/java/com/skadiproject/outbreak/DebugLogListener.java, src/main/java/com/skadiproject/outbreak/CommandHandler.java, src/main/java/com/skadiproject/outbreak/TextureFallback.java, src/main/java/com/skadiproject/outbreak/ClientPerfHandler.java]
+updated: 2026-12-07
+commit: 13088df
 ---
 
 # Отладка
@@ -33,10 +33,21 @@ debug = true   # config/outbreak-common.toml
 | Безумие | `/outbreak day 100` или `/outbreak madness on` |
 | Заражение | `/outbreak infect @s <стадия>` |
 | Событие | `/outbreak event start <тип>` |
-| Босс | `/outbreak wave 10` затем ночь |
+| Босс | `/outbreak wave 10` затем ночь, или `/outbreak model patient_zero` |
 | Нагрузка | `/outbreak stress 100` |
+| Внешний вид вида | `/outbreak gallery variants` или `/outbreak model runner` |
+| Усиленный облик босса | `/outbreak model colossus 2` |
+| Замер FPS | `/outbreak perf models on` → `/outbreak perf measure 20` → `models off` → `measure 20` |
 
 Состояние целиком: `/outbreak info` — волна, сутки, время до волны, лимит, безумие, заражение, счётчик Нижнего мира.
+
+## Отладка внешнего вида (1.1)
+
+- Пропала текстура: в `latest.log` одно предупреждение `TextureFallback` на id; зомби рисуется текстурой 1.0. Проверьте файл `assets/outbreak/textures/entity/infected_zombie/<id>.png`.
+- Вид «как в 1.0» у всех: клиентский ключ `customModels=false` или незагруженный ресурспак.
+- Нет свечения: `modelGlow=false` либо у вида нет `*_glow.png` (список — `GLOW_IDS` в `TextureRegistry`).
+- Смена ресурспака не подхватилась: кэш `TextureFallback` сбрасывается только на `F3+T` (перезагрузка ресурсов).
+- Замер FPS не даёт вердикта: команда пишет «упёрся в лимит» — снимите лимит FPS и VSync, повторите (см. [производительность внешнего вида](Dev-Model-Performance)).
 
 ## Типичные ошибки и причины
 
@@ -56,5 +67,6 @@ debug = true   # config/outbreak-common.toml
 
 ## См. также
 
-- [testing.md](Dev-Testing)
-- [03-configuration/troubleshooting.md](Config-Troubleshooting) — проблемы настройки
+- [Тестирование](Dev-Testing)
+- [Проблемы настройки](Config-Troubleshooting) — проблемы настройки
+- [Производительность внешнего вида](Dev-Model-Performance) — замер FPS

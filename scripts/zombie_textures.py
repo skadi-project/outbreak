@@ -2,7 +2,7 @@
 """Генератор и проверка текстур зомби Outbreak (ветка dev-1.1-fix).
 
 Геометрия зомби и носителей берётся из ванильных моделей Minecraft 1.21.1
-(см. docs/models/ARCHETYPES.md). Этот скрипт рисует текстуры по их раскладке
+(см. docs/wiki/Dev-Model-Archetypes.md). Этот скрипт рисует текстуры по их раскладке
 UV (Box UV) — без копирования ванильных пикселей.
 
 Команды (из корня репозитория: python3 scripts/zombie_textures.py <команда>):
@@ -267,7 +267,7 @@ MODELS = {
     "witch": ModelSpec("witch", (64, 128), witch_boxes(), "гуманоид"),
 }
 
-# id → модель. Источник — docs/models/ARCHETYPES.md.
+# id → модель. Источник — docs/wiki/Dev-Model-Archetypes.md.
 ENTRIES = {}
 for _vid in ("runner", "brute", "digger", "spitter", "screamer", "foreman",
              "climber", "tracker", "bomber", "phantom", "toxic", "armadillo",

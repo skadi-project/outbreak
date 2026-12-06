@@ -2,9 +2,9 @@
 title: Раздел для разработчиков
 audience: developer
 status: draft
-source: [src/main/java/com/skadiproject/outbreak, build.gradle]
-updated: 2026-12-05
-commit: 4521d12
+source: [src/main/java/com/skadiproject/outbreak, build.gradle, src/main/java/com/skadiproject/outbreak/TextureRegistry.java]
+updated: 2026-12-07
+commit: 13088df
 ---
 
 # Раздел для разработчиков
@@ -16,18 +16,20 @@ commit: 4521d12
 1. [Начало работы](Dev-Getting-Started) — окружение, сборка, запуск.
 2. [Архитектура](Dev-Architecture) — слои и потоки данных.
 3. [Структура проекта](Dev-Project-Structure) и [карта кода](Dev-Code-Map) — что где лежит.
-4. Пакеты (`packages/`) — по странице на логическую группу классов.
-5. Системы (`systems/`) — сквозные описания «как работает X».
-6. Расширение (`extending/`) — пошаговые руководства и точки расширения.
+4. Пакеты (страницы `Dev-Package-*`) — по странице на логическую группу классов.
+5. Системы (страницы `Dev-System-*`) — сквозные описания «как работает X».
+6. Внешний вид зомби (страницы `Dev-Model-*`) — текстуры, архетипы, бюджеты, замер FPS.
+7. Расширение (страницы `Dev-HowTo-*`) — пошаговые руководства и точки расширения.
 
 ## Быстрые факты
 
 - Пакет кода один: `com.skadiproject.outbreak` (+ `entity`).
 - Minecraft 1.21.1, NeoForge 21.1.268, Java 21.
-- Тесты: 127 методов `@GameTest` в 15 классах `*GameTest`.
+- Тесты: 205 методов `@GameTest` в 23 классах `*GameTest` плюс 50 модульных тестов в `scripts/test_*.py`.
+- Версия 1.1.0: у каждого зомби своя текстура (39 PNG), геометрия ванильная.
 - Логический исходник: `src/main/java/com/skadiproject/outbreak/` — все классы в одной папке, страницам пакетов соответствуют тематические группы классов, а не физические папки.
 
 ## См. также
 
-- [06-reference/](Ref-Config) — справочники для быстрого поиска
-- [testing.md](Dev-Testing) — как запускать тесты
+- [Справочник конфига](Ref-Config) — справочники для быстрого поиска
+- [Тестирование](Dev-Testing) — как запускать тесты

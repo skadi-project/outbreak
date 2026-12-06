@@ -1,9 +1,9 @@
 # Инвентаризация кода мода Outbreak
 
-Страница ведётся агентом-документатором. Это основа для справочников `Ref-*` и проверки полноты. Составлена по фактическому коду и ресурсам `src/main` (коммит 78b583c, дата 2026-12-05).
+Страница ведётся агентом-документатором. Это основа для справочников `Ref-*` и проверки полноты. Составлена по фактическому коду и ресурсам `src/main` (коммит 13088df, дата 2026-12-07, версия 1.1.0).
 
 - ModID: `outbreak`, пакет: `com.skadiproject.outbreak`
-- Minecraft 1.21.1, NeoForge 21.1.268, Java 21, версия мода 1.0.0
+- Minecraft 1.21.1, NeoForge 21.1.268, Java 21, версия мода 1.1.0
 
 ## 1. Пакеты и классы
 
@@ -13,7 +13,7 @@
 |---|---|
 | `Outbreak` | Главный класс мода: регистрация реестров, конфигов, пакетов, обработчиков шины |
 | `Config` | Серверный/общий конфиг (`ModConfigSpec`, COMMON), все игровые значения |
-| `ClientConfig` | Клиентский конфиг (CLIENT): HUD и симптомы заражения |
+| `ClientConfig` | Клиентский конфиг (CLIENT): HUD, симптомы заражения, внешний вид зомби (`customModels`, `modelGlow`, `customZombieVillager`, `maxFpsDropPercent`) |
 | `PerformanceBudget` | Бюджет тяжёлых операций в тик (перепланирование путей) |
 | `DebugLogListener` | Слушатель `WaveEvents`, расширенный лог волн/суток |
 | `MobOrigins` | Происхождение моба (из кого получен заражённый зомби) |
@@ -79,14 +79,25 @@
 | `EventClientHandler` | Клиентские эффекты событий: туман, цвет неба |
 | `EventClientState` | Клиентское состояние событий |
 | `InfectedZombieClient` | Регистрация рендерера сущности (клиент) |
-| `InfectedZombieRenderer` | Рендерер заражённого зомби (выбор текстуры по виду) |
+| `InfectedZombieRenderer` | Рендерер заражённого зомби: ванильная модель + текстура из `TextureRegistry`, слои, масштаб босса |
+| `InfectedZombieVillagerRenderer` | Собственная текстура зомби-жителя, слои профессии сохраняются |
+| `ZombieGlowLayer` | Слой свечения (`RenderType.eyes`) у 17 видов |
+| `ZombieEmpoweredLayer` | Слой усиленного облика боссов второго круга |
+| `ZombieRotLayer` | Слой «гниль» двойника игрока |
+| `ClientPerfHandler` | Клиентские команды `/outbreak perf measure|models`, замер времени кадра |
+| `TextureRegistry` | Реестр внешнего вида: id → архетип, текстура; `GLOW_IDS`, `DOUBLE_ROT_TEXTURE` (без клиентских зависимостей) |
+| `TextureFallback` | Проверка наличия текстуры и откат к 1.0; кэш по id, сброс на reload ресурсов |
+| `ModelGallery` | Стенд моделей: группы `variants`/`bosses`/`carriers`/`all`, метка `TAG` |
+| `ZombieDimensions` | Габариты и высота глаз по виду, лимиты не-босса |
+| `PerfVerdict` | Вердикт по двум замерам кадра (порог `maxFpsDropPercent`) |
+| `AbilityState` | Enum состояния умения (SPIT/SCREAM/BREAK/BUILD/CLIMB) для позы |
 | `entity/InfectedZombie` | Сущность заражённого зомби: цели, цели-хранилища, происхождение |
 
-GameTest-классы (тесты, не геймплей): `BloodMoonGameTest`, `BlueMoonGameTest`, `DimensionConfigGameTest`, `EndBlockGameTest`, `ErrorHandlingGameTest`, `EventSchedulerGameTest`, `HordeFogGameTest`, `InfectionDataGameTest`, `MobReplacementGameTest`, `NetherGameTest`, `RemoteVillageGameTest`, `SoundEventsGameTest`, `SupplyDropGameTest`, `VillageRaidGameTest`, `VillagerProtectionGameTest` — всего 127 методов `@GameTest`.
+GameTest-классы (тесты, не геймплей): `BloodMoonGameTest`, `BlueMoonGameTest`, `DimensionConfigGameTest`, `EndBlockGameTest`, `ErrorHandlingGameTest`, `EventSchedulerGameTest`, `HordeFogGameTest`, `InfectionDataGameTest`, `MobReplacementGameTest`, `NetherGameTest`, `RemoteVillageGameTest`, `SoundEventsGameTest`, `SupplyDropGameTest`, `VillageRaidGameTest`, `VillagerProtectionGameTest`, `TextureRegistryGameTest`, `TexturePipelineGameTest`, `TextureFallbackGameTest`, `ModelGalleryGameTest`, `ZombieDimensionsGameTest`, `AbilityStateGameTest`, `PerfVerdictGameTest`, `WorldCompatGameTest` — всего 205 методов `@GameTest` в 23 классах.
 
 ## 2. Ключи конфига
 
-Общий конфиг (`ModConfig.Type.COMMON`, `Config.java`) — 134 ключа. Клиентский (`ModConfig.Type.CLIENT`, `ClientConfig.java`) — 11 ключей. Полные таблицы: [Ref-Config](../wiki/Ref-Config.md).
+Общий конфиг (`ModConfig.Type.COMMON`, `Config.java`) — 138 ключей. Клиентский (`ModConfig.Type.CLIENT`, `ClientConfig.java`) — 12 ключей (в т. ч. 4 ключа внешнего вида 1.1). Полные таблицы: [Ref-Config](../wiki/Ref-Config.md).
 
 ## 3. Регистрации (`DeferredRegister`)
 
@@ -102,7 +113,7 @@ GameTest-классы (тесты, не геймплей): `BloodMoonGameTest`, 
 
 ## 4. Команды
 
-Корень `/outbreak`, право: уровень 2 (оператор). Подкоманды: `wave <N>`, `wave next`, `day <N>`, `info`, `reload`, `cap <N>`, `madness on|off`, `infect <player> [stage]`, `cure <player>`, `summon <variant>`, `stress <1–300>`, `event start <тип>`, `event stop [тип]`, `event list`. Типы событий: `supply_drop`, `blood_moon`, `blue_moon`, `horde`, `fog`.
+Корень `/outbreak`, право: уровень 2 (оператор). Подкоманды: `wave <N>`, `wave next`, `day <N>`, `info`, `reload`, `cap <N>`, `madness on|off`, `infect <player> [stage]`, `cure <player>`, `summon <variant>`, `stress <1–300>`, `gallery [variants|bosses|carriers|all]`, `gallery clear`, `model <id> [круг 0–5]`, `event start <тип>`, `event stop [тип]`, `event list`. Клиентские (только в клиенте): `perf measure <сек 1–120>`, `perf models on|off`. Типы событий: `supply_drop`, `blood_moon`, `blue_moon`, `horde`, `fog`.
 
 ## 5. Сетевые пакеты (все сервер → клиент)
 
@@ -111,9 +122,11 @@ GameTest-классы (тесты, не геймплей): `BloodMoonGameTest`, 
 | `outbreak:wave_sync` | wave, day, timeToNextWave, madness |
 | `outbreak:zombie_sync` | cap (лимит зомби) |
 | `outbreak:infection_sync` | stage |
-| `outbreak:event_sync` | активные события (список) |
+| `outbreak:event_sync` | bloodMoon, blueMoon, fog (boolean) |
 
 Регистрация: `PayloadRegistrar` версии «1» в `RegisterPayloadHandlersEvent` внутри каждого класса пакета.
+
+Дополнительно synched entity data `InfectedZombie` (без отдельного пакета): `Variant`, `VariantId`, `Origin`, `Ability` (AbilityState), `BossRound`, `PlayerUuid`/`PlayerName`.
 
 ## 6. Файлы данных (`data/outbreak/`)
 
@@ -124,13 +137,13 @@ GameTest-классы (тесты, не геймплей): `BloodMoonGameTest`, 
 - `advancement/recipes/misc/` — 7 файлов оповещения о рецептах
 - `structure/empty_test.nbt` — шаблон GameTest
 
-Ресурсы (`assets/outbreak/`): `lang/ru_ru.json` (42 ключа), `lang/en_us.json` (42 ключа), `sounds.json` (11 звуков, все ссылаются на ванильные файлы), текстуры предметов и зомби (17 текстур сущности), модели предметов/блока, blockstates.
+Ресурсы (`assets/outbreak/`): `lang/ru_ru.json` (42 ключа), `lang/en_us.json` (42 ключа), `sounds.json` (11 звуков, все ссылаются на ванильные файлы), текстуры предметов (7) и зомби: 39 основных + 17 `_glow` + 5 `_empowered` + `entity/zombie/double_rot.png`, модели предметов/блока, blockstates.
 
 ## 7. События NeoForge, которые слушает мод
 
 Серверная шина (`@EventBusSubscriber(modid = "outbreak")`), точные импорты из кода: `ServerTickEvent.Post` (BloodMoonHandler, BlueMoonHandler, BossSpawnHandler, HordeHandler, MobReplacementHandler, NightCrowdHandler, PlayerInfectionHandler, RemoteVillageInfection, SupplyDropHandler, VillageRaidHandler, WaveEventSubscriber, ZombieCapHandler), `EntityJoinLevelEvent` (BloodMoonHandler, BlueMoonHandler, MobReplacementHandler, ZombieCapHandler), `EntityLeaveLevelEvent` (BossSpawnHandler), `LivingIncomingDamageEvent` (BlueMoonHandler, MedicalInterruptHandler), `LivingDamageEvent.Pre` (PlayerDebuffHandler, PlayerInfectionHandler), `LivingDeathEvent` (PlayerInfectionHandler, BossSpawnHandler), `LivingEntityUseItemEvent.Finish` (PlayerInfectionHandler: сырое мясо), `FinalizeSpawnEvent` (NetherSpawnHandler, ZombieCapHandler), `EntityTravelToDimensionEvent` и `PlayerInteractEvent.RightClickBlock` (EndBlockHandler, SupplyCrateBlockEntity), `CanPlayerSleepEvent` (SleepRestrictionHandler), `EntityTickEvent.Pre` (SunRuleHandler), `BlockDropsEvent` и `BlockEvent.EntityPlaceEvent` (StorageEvents), `ChunkEvent.Load` (RemoteVillageInfection), а также в `Outbreak.java`: `RegisterCommandsEvent`, `AddReloadListenerEvent`, `LevelEvent.Load`, `PlayerEvent.PlayerLoggedInEvent`, `ServerStoppedEvent`, `EntityAttributeCreationEvent`, `BuildCreativeModeTabContentsEvent`.
 
-Клиентская шина (`value = Dist.CLIENT`): `RegisterRenderers` (InfectedZombieClient), `RenderGuiEvent.Post` (WaveHUD, InfectionSymptomsHandler), `ClientTickEvent.Post` (InfectionSymptomsHandler, EventClientHandler), эффекты тумана/цвета неба (`ViewportEvent.ComputeFogColor` и рендер уровня) в EventClientHandler.
+Клиентская шина (`value = Dist.CLIENT`): `RegisterRenderers` (InfectedZombieClient), `RegisterClientReloadListenersEvent` (сброс кэша текстур), `RegisterClientCommandsEvent` и `ClientTickEvent.Post` (ClientPerfHandler), `RenderGuiEvent.Post` (WaveHUD, InfectionSymptomsHandler), `ClientTickEvent.Post` (InfectionSymptomsHandler, EventClientHandler), эффекты тумана/цвета неба (`ViewportEvent.ComputeFogColor` и рендер уровня) в EventClientHandler.
 
 Собственный канал событий волн: интерфейс `WaveEventListener` + список в `WaveEvents` (не NeoForge-событие).
 

@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/PlayerInfectionHandler.java, src/main/java/com/skadiproject/outbreak/InfectionData.java, src/main/java/com/skadiproject/outbreak/PlayerDebuffHandler.java, src/main/java/com/skadiproject/outbreak/AntidoteHandler.java]
 updated: 2026-12-05
-commit: 4521d12
+commit: 13088df
 ---
 
 # Система заражения
@@ -66,5 +66,5 @@ commit: 4521d12
 
 ## См. также
 
-- [01-about/infection.md](Dev-Package-Infection) — для игроков
-- [02-player-guide/healing-guide.md](Player-Healing-Guide)
+- [Пакет infection](Dev-Package-Infection) — для игроков
+- [Лечение](Player-Healing-Guide)

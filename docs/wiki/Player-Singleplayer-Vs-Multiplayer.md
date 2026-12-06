@@ -4,7 +4,7 @@ audience: player
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/Outbreak.java]
 updated: 2026-12-05
-commit: d3cece3
+commit: 13088df
 ---
 
 # Одиночная игра и мультиплеер
@@ -35,9 +35,9 @@ commit: d3cece3
 
 - Согласуйте `maxZombiesPerPlayer` с числом игроков.
 - `/outbreak stress 100` перед открытием сервера: проверьте TPS под нагрузкой.
-- Администратору: [server-admin.md](Config-Server-Admin).
+- Администратору: [Администрирование](Config-Server-Admin).
 
 ## См. также
 
-- [installation.md](Player-Installation)
-- [../03-configuration/server-admin.md](Config-Server-Admin)
+- [Установка](Player-Installation)
+- [Администрирование](Config-Server-Admin)

@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/ZombieSkill.java, src/main/java/com/skadiproject/outbreak/ZombieSkillManager.java, src/main/java/com/skadiproject/outbreak/ZombieJumpGoal.java]
 updated: 2026-12-05
-commit: 9301647
+commit: 13088df
 ---
 
 # Как добавить умение ИИ
@@ -61,5 +61,5 @@ case AMBUSH -> Config.SKILL_AMBUSH_WAVE.get();
 
 ## См. также
 
-- [../systems/zombie-ai.md](Dev-System-Zombie-AI) — существующие умения
-- [../systems/performance.md](Dev-System-Performance)
+- [ИИ зомби](Dev-System-Zombie-AI) — существующие умения
+- [Производительность](Dev-System-Performance)

@@ -3,7 +3,7 @@
 
 Команды (из корня репозитория):
 
-  generate   Собрать docs/models/CATALOG.md из кода (виды, боссы, носители,
+  generate   Собрать docs/wiki/Ref-Model-Catalog.md из кода (виды, боссы, носители,
              зомби-житель) и фактических PNG.
   check      Сверить каталог с кодом в обе стороны: ни одного id без
              источника, ни одного источника без записи; PNG каждой ✅-записи
@@ -13,15 +13,17 @@
 import argparse
 import re
 import struct
+import subprocess
 import sys
+from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CATALOG = ROOT / "docs/models/CATALOG.md"
+CATALOG = ROOT / "docs/wiki/Ref-Model-Catalog.md"
 VARIANTS = ROOT / "src/main/resources/data/outbreak/zombie_variants"
 TEXTURES = ROOT / "src/main/resources/assets/outbreak/textures/entity/infected_zombie"
 JAVA = ROOT / "src/main/java/com/skadiproject/outbreak"
-ARCHETYPES = ROOT / "docs/models/ARCHETYPES.md"
+ARCHETYPES = ROOT / "docs/wiki/Dev-Model-Archetypes.md"
 
 # id → (архетип, модель-владелец, PNG, группа, идея текстуры)
 # Группы: A база, B двойник, C носитель-враждебный, D носитель-животное,
@@ -214,14 +216,44 @@ GROUP_NAMES = {
 
 
 
+DEFAULT_FM = """---
+title: Каталог моделей и текстур
+audience: developer
+status: draft
+source: [src/main/java/com/skadiproject/outbreak/MobOrigins.java, src/main/java/com/skadiproject/outbreak/ModelGallery.java, src/main/java/com/skadiproject/outbreak/ZombieVariants.java, scripts/model_catalog.py]
+updated: {date}
+commit: {commit}
+---
+"""
+
+
+def _front_matter():
+    """Front matter вики: без него docs_check.py check ругается на страницу.
+
+    Если файл уже существует, сохраняем его front matter как есть — иначе
+    каждый запуск generate сдвигал бы commit и страница вечно была бы
+    «устаревшей» в docs_check.py.
+    """
+    if CATALOG.exists():
+        text = CATALOG.read_text(encoding="utf-8")
+        m = re.match(r"---\n.*?\n---\n", text, re.S)
+        if m:
+            return m.group(0).rstrip("\n").split("\n") + [""]
+    head = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT,
+                          capture_output=True, text=True).stdout.strip() or "-"
+    today = datetime.now().strftime("%Y-%m-%d")
+    return DEFAULT_FM.format(date=today, commit=head).rstrip("\n").split("\n")
+
+
 def cmd_generate(_a):
     rows = builds()
-    lines = [
-        "# Каталог моделей и текстур (сгенерирован `scripts/model_catalog.py`)",
+    lines = _front_matter() + [
+        "# Каталог моделей и текстур",
         "",
+        "Страница сгенерирована `scripts/model_catalog.py generate`; не правьте таблицу вручную. "
         "Источник — код: `MobOrigins`, `data/outbreak/zombie_variants/*.json`, "
         "`BossSpawnHandler`, ванильный `ZombieVillager`. Модель-владелец и размер PNG — "
-        "из `ARCHETYPES.md`. Статус: ✅ PNG нужного размера, ⬜ нет файла или заглушка, "
+        "из `Dev-Model-Archetypes`. Статус: ✅ PNG нужного размера, ⬜ нет файла или заглушка, "
         "🟥 неверный размер.",
         "",
         "| id | Гр. | Архетип | Модель | PNG | Статус | Источник | Идея текстуры |",
@@ -240,6 +272,12 @@ def cmd_generate(_a):
     for g in sorted(counts):
         lines.append(f"| {GROUP_NAMES.get(g, g)} | {counts[g]} |")
     lines.append(f"| **Всего** | **{len(rows)}** |")
+    lines += ["", "## См. также", "",
+              "- [Архетипы и модели-владельцы](Dev-Model-Archetypes) — модель и размер по архетипу",
+              "- [Стиль-гайд текстур](Dev-Model-Style) — как выглядит каждый вид",
+              "- [Зомби и виды](About-Zombies) — для игроков",
+              "- [Как добавить вид зомби](Dev-HowTo-Zombie-Variant) — новый id и текстура",
+              ""]
     CATALOG.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"CATALOG.md: {len(rows)} записей")
     return 0
@@ -249,7 +287,7 @@ def cmd_check(_a):
     rows = builds()
     errors = []
     if not CATALOG.exists():
-        print("ОШИБКА: нет docs/models/CATALOG.md — запусти generate")
+        print("ОШИБКА: нет docs/wiki/Ref-Model-Catalog.md — запусти generate")
         return 1
     text = CATALOG.read_text(encoding="utf-8")
     listed = set(re.findall(r"^\| `([a-z_0-9]+)` \|", text, re.M))
