@@ -491,6 +491,12 @@ ORIGIN_MARKS = {
     "toxic": ("toxic", "tanks"),
     "mutant": ("mutant", "asymmetry"),
     "queen": ("queen", "sacs"),
+    # Боссы (PLAN 5.4)
+    "patient_zero": ("patient_zero", "hospital"),
+    "colossus": ("colossus", "stone"),
+    "hive_queen": ("hive_queen", "hives"),
+    "executioner": ("executioner", "armor_plate"),
+    "necromancer": ("necromancer", "runes"),
 }
 
 
@@ -661,6 +667,43 @@ def draw_origin_marks(c, spec, vid, pal, rnd):
                 for dy in range(fh // 3, fh // 3 + 3):
                     for dx in range(2):
                         c.set(fx + ex + dx, fy + dy, pal["eye"])
+        elif face_mark == "patient_zero":
+            # Нулевой пациент: больничная маска и светящиеся вены по лицу.
+            for dx in range(1, fw - 1):
+                c.set(fx + dx, fy + fh - 3, light)
+                c.set(fx + dx, fy + fh - 2, light)
+            for _ in range(5):
+                x = fx + rnd.randint(0, fw - 1)
+                for dy in range(rnd.randint(2, 4)):
+                    c.set(x, fy + dy, pal["eye"])
+        elif face_mark == "colossus":
+            # Колосс: каменные трещины по лицу.
+            for _ in range(4):
+                x = fx + rnd.randint(0, fw - 1)
+                for dy in range(rnd.randint(2, 5)):
+                    c.set(x, fy + rnd.randint(0, fh - 1), pal["eye"])
+        elif face_mark == "hive_queen":
+            # Королева улья: соты на щеках.
+            for ex in (0, fw - 3):
+                for dy in (2, 4):
+                    for dx in range(3):
+                        c.set(fx + ex + dx, fy + dy, pal["eye"])
+                    c.set(fx + ex + 1, fy + dy + 1, pal["eye_hot"])
+        elif face_mark == "executioner":
+            # Палач: капюшон — верх лица тёмный, видны только глаза.
+            for dy in range(fh // 2):
+                for dx in range(fw):
+                    c.set(fx + dx, fy + dy, dark)
+            for ex in (2, fw - 3):
+                c.set(fx + ex, fy + fh // 2 + 1, pal["eye"])
+                c.set(fx + ex + 1, fy + fh // 2 + 1, pal["eye"])
+        elif face_mark == "necromancer":
+            # Некромант: светящиеся руны на лбу.
+            for dx in (2, fw - 3):
+                for dy in range(1, 3):
+                    c.set(fx + dx, fy + dy, pal["eye"])
+            for dx in range(fw // 2 - 1, fw // 2 + 1):
+                c.set(fx + dx, fy + 1, pal["eye_hot"])
         elif face_mark == "drowned":
             # Утопленник: водоросли на лице.
             for _ in range(4):
@@ -836,6 +879,46 @@ def draw_origin_marks(c, spec, vid, pal, rnd):
                             if abs(dx - 1) + abs(dy - 1) <= 2:
                                 c.set(sx + dx, sy + dy, pal["eye"])
                     c.set(sx + 1, sy + 1, pal["eye_hot"])
+        elif body_mark == "hospital":
+            # Нулевой пациент: больничные лохмотья и вены.
+            for yy in range(by + 1, by + bh, 3):
+                for xx in range(bx, bx + bw):
+                    c.set(xx, yy, pal["cloth_light"])
+            for _ in range(8):
+                x = bx + rnd.randint(0, bw - 1)
+                for dy in range(rnd.randint(2, 5)):
+                    c.set(x, by + rnd.randint(0, bh - 1), pal["eye"])
+        elif body_mark == "stone":
+            # Колосс: каменные плиты и трещины.
+            for yy in range(by + 2, by + bh - 2, 5):
+                for xx in range(bx, bx + bw):
+                    c.set(xx, yy, light)
+            for _ in range(8):
+                x = bx + rnd.randint(0, bw - 1)
+                c.set(x, by + rnd.randint(0, bh - 1), pal["eye"])
+        elif body_mark == "hives":
+            # Королева улья: мешки-соты по всему корпусу.
+            for sy in range(by + 1, by + bh - 2, 4):
+                for sx in range(bx + 1, bx + bw - 2, 3):
+                    c.set(sx, sy, pal["eye"])
+                    c.set(sx + 1, sy, pal["eye_hot"])
+                    c.set(sx, sy + 1, pal["eye_hot"])
+        elif body_mark == "armor_plate":
+            # Палач: тяжёлая броня — тёмные плиты с металлическим блеском.
+            for yy in range(by + 1, by + bh - 1, 4):
+                for xx in range(bx + 1, bx + bw - 1):
+                    c.set(xx, yy, light)
+                for xx in range(bx + 1, bx + bw - 1, 4):
+                    c.set(xx, yy + 1, pal["cloth_dark"])
+        elif body_mark == "runes":
+            # Некромант: рваная мантия с рунами.
+            for _ in range(12):
+                px = bx + rnd.randint(0, bw - 1)
+                py = by + rnd.randint(0, bh - 1)
+                c.set(px, py, pal["eye"])
+            for yy in range(by + bh - 2, by + bh):
+                for xx in range(bx, bx + bw, 2):
+                    c.set(xx, yy, (0, 0, 0, 0))
         elif body_mark == "spots":
             for _ in range(5):
                 c.set(bx + rnd.randint(0, bw - 1), by + rnd.randint(0, bh - 1), dark)
