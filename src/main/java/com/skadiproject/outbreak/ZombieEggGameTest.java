@@ -305,8 +305,10 @@ public class ZombieEggGameTest {
 
     /**
      * S23.3: цвет определён для каждой записи каталога, детерминирован
-     * (одинаковый стек — одинаковый цвет); носители используют ванильные
-     * яйца оригинала (у всех 16 носителей мода есть ванильное яйцо).
+     * (одинаковый стек — одинаковый цвет) и НЕПРОЗРАЧЕН (ItemRenderer 1.21.1
+     * берёт альфу квадрата из альфы тона — цвет с альфой 0 «невидим»);
+     * носители используют ванильные яйца оригинала (у всех 16 носителей
+     * мода есть ванильное яйцо).
      */
     @GameTest(template = "empty_test", batch = "s233Colors")
     public static void eggColorsDefinedForCatalog(GameTestHelper helper) {
@@ -315,8 +317,8 @@ public class ZombieEggGameTest {
             stack.set(Outbreak.ZOMBIE_SPAWN.get(), ZombieEggCatalog.spawnFor(entry));
             int primary = EggColors.primary(stack);
             int secondary = EggColors.secondary(stack);
-            if (primary == 0 || secondary == 0) {
-                helper.fail("Цвет не определён для " + entry.id());
+            if ((primary & 0xFF000000) != 0xFF000000 || (secondary & 0xFF000000) != 0xFF000000) {
+                helper.fail("Цвет не непрозрачный (альфа тона = альфа квадрата в рендере): " + entry.id());
                 return;
             }
             if (primary != EggColors.primary(stack) || secondary != EggColors.secondary(stack)) {
@@ -335,8 +337,8 @@ public class ZombieEggGameTest {
         }
         // базовое яйцо без компонента — тоже имеет цвет
         int basePrimary = EggColors.primary(new ItemStack(Outbreak.INFECTED_ZOMBIE_EGG.get()));
-        if (basePrimary == 0 || basePrimary != EggColors.BASE_PRIMARY) {
-            helper.fail("Базовый цвет яйца не определён");
+        if ((basePrimary & 0xFF000000) != 0xFF000000 || (basePrimary & 0xFFFFFF) != (EggColors.BASE_PRIMARY & 0xFFFFFF)) {
+            helper.fail("Базовый цвет яйца не определён или прозрачен");
             return;
         }
         helper.succeed();

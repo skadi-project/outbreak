@@ -40,14 +40,20 @@ public final class EggColors {
     }
 
     private static int color(ItemStack stack, boolean secondary) {
+        int rgb;
         ZombieSpawn spawn = stack.get(Outbreak.ZOMBIE_SPAWN.get());
         if (spawn != null && spawn.origin().isPresent()) {
-            return carrier(spawn.origin().get(), secondary);
+            rgb = carrier(spawn.origin().get(), secondary);
+        } else if (spawn != null && spawn.variant().isPresent()) {
+            rgb = fromId(spawn.variant().get(), secondary);
+        } else {
+            rgb = secondary ? BASE_SECONDARY : BASE_PRIMARY;
         }
-        if (spawn != null && spawn.variant().isPresent()) {
-            return fromId(spawn.variant().get(), secondary);
-        }
-        return secondary ? BASE_SECONDARY : BASE_PRIMARY;
+        // ВАЖНО: ItemRenderer (1.21.1) берёт альфу квадрата из альфы тона
+        // (renderQuadList: FastColor.ARGB32.alpha(tint)); цвет без альфы
+        // рендерится полностью прозрачным — «невидимое яйцо». Ваниль
+        // оборачивает цвета яиц в FastColor.ARGB32.opaque.
+        return 0xFF000000 | rgb;
     }
 
     /**
@@ -73,6 +79,7 @@ public final class EggColors {
     /**
      * Запасной цвет из идентификатора: детерминированный (String.hashCode
      * стабилен), оттенок из хэша; вторичный цвет темнее и бледнее.
+     * Возвращает 0xRRGGBB без альфы — альфу добавляет {@link #color}.
      */
     public static int fromId(String id, boolean secondary) {
         int hash = id.hashCode();
