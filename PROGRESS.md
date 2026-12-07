@@ -99,16 +99,16 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 
 | Параметр                  | Значение         |
 | ------------------------- | ---------------- |
-| Обновлено | 2026-12-07 16:54 |
+| Обновлено | 2026-12-07 16:58 |
 | Текущий этап | S29 |
-| Текущая задача | S29.1 |
-| Выполнено задач | 9 из 29 |
-| Последняя успешная сборка | 2026-12-07 16:54 |
-| Последний коммит | 0e2d855 |
+| Текущая задача | S29.2 |
+| Выполнено задач | 10 из 29 |
+| Последняя успешная сборка | 2026-12-07 16:58 |
+| Последний коммит | 24a1bb1 |
 | Версия мода               | 1.2.0 (в разработке 1.2.1-dev) |
 | Открытых блокеров | 0 |
 
-**Следующий шаг:** S29.1, Перелив предмета.
+**Следующий шаг:** S29.2, Приёмка человеком.
 
 ---
 
@@ -135,11 +135,11 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 | S26 | Подготовка, воспроизведение, спецификация | 3 / 3 | ✅ | 1.2.1-dev.1 |
 | S27 | Креатив и Наблюдатель | 3 / 3 | ✅ | 1.2.1-dev.1 |
 | S28 | События и миры | 3 / 3 | ✅ | 1.2.1-dev.1 |
-| S29 | Перелив сыворотки босса | 0 / 2 | 🟦 | 1.2.1-dev.1 |
+| S29 | Перелив сыворотки босса | 1 / 2 | 🟦 | 1.2.1-dev.1 |
 | S30 | Лимиты зомби | 0 / 7 | ⬜ | 1.2.1-dev.2 |
 | S31 | Регрессия, совместимость, приёмка, ошибки | 0 / 4 | ⬜ | 1.2.1-dev.2 |
 | S32 | Релиз 1.2.1 | 0 / 7 | ⬜ | 1.2.1 |
-|  | **Итого** | **9 / 29** |  |  |
+|  | **Итого** | **10 / 29** |  |  |
 
 ---
 
@@ -223,7 +223,7 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 
 | Задача | Что сделать | Статус | Коммит | Заметки и результат проверки |
 |:------:| ----- |:------:|:------:| ----- |
-| S29.1 | Перелив предмета | 🟦 |  |  |
+| S29.1 | Перелив предмета | ✅ | 24a1bb1 | ./gradlew build — BUILD SUCCESSFUL; ./gradlew runGameTestServer — All 227 required tests passed (223 + 4 новых BossSerumGlintGameTest); ./gradlew test — ItemTextureTest 4/4. Перелив включён через DataComponents.ENCHANTMENT_GLINT_OVERRIDE в свойствах BOSS_SERUM (как у Items.ENCHANTED_GOLDEN_APPLE), редкость EPIC и стек 4 сохранены. Текстура boss_serum.png нарисована заново (флакон с пробкой и янтарной жидкостью, 16×16, 7 цветов): раньше была побайтной копией antidote_syringe.png. Проверено негативным прогоном: со старой текстурой тест падает |
 | S29.2 | Приёмка человеком | ⬜ |  |  |
 
 **Проверка этапа:** сыворотка переливается и отличается от шприца антидота, подтверждено человеком
@@ -337,6 +337,7 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 | 8 | 2026-12-07 16:41 | S28.1 | 9e24de0 | FIXES_1_2_1.md дополнен: раздел 2.5 (сводка трёх слоёв A/B/C с полями), 2.6 (три сценария A/B/C: два мира, смена измерения, переподключение), 2.7 (таблица «где состояние должно жить» и три неизменных свойства), 2.8 (места для S28). Проверено по исходникам 21.1.268: ClientPlayerNetworkEvent.LoggingOut/LoggingIn и LevelEvent.Unload существуют. ./gradlew build — BUILD SUCCESSFUL |
 | 9 | 2026-12-07 16:43 | S28.2 | 02a7dc0 | ./gradlew build — BUILD SUCCESSFUL; ./gradlew runGameTestServer — All 216 required tests passed. Новый OutbreakStateReset (ServerStartedEvent/ServerStoppedEvent) сбрасывает статику 11 классов; добавлены resetForTests в WaveEventSubscriber, VariantAbilities, ZombieCapHandler, TextureFallback сделан public; EventClientState.clear + подписка EventClientHandler на ClientPlayerNetworkEvent.LoggingOut/LoggingIn; команды event* отклоняются вне Верхнего мира; EventSyncPacket.sendToAll через sendToPlayersInDimension |
 | 10 | 2026-12-07 16:54 | S28.3 | aa4d9f9 | GameTest 223 зелёных (7 новых EventStateWorldGameTest); ручная проверка CHECK-S28.3-01 пройдена человеком («всё OK») |
+| 11 | 2026-12-07 16:58 | S29.1 | 24a1bb1 | ./gradlew build — BUILD SUCCESSFUL; ./gradlew runGameTestServer — All 227 required tests passed (223 + 4 новых BossSerumGlintGameTest); ./gradlew test — ItemTextureTest 4/4. Перелив включён через DataComponents.ENCHANTMENT_GLINT_OVERRIDE в свойствах BOSS_SERUM (как у Items.ENCHANTED_GOLDEN_APPLE), редкость EPIC и стек 4 сохранены. Текстура boss_serum.png нарисована заново (флакон с пробкой и янтарной жидкостью, 16×16, 7 цветов): раньше была побайтной копией antidote_syringe.png. Проверено негативным прогоном: со старой текстурой тест падает |
 
 ---
 
