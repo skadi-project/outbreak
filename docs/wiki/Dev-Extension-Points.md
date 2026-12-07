@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak, src/main/java/com/skadiproject/outbreak/TextureRegistry.java]
 updated: 2026-12-07
-commit: 13088df
+commit: 750e1ab
 ---
 
 # Точки расширения
@@ -22,6 +22,7 @@ commit: 13088df
 | Команды | Ванильный `/outbreak` — тестовый вход во все системы | — |
 | Звуки через `sounds.json` | Переопределение звучания событий мода | `SoundEventsGameTest` |
 | Переводы | `assets/outbreak/lang/*.json` | — |
+| Яйца призыва | Один предмет `infected_zombie_egg` + компонент `outbreak:zombie_spawn`; новый вид/носитель из каталога получает яйцо без правки списков | `ZombieEggGameTest` (1.2) |
 
 ## Внутренняя реализация (может меняться без предупреждения)
 
@@ -31,6 +32,7 @@ commit: 13088df
 - Пакеты (`outbreak:*_sync`) — версия протокола «1», формат полей может расширяться.
 - ID видов зомби (`outbreak:summon`, текстуры) — меняются при переработке контента.
 - `TextureRegistry`/`TextureFallback`/рендереры и слои (`Zombie*Layer`) — клиентская реализация внешнего вида; стабильно расширять через ресурсы (PNG), не через эти классы.
+- Вкладка Креатива `outbreak:outbreak` и её наполнение из реестров (`CreativeTabContent`) — внутренняя реализация: новый предмет мода попадает во вкладку автоматически по классификации, а состав и порядок групп могут меняться.
 
 ## Правила совместимости для дополнений
 
