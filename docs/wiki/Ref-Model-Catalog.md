@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/MobOrigins.java, src/main/java/com/skadiproject/outbreak/ModelGallery.java, src/main/java/com/skadiproject/outbreak/ZombieVariants.java, scripts/model_catalog.py]
 updated: 2026-12-07
-commit: 2830401
+commit: 9511e42
 ---
 
 # Каталог моделей и текстур
