@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [build.gradle, src/main/java/com/skadiproject/outbreak, PROGRESS.md, src/main/java/com/skadiproject/outbreak/TextureRegistryGameTest.java, src/main/java/com/skadiproject/outbreak/ModelGalleryGameTest.java, src/main/java/com/skadiproject/outbreak/PerfVerdictGameTest.java]
 updated: 2026-12-07
-commit: 0d2c83e
+commit: cbe4426
 ---
 
 # Тестирование
@@ -19,12 +19,12 @@ commit: 0d2c83e
 | Только юнит-тесты (JUnit 5) | `./gradlew test` |
 | Все GameTest (сервер без экрана) | `./gradlew runGameTestServer` |
 
-Последний прогон: 182 метода `@GameTest` в 23 классах плюс 50 модульных
-тестов `python3 -m unittest discover -s scripts -p "test_*.py"` (версия 1.1.0).
+Последний прогон (релиз 1.2.0): 206 методов `@GameTest` в 27 классах плюс 50
+модульных тестов `python3 -m unittest discover -s scripts -p "test_*.py"`.
 GameTest падает сборкой при провале (сервер крашится по умолчанию при
 отсутствии тестов — включено в run-конфигурации ModDevGradle).
 
-## Что покрыто GameTest (23 класса, 182 метода `@GameTest`)
+## Что покрыто GameTest (27 классов, 206 методов `@GameTest`)
 
 | Класс | Система |
 |---|---|
@@ -42,6 +42,10 @@ GameTest падает сборкой при провале (сервер кра�
 | `ModelGalleryGameTest` | Галерея, метка `outbreak_gallery`, лимиты |
 | `ZombieDimensionsGameTest` / `AbilityStateGameTest` | Габариты по видам, состояния умений |
 | `PerfVerdictGameTest` / `WorldCompatGameTest` | Вердикт замера, совместимость миров 1.0 |
+| `CreativeTabGameTest` (1.2) | Регистрация вкладки, состав по группам, чистота ванильных вкладок, отсутствие ванильных предметов |
+| `CreativeBehaviorGameTest` (1.2) | Креатив: ящик ставится/ломается/выбор блока, лекарства без расхода |
+| `ZombieEggGameTest` (1.2) | Каталог яиц vs данные, спавн всех типов, раздатчик, цвета, охрана выживания |
+| `EggErrorGameTest` (1.2) | Неизвестный вид/носитель, битый компонент, `WarnOnce`, запасные имена/цвета |
 
 Шаблон всех тестов: `data/outbreak/structure/empty_test.nbt`, батчи по системам (например `s93BloodMoon`).
 
