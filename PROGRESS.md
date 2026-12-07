@@ -101,14 +101,14 @@ python3 scripts/progress.py report-pack BUG-S22.2-01
 | ------------------------- | ---------------- |
 | Обновлено | 2026-12-07 15:01 |
 | Текущий этап | S25 |
-| Текущая задача | S25.5 |
-| Выполнено задач | 22 из 25 |
+| Текущая задача | S25.6 |
+| Выполнено задач | 23 из 25 |
 | Последняя успешная сборка | 2026-12-07 15:01 |
-| Последний коммит | 0fd6b39 |
+| Последний коммит | 50bfcbd |
 | Версия мода               | 1.2.0 |
 | Открытых блокеров | 0 |
 
-**Следующий шаг:** S25.5, Лицензия и права.
+**Следующий шаг:** S25.6, Публикация.
 
 ---
 
@@ -136,8 +136,8 @@ python3 scripts/progress.py report-pack BUG-S22.2-01
 | S22 | Вкладка Креатива и текстуры предметов | 6 / 6 | ✅ | 1.2.0-dev.1 |
 | S23 | Яйца призыва для всех зомби мода | 5 / 5 | ✅ | 1.2.0-dev.2 |
 | S24 | Креатив, совместимость, приёмка, ошибки | 4 / 4 | ✅ | 1.2.0-dev.2 |
-| S25 | Релиз 1.2.0 | 4 / 7 | 🟦 | 1.2.0 |
-|  | **Итого** | **22 / 25** |  |  |
+| S25 | Релиз 1.2.0 | 5 / 7 | 🟦 | 1.2.0 |
+|  | **Итого** | **23 / 25** |  |  |
 
 ---
 
@@ -255,7 +255,7 @@ python3 scripts/progress.py report-pack BUG-S22.2-01
 | S25.2 | Чистая сборка | ✅ | 19c7dc4 | gradlew clean build: BUILD SUCCESSFUL; jar 543 КБ: neoforge.mods.toml version=1.2.0, LICENSE, 72 PNG, 51 data-JSON, 144 класса; запуск в чистой mods проверен на производственном сервере (NeoForge 21.1.268 installer --installServer в /tmp/opencode/release-server, eula=true, jar в mods/): «Found mod file outbreak-1.2.0.jar», «Outbreak 1.2.0 (outbreak)», Done (3.866s), stop — чистая остановка, ошибок мода нет |
 | S25.3 | Финальный прогон | ✅ | 3f98997 | Человек подтвердил сценарии S22–S24 на релизной сборке (CHECK-S25.3-01, «всё OK»); автоматом: clean build, 206 GameTest на версии 1.2.0 зелёные, производственный сервер с jar в чистой mods — Done (3.866s), чистый stop, ошибок мода в логе нет |
 | S25.4 | Документация | ✅ | 0fd6b39 | README.md: бейдж 1.2.0, анонс (вкладка+35 яиц+мясо), раздел «Творческий режим: вкладка и яйца», jar 1.2.0 в установке, roadmap 1.2 отмечен, лицензия: 72 PNG, 3 генератора, сверка 2953 ванильных PNG — 0 совпадений. docs/_meta/release-page.md (Modrinth/CurseForge): блок «Творческий режим», 206 тестов, jar 1.2.0, чек-лист публикации. Wiki — агент-документатор по DOCS_AGENT.md: создана About-Creative-Tab, раздел яиц, обновлено мясо (About-Items-And-Recipes), Ref-Registry (+infected_zombie_egg, +zombie_spawn), 33 устаревших страницы обновлены, Home/_Sidebar/_Footer; docs_check.py check: exit 0, 0 ошибок, 0 предупреждений, stale пуст |
-| S25.5 | Лицензия и права | ⬜ |  |  |
+| S25.5 | Лицензия и права | ✅ | 50bfcbd | creative_inventory.py check: SHA-256-сверка всех текстур мода с 2953 ванильными PNG клиента 1.21.1 — 0 совпадений (текстуры оригинальны, созданы генераторами scripts/zombie_textures.py и scripts/textures/); в jar чужих ресурсов нет: 0 вхождений assets/minecraft, net/minecraft, com/mojang — только assets/outbreak, data/outbreak, классы com/skadiproject, META-INF и data/neoforge/loot_modifiers/global_loot_modifiers.json (обязательное расположение NeoForge, внутри только записи outbreak:*); LICENSE (MIT) в репозитории и в jar; модели — ванильная геометрия с нашими JSON-описаниями |
 | S25.6 | Публикация | ⬜ |  |  |
 | S25.7 | Постпроверка | ⬜ |  |  |
 
@@ -302,6 +302,7 @@ python3 scripts/progress.py report-pack BUG-S22.2-01
 | 21 | 2026-12-07 14:39 | S25.2 | 19c7dc4 | gradlew clean build: BUILD SUCCESSFUL; jar 543 КБ: neoforge.mods.toml version=1.2.0, LICENSE, 72 PNG, 51 data-JSON, 144 класса; запуск в чистой mods проверен на производственном сервере (NeoForge 21.1.268 installer --installServer в /tmp/opencode/release-server, eula=true, jar в mods/): «Found mod file outbreak-1.2.0.jar», «Outbreak 1.2.0 (outbreak)», Done (3.866s), stop — чистая остановка, ошибок мода нет |
 | 22 | 2026-12-07 14:41 | S25.3 | 3f98997 | Человек подтвердил сценарии S22–S24 на релизной сборке (CHECK-S25.3-01, «всё OK»); автоматом: clean build, 206 GameTest на версии 1.2.0 зелёные, производственный сервер с jar в чистой mods — Done (3.866s), чистый stop, ошибок мода в логе нет |
 | 23 | 2026-12-07 15:01 | S25.4 | 0fd6b39 | README.md: бейдж 1.2.0, анонс (вкладка+35 яиц+мясо), раздел «Творческий режим: вкладка и яйца», jar 1.2.0 в установке, roadmap 1.2 отмечен, лицензия: 72 PNG, 3 генератора, сверка 2953 ванильных PNG — 0 совпадений. docs/_meta/release-page.md (Modrinth/CurseForge): блок «Творческий режим», 206 тестов, jar 1.2.0, чек-лист публикации. Wiki — агент-документатор по DOCS_AGENT.md: создана About-Creative-Tab, раздел яиц, обновлено мясо (About-Items-And-Recipes), Ref-Registry (+infected_zombie_egg, +zombie_spawn), 33 устаревших страницы обновлены, Home/_Sidebar/_Footer; docs_check.py check: exit 0, 0 ошибок, 0 предупреждений, stale пуст |
+| 24 | 2026-12-07 15:01 | S25.5 | 50bfcbd | creative_inventory.py check: SHA-256-сверка всех текстур мода с 2953 ванильными PNG клиента 1.21.1 — 0 совпадений (текстуры оригинальны, созданы генераторами scripts/zombie_textures.py и scripts/textures/); в jar чужих ресурсов нет: 0 вхождений assets/minecraft, net/minecraft, com/mojang — только assets/outbreak, data/outbreak, классы com/skadiproject, META-INF и data/neoforge/loot_modifiers/global_loot_modifiers.json (обязательное расположение NeoForge, внутри только записи outbreak:*); LICENSE (MIT) в репозитории и в jar; модели — ванильная геометрия с нашими JSON-описаниями |
 
 ---
 
