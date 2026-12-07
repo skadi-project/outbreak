@@ -8,6 +8,7 @@ import com.mojang.logging.LogUtils;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -16,7 +17,9 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -30,7 +33,6 @@ import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
@@ -81,12 +83,20 @@ public class Outbreak {
 
     // S5.7: тип глобального модификатора лута (лекарства в сундуках структур)
     public static final DeferredRegister<MapCodec<? extends IGlobalLootModifier>> GLOBAL_LOOT_MODIFIER_SERIALIZERS =
-            DeferredRegister.create(NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, MODID);
-    public static final DeferredHolder<MapCodec<? extends IGlobalLootModifier>, MapCodec<MedicalLootModifier>> MEDICAL_LOOT_MODIFIER_TYPE =
+            DeferredRegister.create(NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, MODID);    public static final DeferredHolder<MapCodec<? extends IGlobalLootModifier>, MapCodec<MedicalLootModifier>> MEDICAL_LOOT_MODIFIER_TYPE =
             GLOBAL_LOOT_MODIFIER_SERIALIZERS.register("medical_loot", () -> MedicalLootModifier.CODEC);
     // S10.3: стержни ифрита в сундуках крепостей Нижнего мира
     public static final DeferredHolder<MapCodec<? extends IGlobalLootModifier>, MapCodec<NetherLootModifier>> NETHER_LOOT_MODIFIER_TYPE =
             GLOBAL_LOOT_MODIFIER_SERIALIZERS.register("nether_loot", () -> NetherLootModifier.CODEC);
+
+    // S23.1: компонент данных яйца призыва (вид или носитель)
+    public static final DeferredRegister<DataComponentType<?>> DATA_COMPONENT_TYPES =
+            DeferredRegister.create(Registries.DATA_COMPONENT_TYPE, MODID);
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ZombieSpawn>> ZOMBIE_SPAWN =
+            DATA_COMPONENT_TYPES.register("zombie_spawn", () -> DataComponentType.<ZombieSpawn>builder()
+                    .persistent(ZombieSpawn.CODEC)
+                    .networkSynchronized(ZombieSpawn.STREAM_CODEC)
+                    .build());
 
     /**
      * S4.1: данные заражения на игроке (стадия, таймеры, счётчик Нижнего мира,
@@ -104,11 +114,6 @@ public class Outbreak {
             .sized(0.6F, 1.95F)
             .build("infected_zombie"));
 
-    // Creates a new Block with the id "outbreak:example_block", combining the namespace and path
-    public static final DeferredBlock<Block> EXAMPLE_BLOCK = BLOCKS.registerSimpleBlock("example_block", BlockBehaviour.Properties.of().mapColor(MapColor.STONE));
-    // Creates a new BlockItem with the id "outbreak:example_block", combining the namespace and path
-    public static final DeferredItem<BlockItem> EXAMPLE_BLOCK_ITEM = ITEMS.registerSimpleBlockItem("example_block", EXAMPLE_BLOCK);
-
     // S9.2: ящик с припасами (событие supply_drop)
     public static final DeferredBlock<SupplyCrateBlock> SUPPLY_CRATE =
             BLOCKS.register("supply_crate", () -> new SupplyCrateBlock(
@@ -123,10 +128,6 @@ public class Outbreak {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SupplyCrateBlockEntity>> SUPPLY_CRATE_BLOCK_ENTITY =
             BLOCK_ENTITY_TYPES.register("supply_crate", () -> BlockEntityType.Builder
                     .of(SupplyCrateBlockEntity::new, SUPPLY_CRATE.get()).build(null));
-
-    // Creates a new food item with the id "outbreak:example_id", nutrition 1 and saturation 2
-    public static final DeferredItem<Item> EXAMPLE_ITEM = ITEMS.registerSimpleItem("example_item", new Item.Properties().food(new FoodProperties.Builder()
-            .alwaysEdible().nutrition(1).saturationModifier(2f).build()));
 
     // S3.6: заражённое мясо — падает с зомби-версий животных, в сыром виде вредно
     // (шанс заражения игрока подключается в S4, очистка антисептиком — в S5)
@@ -164,14 +165,37 @@ public class Outbreak {
             props -> new MedicalItem(props, "item.outbreak.boss_serum.desc", MedicalItem.UseKind.SERUM),
             new Item.Properties().rarity(net.minecraft.world.item.Rarity.EPIC).stacksTo(4));
 
-    // Creates a creative tab with the id "outbreak:example_tab" for the example item, that is placed after the combat tab
-    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> EXAMPLE_TAB = CREATIVE_MODE_TABS.register("example_tab", () -> CreativeModeTab.builder()
-            .title(Component.translatable("itemGroup.outbreak")) //The language key for the title of your CreativeModeTab
-            .withTabsBefore(CreativeModeTabs.COMBAT)
-            .icon(() -> EXAMPLE_ITEM.get().getDefaultInstance())
-            .displayItems((parameters, output) -> {
-                output.accept(EXAMPLE_ITEM.get());// Add the example item to the tab. For your own tabs, this method is preferred over the event
-            }).build());
+    // S23.1: яйцо призыва — один предмет для всех зомби мода; содержимое
+    // (вид или носитель) в компоненте zombie_spawn; только Креатив (PLAN 1.2, раздел 5)
+    public static final DeferredItem<InfectedZombieEggItem> INFECTED_ZOMBIE_EGG =
+            ITEMS.register("infected_zombie_egg", () -> new InfectedZombieEggItem(new Item.Properties().stacksTo(64)));
+
+    // S22.1: вкладка мода «Outbreak» (PLAN 1.2): название по ключу `itemGroup.outbreak`,
+    // иконка — шприц с антидотом (лениво, с запасным вариантом), поле поиска,
+    // положение после ванильных вкладок (TAB_SPEC.md, разделы 1–3).
+    // Содержимое строится из реестров в S22.2.
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> OUTBREAK_TAB =
+            CREATIVE_MODE_TABS.register("outbreak", () -> CreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup.outbreak"))
+                    .icon(Outbreak::tabIcon)
+                    .withSearchBar()
+                    .withTabsBefore(CreativeModeTabs.SPAWN_EGGS)
+                    .displayItems(CreativeTabContent::displayItems)
+                    .build());
+
+    /**
+     * S22.1: иконка вкладки — шприц с антидотом. Создаётся лениво при
+     * построении вкладки; при ошибке возвращается пустой стек
+     * (вкладка остаётся видимой, предупреждение один раз).
+     */
+    private static ItemStack tabIcon() {
+        try {
+            return ANTIDOTE_SYRINGE.get().getDefaultInstance();
+        } catch (Exception e) {
+            LOGGER.warn("[Outbreak] Не удалось создать иконку вкладки: {}", e.toString());
+            return ItemStack.EMPTY;
+        }
+    }
 
     // The constructor for the mod class is the first code that is run when your mod is loaded.
     // FML will recognize some parameter types like IEventBus or ModContainer and pass them in automatically.
@@ -195,6 +219,8 @@ public class Outbreak {
         ATTACHMENT_TYPES.register(modEventBus);
         // S5.7: сериализаторы глобальных модификаторов лута
         GLOBAL_LOOT_MODIFIER_SERIALIZERS.register(modEventBus);
+        // S23.1: типы компонентов данных (яйцо призыва)
+        DATA_COMPONENT_TYPES.register(modEventBus);
         // Атрибуты сущности (здоровье, скорость и т. д.) — как у ванильного зомби
         modEventBus.addListener((EntityAttributeCreationEvent event) -> {
             event.put(INFECTED_ZOMBIE.get(), createZombieAttributes());
@@ -204,9 +230,6 @@ public class Outbreak {
         // Note that this is necessary if and only if we want *this* class (Outbreak) to respond directly to events.
         // Do not add this line if there are no @SubscribeEvent-annotated functions in this class, like onServerStarting() below.
         NeoForge.EVENT_BUS.register(this);
-
-        // Register the item to a creative tab
-        modEventBus.addListener(this::addCreative);
 
         // Register our mod's ModConfigSpec so that FML can create and load the config file for us
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
@@ -239,6 +262,9 @@ public class Outbreak {
 
         // Register debug log listener for wave and day events
         WaveEvents.register(new DebugLogListener());
+        // S23.2: поведение раздатчика для яйца призыва
+        event.enqueueWork(() -> DispenserBlock.registerBehavior(Outbreak.INFECTED_ZOMBIE_EGG.get(),
+                InfectedZombieEggItem.DISPENSE_BEHAVIOR));
         // Анонс начала волны: title + звук для игроков Верхнего мира (S2.4)
         WaveEvents.register(new WaveStartAnnouncer());
         // S3.3: замена уже существующих мобов при старте волны
@@ -257,23 +283,10 @@ public class Outbreak {
         });
     }
 
-    // Add the example block item to the building blocks tab
-    private void addCreative(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) {
-            event.accept(EXAMPLE_BLOCK_ITEM);
-        }
-        // S5.1: предметы лечения — во вкладку инструментов и боеприпасов
-        if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
-            event.accept(BANDAGE);
-            event.accept(PILLS);
-            event.accept(MEDKIT);
-            event.accept(EMPTY_SYRINGE);
-            event.accept(ANTIDOTE_SYRINGE);
-            event.accept(BOSS_SERUM);
-            event.accept(ANTISEPTIC);
-            event.accept(INFECTED_MEAT);
-        }
-    }
+    // S22.3: обработчик BuildCreativeModeTabContentsEvent удалён — предметы мода
+    // больше не добавляются в ванильные вкладки (Building Blocks, Tools and
+    // Utilities), они живут только во вкладке «Outbreak» (TAB_SPEC.md, раздел 6).
+    // Проверка: CreativeTabGameTest.vanillaTabsHaveNoModItems.
 
     @SubscribeEvent
     public void onRegisterCommands(RegisterCommandsEvent event) {

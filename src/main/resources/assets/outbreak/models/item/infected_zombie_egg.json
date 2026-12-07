@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "outbreak:item/egg_base",
+    "layer1": "outbreak:item/egg_spots"
+  }
+}

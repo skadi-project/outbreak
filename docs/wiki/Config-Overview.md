@@ -3,8 +3,8 @@ title: Настройка мода
 audience: admin
 status: reviewed
 source: [src/main/java/com/skadiproject/outbreak/Outbreak.java, src/main/java/com/skadiproject/outbreak/Config.java, run/config/outbreak-common.toml]
-updated: 2026-12-05
-commit: 13088df
+updated: 2026-12-07
+commit: 65efcf0
 ---
 
 # Настройка мода

@@ -4,7 +4,7 @@ audience: all
 status: reviewed
 source: [src/main/java/com/skadiproject/outbreak/WaveCalculator.java, src/main/java/com/skadiproject/outbreak/WaveState.java, src/main/java/com/skadiproject/outbreak/BossSpawnHandler.java]
 updated: 2026-12-07
-commit: 13088df
+commit: 65efcf0
 ---
 
 # Волны и расписание

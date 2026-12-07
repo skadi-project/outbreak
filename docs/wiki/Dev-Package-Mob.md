@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/entity/InfectedZombie.java, src/main/java/com/skadiproject/outbreak/ZombieVariant.java, src/main/java/com/skadiproject/outbreak/ZombieVariants.java, src/main/java/com/skadiproject/outbreak/ExistingMobReplacer.java, src/main/java/com/skadiproject/outbreak/MobOrigins.java, src/main/java/com/skadiproject/outbreak/ZombieDimensions.java, src/main/java/com/skadiproject/outbreak/AbilityState.java]
 updated: 2026-12-07
-commit: 13088df
+commit: 93098e4
 ---
 
 # Пакет mob
@@ -40,6 +40,10 @@ flowchart LR
 
 Атрибуты сущности регистрируются в `EntityAttributeCreationEvent` (`Zombie.createAttributes()`); JSON-описание вида переопределяет здоровье/скорость/урон при спавне. `weight = 0` исключает вид из естественного спавна (так помечены боссы). Габариты и высота глаз берутся из `ZombieDimensions` по id вида: у всех, кроме боссов, ширина ≤ 0,9 и высота ≤ 1,95, поэтому зомби проходит дверь 1×2 и умения прыжка/ломки работают без изменений.
 
+## Спавн яйцом призыва (1.2)
+
+`InfectedZombieEggItem.spawnZombie` создаёт `InfectedZombie` той же логикой, что `/outbreak summon` и замена мобов: носителю ставится origin-код из `MobOrigins` (`setOrigin`), виду — `setVariantId` + `applyVariant`. Тип спавна `SPAWN_EGG`: лимит зомби не применяется; состояние волны не меняется. См. [Креатив и вкладка мода](About-Creative-Tab).
+
 ## События
 
 Участвует в `EntityJoinLevelEvent` (замена при спавне — `MobReplacementHandler`), `AddReloadListenerEvent` (реестр видов).
@@ -60,7 +64,8 @@ flowchart LR
 
 - Вид с `wave` выше текущей волны не попадает в пул спавна.
 - Поля JSON опциональны; незаданные наследуют ванильного зомби (20 HP, 0.23 скорости).
-- `weight: 0` не «отключает» вид — его всё ещё можно призвать `/outbreak summon`.
+- `weight: 0` не «отключает» вид — его всё ещё можно призвать `/outbreak summon` и яйцом призыва.
+- `InfectedZombie.getVariantId()` возвращает `"base"` по умолчанию (`ZombieVariants.BASE_ID`), а не null — сравнивайте с `BASE_ID` (в том числе для носителей).
 
 ## Тесты
 

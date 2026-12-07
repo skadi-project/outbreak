@@ -68,4 +68,26 @@ public final class MobOrigins {
         ResourceLocation key = BuiltInRegistries.ENTITY_TYPE.getKey(type);
         return key == null ? 0 : CODES.getOrDefault(key, 0);
     }
+
+    /**
+     * S23.2: код origin по ванильному идентификатору (путь ресурса);
+     * 0 — идентификатор не входит в реестр.
+     */
+    public static int codeForId(String path) {
+        return CODES.getOrDefault(ResourceLocation.withDefaultNamespace(path), 0);
+    }
+
+    /**
+     * S23.1: идентификаторы origin с кодами в диапазоне [minCode, maxCode],
+     * отсортированные по коду (порядок вкладки). Клиент знает этот класс:
+     * константы в коде, синхронизация не нужна.
+     */
+    public static java.util.List<String> idsInRange(int minCode, int maxCode) {
+        return CODES.entrySet().stream()
+                .map(e -> Map.entry(e.getKey().getPath(), e.getValue()))
+                .filter(e -> e.getValue() >= minCode && e.getValue() <= maxCode)
+                .sorted(Map.Entry.comparingByValue())
+                .map(Map.Entry::getKey)
+                .toList();
+    }
 }

@@ -185,7 +185,7 @@ public final class BossSpawnHandler {
      * Боссбар босса: имя вида, прогресс по здоровью, видят игроки в
      * радиусе bossBarRange.
      */
-    private static void attachBossBar(ServerLevel level, InfectedZombie boss,
+    static void attachBossBar(ServerLevel level, InfectedZombie boss,
             String variantId, int round) {
         var bar = new net.minecraft.server.level.ServerBossEvent(
                 Component.literal(bossTitle(variantId, round)),

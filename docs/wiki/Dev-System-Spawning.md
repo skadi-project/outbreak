@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/MobReplacementHandler.java, src/main/java/com/skadiproject/outbreak/ZombieCapHandler.java, src/main/java/com/skadiproject/outbreak/ExistingMobReplacer.java, src/main/java/com/skadiproject/outbreak/NightCrowdHandler.java, src/main/java/com/skadiproject/outbreak/BossSpawnHandler.java, src/main/java/com/skadiproject/outbreak/NetherSpawnHandler.java, src/main/java/com/skadiproject/outbreak/ModelGallery.java]
 updated: 2026-12-07
-commit: 13088df
+commit: 127993f
 ---
 
 # Спавн и замена мобов
@@ -28,6 +28,18 @@ commit: 13088df
 `BossSpawnHandler`: ночью на волнах кратных 10 (`NIGHT_CROWD_START_WAVE`) рядом со случайным игроком спавнится босс из круга `BOSS_CYCLE`: `patient_zero` → `colossus` → `hive_queen` → `executioner` → `necromancer`. Защита от повтора: `WaveState.bossWave` (босс одной волны приходит один раз; `/outbreak wave` сбрасывает). После 50-й волны — второй круг с множителем `bossEnhancedMultiplier` (2.0) и слоем усиленного облика `ZombieEmpoweredLayer`. Боссбар в радиусе `bossBarRange` (48), звук `boss_appear`. Трофеи: `bossSerumDropCount` сывороток и `bossNetherStarDropCount` звёзд Нижнего мира. Круг босса хранится в сущности (`setBossRound`) и синхронизируется клиенту для рендера.
 
 Зомби, поставленные галереей (`ModelGallery.TAG`), не считаются в лимитах `ZombieCapHandler`.
+
+## Спавн яйцом призыва (1.2)
+
+Яйцо призыва (`outbreak:infected_zombie_egg`, [Креатив и вкладка мода](About-Creative-Tab)) спавнит зомби напрямую (`InfectedZombieEggItem.spawnZombie`, `addFreshEntity`), минуя `FinalizeSpawnEvent` — как команда:
+
+| Свойство | Значение |
+|---|---|
+| Тип спавна | `SPAWN_EGG` — лимиты `ZombieCapHandler` не применяются (`isCappedSpawnType` их не видит) |
+| Логика | Общая с `/outbreak summon`: вид через `setVariantId` + `applyVariant`, носитель — origin-код из `MobOrigins` |
+| Волна и события | Не меняются (правило 19); умения босса берутся с текущей волны |
+| Босс из яйца | Боссбар (`BossSpawnHandler.attachBossBar`), звук `boss_appear`, без записи в `WaveState.bossWave` |
+| Раздатчик | Регистрируется в `commonSetup` (`DispenserBlock.registerBehavior`), расходует яйцо |
 
 ## Нижний мир
 
@@ -61,5 +73,6 @@ flowchart TD
 ## См. также
 
 - [Пакет mob](Dev-Package-Mob)
+- [Креатив и вкладка мода](About-Creative-Tab) — спавн яйцом для игроков
 - [ИИ зомби](Dev-System-Zombie-AI) — умения после спавна
 - [Производительность внешнего вида](Dev-Model-Performance) — замер на 100 зомби

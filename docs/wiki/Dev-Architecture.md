@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak, src/main/java/com/skadiproject/outbreak/TextureRegistry.java, src/main/java/com/skadiproject/outbreak/InfectedZombieRenderer.java]
 updated: 2026-12-07
-commit: 13088df
+commit: aa63849
 ---
 
 # Архитектура
@@ -23,7 +23,7 @@ flowchart TD
     D --> E[Клиент: WaveHUD, InfectionSymptomsHandler, EventClientHandler, InfectedZombieRenderer]
 ```
 
-- **Регистрация** — `Outbreak.java` (главный класс): реестры предметов/блоков/сущностей/звуков/attachment/лут-модификаторов, регистрация конфигов и пакетов.
+- **Регистрация** — `Outbreak.java` (главный класс): реестры предметов/блоков/сущностей/звуков/attachment/лут-модификаторов/компонентов данных, вкладка Креатива, регистрация конфигов и пакетов.
 - **Данные** — `SavedData` мира (`WaveState`, `EventState`, `WaveEventState`), attachment игрока (`InfectionData`), индекс хранилищ (`StorageIndex`). Всё переживает перезапуск.
 - **Серверная логика** — обработчики `ServerTickEvent.Post` и событий сущностей. Вся игровая логика только на сервере.
 - **Клиент** — HUD, симптомы, рендеры, эффекты тумана. Читает данные, пришедшие пакетами.
@@ -46,6 +46,22 @@ flowchart LR
 включается проверкой записи реестра, поэтому у вида без слоя прохода нет.
 Клиентский ключ `customModels=false` полностью возвращает вид 1.0;
 кэш `TextureFallback` сбрасывается при перезагрузке ресурсов (`F3+T`).
+
+## Вкладка Креатива и яйца призыва (1.2)
+
+Вкладка строится на серверной стороне как `CreativeModeTab` (мод-шина, реестр `CREATIVE_MODE_TAB`), но её содержимое и цвета яиц — вопрос клиента:
+
+```mermaid
+flowchart LR
+    R[Реестр предметов outbreak] --> G[CreativeTabContent: классификация по коду]
+    C[ZombieEggCatalog: 35 записей] --> G
+    G --> T[Вкладка outbreak:outbreak]
+    T -->|компонент zombie_spawn| K[EggColors/EggClient: тонирование слоёв]
+```
+
+- `CreativeTabContent.displayItems` перебирает реестр предметов мода и раскладывает по группам; яйца строятся из `ZombieEggCatalog` по стеку на запись.
+- Список яиц — константа в коде (данные видов доступны только на сервере); GameTest `catalogMatchesData` сверяет каталог с JSON-данными.
+- Цвета яиц считаются на клиенте из компонента `zombie_spawn`; тон всегда непрозрачный — `ItemRenderer` 1.21.1 берёт альфу квадрата из альфы тона.
 
 ## Шины событий
 
@@ -86,4 +102,5 @@ stateDiagram-v2
 ## См. также
 
 - [Карта кода](Dev-Code-Map) — все классы
+- [Креатив и вкладка мода](About-Creative-Tab) — вкладка и яйца для игроков
 - [systems/](Dev-System-Wave) — сквозные описания

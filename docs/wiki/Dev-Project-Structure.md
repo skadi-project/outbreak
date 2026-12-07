@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [build.gradle, gradle.properties, src/main/resources, README.md, src/main/java/com/skadiproject/outbreak/TextureRegistry.java]
 updated: 2026-12-07
-commit: 50be428
+commit: 11f6da3
 ---
 
 # Структура проекта
@@ -14,7 +14,9 @@ commit: 50be428
 ```
 outbreak/
 ├── build.gradle            сборка (ModDevGradle), run-конфигурации
-├── gradle.properties       версии: minecraft 1.21.1, neo 21.1.268, mod_version 1.1.0
+├── gradle.properties       версии: minecraft 1.21.1, neo 21.1.268, mod_version 1.2.0
+├── scripts/creative_inventory.py  сверка кода, ресурсов и каталога вкладки
+├── scripts/textures/       генераторы PNG предметов (infected_meat, infected_egg)
 ├── settings.gradle
 ├── gradlew, gradle/        Gradle wrapper
 ├── src/main/               исходники мода

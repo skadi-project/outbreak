@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [ENV.md, build.gradle, gradle.properties]
 updated: 2026-12-07
-commit: 13088df
+commit: 19776f0
 ---
 
 # Начало работы
@@ -25,10 +25,10 @@ commit: 13088df
 ```bash
 ./gradlew build          # компиляция + jar в build/libs/
 ./gradlew test           # юнит-тесты (JUnit 5)
-./gradlew runGameTestServer  # 205 GameTest, сервер без экрана
+./gradlew runGameTestServer  # 206 GameTest, сервер без экрана
 ```
 
-Готовый jar: `build/libs/outbreak-1.1.0.jar`.
+Готовый jar: `build/libs/outbreak-1.2.0.jar`.
 
 ## Запуск в игре
 

@@ -4,7 +4,7 @@ audience: all
 status: draft
 source: [src/main/resources/data/outbreak/zombie_variants, src/main/java/com/skadiproject/outbreak/ZombieSkill.java, src/main/java/com/skadiproject/outbreak/BossSpawnHandler.java, src/main/java/com/skadiproject/outbreak/TextureRegistry.java, src/main/java/com/skadiproject/outbreak/ZombieDimensions.java]
 updated: 2026-12-07
-commit: 13088df
+commit: 6fb2ee1
 ---
 
 # Заражённые зомби и виды
@@ -85,6 +85,8 @@ commit: 13088df
 
 Боссы приходят ночью на волнах 10, 20, 30… по кругу: `patient_zero → colossus → hive_queen → executioner → necromancer`. После 50-й волны круг повторяется усиленным (×`bossEnhancedMultiplier`). У босса боссбар (радиус 48 блоков), звук `boss_appear`. Трофеи: **Редкая сыворотка** (гарантированное лечение) и **звезда Нижнего мира** (замена Иссушителя для маяка).
 
+Любого зомби этой страницы — базового, вид, босса или носителя — можно призвать яйцом призыва из вкладки «Outbreak» (35 яиц, только Креатив): яйцо босса создаёт босса с боссбаром и умениями текущей волны, но не меняет расписание волн. См. [Креатив и вкладка мода](About-Creative-Tab).
+
 > **Не проверено в игре.** Поведение и сложность боссов в бою проверяются человеком (см. `docs/_meta/REVIEW.md`).
 
 ## Умения по волнам
@@ -104,6 +106,7 @@ commit: 13088df
 ## См. также
 
 - [Волны](About-Waves) — расписание
+- [Креатив и вкладка мода](About-Creative-Tab) — яйца призыва всех зомби
 - [Dev-System-Zombie-AI](Dev-System-Zombie-AI) — детали ИИ
 - [архетипы и модели-владельцы](Dev-Model-Archetypes) — какая ванильная модель рисует каждый вид
 - [каталог моделей и текстур](Ref-Model-Catalog) — все 38 id и их PNG
