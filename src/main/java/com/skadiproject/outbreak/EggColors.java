@@ -40,30 +40,48 @@ public final class EggColors {
     }
 
     private static int color(ItemStack stack, boolean secondary) {
-        int rgb;
-        ZombieSpawn spawn = stack.get(Outbreak.ZOMBIE_SPAWN.get());
-        if (spawn != null && spawn.origin().isPresent()) {
-            rgb = carrier(spawn.origin().get(), secondary);
-        } else if (spawn != null && spawn.variant().isPresent()) {
-            rgb = fromId(spawn.variant().get(), secondary);
-        } else {
-            rgb = secondary ? BASE_SECONDARY : BASE_PRIMARY;
+        try {
+            int rgb;
+            ZombieSpawn spawn = stack.get(Outbreak.ZOMBIE_SPAWN.get());
+            if (spawn != null && spawn.origin().isPresent()) {
+                rgb = carrier(spawn.origin().get(), secondary);
+            } else if (spawn != null && spawn.variant().isPresent()) {
+                rgb = fromId(spawn.variant().get(), secondary);
+            } else {
+                rgb = secondary ? BASE_SECONDARY : BASE_PRIMARY;
+            }
+            // ВАЖНО: ItemRenderer (1.21.1) берёт альфу квадрата из альфы тона
+            // (renderQuadList: FastColor.ARGB32.alpha(tint)); цвет без альфы
+            // рендерится полностью прозрачным — «невидимое яйцо». Ваниль
+            // оборачивает цвета яиц в FastColor.ARGB32.opaque.
+            return 0xFF000000 | rgb;
+        } catch (RuntimeException e) {
+            // S24.4: ошибка создания иконки — запасной цвет (базовое яйцо),
+            // рендер не падает; одно предупреждение на тип ошибки
+            if (WarnOnce.first("egg-color-unexpected:" + e.getClass().getSimpleName())) {
+                Outbreak.LOGGER.warn("[Outbreak] Ошибка цвета яйца — запасной цвет базового яйца: {}", e.toString());
+            }
+            return 0xFF000000 | (secondary ? BASE_SECONDARY : BASE_PRIMARY);
         }
-        // ВАЖНО: ItemRenderer (1.21.1) берёт альфу квадрата из альфы тона
-        // (renderQuadList: FastColor.ARGB32.alpha(tint)); цвет без альфы
-        // рендерится полностью прозрачным — «невидимое яйцо». Ваниль
-        // оборачивает цвета яиц в FastColor.ARGB32.opaque.
-        return 0xFF000000 | rgb;
     }
 
     /**
      * Цвет яйца носителя: смесь цвета ванильного яйца оригинала с зелёным
      * оттенком заражения (50/50); при отсутствии ванильного яйца — цвет
-     * из идентификатора.
+     * из идентификатора. Некорректный путь (S24.4, например
+     * {@code minecraft:cow} ронял {@code ResourceLocation}) — цвет
+     * из идентификатора и одно предупреждение.
      */
     private static int carrier(String originId, boolean secondary) {
+        if (!ResourceLocation.isValidPath(originId)) {
+            if (WarnOnce.first("egg-color-bad-carrier:" + originId)) {
+                Outbreak.LOGGER.warn(
+                        "[Outbreak] Яйцо носителя с некорректным идентификатором \"{}\" — цвет из идентификатора", originId);
+            }
+            return fromId(originId, secondary);
+        }
         var type = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.withDefaultNamespace(originId));
-        SpawnEggItem egg = SpawnEggItem.byId(type);
+        SpawnEggItem egg = type == null ? null : SpawnEggItem.byId(type);
         if (egg == null) {
             return fromId(originId, secondary);
         }

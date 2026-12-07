@@ -7,6 +7,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.dispenser.BlockSource;
 import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
@@ -55,8 +56,10 @@ public class InfectedZombieEggItem extends Item {
         // Носитель: шаблон уже содержит «Яйцо призыва: Заражённый …» —
         // повторная обёртка давала дубль префикса (исправлено по проверке S23-02)
         if (spawn != null && spawn.origin().isPresent()) {
+            String originId = spawn.origin().get();
             return Component.translatable("item.outbreak.infected_zombie_egg.carrier",
-                    Component.translatable("entity.minecraft." + spawn.origin().get()));
+                    // S24.4: перевода нет — запасное имя из идентификатора
+                    Component.translatableWithFallback("entity.minecraft." + originId, readableId(originId)));
         }
         return Component.translatable("item.outbreak.infected_zombie_egg", subject(spawn));
     }
@@ -64,9 +67,25 @@ public class InfectedZombieEggItem extends Item {
     /** Часть названия после «Яйцо призыва: » — вид или базовый зомби. */
     private Component subject(ZombieSpawn spawn) {
         if (spawn != null && spawn.variant().isPresent()) {
-            return Component.translatable("entity.outbreak.infected_zombie." + spawn.variant().get());
+            String variantId = spawn.variant().get();
+            // S24.4: неизвестный вид — запасное имя из идентификатора
+            // вместо сырого ключа перевода
+            return Component.translatableWithFallback(
+                    "entity.outbreak.infected_zombie." + variantId, readableId(variantId));
         }
         return Component.translatable("entity.outbreak.infected_zombie");
+    }
+
+    /**
+     * S24.4: читаемое имя из идентификатора ({@code unknown_kind} →
+     * {@code Unknown kind}) — запасной текст при отсутствии перевода.
+     */
+    private static String readableId(String id) {
+        String spaced = id.replace('_', ' ').trim();
+        if (spaced.isEmpty()) {
+            return id;
+        }
+        return Character.toUpperCase(spaced.charAt(0)) + spaced.substring(1);
     }
 
     @Override
@@ -104,8 +123,9 @@ public class InfectedZombieEggItem extends Item {
 
     /**
      * Призыв зомби из яйца на сервере: общая логика с {@code /outbreak summon}
-     * и заменой мобов. Неизвестный вид или носитель — null, ничего не спавнится
-     * (S24.4 добавит понятное сообщение).
+     * и заменой мобов. Неизвестный вид или носитель, некорректный путь
+     * origin — null и одно предупреждение в лог на идентификатор, ничего
+     * не спавнится и не падает (S24.4).
      */
     public static InfectedZombie spawnZombie(ServerLevel level, BlockPos target, ZombieSpawn spawn) {
         InfectedZombie zombie = new InfectedZombie(level);
@@ -113,9 +133,22 @@ public class InfectedZombieEggItem extends Item {
 
         if (spawn != null && spawn.origin().isPresent()) {
             // Носитель: origin тем же способом, что при замене мобов (код из MobOrigins)
-            int code = MobOrigins.codeForId(spawn.origin().get());
+            String originId = spawn.origin().get();
+            // S24.4: некорректный путь (например «minecraft:cow») ронял
+            // ResourceLocation.withDefaultNamespace в codeForId
+            if (!ResourceLocation.isValidPath(originId)) {
+                if (WarnOnce.first("egg-carrier-bad:" + originId)) {
+                    Outbreak.LOGGER.warn(
+                            "[Outbreak] Яйцо с некорректным идентификатором носителя \"{}\": зомби не создаётся", originId);
+                }
+                return null;
+            }
+            int code = MobOrigins.codeForId(originId);
             if (code == 0) {
-                Outbreak.LOGGER.warn("[Outbreak] Яйцо с неизвестным носителем: {}", spawn.origin().get());
+                if (WarnOnce.first("egg-carrier-unknown:" + originId)) {
+                    Outbreak.LOGGER.warn(
+                            "[Outbreak] Яйцо с неизвестным носителем: {} — зомби не создаётся", originId);
+                }
                 return null;
             }
             zombie.setOrigin(code);
@@ -125,7 +158,10 @@ public class InfectedZombieEggItem extends Item {
             if (variantId != null) {
                 var variant = ZombieVariants.byId(variantId);
                 if (variant == null) {
-                    Outbreak.LOGGER.warn("[Outbreak] Яйцо с неизвестным видом: {}", variantId);
+                    if (WarnOnce.first("egg-variant-unknown:" + variantId)) {
+                        Outbreak.LOGGER.warn(
+                                "[Outbreak] Яйцо с неизвестным видом: {} — зомби не создаётся", variantId);
+                    }
                     return null;
                 }
                 zombie.setVariantId(variantId);

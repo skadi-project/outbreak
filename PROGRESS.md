@@ -104,7 +104,7 @@ python3 scripts/progress.py report-pack BUG-S22.2-01
 | Текущая задача | S24.4 |
 | Выполнено задач | 17 из 25 |
 | Последняя успешная сборка | 2026-12-07 14:32 |
-| Последний коммит | 2358c9b |
+| Последний коммит | 401578e |
 | Версия мода               | 1.1.0 (в разработке 1.2.0-dev) |
 | Открытых блокеров | 0 |
 
@@ -229,7 +229,7 @@ python3 scripts/progress.py report-pack BUG-S22.2-01
 | S24.1 | Поведение в Креативе | ✅ | 08a1fd8 | CreativeBehaviorGameTest: cratePlaceBreakAndPickBlock (ящик ставится, блочная сущность есть, выбор блока средней кнопкой даёт предмет блока через Item.byBlock, ломается) + medicalCreativeNoConsume (бинт в выживании расходуется, шприц в Креативе нет); gradlew build и runGameTestServer: 198 тестов зелёные; заметки об API дополнены (Item.byBlock, hasInfiniteMaterials); попутно по замечаниям человека: исправлен дубль префикса в названиях яиц-носителей и убрано яйцо носителя-зомби (решение 25, 35 яиц) |
 | S24.2 | Совместимость и миры | ✅ | 2edc9d9 | Человек подтвердил (ответ на CHECK-S24.2-01, «продолжи работу»); выделенный сервер — автоматом (runServer: Done 0.260s, остановка по stop, клиентских классов нет); JEI не установлен — неприменимо; известная проблема записана (решение 24: миры 1.0/1.1 теряют удалённые example-предметы) |
 | S24.3 | Человеческая приёмка вкладки | ✅ | 2358c9b | Человек ответил «всё OK» на все 8 шагов CHECK-S24.3-01; автоматическая часть — 198 GameTest (состав вкладки, ванильные вкладки, охрана выживания, поведение) |
-| S24.4 | Обработка ошибок | ⬜ |  |  |
+| S24.4 | Обработка ошибок | 🟦 |  |  |
 
 **Проверка этапа:** человек принял вкладку, старые миры и сервер работают
 
@@ -450,4 +450,6 @@ python3 scripts/progress.py report-pack BUG-S22.2-01
 | Тонирование предметов | `ItemRenderer.renderQuadList` (1.21.1) берёт альфу квадрата из альфы тона: `FastColor.ARGB32.alpha(itemColors.getColor(stack, tintIndex))`. `ItemColor` должен возвращать `0xFFRRGGBB` (ваниль для яиц: `FastColor.ARGB32.opaque`); цвет `0x00RRGGBB` рендерится полностью прозрачным («невидимый предмет») | `ItemRenderer.renderQuadList`, `ItemColors` (vanilla: spawn eggs) | 1.2 |
 | GameTest | `GameTestHelper.setBlock/getBlockEntity` ждут координаты ОТНОСИТЕЛЬНО структуры; для прямой работы с `Level` (спавн сущностей, AABB) — `helper.absolutePos(...)` | `GameTestHelper` | 1.2 |
 | GameTest | `InfectedZombie.getVariantId()` по умолчанию возвращает `"base"` (`ZombieVariants.BASE_ID`), а не null — сравнивать с BASE_ID | `InfectedZombie.defineSynchedData` | 1.2 |
+| Обработка ошибок | `ResourceLocation.withDefaultNamespace(path)` и `ResourceLocation.parse` бросают `InvalidPathException` на недопустимых символах (заглавные, `:`, `!`…) — данные из компонентов/сети проверять `ResourceLocation.isValidPath(path)` до вызова; битый компонент данных кодек возвращает как `DataResult.error` (не исключение), ваниль выкидывает такой компонент со стека | `ResourceLocation`, `ZombieSpawn.CODEC` | 1.2 |
+| Переводы | `Component.translatableWithFallback(key, fallback)` резолвится и на выделенном сервере (Language = en_us): отсутствующий ключ даёт fallback в `getString()` — проверяемо в GameTest | `TranslatableContents.resolve` | 1.2 |
 |      |           |                           |      |
