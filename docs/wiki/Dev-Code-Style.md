@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [AGENTS.md, src/main/java/com/skadiproject/outbreak, src/main/java/com/skadiproject/outbreak/TextureFallback.java, scripts/test_compat.py]
 updated: 2026-12-07
-commit: 13088df
+commit: 5bda116
 ---
 
 # Стиль кода
@@ -25,6 +25,8 @@ commit: 13088df
 | Обработка ошибок | Безопасные fallback (вне диапазона конфига — дефолт NeoForge; пропавшая текстура — вид 1.0); `ErrorHandlingGameTest` проверяет устойчивость | `TextureFallback` |
 | Клиентский код | Не попадает в общие классы: сторож `scripts/test_compat.py` (иначе падает выделенный сервер) | `TextureRegistry` (без клиентских зависимостей) |
 | Русский в комментариях/сообщениях | Допустим и принят для сообщений игрокам и комментариев задач | `EventState.start` |
+| Предупреждения в лог | Не спамить: одно предупреждение на идентификатор (`WarnOnce.first("категория:" + id)`) | `EggColors`, `InfectedZombieEggItem` |
+| Внешние данные | Данные из компонентов/сети проверять до обращения к реестрам: `ResourceLocation.isValidPath`, кодеки возвращают `DataResult.error` вместо исключения | `InfectedZombieEggItem` |
 
 ## Как предлагать изменения
 
