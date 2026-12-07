@@ -28,6 +28,14 @@ public final class ZombieEggCatalog {
     public record Entry(String id, Kind kind) {
     }
 
+    /**
+     * Носители без собственного яйца: origin {@code zombie} — зомби от зомби
+     * это и есть базовый заражённый зомби, его яйцо — базовое (дубль убран
+     * по команде человека, решение 25). Код origin в {@link MobOrigins}
+     * остаётся: он нужен замене мобов.
+     */
+    private static final java.util.Set<String> CARRIERS_WITHOUT_EGG = java.util.Set.of("zombie");
+
     /** Виды (weight &gt; 0), порядок вкладки: по волне, при равенстве — по id. */
     public static final List<String> VARIANTS = List.of(
             "brute", "runner",           // волна 3
@@ -45,9 +53,11 @@ public final class ZombieEggCatalog {
     private ZombieEggCatalog() {
     }
 
-    /** Носители — враждебные (коды origin 1–10), по коду. */
+    /** Носители — враждебные (коды origin 1–10, без дубля базового зомби), по коду. */
     public static List<String> carriersHostile() {
-        return MobOrigins.idsInRange(1, 10);
+        return MobOrigins.idsInRange(1, 10).stream()
+                .filter(id -> !CARRIERS_WITHOUT_EGG.contains(id))
+                .toList();
     }
 
     /** Носители — животные (коды origin 21–30), по коду. */

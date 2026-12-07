@@ -53,6 +53,10 @@ GROUP_TROPHY = "Трофеи"
 GROUP_BLOCKS = "Блоки"
 GROUP_EGGS = "Яйца призыва"
 
+# Яйца носителей, не входящие в каталог (решение 25): origin zombie — дубль
+# базового яйца заражённого зомби
+EGGS_EXCLUDED_CARRIERS = {"zombie"}
+
 
 class ItemRow:
     def __init__(self, item_id):
@@ -371,7 +375,10 @@ def render(data):
         lines.append("| Идентификатор | Код | Источник цвета |")
         lines.append("|---|---|---|")
         for o in entries:
-            lines.append(f"| `{o['id']}` | {o['code']} | ванильное яйцо оригинала + зелёный оттенок заражения; при отсутствии яйца у оригинала — из идентификатора |")
+            if o["id"] in EGGS_EXCLUDED_CARRIERS:
+                lines.append(f"| `{o['id']}` | {o['code']} | яйцо не входит в каталог (дубль базового яйца, решение 25) |")
+            else:
+                lines.append(f"| `{o['id']}` | {o['code']} | ванильное яйцо оригинала + зелёный оттенок заражения; при отсутствии яйца у оригинала — из идентификатора |")
         lines.append("")
     lines.append("### Итоговые счётчики")
     lines.append("")
@@ -380,7 +387,8 @@ def render(data):
     carriers_hostile = sum(1 for o in data["origins"] if o["category"] == "враждебные")
     carriers_villager = sum(1 for o in data["origins"] if o["category"] == "жители")
     carriers_animal = sum(1 for o in data["origins"] if o["category"] == "животные")
-    eggs = 1 + len(data["kinds"]) + len(data["bosses"]) + carriers_hostile + carriers_animal
+    egg_carriers_hostile = carriers_hostile - sum(1 for o in data["origins"] if o["category"] == "враждебные" and o["id"] in EGGS_EXCLUDED_CARRIERS)
+    eggs = 1 + len(data["kinds"]) + len(data["bosses"]) + egg_carriers_hostile + carriers_animal
     lines.append(f"- Предметов всего: {len(data['items'])}, во вкладку: {included}, исключить: {len(excluded)} ({', '.join('`' + e + '`' for e in excluded)})")
     lines.append(f"- Блоков: {len(data['blocks'])}")
     lines.append(f"- Вкладка: группы «Лечение» ({sum(1 for r in data['items'] if r.group == GROUP_TREATMENT)}), "
@@ -389,7 +397,8 @@ def render(data):
                  f"«Блоки» ({sum(1 for r in data['items'] if r.group == GROUP_BLOCKS)}), "
                  f"«Яйца призыва» ({sum(1 for r in data['items'] if r.group == GROUP_EGGS)} предмет с {eggs} вариантами)")
     lines.append(f"- Каталог зомби: базовый {1} + видов {len(data['kinds'])} + боссов {len(data['bosses'])} "
-                 f"+ носители враждебные {carriers_hostile} + животные {carriers_animal} = яиц {eggs}")
+                 f"+ носители враждебные {egg_carriers_hostile} + животные {carriers_animal} = яиц {eggs}"
+                 + (f" (без яиц носителей: {', '.join(sorted(EGGS_EXCLUDED_CARRIERS))} — дубль базового яйца, решение 25)" if EGGS_EXCLUDED_CARRIERS else ""))
     lines.append(f"- Носители-жители: {carriers_villager} ( `{', '.join(o['id'] for o in data['origins'] if o['category'] == 'жители')}` ) — яйцо не входит (допущение 9: зомби-житель вне состава)")
     lines.append("")
     lines.append("## Проблемы, найденные при инвентаризации")

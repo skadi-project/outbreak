@@ -51,7 +51,22 @@ public class InfectedZombieEggItem extends Item {
 
     @Override
     public Component getName(ItemStack stack) {
-        return Component.translatable("item.outbreak.infected_zombie_egg", subject(stack));
+        ZombieSpawn spawn = stack.get(Outbreak.ZOMBIE_SPAWN.get());
+        // Носитель: шаблон уже содержит «Яйцо призыва: Заражённый …» —
+        // повторная обёртка давала дубль префикса (исправлено по проверке S23-02)
+        if (spawn != null && spawn.origin().isPresent()) {
+            return Component.translatable("item.outbreak.infected_zombie_egg.carrier",
+                    Component.translatable("entity.minecraft." + spawn.origin().get()));
+        }
+        return Component.translatable("item.outbreak.infected_zombie_egg", subject(spawn));
+    }
+
+    /** Часть названия после «Яйцо призыва: » — вид или базовый зомби. */
+    private Component subject(ZombieSpawn spawn) {
+        if (spawn != null && spawn.variant().isPresent()) {
+            return Component.translatable("entity.outbreak.infected_zombie." + spawn.variant().get());
+        }
+        return Component.translatable("entity.outbreak.infected_zombie");
     }
 
     @Override
@@ -85,22 +100,6 @@ public class InfectedZombieEggItem extends Item {
      */
     public static boolean consumesAfterSpawn(net.minecraft.world.entity.player.Player player) {
         return player == null || !player.getAbilities().instabuild;
-    }
-
-    /**
-     * Часть названия после «Яйцо призыва: » — по содержимому компонента.
-     */
-    private Component subject(ItemStack stack) {
-        ZombieSpawn spawn = stack.get(Outbreak.ZOMBIE_SPAWN.get());
-        if (spawn != null && spawn.origin().isPresent()) {
-            // Носитель: ванильное название оригинала (namespace из MobOrigins — minecraft)
-            Component original = Component.translatable("entity.minecraft." + spawn.origin().get());
-            return Component.translatable("item.outbreak.infected_zombie_egg.carrier", original);
-        }
-        if (spawn != null && spawn.variant().isPresent()) {
-            return Component.translatable("entity.outbreak.infected_zombie." + spawn.variant().get());
-        }
-        return Component.translatable("entity.outbreak.infected_zombie");
     }
 
     /**

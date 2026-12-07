@@ -141,8 +141,13 @@ public class ZombieEggGameTest {
     public static void carrierNamesUseTemplate(GameTestHelper helper) {
         List<String> carriers = ZombieEggCatalog.carriersHostile();
         List<String> animals = ZombieEggCatalog.carriersAnimal();
-        if (carriers.size() != 10 || animals.size() != 6) {
+        // носитель-зомби исключён (дубль базового яйца, решение 25): 10 - 1 = 9
+        if (carriers.size() != 9 || animals.size() != 6) {
             helper.fail("Число носителей не совпало: враждебные=" + carriers.size() + ", животные=" + animals.size());
+            return;
+        }
+        if (carriers.contains("zombie")) {
+            helper.fail("Носитель-зомби не исключён из каталога яиц (дубль базового яйца)");
             return;
         }
         for (String id : carriers) {
