@@ -46,12 +46,14 @@ public class ZombieDensityGameTest {
     /** Лимит на игрока сужает цель, 0 — не сужает. */
     @GameTest(template = "empty_test", batch = "s304Density")
     public static void limitNarrowsTargetOnlyWhenSet(GameTestHelper helper) {
+        // S30.7: цель не срезается лимитом — его держит бюджет доспавна
         int unlimited = ZombieDensityController.targetFor(80, 20, 6, 0);
         int capped = ZombieDensityController.targetFor(80, 20, 6, 5);
-        helper.assertTrue(capped == 5,
-                "При лимите 5 цель не должна превышать 5, а не " + capped);
-        helper.assertTrue(unlimited > capped,
-                "Без лимита цель больше, чем с лимитом (" + unlimited + " > " + capped + ")");
+        helper.assertTrue(unlimited == capped,
+                "Цель зависит только от волны (" + unlimited + " и " + capped + ")");
+        int batch = ZombieLimits.boundedBy(unlimited, 5);
+        helper.assertTrue(batch == 5,
+                "Доспавн ограничен лимитом 5, а не " + batch);
         helper.succeed();
     }
 

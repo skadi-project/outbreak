@@ -36,8 +36,14 @@ public class VillageRaidGameTest {
 
         helper.assertTrue(atStart >= 1, "Размер рейда на стартовой волне >= 1");
         helper.assertTrue(later > atStart, "Размер рейда растёт с волной: " + later + " > " + atStart);
-        helper.assertTrue(cap <= Config.MAX_ZOMBIES_PER_WORLD.get(),
-                "Размер рейда зажат лимитом мира: " + cap);
+        // S30.7: 0 = без лимита мира, потолка нет
+        if (Config.MAX_ZOMBIES_PER_WORLD.get() > 0) {
+            helper.assertTrue(cap <= Config.MAX_ZOMBIES_PER_WORLD.get(),
+                    "Размер рейда зажат лимитом мира: " + cap);
+        } else {
+            helper.assertTrue(cap > 100,
+                    "Без лимита мира размер рейда растёт: " + cap);
+        }
         helper.assertTrue(VillageRaidHandler.raidsEnabled(), "Рейды включены по умолчанию");
         helper.succeed();
     }

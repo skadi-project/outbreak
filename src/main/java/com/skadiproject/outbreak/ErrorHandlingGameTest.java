@@ -134,7 +134,8 @@ public class ErrorHandlingGameTest {
         int threshold = Config.NETHER_INFECTION_THRESHOLD_MINUTES.get();
         helper.assertTrue(threshold >= 1, "Порог заражения валиден: " + threshold);
         int maxZ = Config.MAX_ZOMBIES_PER_WORLD.get();
-        helper.assertTrue(maxZ >= 1, "Лимит мира валиден: " + maxZ);
+        // S30.7: 0 = без лимита, допустимое значение
+        helper.assertTrue(maxZ >= 0, "Лимит мира валиден: " + maxZ);
         double mult = Config.BLOOD_MOON_HEALTH_MULT.get();
         helper.assertTrue(mult >= 1.0, "Множитель кровавой луны валиден: " + mult);
         helper.succeed();

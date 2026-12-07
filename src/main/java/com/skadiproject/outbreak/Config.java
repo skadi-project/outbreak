@@ -35,10 +35,14 @@ public class Config {
                     "No upper bound is enforced. Too large values may cause freezes, lag and game crashes.")
             .defineInRange("maxZombiesPerPlayer", 100, 0, Integer.MAX_VALUE);
 
+    // S30.7: по умолчанию лимита мира НЕТ. Раньше здесь стояло 300, и даже при
+    // maxZombiesPerPlayer = 0 спавн упирался в 300 — человек видел «не больше
+    // ~100 зомби» и думал, что безлимит не работает. Лимит мира остаётся
+    // настраиваемым: поставь положительное число, чтобы ограничить мир.
     public static final ModConfigSpec.IntValue MAX_ZOMBIES_PER_WORLD = BUILDER
-            .comment("Maximum number of zombies allowed in the world. 0 = no limit.",
+            .comment("Maximum number of zombies allowed in the world. 0 = no limit (default).",
                     "No upper bound is enforced. Too large values may cause freezes, lag and game crashes.")
-            .defineInRange("maxZombiesPerWorld", 300, 0, Integer.MAX_VALUE);
+            .defineInRange("maxZombiesPerWorld", 0, 0, Integer.MAX_VALUE);
 
     // S30.3: порог предупреждения и параметры контроллера плотности (PLAN.md 5.2–5.3).
     public static final ModConfigSpec.IntValue LIMITS_WARN_THRESHOLD = BUILDER

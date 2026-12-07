@@ -14,7 +14,7 @@
 | Ключ | Значение по умолчанию | Границы (`defineInRange`) | Где читается | Вердикт |
 | --- | --- | --- | --- | --- |
 | `maxZombiesPerPlayer` (`MAX_ZOMBIES_PER_PLAYER`) | 100 | **1 … 1000** | `ZombieCapHandler.capReached`, `NightCrowdHandler`, `HordeHandler`, `CommandHandler.info`, `Outbreak` (пакеты), `ZombieSyncPacket` | **убрать верхнюю границу**, нижняя 0; `0` = без лимита |
-| `maxZombiesPerWorld` (`MAX_ZOMBIES_PER_WORLD`) | 300 | **1 … 1000** | `ZombieCapHandler.capReached`, `NightCrowdHandler`, `HordeHandler`, `VillageRaidHandler`, `SupplyDropHandler` | **убрать верхнюю границу**, нижняя 0; `0` = без лимита |
+| `maxZombiesPerWorld` (`MAX_ZOMBIES_PER_WORLD`) | **0** (было 300) | 0 … `Integer.MAX_VALUE` | `ZombieCapHandler.capReached`, `NightCrowdHandler`, `HordeHandler`, `VillageRaidHandler`, `SupplyDropHandler`, `ZombieDensityController` | **умолчание изменено на 0** (без лимита): при 300 даже `cap 0` упирался в 300, и человек видел «не больше ~100 зомби». Лимит остался настраиваемым |
 | `nightCrowdBase` | 10 | 1 … 100 | `NightCrowdHandler.crowdSizeFor` | оставить (размер толпы, не предел мира) |
 | `nightCrowdPerWave` | 2 | 0 … 50 | `NightCrowdHandler.crowdSizeFor` | оставить (в комментарии есть отсылка на потолок — поправить текст) |
 | `nightCrowdScaleMax` | 10.0 | 1 … 100 | `NightCrowdHandler.healthScaleFor/damageScaleFor` | оставить (это множитель здоровья, не число зомби) |

@@ -67,11 +67,12 @@ public final class ZombieDensityController {
         if (wave <= 0) {
             return 0;
         }
-        int target = Math.max(0, base + Math.max(0, wave - 1) * perWave);
-        if (playerLimit > 0 && playerLimit < target) {
-            return playerLimit;
-        }
-        return target;
+        // S30.7: цель = сколько зомби хочет контроллер по волне. Лимит её НЕ
+        // срезает — лимит режет сам спавн (бюджеты в topUpFor). Иначе при
+        // лимите 500 и волне 80 цель была бы 494, и «растёт до лимита» не
+        // работало; person видел «не больше ~100» именно из-за срезанного
+        // лимитом мира.
+        return Math.max(0, base + Math.max(0, wave - 1) * perWave);
     }
 
     /**

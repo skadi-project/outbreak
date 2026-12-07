@@ -112,19 +112,24 @@ public class CapEnforcementGameTest {
     }
 
     /**
-     * Значение из `/outbreak cap` действительно сужает цель контроллера
-     * плотности: поставить 5 — цель не больше 5.
+     * Значение из {@code /outbreak cap} ограничивает спавн: при лимите 5
+     * доспавн не больше 5, при отсутствии лимита — больше.
+     *
+     * <p>S30.7: лимит режет бюджет спавна, а не расчёт цели. Цель — сколько
+     * зомби хочет контроллер по волне, и она от лимита не зависит.
      */
     @GameTest(template = "empty_test", batch = "s307Cap")
     public static void commandCapNarrowsDensityTarget(GameTestHelper helper) {
-        // Чистая функция: конфиг 10000, но команда поставила 5. Глобальный
-        // конфиг не трогаем — батчи идут параллельно.
         int target = ZombieDensityController.targetFor(80, 20, 6, 5);
-        helper.assertTrue(target <= 5,
-                "Команда cap 5 должна ограничить цель плотности, а цель " + target);
-        int unlimited = ZombieDensityController.targetFor(80, 20, 6, 0);
+        helper.assertTrue(target > 5,
+                "Цель по волне не зависит от лимита: " + target);
+        helper.assertTrue(ZombieLimits.boundedBy(target, 5) == 5,
+                "Доспавн при лимите 5 равен 5, а не " + ZombieLimits.boundedBy(target, 5));
+        // «Без лимита» — это budgetOrUnlimited(0), а не голый 0
+        // (0 как бюджет = ноль, это разные вещи)
+        int unlimited = ZombieLimits.boundedBy(target, ZombieLimits.budgetOrUnlimited(0));
         helper.assertTrue(unlimited > 5,
-                "Без лимита цель больше 5, а " + unlimited);
+                "Без лимита доспавн больше 5, а " + unlimited);
         helper.succeed();
     }
 }
