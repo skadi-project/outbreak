@@ -2172,9 +2172,12 @@ public class InfectionDataGameTest {
                     "Размер толпы на стартовой волне = base");
             // Ожидаемое значение с учётом клампа лимитом игрока (конфиг
             // окружения может отличаться от дефолта)
-            int expected20 = Math.min(Config.NIGHT_CROWD_BASE.get()
-                            + 10 * Config.NIGHT_CROWD_PER_WAVE.get(),
-                    Config.MAX_ZOMBIES_PER_PLAYER.get());
+            // 1.2.1: лимит 0 = без ограничения, поэтому клампа нет
+            int raw20 = Config.NIGHT_CROWD_BASE.get()
+                    + 10 * Config.NIGHT_CROWD_PER_WAVE.get();
+            int expected20 = Config.MAX_ZOMBIES_PER_PLAYER.get() > 0
+                    ? Math.min(raw20, Config.MAX_ZOMBIES_PER_PLAYER.get())
+                    : raw20;
             helper.assertTrue(NightCrowdHandler.crowdSizeFor(20) == expected20,
                     "Размер толпы растёт с волной (crowdSizeFor(20)="
                             + NightCrowdHandler.crowdSizeFor(20)
@@ -2216,11 +2219,11 @@ public class InfectionDataGameTest {
             NightCrowdHandler.resetForTests();
             int baselineNear = ZombieCapHandler.countNearPlayer(level, player);
             int baselineWorld = ZombieCapHandler.worldCount(level);
-            int expected = Math.min(NightCrowdHandler.crowdSizeFor(10),
-                    Math.max(0, Math.min(Config.MAX_ZOMBIES_PER_PLAYER.get(), ZombieCapHandler.getPerPlayerCap())
-                            - baselineNear));
-            expected = Math.min(expected, Math.max(0,
-                    Config.MAX_ZOMBIES_PER_WORLD.get() - baselineWorld));
+            // 1.2.1: бюджет считается через ZombieLimits (0 = без лимита,
+            // а не «ноль зомби»)
+            int expected = ZombieLimits.boundedBy(NightCrowdHandler.crowdSizeFor(10),
+                    Math.min(ZombieLimits.remainingForPlayer(level, player),
+                            ZombieLimits.remainingInWorld(level)));
             int spawned1 = NightCrowdHandler.spawnCrowdFor(level, player);
             helper.assertTrue(spawned1 == expected,
                     "Толпа выходит в рамках лимитов (заспавнено " + spawned1
@@ -2244,11 +2247,12 @@ public class InfectionDataGameTest {
             }
 
             // Второй вызов: бюджет с учётом первого (арифметика батчей)
-            int expected2 = Math.min(NightCrowdHandler.crowdSizeFor(10),
-                    Math.max(0, Math.min(Config.MAX_ZOMBIES_PER_PLAYER.get(), ZombieCapHandler.getPerPlayerCap())
-                            - baselineNear - spawned1));
-            expected2 = Math.min(expected2, Math.max(0,
-                    Config.MAX_ZOMBIES_PER_WORLD.get() - baselineWorld - spawned1));
+            // 1.2.1: бюджет через ZombieLimits. Кэш worldCount живёт один тик,
+            // поэтому второй вызов в том же тике не видит зомби первого —
+            // ожидание считаем от базлайна и самих спавнов.
+            int expected2 = ZombieLimits.boundedBy(NightCrowdHandler.crowdSizeFor(10),
+                    Math.min(ZombieLimits.remainingForPlayer(level, player) - spawned1,
+                            ZombieLimits.remainingInWorld(level) - spawned1));
             int spawned2 = NightCrowdHandler.spawnCrowdFor(level, player);
             helper.assertTrue(spawned2 == expected2,
                     "Второй батч учитывает первый (заспавнено " + spawned2
@@ -2296,10 +2300,16 @@ public class InfectionDataGameTest {
             com.skadiproject.outbreak.EventState.get(level).stop(null);
         com.skadiproject.outbreak.BloodMoonHandler.resetForTests();
         WaveState.get(level).setWaveSilent(level, 100);
-            helper.assertTrue(NightCrowdHandler.crowdSizeFor(100)
-                            <= Config.MAX_ZOMBIES_PER_PLAYER.get(),
-                    "Размер толпы на волне 100 не превышает лимит игрока (получено "
-                            + NightCrowdHandler.crowdSizeFor(100) + ")");
+            // 1.2.1: потолок формулы убран; при лимите 0 = без ограничения
+            if (Config.MAX_ZOMBIES_PER_PLAYER.get() > 0) {
+                helper.assertTrue(NightCrowdHandler.crowdSizeFor(100)
+                                <= Config.MAX_ZOMBIES_PER_PLAYER.get(),
+                        "Размер толпы на волне 100 не превышает лимит игрока (получено "
+                                + NightCrowdHandler.crowdSizeFor(100) + ")");
+            } else {
+                helper.assertTrue(NightCrowdHandler.crowdSizeFor(100) > 100,
+                        "Без лимита размер толпы растёт без потолка");
+            }
             double hs = NightCrowdHandler.healthScaleFor(100);
             double ds = NightCrowdHandler.damageScaleFor(100);
             helper.assertTrue(hs <= Config.NIGHT_CROWD_SCALE_MAX.get()
@@ -2325,11 +2335,10 @@ public class InfectionDataGameTest {
             level.setDayTime(13000L);
             int baselineNear = ZombieCapHandler.countNearPlayer(level, player);
             int baselineWorld = ZombieCapHandler.worldCount(level);
-            int expected = Math.min(NightCrowdHandler.crowdSizeFor(100),
-                    Math.max(0, Math.min(Config.MAX_ZOMBIES_PER_PLAYER.get(), ZombieCapHandler.getPerPlayerCap())
-                            - baselineNear));
-            expected = Math.min(expected, Math.max(0,
-                    Config.MAX_ZOMBIES_PER_WORLD.get() - baselineWorld));
+            // 1.2.1: бюджет через ZombieLimits (0 = без лимита)
+            int expected = ZombieLimits.boundedBy(NightCrowdHandler.crowdSizeFor(100),
+                    Math.min(ZombieLimits.remainingForPlayer(level, player),
+                            ZombieLimits.remainingInWorld(level)));
             int spawned1 = NightCrowdHandler.spawnCrowdFor(level, player);
             helper.assertTrue(spawned1 == expected,
                     "Ночная толпа на волне 100 выходит в рамках лимитов (заспавнено "

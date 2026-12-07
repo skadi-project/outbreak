@@ -178,7 +178,15 @@ public class ZombieCapHandler {
     }
 
     /**
-     * Натуральный спавн и спавнеры: при превышении лимита моб не входит в мир.
+     * Натуральный спавн и спавнеры: при превышении лимита зомби мод больше
+     * не отменяет спавн.
+     *
+     * <p>Раньше спавн отменялся, и при переполненном лимите моб просто
+     * исчезал: замена его удаляла, а зомби не появлялся. На высокой волне
+     * это выглядело как «обычные мобы спавнятся вместо заражённых» —
+     * ванильный моб оставался либо пропадал. Теперь спавн разрешается,
+     * а предел числа зомби держат только пути спавна мода и мягкая пауза
+     * (S30.4); ванильный спавн ограничен ванильными лимитами.
      */
     @SubscribeEvent
     public static void onFinalizeSpawn(FinalizeSpawnEvent event) {
@@ -205,10 +213,9 @@ public class ZombieCapHandler {
         if (!isCappedSpawnType(event.getSpawnType())) {
             return;
         }
-        if (capExceeded(level, mob)) {
-            event.setSpawnCancelled(true);
-            // Лог не чаще раза в секунду: при эпидемии отмены идут потоком
-            logThrottled("Cap: cancelled spawn of {} ({}) at ({}, {}, {})",
+        // Исправление 1.2.1: спавн не отменяется (см. javadoc выше)
+        if (Config.DEBUG.get() && capExceeded(level, mob)) {
+            logThrottled("Cap: spawn allowed above the limit for {} ({}) at ({}, {}, {})",
                     mob.getType(), event.getSpawnType(), mob.getX(), mob.getY(), mob.getZ());
         }
     }

@@ -573,8 +573,11 @@ public class MobReplacementGameTest {
     }
 
     /**
-     * S3.8: при переполнении лимита враждебный моб остаётся ванильным
-     * (не исчезает), замена не ставится в очередь.
+     * S3.8 / 1.2.1: замена враждебного моба больше не блокируется лимитом
+     * зомби — при переполнении моб всё равно становится зомби, потому что
+     * население не растёт (один уходит, один приходит). Раньше при
+     * переполненном лимите ванильный моб оставался в мире навсегда, и на
+     * высокой волне мир наполнялся обычными мобами (симптом S30.7).
      */
     @GameTest(template = "empty_test", batch = "s38Defer")
     public static void capKeepsVanillaMobAtLimit(GameTestHelper helper) {
@@ -585,17 +588,24 @@ public class MobReplacementGameTest {
         // прошла бы даже с лимитом 1
         helper.spawnWithNoFreeWill(Outbreak.INFECTED_ZOMBIE.get(), new BlockPos(2, 1, 2));
 
-        // Лимит 1: в мире есть зомби -> замена не пройдёт.
-        // Лимит действует в момент спавна (EntityJoinLevelEvent), поэтому
-        // восстанавливаем 300 сразу же: параллельные батчи не должны
-        // попасть в окно лимита (иначе их замены молча пропускаются)
-        Config.MAX_ZOMBIES_PER_WORLD.set(1);
+        // Достигнутый лимит моделируем через командный perPlayerCap, не трогая
+        // глобальный Config (батчи идут параллельно). После спавна лимит НЕ
+        // снимаем: сброс кэша в этом же тике вернул бы старое значение и
+        // изменил бы поведение теста.
+        ZombieCapHandler.setPerPlayerCap(1);
         Entity creeper = helper.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(1, 1, 1));
-        Config.MAX_ZOMBIES_PER_WORLD.set(300);
 
         helper.runAfterDelay(10, () -> {
-            helper.assertTrue(creeper.isAlive(),
-                    "При переполнении лимита крипер должен остаться живым (ванильным)");
+            ZombieCapHandler.resetForTests();
+            boolean creeperInWorld = false;
+            for (var e : overworld.getEntities().getAll()) {
+                if (e == creeper) {
+                    creeperInWorld = true;
+                    break;
+                }
+            }
+            helper.assertFalse(creeperInWorld,
+                    "При переполнении лимита крипер должен всё равно замениться на зомби");
             helper.succeed();
         });
     }
