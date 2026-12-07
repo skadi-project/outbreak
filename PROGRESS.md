@@ -99,16 +99,16 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 
 | Параметр                  | Значение         |
 | ------------------------- | ---------------- |
-| Обновлено | 2026-12-07 16:24 |
-| Текущий этап | S27 |
-| Текущая задача | S27.3 |
-| Выполнено задач | 5 из 29 |
-| Последняя успешная сборка | 2026-12-07 16:24 |
-| Последний коммит | cab19fb |
+| Обновлено | 2026-12-07 16:31 |
+| Текущий этап | S28 |
+| Текущая задача | S28.1 |
+| Выполнено задач | 6 из 29 |
+| Последняя успешная сборка | 2026-12-07 16:31 |
+| Последний коммит | b57ad11 |
 | Версия мода               | 1.2.0 (в разработке 1.2.1-dev) |
 | Открытых блокеров | 0 |
 
-**Следующий шаг:** S27.3, Тесты Креатива.
+**Следующий шаг:** S28.1, Воспроизведение и причина.
 
 ---
 
@@ -133,13 +133,13 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 | Этап | Название | Выполнено | Статус | Версия |
 |:----:| ----- |:---------:|:------:|:------:|
 | S26 | Подготовка, воспроизведение, спецификация | 3 / 3 | ✅ | 1.2.1-dev.1 |
-| S27 | Креатив и Наблюдатель | 2 / 3 | 🟦 | 1.2.1-dev.1 |
+| S27 | Креатив и Наблюдатель | 3 / 3 | 🟨 | 1.2.1-dev.1 |
 | S28 | События и миры | 0 / 3 | ⬜ | 1.2.1-dev.1 |
 | S29 | Перелив сыворотки босса | 0 / 2 | ⬜ | 1.2.1-dev.1 |
 | S30 | Лимиты зомби | 0 / 7 | ⬜ | 1.2.1-dev.2 |
 | S31 | Регрессия, совместимость, приёмка, ошибки | 0 / 4 | ⬜ | 1.2.1-dev.2 |
 | S32 | Релиз 1.2.1 | 0 / 7 | ⬜ | 1.2.1 |
-|  | **Итого** | **5 / 29** |  |  |
+|  | **Итого** | **6 / 29** |  |  |
 
 ---
 
@@ -171,13 +171,13 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 
 ### S27. Креатив и Наблюдатель
 
-**Статус этапа:** 🟦 · **Начат:** 2026-12-07 · **Закончен:** —
+**Статус этапа:** 🟨 · **Начат:** 2026-12-07 · **Закончен:** —
 
 | Задача | Что сделать | Статус | Коммит | Заметки и результат проверки |
 |:------:| ----- |:------:|:------:| ----- |
 | S27.1 | Источники смертельного урона | ✅ | 55925e9 | В docs/fixes/FIX_SPEC.md раздел 1.2: таблица всех источников урона игроку (7 строк) с файлами/строками, типами урона, тегами обхода брони/неуязвимости и решением по каждому; уточнены числа боссов и поведение POISON/WITHER по исходникам 21.1.268; раздел 1.4 с точными путями data/pack и ключами смерти. ./gradlew build — BUILD SUCCESSFUL |
 | S27.2 | Защита Креатива и Наблюдателя | ✅ | f99ee6f | ./gradlew build — BUILD SUCCESSFUL; ./gradlew runGameTestServer — All 206 required tests passed. Добавлены PlayerProtection (canModHurt, infectionSource, isInfectionDamage), HealthHazard, data/outbreak/damage_type/infection.json, тег bypasses_armor, переводы death.attack.outbreak.infection (en_us/ru_ru). Заражение наносит outbreak:infection вместо generic_kill; в Креативе/Наблюдателе 3-я стадия остаётся (resolveStageEnd), WITHER не накладывается. Проверка в игре — S27.3/request-check |
-| S27.3 | Тесты Креатива | 🟦 |  |  |
+| S27.3 | Тесты Креатива | ✅ | b57ad11 | ./gradlew build — BUILD SUCCESSFUL; ./gradlew runGameTestServer — All 215 required tests passed (206 прежних + 9 новых). Новый CreativeProtectionGameTest: гейт canModHurt по четырём режимам, урон outbreak:infection (теги bypasses_armor да / bypasses_invulnerability нет), исходы стадий DIED/PROTECTED/NONE и продолжение после смены режима, смертельный дебафф только WITHER, /kill убивает в Творческом, урон взрыва и босса не ранит Творческого и ранит Выживание. Найдено: makeMockServerPlayerInLevel ломает 21 прежний тест (пакеты в несуществующее соединение) — поэтому логика вынесена в чистую функцию |
 
 **Проверка этапа:** игрок в Креативе не умирает от заражения, боссов и событий, проверено человеком
 
@@ -333,6 +333,7 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 | 4 | 2026-12-07 16:14 | S26.3 | 9dec82a | Создан docs/fixes/FIX_SPEC.md: решения Р1–Р24 по PLAN.md 2–5, таблица источников урона S27.1, чек-листы request-check по всем пяти проблемам, перечень тестов. ./gradlew build — BUILD SUCCESSFUL; ./gradlew runGameTestServer — All 206 required tests passed |
 | 5 | 2026-12-07 16:19 | S27.1 | 55925e9 | В docs/fixes/FIX_SPEC.md раздел 1.2: таблица всех источников урона игроку (7 строк) с файлами/строками, типами урона, тегами обхода брони/неуязвимости и решением по каждому; уточнены числа боссов и поведение POISON/WITHER по исходникам 21.1.268; раздел 1.4 с точными путями data/pack и ключами смерти. ./gradlew build — BUILD SUCCESSFUL |
 | 6 | 2026-12-07 16:24 | S27.2 | f99ee6f | ./gradlew build — BUILD SUCCESSFUL; ./gradlew runGameTestServer — All 206 required tests passed. Добавлены PlayerProtection (canModHurt, infectionSource, isInfectionDamage), HealthHazard, data/outbreak/damage_type/infection.json, тег bypasses_armor, переводы death.attack.outbreak.infection (en_us/ru_ru). Заражение наносит outbreak:infection вместо generic_kill; в Креативе/Наблюдателе 3-я стадия остаётся (resolveStageEnd), WITHER не накладывается. Проверка в игре — S27.3/request-check |
+| 7 | 2026-12-07 16:31 | S27.3 | b57ad11 | ./gradlew build — BUILD SUCCESSFUL; ./gradlew runGameTestServer — All 215 required tests passed (206 прежних + 9 новых). Новый CreativeProtectionGameTest: гейт canModHurt по четырём режимам, урон outbreak:infection (теги bypasses_armor да / bypasses_invulnerability нет), исходы стадий DIED/PROTECTED/NONE и продолжение после смены режима, смертельный дебафф только WITHER, /kill убивает в Творческом, урон взрыва и босса не ранит Творческого и ранит Выживание. Найдено: makeMockServerPlayerInLevel ломает 21 прежний тест (пакеты в несуществующее соединение) — поэтому логика вынесена в чистую функцию |
 
 ---
 
