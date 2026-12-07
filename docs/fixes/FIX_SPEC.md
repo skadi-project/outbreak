@@ -29,16 +29,37 @@
 
 ### 1.2. Источники урона мода (таблица S27.1)
 
-| Источник | Как наносится | Обход брони нужен | Тип урона | Сообщение о смерти | Защита |
-| --- | --- | --- | --- | --- | --- |
-| Заражение, 3-я стадия | `player.hurt(source, Float.MAX_VALUE)` из `PlayerInfectionHandler` | да (сейчас `bypasses_armor`) | `outbreak:infection` (новый) | `death.attack.outbreak.infection` / `.player` | Р1 + Р2 |
-| Укус зомби | ванильная атака моба | нет | `mob_attack` | ванильные | Р1 (усилие, сегодня не убивает) |
-| Взрыв Подрывника | `level.explode` | нет | `explosion` | `death.attack.explosion` | Р1 |
-| Яд Плевуна, облако Токсика | эффект `POISON` | нет | `magic` | `death.attack.magic` | Р1 (эффект не добивает до нуля, но ставим проверку) |
-| Дебафф «кровотечение» | `MobEffects.WITHER`, `PlayerDebuffHandler` | нет | `wither` | `death.attack.wither` | Р1 (см. 1.3) |
-| Отбрасывание Тяжеловеса | импульс, `hurtMarked` | — | не урон | — | не требуется |
+Полный перебор выполнен по `src/main` (поиск `hurt(`, `damageSources()`, `explode(`, `setHealth(`, `kill()`, `GENERIC_KILL`, `doHurtTarget`). Урон игроку наносят только строки таблицы; остальные попадания (`setHealth`) относятся к мобам и жителям.
 
-По каждому источнику решение — Р1; собственный тип урона вводится только там, где нужен обход брони: вместе с `genericKill` таких мест в моде **одно** (заражение). Типы `outbreak:boss` и `outbreak:event` из `AGENT_PLAN.md` раздел 0.3 не вводятся: боссы и события наносят ванильный урон (`mob_attack`, `explosion`, эффекты), обход брони у них не требуется, а лишние типы урона — лишние данные и переводы. Это расходится с буквой `PLAN.md` 2.2 («`outbreak:boss` и т. п.»), но совпадает с её смыслом («у которого есть тег обхода брони»). Записывается как допущение 15.
+| № | Источник (кто) | Место в коде | Как наносится | Тип урона сейчас | Обход брони | Обход неуязвимости | Может убить Креатив/Наблюдателя | Сообщение о смерти | Решение |
+| :---: | --- | --- | --- | --- | :---: | :---: | :---: | --- | --- |
+| 1 | Заражение, конец 3-й стадии | `PlayerInfectionHandler:188` | `player.hurt(source, Float.MAX_VALUE)` | `minecraft:generic_kill` | да | **да** | **да** | `death.attack.genericKill` | собственный тип `outbreak:infection` + проверка Р1 |
+| 2 | Укус зомби (вид, босс) | `InfectedZombie.doHurtTarget` → ванильная атака моба | атрибут `ATTACK_DAMAGE` | `minecraft:mob_attack` | нет | нет | нет | `death.attack.mob` | проверка Р1 (защита от будущих правок) |
+| 3 | Взрыв Подрывника | `VariantAbilities.onBomberDeath:75` | `level.explode(..., Level.ExplosionInteraction.MOB)` | `minecraft:explosion` | нет | нет | нет | `death.attack.explosion` | проверка Р1 |
+| 4 | Плевок Плевуна | `VariantAbilities.spit:280` | `ThrownPotion` с `Potions.POISON` (900 тиков) | `neoforge:poison` (у NeoForge заменяет `magic`) | **да** (`#neoforge:is_poison` в `bypasses_armor`) | нет | нет | `death.attack.magic` | проверка Р1 |
+| 5 | Облако Токсика | `VariantAbilities.onToxicDeath:164` | `AreaEffectCloud` с `POISON` (100 тиков) | `neoforge:poison` | **да** | нет | нет | `death.attack.magic` | проверка Р1 |
+| 6 | Дебафф «кровотечение» | `PlayerDebuffHandler.applyDebuff:191` | `MobEffects.WITHER` (постоянный, уровень I–III) | `minecraft:wither` | **да** (в `bypasses_armor`) | нет | нет | `death.attack.wither` | проверка Р1 перед наложением (см. 1.3) |
+| 7 | Отбрасывание Тяжеловеса | `VariantAbilities.onZombieAttack:357` | `target.push(...)`, `hurtMarked` | не урон | — | — | нет | — | не требуется |
+
+Уточнения по цифрам (проверено по исходникам 21.1.268 и данным мода):
+
+- Строки 4–6 обходят броню, потому что NeoForge кладёт `#neoforge:is_poison` в `data/minecraft/tags/damage_type/bypasses_armor.json` (файл в `neoforge-21.1.268-merged.jar`), а `minecraft:wither` есть в ванильном списке. Но **ни один** из этих типов не входит в `bypasses_invulnerability` — там только `minecraft:out_of_world` и `minecraft:generic_kill`. Поэтому неуязвимость Креатива и Наблюдателя они не пробивают.
+- Яд (`PoisonMobEffect`, `net/minecraft/world/effect/PoisonMobEffect.java:14`) **не тикает, если здоровье ≤ 1.0** — ядом игрока убить нельзя в принципе, только добить последний HP другим источником. Облако Токсика и плевок Плевуна опасны как ослабление, не как смертельный удар.
+- `WITHER` (`WitherMobEffect.java:14`) бьёт каждый 40-й тик (уровень I) по 1 HP и **не** имеет порога «здоровье > 1», то есть может добить до нуля. Это второй по важности источник после заражения — отсюда решение 1.3.
+- Боссы: урон задаётся в `data/outbreak/zombie_variants/*.json` (`attackDamage`: `patient_zero` 12, `colossus` 20, `hive_queen` 15, `executioner` 25, `necromancer` 18), множится на `variantDamageScale` (1.0), `bossEnhancedMultiplier` (2.0 со второго круга, волны после 50) и `bloodMoonDamageMult` (1.5 в ночь события). Максимум — 25 × 2.0 × 1.5 = 75 урона за удар. Это **не** `genericKill`: в Выживании босс убивает обычной атакой, в Креативе — нет.
+- События (Кровавая луна, Голубая луна, Орда, Ящик, Туман) собственного урона игроку не наносят вовсе: они меняют множители и спавнят зомби. Единственный «урон события» — усиление тех же зомби (`BloodMoonHandler.scale`) и ночная толпа/орда обычными ударами. Своего типа урона событиям не нужно.
+- Умения (`ZombieSkill` DOORS…STORAGE) — поведение ИИ, урона не добавляют.
+
+Вывод по типам урона (решение S27.1): вводится **один** собственный тип `outbreak:infection` — там, где нужен обход брони без обхода неуязвимости. `outbreak:boss` и `outbreak:event` не создаются: боссы и события наносят ванильный урон без обхода брони, а лишние типы — лишние файлы данных, теги и переводы. Это расходится с буквой `AGENT_PLAN.md` 0.3, но совпадает со смыслом `PLAN.md` 2.2 («там, где нужен обход брони»). Записывается как допущение 15.
+
+### 1.2.1. Сообщения о смерти
+
+| Тип | Ключ `message_id` | `en_us` | `ru_ru` |
+| --- | --- | --- | --- |
+| `outbreak:infection` | `outbreak.infection` | `%1$s died of infection` / `%1$s was killed by infection spread by %2$s` | `%1$s умер от заражения` / `%1$s погиб от заражения, которое распространил %2$s` |
+| `outbreak:infection` (без источника) | — | используется базовый ключ | — |
+
+Поле `message_id` в `data/outbreak/damage_type/infection.json` должно быть именно `outbreak.infection`: игра строит ключ как `death.attack.` + `message_id`, а для `causingEntity != null` — ещё `.player`. При `scaling: always` урон не режется сложностью (важно для теста «те же числа в Выживании»: 12/20/15/25/18 урона боссов — уже атрибут, а не `DamageScaling`; для `outbreak:infection` урон `Float.MAX_VALUE`, сложность не влияет).
 
 Допущение 15 закрывает и вопрос `DamageTypeTags`: после замены `generic_kill` на `outbreak:infection` в `PlayerInfectionHandler.onLivingDeath` строка 229 (`event.getSource().is(GENERIC_KILL)`) перестанет срабатывать — двойник не появится. Это обязательный пункт S27.2: проверка причины смерти переводится на `outbreak:infection`.
 
@@ -50,12 +71,14 @@
 
 | Файл | Содержимое |
 | --- | --- |
-| `data/outbreak/damage_type/infection.json` | `{"message_id": "outbreak.infection", "scaling": "always", "exhaustion": 0.0}` |
-| `data/minecraft/tags/damage_type/bypasses_armor.json` (через `data/outbreak/tags/...` — приоритетнее не перезаписывать ванильный файл) | добавить `outbreak:infection` |
-| `assets/outbreak/lang/en_us.json` | `death.attack.outbreak.infection` = `%1$s died of infection`, `.player` = `%1$s was killed by infection spread by %2$s` |
-| `assets/outbreak/lang/ru_ru.json` | `%1$s умер от заражения`, `%1$s погиб от заражения, которое распространил %2$s` |
+| `src/main/resources/data/outbreak/damage_type/infection.json` | `{"message_id": "outbreak.infection", "scaling": "always", "exhaustion": 0.0}` |
+| `src/main/resources/data/outbreak/tags/damage_type/bypasses_armor.json` | `{"values": ["outbreak:infection"]}` — **не** `data/minecraft/tags/...`, иначе ванильный список будет перезаписан целиком |
+| `src/main/resources/assets/outbreak/lang/en_us.json` | `death.attack.outbreak.infection` = `%1$s died of infection`, `death.attack.outbreak.infection.player` = `%1$s was killed by infection spread by %2$s` |
+| `src/main/resources/assets/outbreak/lang/ru_ru.json` | `%1$s умер от заражения`, `%1$s погиб от заражения, которое распространил %2$s` |
 
-Имя `message_id` должно совпадать с ключами `death.attack.<message_id>`; при `scaling: always` и `causingEntity = null` игра использует базовый ключ без `.player`.
+Формат ключей проверен по `DamageSource.getLocalizedDeathMessage` (`DamageSource.java:78–93`): ключ — `death.attack.` + `message_id`; при заданном `causingEntity` подставляется базовый ключ с двумя аргументами (`%1$s` — жертва, `%2$s` — виновник), ключ `.item` — только если у виновника в руке предмет с `CUSTOM_NAME`. При `causingEntity == null` и наличии kill credit берётся `.player`, иначе базовый ключ с одним аргументом. Для заражения источник без сущности (`new DamageSource(holder)`), значит фактически используется `death.attack.outbreak.infection` с одним аргументом; ключ `.player` нужен на случай, если в будущем у урона появится виновник.
+
+Синтаксис файлов датапаков в 21.1.1x: путь `data/<namespace>/damage_type/<id>.json` для самих типов и `data/<namespace>/tags/damage_type/<tag>.json` для тегов — второй работает как **дополнение** к ванильному тегу того же имени, а не как его замена (ванильные файлы и файлы NeoForge со своими записями остаются). Пример в самом NeoForge: `neoforge-21.1.268-merged.jar` содержит `data/minecraft/tags/damage_type/bypasses_armor.json` с `#neoforge:is_poison`, то есть мод-нamespace дополняет ванильный тег.
 
 ### 1.5. Чек-лист ручной проверки П1 (для `request-check S27`)
 
@@ -63,7 +86,7 @@
 
 | Шаг | Что сделать | Что должно произойти |
 | --- | --- | --- |
-| 1 | `/outbreak infect @s 3`, подождать 30–40 с | В чате стадии, симптомы на экране; игрок **жив**, экрана смерти нет, вещи на месте |
+| 1 | `/outbreak infect @s 3`, подождать 30–40 с (при `infectionStageSeconds` = 10) | В чате стадии, симптомы на экране; игрок **жив**, экрана смерти нет, вещи на месте |
 | 2 | `/kill` | Игрок умирает, экран смерти — ванильное поведение |
 | 3 | Вернуться в мир, переключить режим на Выживание (`/gamemode survival`), `/outbreak infect @s 3`, подождать | Через три стадии игрок умирает, появляется зомби-двойник с вещами; в чате сообщение про заражение |
 | 4 | `/gamemode creative`, `/outbreak infect @s 3`, подождать до последней стадии, затем `/gamemode survival` | Заражение не сбросилось: стадия та же, дальше игрок умирает |
@@ -266,3 +289,4 @@
 | 15 | Собственный тип урона вводится только для заражения (`outbreak:infection`); `outbreak:boss`/`outbreak:event` не создаются: боссы и события наносят ванильный урон без обхода брони | `PLAN.md` 2.2 говорит «там, где нужен обход брони»; в моде такое место одно |
 | 16 | События живут только в Верхнем мире; `/outbreak event start` из другого измерения отклоняется с сообщением | `PLAN.md` 3.3, формат данных не меняется |
 | 17 | Текстура сыворотки заменяется обязательно, а не по замечанию человека | Файл побайтно равен текстуре шприца антидота — дефект независимо от перелива |
+| 18 | Заражение в Креативе: 3-я стадия остаётся навсегда (таймер в нуле, повторной проверки смерти нет), сообщение-пояснение один раз; при смене на Выживание заражение продолжается и убивает | `PLAN.md` 2.3 требует «состояние сохраняется»; сегодня состояние сбрасывается (`PlayerInfectionHandler:192`) |
