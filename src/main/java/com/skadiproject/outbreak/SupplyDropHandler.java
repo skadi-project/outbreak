@@ -293,9 +293,8 @@ public final class SupplyDropHandler {
         int wave = WaveState.get(level).getWave();
         int wanted = Config.SUPPLY_CROWD_COUNT.get();
 
-        int worldBudget = Math.max(0,
-                Config.MAX_ZOMBIES_PER_WORLD.get() - ZombieCapHandler.worldCount(level));
-        int budget = Math.min(wanted, worldBudget);
+        int worldBudget = ZombieLimits.remainingInWorld(level);
+        int budget = ZombieLimits.boundedBy(wanted, worldBudget);
         if (budget <= 0) return 0;
 
         ServerPlayer target = nearestPlayer(level, cratePos);

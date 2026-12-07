@@ -103,7 +103,8 @@ public final class NightCrowdHandler {
         int extra = Math.max(0, wave - Config.NIGHT_CROWD_START_WAVE.get());
         int size = Config.NIGHT_CROWD_BASE.get()
                 + extra * Config.NIGHT_CROWD_PER_WAVE.get();
-        return Math.max(1, Math.min(size, Config.MAX_ZOMBIES_PER_PLAYER.get()));
+        // S30.3: предел формулы убран; 0 в конфиге = без ограничения
+        return Math.max(1, ZombieLimits.boundedBy(size, ZombieLimits.perPlayerBudget()));
     }
 
     /**
@@ -143,13 +144,10 @@ public final class NightCrowdHandler {
         int size = bloodMoon ? BloodMoonHandler.crowdBoost(crowdSizeFor(wave)) : crowdSizeFor(wave);
 
         // Бюджеты с учётом уже существующих зомби (правило 6: подсчёт один
-        // раз на батч, дальше вычитаем сами)
-        int perPlayerBudget = Math.max(0,
-                Math.min(Config.MAX_ZOMBIES_PER_PLAYER.get(), ZombieCapHandler.getPerPlayerCap())
-                        - ZombieCapHandler.countNearPlayer(level, player));
-        int worldBudget = Math.max(0,
-                Config.MAX_ZOMBIES_PER_WORLD.get() - ZombieCapHandler.worldCount(level));
-        int budget = Math.min(size, Math.min(perPlayerBudget, worldBudget));
+        // раз на батч, дальше вычитаем сами). S30.3: 0 = без лимита.
+        int perPlayerBudget = ZombieLimits.remainingForPlayer(level, player);
+        int worldBudget = ZombieLimits.remainingInWorld(level);
+        int budget = ZombieLimits.boundedBy(size, Math.min(perPlayerBudget, worldBudget));
         if (budget <= 0) {
             return 0;
         }

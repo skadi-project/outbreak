@@ -72,7 +72,8 @@ public final class VillageRaidHandler {
     public static int raidSizeFor(int wave) {
         int size = Config.VILLAGE_RAID_BASE.get()
                 + Math.max(0, wave - raidStartWave()) * Config.VILLAGE_RAID_PER_WAVE.get();
-        return Math.max(1, Math.min(size, Config.MAX_ZOMBIES_PER_WORLD.get()));
+        // S30.3: предел формулы убран; 0 в конфиге = без ограничения
+        return Math.max(1, ZombieLimits.boundedBy(size, ZombieLimits.perWorldBudget()));
     }
 
     /** Ночь ли сейчас (как у ночной толпы). */
@@ -166,19 +167,20 @@ public final class VillageRaidHandler {
         lastRaidNight = night;
 
         int size = raidSizeFor(wave);
-        int worldBudget = Math.max(0,
-                Config.MAX_ZOMBIES_PER_WORLD.get() - ZombieCapHandler.worldCount(level));
+        // S30.3: 0 = без лимита
+        int worldBudget = ZombieLimits.remainingInWorld(level);
         if (worldBudget <= 0) return;
-        size = Math.min(size, worldBudget);
+        size = ZombieLimits.boundedBy(size, worldBudget);
 
         Random random = new Random();
         boolean anyRaid = false;
+        int raided = 0;
         for (ServerPlayer player : level.players()) {
             BlockPos village = findNearestVillage(level, player.blockPosition(), playerVillageRadius());
             if (village == null) continue;
-            int raidSize = Math.min(size,
-                    Math.max(1, worldBudget));
+            int raidSize = Math.max(1, ZombieLimits.boundedBy(size, worldBudget - raided));
             spawnRaid(level, village, raidSize, wave, random);
+            raided += raidSize;
             anyRaid = true;
             announce(player, village);
             infectUnprotectedVillagers(level, village);

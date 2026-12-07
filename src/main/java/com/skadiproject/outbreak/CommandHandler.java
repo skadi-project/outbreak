@@ -51,9 +51,9 @@ public class CommandHandler {
             return SharedSuggestionProvider.suggest(Arrays.stream(dayRange(1, 10000)).mapToObj(String::valueOf), builder);
         };
 
-        // Провайдер подсказок для cap (1-100)
+        // Проверяет подсказки для cap: без верхней границы, 0 = без лимита
         var capSuggestionProvider = (com.mojang.brigadier.suggestion.SuggestionProvider<CommandSourceStack>) (context, builder) -> {
-            return SharedSuggestionProvider.suggest(Arrays.stream(capRange(1, 100)).mapToObj(String::valueOf), builder);
+            return SharedSuggestionProvider.suggest(Arrays.stream(capRange(0, 200)).mapToObj(String::valueOf), builder);
         };
 
         // Провайдер подсказок для madness (on/off, true/false)
@@ -86,7 +86,7 @@ public class CommandHandler {
                 .executes(CommandHandler::reload)
             )
             .then(Commands.literal("cap")
-                .then(Commands.argument("value", IntegerArgumentType.integer(1))
+                .then(Commands.argument("value", IntegerArgumentType.integer(0))
                     .suggests(capSuggestionProvider)
                     .executes(CommandHandler::cap)
                 )
@@ -480,7 +480,7 @@ public class CommandHandler {
             .append(Component.literal("§fWave: §a" + wave + "\n"))
             .append(Component.literal("§fDay: §b" + day + "\n"))
             .append(Component.literal("§fTime to next wave: " + timeToNextWave + " days\n"))
-            .append(Component.literal("§fMax zombies per player: " + Config.MAX_ZOMBIES_PER_PLAYER.get() + "\n"))
+            .append(Component.literal("§fMax zombies per player: " + ZombieLimits.display(ZombieLimits.perPlayer()) + "\n"))
             .append(Component.literal("§fForced madness: " + (Config.FORCED_MADNESS.get() ? "§cON" : "§aOFF")))
             .append(Component.literal("\n"))
             .append(Component.literal("§fMadness: " + (madness ? "§cON" : "§aOFF")));
@@ -511,20 +511,21 @@ public class CommandHandler {
     }
 
     /**
-     * Перезагружает конфиг.
+     * Перезагружает конфиг и повторяет предупреждения о больших лимитах
+     * (S30.3, {@code PLAN.md} 5.2.3).
      */
     private static int reload(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         CommandSourceStack source = context.getSource();
 
-        // NeoForge перечитывает конфиг при следующем изменении файла
-        // Эта команда может быть использована для принудительной перезагрузки в будущем
+        Config.warnLargeLimits();
         source.sendSuccess(() -> Component.literal("§aConfig reloaded successfully!"), true);
 
         return 1;
     }
 
     /**
-     * Меняет лимит зомби на игрока.
+     * Меняет лимит зомби на игрока. S30.3: верхней границы нет, 0 — без
+     * лимита ({@code PLAN.md} 5.2.1–5.2.3).
      */
     private static int cap(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         CommandSourceStack source = context.getSource();
@@ -532,25 +533,23 @@ public class CommandHandler {
 
         int value = IntegerArgumentType.getInteger(context, "value");
 
-        // Проверяем диапазон
-        if (value < 1 || value > 100) {
-            source.sendFailure(Component.literal("§cValue must be between 1 and 100"));
-            return 0; // Return 0 indicates failure
+        if (value < 0) {
+            source.sendFailure(Component.literal("§cValue must be 0 (no limit) or more"));
+            return 0;
         }
 
-        // Обновляем конфиг
         Config.MAX_ZOMBIES_PER_PLAYER.set(value);
         ZombieCapHandler.setPerPlayerCap(value);
-
-        // Сохраняем конфиг на диск
         saveConfig();
 
-        // Отправляем пакет на сервер для синхронизации со всеми игроками
         ZombieSyncPacket packet = new ZombieSyncPacket(value);
         PacketDistributor.sendToAllPlayers(packet);
 
-        // Отправляем сообщение игроку
-        player.sendSystemMessage(Component.literal("§aMax zombies per player set to: " + value));
+        String shown = ZombieLimits.display(value);
+        player.sendSystemMessage(Component.literal("§aMax zombies per player set to: " + shown));
+        if (ZombieLimits.aboveWarningThreshold(value)) {
+            player.sendSystemMessage(Component.literal("§eСлишком большое значение: возможны зависания, лаги и вылеты игры."));
+        }
 
         return 1;
     }

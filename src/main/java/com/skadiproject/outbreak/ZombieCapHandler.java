@@ -37,7 +37,7 @@ public class ZombieCapHandler {
     private static int cachedWorldCount;
 
     public static void setPerPlayerCap(int cap) {
-        perPlayerCap = Math.max(1, cap);
+        perPlayerCap = Math.max(0, cap);
     }
 
     public static int getPerPlayerCap() {
@@ -137,10 +137,18 @@ public class ZombieCapHandler {
         if (type != null && !isCapped(type)) {
             return false;
         }
-        if (worldCount(level) >= Config.MAX_ZOMBIES_PER_WORLD.get()) {
+        // S30.3: 0 = без лимита (PLAN.md 5.2.2)
+        int worldLimit = Config.MAX_ZOMBIES_PER_WORLD.get();
+        if (worldLimit > 0 && worldCount(level) >= worldLimit) {
             return true;
         }
-        int perPlayer = Math.min(Config.MAX_ZOMBIES_PER_PLAYER.get(), perPlayerCap);
+        int perPlayerConfig = Config.MAX_ZOMBIES_PER_PLAYER.get();
+        int perPlayer = perPlayerConfig <= 0 || perPlayerCap <= 0
+                ? 0
+                : Math.min(perPlayerConfig, perPlayerCap);
+        if (perPlayer <= 0) {
+            return false;
+        }
         double r2 = 128.0 * 128.0;
         for (var player : level.players()) {
             double dx = player.getX() - x;
