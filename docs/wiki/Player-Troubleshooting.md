@@ -4,7 +4,7 @@ audience: player
 status: draft
 source: [README.md, CHANGELOG.md, src/main/java/com/skadiproject/outbreak/ClientConfig.java]
 updated: 2026-12-07
-commit: 50be428
+commit: c90aa32
 ---
 
 # Проблемы игрока
