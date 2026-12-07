@@ -99,16 +99,16 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 
 | Параметр                  | Значение         |
 | ------------------------- | ---------------- |
-| Обновлено | 2026-12-07 17:35 |
+| Обновлено | 2026-12-07 18:37 |
 | Текущий этап | S30 |
-| Текущая задача | S30.6 |
-| Выполнено задач | 16 из 29 |
-| Последняя успешная сборка | 2026-12-07 17:35 |
-| Последний коммит | 6ce1e5e |
+| Текущая задача | S30.7 |
+| Выполнено задач | 17 из 29 |
+| Последняя успешная сборка | 2026-12-07 18:37 |
+| Последний коммит | 5501fea |
 | Версия мода               | 1.2.0 (в разработке 1.2.1-dev) |
 | Открытых блокеров | 0 |
 
-**Следующий шаг:** S30.6, Мягкая пауза и замеры.
+**Следующий шаг:** S30.7, Приёмка человеком.
 
 ---
 
@@ -136,10 +136,10 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 | S27 | Креатив и Наблюдатель | 3 / 3 | ✅ | 1.2.1-dev.1 |
 | S28 | События и миры | 3 / 3 | ✅ | 1.2.1-dev.1 |
 | S29 | Перелив сыворотки босса | 2 / 2 | ✅ | 1.2.1-dev.1 |
-| S30 | Лимиты зомби | 5 / 7 | 🟦 | 1.2.1-dev.2 |
+| S30 | Лимиты зомби | 6 / 7 | 🟦 | 1.2.1-dev.2 |
 | S31 | Регрессия, совместимость, приёмка, ошибки | 0 / 4 | ⬜ | 1.2.1-dev.2 |
 | S32 | Релиз 1.2.1 | 0 / 7 | ⬜ | 1.2.1 |
-|  | **Итого** | **16 / 29** |  |  |
+|  | **Итого** | **17 / 29** |  |  |
 
 ---
 
@@ -251,7 +251,7 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 | S30.3 | Конфиг: без предела, с предупреждением | ✅ | d6750b7 | ./gradlew build — BUILD SUCCESSFUL; runGameTestServer — All 238 required tests passed (7 новых ZombieLimitsGameTest). Убраны верхние границы maxZombiesPerPlayer/maxZombiesPerWorld (0…Integer.MAX_VALUE), снят скрытый предел 1-100 в /outbreak cap; добавлены limitsWarnThreshold=150, spawnBatchMaxPerTick=2, throttleEnabled, throttleMinTps=16, throttleResumeTps=18; ZombieLimits (0 = без лимита, «∞» в HUD и /outbreak cap). Проверено запуском runServer: значение 5000 принято, ровно одно предупреждение; старый конфиг 1.2.0 читается без ошибок. Найдено: Config не был подписан на шину — предупреждения не работали бы |
 | S30.4 | Снятие ванильного лимита: реализация | ✅ | 95987bf | ./gradlew build — BUILD SUCCESSFUL; runGameTestServer — All 245 required tests passed (7 новых ZombieDensityGameTest). Добавлен ZombieDensityController: цель densityBase=20 + densityPerWave=6 за волну без потолка, подсчёт только зомби мода в 128 блоках, доспавн spawnBatchMaxPerTick на прогруженных чанках, мягкая пауза по TPS с гистерезисом 16/18, только Верхний мир; getClassification(true)=MISC уже в S30.2; новые ключи densityBase/densityPerWave без верхних границ; контроллер в OutbreakStateReset |
 | S30.5 | Рост по волнам: тесты | ✅ | 2494b23 | ./gradlew build — BUILD SUCCESSFUL; runGameTestServer — All 251 required tests passed (6 новых ZombieGrowthGameTest): рост целей 20<40<80 и выше 70 уже на волне 20, прежнее поведение на волне 1 (=densityBase) и 9, контроллер доводит число вокруг игрока выше 70, счёт на двух игроков раздельный (второй в 400 блоках), существующие зомби не исчезают при лимите, 70+ зомби мода по-прежнему не считаются MONSTER |
-| S30.6 | Мягкая пауза и замеры | 🟦 |  |  |
+| S30.6 | Мягкая пауза и замеры | ✅ | 5501fea | ./gradlew build — BUILD SUCCESSFUL; runGameTestServer — All 254 required tests passed (3 новых ZombiePerfGameTest). Замеры: плотность 100 на волне 40 — TPS 20.00 (цель 18), плотность 300 — TPS 20.00 (прижат к потолку измерения, клиентский замер за человеком). Мягкая пауза 16/18 с гистерезисом уже в S30.4 и проверена тестом. Новый ключ perfTpsTarget=18. Записал PERF.md и «Измерения производительности». Найдено: 300 зомби в тесте ломали HordeHandler-тесты — добавлен clearCrowd после замера |
 | S30.7 | Приёмка человеком | ⬜ |  |  |
 
 **Проверка этапа:** нет верхних границ в конфиге, есть предупреждения, число зомби растёт выше прежнего потолка
@@ -344,6 +344,7 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 | 15 | 2026-12-07 17:30 | S30.3 | d6750b7 | ./gradlew build — BUILD SUCCESSFUL; runGameTestServer — All 238 required tests passed (7 новых ZombieLimitsGameTest). Убраны верхние границы maxZombiesPerPlayer/maxZombiesPerWorld (0…Integer.MAX_VALUE), снят скрытый предел 1-100 в /outbreak cap; добавлены limitsWarnThreshold=150, spawnBatchMaxPerTick=2, throttleEnabled, throttleMinTps=16, throttleResumeTps=18; ZombieLimits (0 = без лимита, «∞» в HUD и /outbreak cap). Проверено запуском runServer: значение 5000 принято, ровно одно предупреждение; старый конфиг 1.2.0 читается без ошибок. Найдено: Config не был подписан на шину — предупреждения не работали бы |
 | 16 | 2026-12-07 17:33 | S30.4 | 95987bf | ./gradlew build — BUILD SUCCESSFUL; runGameTestServer — All 245 required tests passed (7 новых ZombieDensityGameTest). Добавлен ZombieDensityController: цель densityBase=20 + densityPerWave=6 за волну без потолка, подсчёт только зомби мода в 128 блоках, доспавн spawnBatchMaxPerTick на прогруженных чанках, мягкая пауза по TPS с гистерезисом 16/18, только Верхний мир; getClassification(true)=MISC уже в S30.2; новые ключи densityBase/densityPerWave без верхних границ; контроллер в OutbreakStateReset |
 | 17 | 2026-12-07 17:35 | S30.5 | 2494b23 | ./gradlew build — BUILD SUCCESSFUL; runGameTestServer — All 251 required tests passed (6 новых ZombieGrowthGameTest): рост целей 20<40<80 и выше 70 уже на волне 20, прежнее поведение на волне 1 (=densityBase) и 9, контроллер доводит число вокруг игрока выше 70, счёт на двух игроков раздельный (второй в 400 блоках), существующие зомби не исчезают при лимите, 70+ зомби мода по-прежнему не считаются MONSTER |
+| 18 | 2026-12-07 18:37 | S30.6 | 5501fea | ./gradlew build — BUILD SUCCESSFUL; runGameTestServer — All 254 required tests passed (3 новых ZombiePerfGameTest). Замеры: плотность 100 на волне 40 — TPS 20.00 (цель 18), плотность 300 — TPS 20.00 (прижат к потолку измерения, клиентский замер за человеком). Мягкая пауза 16/18 с гистерезисом уже в S30.4 и проверена тестом. Новый ключ perfTpsTarget=18. Записал PERF.md и «Измерения производительности». Найдено: 300 зомби в тесте ломали HordeHandler-тесты — добавлен clearCrowd после замера |
 
 ---
 
