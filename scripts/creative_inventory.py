@@ -97,7 +97,7 @@ def parse_registrations(text):
         items[m.group(1)] = ItemRow(m.group(1))
         items[m.group(1)].is_block_item = True
 
-    for m in re.finditer(r'ITEMS\.register(?:SimpleItem|Item)\("(\w+)"', text):
+    for m in re.finditer(r'ITEMS\.register(?:SimpleItem|Item)?\("(\w+)"', text):
         stmt = parse_statement(text, m.start())
         if m.group(1) not in items:
             items[m.group(1)] = ItemRow(m.group(1))
@@ -115,7 +115,7 @@ def parse_registrations(text):
 def field_to_id(text):
     mapping = {}
     for m in re.finditer(r"DeferredItem<Item> (\w+) = ITEMS\.register", text):
-        idm = re.search(r'ITEMS\.register(?:SimpleItem|Item)\("(\w+)"', text[m.start() : m.start() + 300])
+        idm = re.search(r'ITEMS\.register(?:SimpleItem|Item)?\("(\w+)"', text[m.start() : m.start() + 300])
         if idm:
             mapping[m.group(1)] = idm.group(1)
     for m in re.finditer(r"DeferredItem<BlockItem> (\w+) = ITEMS\.registerSimpleBlockItem\(\"(\w+)\"", text):

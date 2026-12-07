@@ -8,6 +8,7 @@ import com.mojang.logging.LogUtils;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -81,12 +82,20 @@ public class Outbreak {
 
     // S5.7: тип глобального модификатора лута (лекарства в сундуках структур)
     public static final DeferredRegister<MapCodec<? extends IGlobalLootModifier>> GLOBAL_LOOT_MODIFIER_SERIALIZERS =
-            DeferredRegister.create(NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, MODID);
-    public static final DeferredHolder<MapCodec<? extends IGlobalLootModifier>, MapCodec<MedicalLootModifier>> MEDICAL_LOOT_MODIFIER_TYPE =
+            DeferredRegister.create(NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, MODID);    public static final DeferredHolder<MapCodec<? extends IGlobalLootModifier>, MapCodec<MedicalLootModifier>> MEDICAL_LOOT_MODIFIER_TYPE =
             GLOBAL_LOOT_MODIFIER_SERIALIZERS.register("medical_loot", () -> MedicalLootModifier.CODEC);
     // S10.3: стержни ифрита в сундуках крепостей Нижнего мира
     public static final DeferredHolder<MapCodec<? extends IGlobalLootModifier>, MapCodec<NetherLootModifier>> NETHER_LOOT_MODIFIER_TYPE =
             GLOBAL_LOOT_MODIFIER_SERIALIZERS.register("nether_loot", () -> NetherLootModifier.CODEC);
+
+    // S23.1: компонент данных яйца призыва (вид или носитель)
+    public static final DeferredRegister<DataComponentType<?>> DATA_COMPONENT_TYPES =
+            DeferredRegister.create(Registries.DATA_COMPONENT_TYPE, MODID);
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ZombieSpawn>> ZOMBIE_SPAWN =
+            DATA_COMPONENT_TYPES.register("zombie_spawn", () -> DataComponentType.<ZombieSpawn>builder()
+                    .persistent(ZombieSpawn.CODEC)
+                    .networkSynchronized(ZombieSpawn.STREAM_CODEC)
+                    .build());
 
     /**
      * S4.1: данные заражения на игроке (стадия, таймеры, счётчик Нижнего мира,
@@ -164,6 +173,11 @@ public class Outbreak {
             props -> new MedicalItem(props, "item.outbreak.boss_serum.desc", MedicalItem.UseKind.SERUM),
             new Item.Properties().rarity(net.minecraft.world.item.Rarity.EPIC).stacksTo(4));
 
+    // S23.1: яйцо призыва — один предмет для всех зомби мода; содержимое
+    // (вид или носитель) в компоненте zombie_spawn; только Креатив (PLAN 1.2, раздел 5)
+    public static final DeferredItem<InfectedZombieEggItem> INFECTED_ZOMBIE_EGG =
+            ITEMS.register("infected_zombie_egg", () -> new InfectedZombieEggItem(new Item.Properties().stacksTo(64)));
+
     // S22.1: вкладка мода «Outbreak» (PLAN 1.2): название по ключу `itemGroup.outbreak`,
     // иконка — шприц с антидотом (лениво, с запасным вариантом), поле поиска,
     // положение после ванильных вкладок (TAB_SPEC.md, разделы 1–3).
@@ -213,6 +227,8 @@ public class Outbreak {
         ATTACHMENT_TYPES.register(modEventBus);
         // S5.7: сериализаторы глобальных модификаторов лута
         GLOBAL_LOOT_MODIFIER_SERIALIZERS.register(modEventBus);
+        // S23.1: типы компонентов данных (яйцо призыва)
+        DATA_COMPONENT_TYPES.register(modEventBus);
         // Атрибуты сущности (здоровье, скорость и т. д.) — как у ванильного зомби
         modEventBus.addListener((EntityAttributeCreationEvent event) -> {
             event.put(INFECTED_ZOMBIE.get(), createZombieAttributes());
