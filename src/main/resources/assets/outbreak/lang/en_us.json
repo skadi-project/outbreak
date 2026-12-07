@@ -1,8 +1,6 @@
 {
   "itemGroup.outbreak": "Outbreak",
-  "block.outbreak.example_block": "Example Block",
   "block.outbreak.supply_crate": "Supply Crate",
-  "item.outbreak.example_item": "Example Item",
   "hud.outbreak.wave": "Wave %s · Day %s · next in %s days",
   "hud.outbreak.wave_madness": "Madness · Day %s · next in %s days",
   "hud.outbreak.cap": "Zombie limit: %s",

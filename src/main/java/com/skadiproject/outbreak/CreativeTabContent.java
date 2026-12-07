@@ -14,25 +14,22 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * S22.2: генератор содержимого вкладки Креатива «Outbreak».
  *
  * <p>Содержимое строится из реестров мода (правило 13 AGENT_PLAN 1.2), а не из
  * ручного списка: перебираются все предметы с namespace {@code outbreak}.
- * Ручные списки задают только порядок внутри групп и исключения
- * (TAB_SPEC.md, разделы 4–5). Новый предмет мода попадает во вкладку
- * автоматически по своей классификации (BlockItem → «Блоки», MedicalItem →
- * «Лечение», SERUM → «Трофеи», еда → «Еда и материалы»); яйца добавит S23.
+ * Ручные списки задают только порядок внутри групп (TAB_SPEC.md, раздел 4).
+ * Новый предмет мода попадает во вкладку автоматически по своей классификации:
+ * BlockItem → «Блоки», MedicalItem → «Лечение» (SERUM → «Трофеи»), еда →
+ * «Еда и материалы»; яйца — отдельная группа «Яйца призыва» (S23.4).
+ * Шаблонные example-предметы MDK удалены из мода (решение 24).
  *
  * <p>Группы в порядке PLAN.md 1.2, раздел 2: Лечение, Еда и материалы,
- * Трофеи, Блоки.
+ * Трофеи, Блоки, Яйца призыва.
  */
 public final class CreativeTabContent {
-
-    /** Исключения из вкладки (TAB_SPEC.md, раздел 5): шаблонные предметы MDK. */
-    public static final Set<String> EXCLUDED = Set.of("example_item", "example_block");
 
     /** Порядок внутри групп (TAB_SPEC.md, раздел 4); предметы вне списка — в конец группы. */
     private static final List<String> TREATMENT_ORDER = List.of(
@@ -96,7 +93,7 @@ public final class CreativeTabContent {
         }
         for (Map.Entry<ResourceKey<Item>, Item> entry : BuiltInRegistries.ITEM.entrySet()) {
             ResourceLocation id = entry.getKey().location();
-            if (!Outbreak.MODID.equals(id.getNamespace()) || EXCLUDED.contains(id.getPath())) {
+            if (!Outbreak.MODID.equals(id.getNamespace())) {
                 continue;
             }
             if (EGG_ID.equals(id.getPath())) {

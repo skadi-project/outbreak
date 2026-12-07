@@ -114,11 +114,6 @@ public class Outbreak {
             .sized(0.6F, 1.95F)
             .build("infected_zombie"));
 
-    // Creates a new Block with the id "outbreak:example_block", combining the namespace and path
-    public static final DeferredBlock<Block> EXAMPLE_BLOCK = BLOCKS.registerSimpleBlock("example_block", BlockBehaviour.Properties.of().mapColor(MapColor.STONE));
-    // Creates a new BlockItem with the id "outbreak:example_block", combining the namespace and path
-    public static final DeferredItem<BlockItem> EXAMPLE_BLOCK_ITEM = ITEMS.registerSimpleBlockItem("example_block", EXAMPLE_BLOCK);
-
     // S9.2: ящик с припасами (событие supply_drop)
     public static final DeferredBlock<SupplyCrateBlock> SUPPLY_CRATE =
             BLOCKS.register("supply_crate", () -> new SupplyCrateBlock(
@@ -133,10 +128,6 @@ public class Outbreak {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SupplyCrateBlockEntity>> SUPPLY_CRATE_BLOCK_ENTITY =
             BLOCK_ENTITY_TYPES.register("supply_crate", () -> BlockEntityType.Builder
                     .of(SupplyCrateBlockEntity::new, SUPPLY_CRATE.get()).build(null));
-
-    // Creates a new food item with the id "outbreak:example_id", nutrition 1 and saturation 2
-    public static final DeferredItem<Item> EXAMPLE_ITEM = ITEMS.registerSimpleItem("example_item", new Item.Properties().food(new FoodProperties.Builder()
-            .alwaysEdible().nutrition(1).saturationModifier(2f).build()));
 
     // S3.6: заражённое мясо — падает с зомби-версий животных, в сыром виде вредно
     // (шанс заражения игрока подключается в S4, очистка антисептиком — в S5)
