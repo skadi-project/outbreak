@@ -1,21 +1,49 @@
 package com.skadiproject.outbreak;
 
+import com.skadiproject.outbreak.entity.InfectedZombie;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.dispenser.BlockSource;
+import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.DispenserBlock;
+import net.minecraft.world.level.gameevent.GameEvent;
 
 /**
- * S23.1: яйцо призыва — один предмет {@code infected_zombie_egg} для всех
- * зомби мода; конкретный зомби задаётся компонентом {@code zombie_spawn}
- * (PLAN 1.2, раздел 5). Только Креатив: без рецептов и лута (S23.5 проверяет).
+ * S23.2: поведение яйца призыва — ПКМ по блоку призывает зомби на соседней
+ * клетке, раздатчик выпускает зомби. Логика общая с {@code /outbreak summon}
+ * (создание InfectedZombie, {@code setVariantId} + {@code applyVariant});
+ * origin носителей — код из {@link MobOrigins}, как при замене мобов.
  *
- * <p>Название строится по содержимому:
- * «Яйцо призыва: &lt;вид&gt;» (ключи видов в переводах мода),
- * для носителей «Яйцо призыва: Заражённый &lt;оригинал&gt;» — название
- * оригинала из ванильного перевода, один ключ-шаблон на оба языка,
- * без новых ключей на каждого носителя.
+ * <p>Тип спавна {@code SPAWN_EGG}: лимит зомби не применяется (лимит
+ * проверяется только на {@code FinalizeSpawnEvent}, прямой
+ * {@code addFreshEntity} его не проходит — как команда). Призыв яйцом не
+ * меняет состояние волны (правило 19): только чтение текущей волны для
+ * умений босса. В Креативе яйцо не расходуется.
  */
 public class InfectedZombieEggItem extends Item {
+
+    /** Поведение раздатчика (регистрируется в commonSetup). */
+    public static final DefaultDispenseItemBehavior DISPENSE_BEHAVIOR = new DefaultDispenseItemBehavior() {
+        @Override
+        public ItemStack execute(BlockSource source, ItemStack stack) {
+            Direction facing = source.state().getValue(DispenserBlock.FACING);
+            InfectedZombie zombie = spawnZombie(
+                    source.level(), source.pos().relative(facing), stack.get(Outbreak.ZOMBIE_SPAWN.get()));
+            if (zombie != null) {
+                stack.shrink(1);
+            }
+            return stack;
+        }
+    };
 
     public InfectedZombieEggItem(Properties properties) {
         super(properties);
@@ -26,7 +54,42 @@ public class InfectedZombieEggItem extends Item {
         return Component.translatable("item.outbreak.infected_zombie_egg", subject(stack));
     }
 
-    /** Часть названия после «Яйцо призыва: » — по содержимому компонента. */
+    @Override
+    public InteractionResult useOn(UseOnContext context) {
+        Level level = context.getLevel();
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return InteractionResult.SUCCESS;
+        }
+        // Как ванильные яйца: если кликнули по проходимому блоку — спавн в нём,
+        // иначе на соседней клетке по грани клика (PLAN 5: соседняя клетка)
+        BlockPos clicked = context.getClickedPos();
+        BlockPos target = level.getBlockState(clicked).getCollisionShape(level, clicked).isEmpty()
+                ? clicked
+                : clicked.relative(context.getClickedFace());
+        ItemStack stack = context.getItemInHand();
+        InfectedZombie zombie = spawnZombie(serverLevel, target, stack.get(Outbreak.ZOMBIE_SPAWN.get()));
+        if (zombie != null) {
+            level.gameEvent(context.getPlayer(), GameEvent.ENTITY_PLACE, clicked);
+            // В Креативе яйцо не расходуется (PLAN 5)
+            if (consumesAfterSpawn(context.getPlayer())) {
+                stack.shrink(1);
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide());
+        }
+        return InteractionResult.FAIL;
+    }
+
+    /**
+     * S23.2: расход яйца после призыва. Без игрока (раздатчик) или в
+     * выживании — расходуется; в Креативе (instabuild) — нет.
+     */
+    public static boolean consumesAfterSpawn(net.minecraft.world.entity.player.Player player) {
+        return player == null || !player.getAbilities().instabuild;
+    }
+
+    /**
+     * Часть названия после «Яйцо призыва: » — по содержимому компонента.
+     */
     private Component subject(ItemStack stack) {
         ZombieSpawn spawn = stack.get(Outbreak.ZOMBIE_SPAWN.get());
         if (spawn != null && spawn.origin().isPresent()) {
@@ -38,5 +101,49 @@ public class InfectedZombieEggItem extends Item {
             return Component.translatable("entity.outbreak.infected_zombie." + spawn.variant().get());
         }
         return Component.translatable("entity.outbreak.infected_zombie");
+    }
+
+    /**
+     * Призыв зомби из яйца на сервере: общая логика с {@code /outbreak summon}
+     * и заменой мобов. Неизвестный вид или носитель — null, ничего не спавнится
+     * (S24.4 добавит понятное сообщение).
+     */
+    public static InfectedZombie spawnZombie(ServerLevel level, BlockPos target, ZombieSpawn spawn) {
+        InfectedZombie zombie = new InfectedZombie(level);
+        zombie.moveTo(target.getX() + 0.5, target.getY(), target.getZ() + 0.5, 0.0F, 0.0F);
+
+        if (spawn != null && spawn.origin().isPresent()) {
+            // Носитель: origin тем же способом, что при замене мобов (код из MobOrigins)
+            int code = MobOrigins.codeForId(spawn.origin().get());
+            if (code == 0) {
+                Outbreak.LOGGER.warn("[Outbreak] Яйцо с неизвестным носителем: {}", spawn.origin().get());
+                return null;
+            }
+            zombie.setOrigin(code);
+        } else {
+            zombie.setOrigin(MobOrigins.ZOMBIE);
+            String variantId = spawn == null ? null : spawn.variant().orElse(null);
+            if (variantId != null) {
+                var variant = ZombieVariants.byId(variantId);
+                if (variant == null) {
+                    Outbreak.LOGGER.warn("[Outbreak] Яйцо с неизвестным видом: {}", variantId);
+                    return null;
+                }
+                zombie.setVariantId(variantId);
+                zombie.applyVariant(variant);
+                if (variant.weight() == 0) {
+                    // Босс по яйцу — как обычный босс: умения текущей волны и боссбар
+                    // (номер волны и состояние событий не меняются, правило 19)
+                    int wave = WaveState.get(level).getWave();
+                    ZombieSkillManager.applySkills(zombie, wave);
+                    BossSpawnHandler.attachBossBar(level, zombie, variantId, 0);
+                    level.playSound(null, target, OutbreakSounds.BOSS_APPEAR.value(),
+                            SoundSource.HOSTILE, 2.0F, 0.6F);
+                }
+            }
+        }
+
+        level.addFreshEntity(zombie);
+        return zombie;
     }
 }

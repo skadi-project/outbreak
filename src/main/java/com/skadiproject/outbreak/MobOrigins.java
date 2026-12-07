@@ -70,6 +70,14 @@ public final class MobOrigins {
     }
 
     /**
+     * S23.2: код origin по ванильному идентификатору (путь ресурса);
+     * 0 — идентификатор не входит в реестр.
+     */
+    public static int codeForId(String path) {
+        return CODES.getOrDefault(ResourceLocation.withDefaultNamespace(path), 0);
+    }
+
+    /**
      * S23.1: идентификаторы origin с кодами в диапазоне [minCode, maxCode],
      * отсортированные по коду (порядок вкладки). Клиент знает этот класс:
      * константы в коде, синхронизация не нужна.

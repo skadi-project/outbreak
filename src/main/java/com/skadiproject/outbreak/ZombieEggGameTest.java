@@ -3,17 +3,27 @@ package com.skadiproject.outbreak;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
+import com.skadiproject.outbreak.entity.InfectedZombie;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.dispenser.BlockSource;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DispenserBlock;
+import net.minecraft.world.level.block.entity.DispenserBlockEntity;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -144,6 +154,149 @@ public class ZombieEggGameTest {
                 helper.fail("Носитель-животное не является сущностью: " + id);
                 return;
             }
+        }
+        helper.succeed();
+    }
+
+    /**
+     * S23.2: яйцо каждой записи каталога (базовый, виды, боссы, носители)
+     * создаёт зомби с нужными variant/origin; модель задаётся теми же
+     * полями (renderer 1.1 читает variant/origin). Состояние волны не
+     * меняется (правило 19).
+     */
+    @GameTest(template = "empty_test", batch = "s232Spawn")
+    public static void eggSpawnsRightZombie(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        int waveBefore = WaveState.get(level).getWave();
+        List<InfectedZombie> spawned = new ArrayList<>();
+        BlockPos base = helper.absolutePos(new BlockPos(1, 1, 1));
+        int index = 0;
+        for (ZombieEggCatalog.Entry entry : ZombieEggCatalog.all()) {
+            ZombieSpawn spawnData = ZombieEggCatalog.spawnFor(entry);
+            // компактная сетка 6x6, чтобы не выходить за загруженные чанки теста
+            BlockPos target = base.south((index % 6) * 2 - 5).east((index / 6) * 2 - 5);
+            index++;
+            InfectedZombie zombie = InfectedZombieEggItem.spawnZombie(level, target, spawnData);
+            if (zombie == null) {
+                helper.fail("Яйцо не создало зомби: " + entry.id());
+                return;
+            }
+            switch (entry.kind()) {
+                case BASE -> {
+                    if (zombie.getOrigin() != MobOrigins.ZOMBIE
+                            || !ZombieVariants.BASE_ID.equals(zombie.getVariantId())) {
+                        helper.fail("Базовый зомби не совпал: origin=" + zombie.getOrigin()
+                                + ", variant=" + zombie.getVariantId());
+                        return;
+                    }
+                }
+                case VARIANT, BOSS -> {
+                    if (!entry.id().equals(zombie.getVariantId())) {
+                        helper.fail("Вид не совпал: ждали " + entry.id() + ", получили " + zombie.getVariantId());
+                        return;
+                    }
+                }
+                default -> {
+                    int expected = MobOrigins.codeForId(entry.id());
+                    if (zombie.getOrigin() != expected
+                            || !ZombieVariants.BASE_ID.equals(zombie.getVariantId())) {
+                        helper.fail("Носитель не совпал: " + entry.id() + ", origin=" + zombie.getOrigin()
+                                + ", variant=" + zombie.getVariantId());
+                        return;
+                    }
+                }
+            }
+            spawned.add(zombie);
+        }
+        int waveAfter = WaveState.get(level).getWave();
+        if (waveBefore != waveAfter) {
+            helper.fail("Состояние волны изменилось: было " + waveBefore + ", стало " + waveAfter);
+            return;
+        }
+        for (InfectedZombie zombie : spawned) {
+            zombie.discard();
+        }
+        helper.succeed();
+    }
+
+    /**
+     * S23.2: раздатчик выпускает зомби и расходует яйцо (у раздатчика нет
+     * режима Креатива — расход всегда).
+     */
+    @GameTest(template = "empty_test", batch = "s232Spawn")
+    public static void dispenserSpawnsZombie(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        // координаты методам helper — относительные; для level — абсолютные
+        BlockPos relative = new BlockPos(1, 1, 1);
+        helper.setBlock(relative, Blocks.DISPENSER.defaultBlockState().setValue(
+                DispenserBlock.FACING, Direction.SOUTH));
+        if (!(helper.getBlockEntity(relative) instanceof DispenserBlockEntity blockEntity)) {
+            helper.fail("Раздатчик не установлен");
+            return;
+        }
+        BlockPos dispenserPos = helper.absolutePos(relative);
+        BlockSource source = new BlockSource(level, dispenserPos,
+                Blocks.DISPENSER.defaultBlockState().setValue(DispenserBlock.FACING, Direction.SOUTH),
+                blockEntity);
+        ItemStack eggs = new ItemStack(Outbreak.INFECTED_ZOMBIE_EGG.get(), 2);
+        eggs.set(Outbreak.ZOMBIE_SPAWN.get(), ZombieSpawn.forVariant("runner"));
+
+        int before = level.getEntitiesOfClass(InfectedZombie.class,
+                new net.minecraft.world.phys.AABB(dispenserPos).inflate(24)).size();
+        InfectedZombieEggItem.DISPENSE_BEHAVIOR.dispense(source, eggs);
+        int after = level.getEntitiesOfClass(InfectedZombie.class,
+                new net.minecraft.world.phys.AABB(dispenserPos).inflate(24)).size();
+        if (after != before + 1) {
+            helper.fail("Раздатчик не создал зомби: было " + before + ", стало " + after);
+            return;
+        }
+        if (eggs.getCount() != 1) {
+            helper.fail("Яйцо не израсходовано раздатчиком: осталось " + eggs.getCount());
+            return;
+        }
+        helper.succeed();
+    }
+
+    /**
+     * S23.2: яйцо с неизвестным носителем не создаёт зомби и не роняет сервер;
+     * расход яйца: в выживании расходуется, в Креативе (instabuild) — нет.
+     */
+    @GameTest(template = "empty_test", batch = "s232Spawn")
+    public static void eggWithUnknownOriginSpawnsNothing(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos base = helper.absolutePos(new BlockPos(1, 1, 1));
+        int before = level.getEntitiesOfClass(InfectedZombie.class,
+                new net.minecraft.world.phys.AABB(base).inflate(16)).size();
+        InfectedZombie zombie = InfectedZombieEggItem.spawnZombie(
+                level, base, ZombieSpawn.forOrigin("unknown_mob"));
+        if (zombie != null) {
+            zombie.discard();
+            helper.fail("Неизвестный носитель создал зомби");
+            return;
+        }
+        int after = level.getEntitiesOfClass(InfectedZombie.class,
+                new net.minecraft.world.phys.AABB(base).inflate(16)).size();
+        if (before != after) {
+            helper.fail("Число зомби изменилось: было " + before + ", стало " + after);
+            return;
+        }
+        // расход: выживание расходует, Креатив — нет (мок-игрок без ServerPlayer,
+        // проверяем решение о расходе)
+        var survival = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        survival.getAbilities().instabuild = false;
+        if (!InfectedZombieEggItem.consumesAfterSpawn(survival)) {
+            helper.fail("В выживании яйцо должно расходоваться");
+            return;
+        }
+        var creative = helper.makeMockPlayer(net.minecraft.world.level.GameType.CREATIVE);
+        creative.getAbilities().instabuild = true;
+        if (InfectedZombieEggItem.consumesAfterSpawn(creative)) {
+            helper.fail("В Креативе яйцо не должно расходоваться");
+            return;
+        }
+        if (!InfectedZombieEggItem.consumesAfterSpawn(null)) {
+            helper.fail("Без игрока (раздатчик) яйцо должно расходоваться");
+            return;
         }
         helper.succeed();
     }

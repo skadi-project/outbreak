@@ -19,6 +19,7 @@ import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -270,6 +271,9 @@ public class Outbreak {
 
         // Register debug log listener for wave and day events
         WaveEvents.register(new DebugLogListener());
+        // S23.2: поведение раздатчика для яйца призыва
+        event.enqueueWork(() -> DispenserBlock.registerBehavior(Outbreak.INFECTED_ZOMBIE_EGG.get(),
+                InfectedZombieEggItem.DISPENSE_BEHAVIOR));
         // Анонс начала волны: title + звук для игроков Верхнего мира (S2.4)
         WaveEvents.register(new WaveStartAnnouncer());
         // S3.3: замена уже существующих мобов при старте волны
