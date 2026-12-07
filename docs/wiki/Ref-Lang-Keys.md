@@ -3,27 +3,26 @@ title: Ключи локализации
 audience: developer
 status: draft
 source: [src/main/resources/assets/outbreak/lang/ru_ru.json, src/main/resources/assets/outbreak/lang/en_us.json]
-updated: 2026-12-05
-commit: 13088df
+updated: 2026-12-07
+commit: df0f85a
 ---
 
 # Ключи локализации
 
-Собрано из `assets/outbreak/lang/ru_ru.json` и `en_us.json` (42 ключа каждый). `%s` — подстановки значений.
+Собрано из `assets/outbreak/lang/ru_ru.json` и `en_us.json` (61 ключ каждый). `%s` — подстановки значений.
 
 ## Таблица
 
 | Ключ | Русский | Английский |
 |---|---|---|
-| `itemGroup.outbreak` | Example Mod Tab | Example Mod Tab |
-| `block.outbreak.example_block` | Example Block | Example Block |
+| `itemGroup.outbreak` | Outbreak | Outbreak |
 | `block.outbreak.supply_crate` | Ящик с припасами | Supply Crate |
-| `item.outbreak.example_item` | Example Item | Example Item |
 | `hud.outbreak.wave` | Волна %s · Сутки %s · до следующей: %s суток | Wave %s · Day %s · next in %s days |
 | `hud.outbreak.wave_madness` | Безумие · Сутки %s · до следующей: %s суток | Madness · Day %s · next in %s days |
 | `hud.outbreak.cap` | Лимит зомби: %s | Zombie limit: %s |
 | `hud.outbreak.infection_stage` | Стадия заражения: %s | Infection stage: %s |
 | `entity.outbreak.infected_zombie` | Заражённый зомби | Infected Zombie |
+| `entity.outbreak.infected_zombie.<вид>` | Названия 14 видов и 5 боссов: Бегун, Громила, Копатель, Плевун, Крикун, Прораб, Верхолаз, Следопыт, Подрывник, Фантом, Броненосец, Токсичный, Мутант, Королева; Колосс, Палач, Матка улья, Некромант, Нулевой пациент | Runner, Brute, Digger, Spitter, Screamer, Foreman, Climber, Tracker, Bomber, Phantom, Armadillo, Toxic, Mutant, Queen; Colossus, Executioner, Hive Queen, Necromancer, Patient Zero |
 | `item.outbreak.infected_meat` | Заражённое мясо | Infected Meat |
 | `item.outbreak.bandage` | Бинт | Bandage |
 | `item.outbreak.bandage.desc` | Снимает один лёгкий дебафф и Иссушение | Removes one light debuff and Wither |
@@ -39,6 +38,8 @@ commit: 13088df
 | `item.outbreak.boss_serum.desc` | Трофей боссов. Гарантированно лечит любую стадию заражения | Boss trophy. Guaranteed cure from any infection stage |
 | `item.outbreak.antiseptic` | Антисептик | Antiseptic |
 | `item.outbreak.antiseptic.desc` | Очищает заражённое мясо (4 применения) | Cleans infected meat (4 uses) |
+| `item.outbreak.infected_zombie_egg` | Яйцо призыва: %s | Spawn Egg: %s |
+| `item.outbreak.infected_zombie_egg.carrier` | Яйцо призыва: Заражённый %s | Spawn Egg: Infected %s |
 | `outbreak.wave_start` | ВОЛНА %s | WAVE %s |
 | `outbreak.wave_start.madness` | БЕЗУМИЕ | MADNESS |
 | `outbreak.wave_start.subtitle` | Эпидемия усиливается… | The outbreak intensifies… |
@@ -58,7 +59,11 @@ commit: 13088df
 | `event.outbreak.village_raid.title` | §4РЕЙД НА ДЕРЕВНЮ | §4VILLAGE RAID |
 | `event.outbreak.village_raid.subtitle` | §cЗомби атакуют деревню! Защити жителей или заражение неизбежно | §cZombies are attacking the village! Protect the villagers or infection is certain |
 
-Ключи `block.outbreak.example_block`, `item.outbreak.example_item`, `itemGroup.outbreak`, `outbreak.configuration.*` — остатки шаблона NeoForge MDK, не относятся к геймплею.
+Заметки 1.2:
+
+- `itemGroup.outbreak` — название вкладки Креатива «Outbreak» (шаблонный ключ MDK с этим же именем был заменён в S22.1); шаблонные `block.outbreak.example_block` и `item.outbreak.example_item` удалены вместе с предметами (решение 24).
+- Ключи `entity.outbreak.infected_zombie.<вид>` (19 шт.) введены в 1.2 для названий яиц призыва (решение 20); в `en_us`/`ru_ru` нет ключей для двойника игрока и носителя-жителя — их имена в UI яиц не используются.
+- Шаблоны яиц: обычный — `item.outbreak.infected_zombie_egg` (подставляется вид), носитель — `.carrier` (подставляется ванильное имя оригинала из `entity.minecraft.<originId>`; без перевода — читаемое имя из идентификатора через `Component.translatableWithFallback`).
 
 ## См. также
 
