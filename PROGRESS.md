@@ -99,16 +99,16 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 
 | Параметр                  | Значение         |
 | ------------------------- | ---------------- |
-| Обновлено | 2026-12-07 16:41 |
+| Обновлено | 2026-12-07 16:43 |
 | Текущий этап | S28 |
-| Текущая задача | S28.2 |
-| Выполнено задач | 7 из 29 |
-| Последняя успешная сборка | 2026-12-07 16:41 |
-| Последний коммит | ed86b9c |
+| Текущая задача | S28.3 |
+| Выполнено задач | 8 из 29 |
+| Последняя успешная сборка | 2026-12-07 16:43 |
+| Последний коммит | 02a7dc0 |
 | Версия мода               | 1.2.0 (в разработке 1.2.1-dev) |
 | Открытых блокеров | 0 |
 
-**Следующий шаг:** S28.2, Привязка состояния к миру.
+**Следующий шаг:** S28.3, Тесты и ручная проверка.
 
 ---
 
@@ -134,12 +134,12 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 |:----:| ----- |:---------:|:------:|:------:|
 | S26 | Подготовка, воспроизведение, спецификация | 3 / 3 | ✅ | 1.2.1-dev.1 |
 | S27 | Креатив и Наблюдатель | 3 / 3 | ✅ | 1.2.1-dev.1 |
-| S28 | События и миры | 1 / 3 | 🟦 | 1.2.1-dev.1 |
+| S28 | События и миры | 2 / 3 | 🟦 | 1.2.1-dev.1 |
 | S29 | Перелив сыворотки босса | 0 / 2 | ⬜ | 1.2.1-dev.1 |
 | S30 | Лимиты зомби | 0 / 7 | ⬜ | 1.2.1-dev.2 |
 | S31 | Регрессия, совместимость, приёмка, ошибки | 0 / 4 | ⬜ | 1.2.1-dev.2 |
 | S32 | Релиз 1.2.1 | 0 / 7 | ⬜ | 1.2.1 |
-|  | **Итого** | **7 / 29** |  |  |
+|  | **Итого** | **8 / 29** |  |  |
 
 ---
 
@@ -200,7 +200,7 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 | Задача | Что сделать | Статус | Коммит | Заметки и результат проверки |
 |:------:| ----- |:------:|:------:| ----- |
 | S28.1 | Воспроизведение и причина | ✅ | 9e24de0 | FIXES_1_2_1.md дополнен: раздел 2.5 (сводка трёх слоёв A/B/C с полями), 2.6 (три сценария A/B/C: два мира, смена измерения, переподключение), 2.7 (таблица «где состояние должно жить» и три неизменных свойства), 2.8 (места для S28). Проверено по исходникам 21.1.268: ClientPlayerNetworkEvent.LoggingOut/LoggingIn и LevelEvent.Unload существуют. ./gradlew build — BUILD SUCCESSFUL |
-| S28.2 | Привязка состояния к миру | 🟦 |  |  |
+| S28.2 | Привязка состояния к миру | ✅ | 02a7dc0 | ./gradlew build — BUILD SUCCESSFUL; ./gradlew runGameTestServer — All 216 required tests passed. Новый OutbreakStateReset (ServerStartedEvent/ServerStoppedEvent) сбрасывает статику 11 классов; добавлены resetForTests в WaveEventSubscriber, VariantAbilities, ZombieCapHandler, TextureFallback сделан public; EventClientState.clear + подписка EventClientHandler на ClientPlayerNetworkEvent.LoggingOut/LoggingIn; команды event* отклоняются вне Верхнего мира; EventSyncPacket.sendToAll через sendToPlayersInDimension |
 | S28.3 | Тесты и ручная проверка | ⬜ |  |  |
 
 **Проверка этапа:** событие не переходит между мирами и измерениями, проверено человеком
@@ -335,6 +335,7 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 | 6 | 2026-12-07 16:24 | S27.2 | f99ee6f | ./gradlew build — BUILD SUCCESSFUL; ./gradlew runGameTestServer — All 206 required tests passed. Добавлены PlayerProtection (canModHurt, infectionSource, isInfectionDamage), HealthHazard, data/outbreak/damage_type/infection.json, тег bypasses_armor, переводы death.attack.outbreak.infection (en_us/ru_ru). Заражение наносит outbreak:infection вместо generic_kill; в Креативе/Наблюдателе 3-я стадия остаётся (resolveStageEnd), WITHER не накладывается. Проверка в игре — S27.3/request-check |
 | 7 | 2026-12-07 16:31 | S27.3 | b57ad11 | ./gradlew build — BUILD SUCCESSFUL; ./gradlew runGameTestServer — All 215 required tests passed (206 прежних + 9 новых). Новый CreativeProtectionGameTest: гейт canModHurt по четырём режимам, урон outbreak:infection (теги bypasses_armor да / bypasses_invulnerability нет), исходы стадий DIED/PROTECTED/NONE и продолжение после смены режима, смертельный дебафф только WITHER, /kill убивает в Творческом, урон взрыва и босса не ранит Творческого и ранит Выживание. Найдено: makeMockServerPlayerInLevel ломает 21 прежний тест (пакеты в несуществующее соединение) — поэтому логика вынесена в чистую функцию |
 | 8 | 2026-12-07 16:41 | S28.1 | 9e24de0 | FIXES_1_2_1.md дополнен: раздел 2.5 (сводка трёх слоёв A/B/C с полями), 2.6 (три сценария A/B/C: два мира, смена измерения, переподключение), 2.7 (таблица «где состояние должно жить» и три неизменных свойства), 2.8 (места для S28). Проверено по исходникам 21.1.268: ClientPlayerNetworkEvent.LoggingOut/LoggingIn и LevelEvent.Unload существуют. ./gradlew build — BUILD SUCCESSFUL |
+| 9 | 2026-12-07 16:43 | S28.2 | 02a7dc0 | ./gradlew build — BUILD SUCCESSFUL; ./gradlew runGameTestServer — All 216 required tests passed. Новый OutbreakStateReset (ServerStartedEvent/ServerStoppedEvent) сбрасывает статику 11 классов; добавлены resetForTests в WaveEventSubscriber, VariantAbilities, ZombieCapHandler, TextureFallback сделан public; EventClientState.clear + подписка EventClientHandler на ClientPlayerNetworkEvent.LoggingOut/LoggingIn; команды event* отклоняются вне Верхнего мира; EventSyncPacket.sendToAll через sendToPlayersInDimension |
 
 ---
 
