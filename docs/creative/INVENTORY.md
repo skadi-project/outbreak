@@ -14,7 +14,7 @@
 | `outbreak:example_block` | блок (BlockItem) | (исключить: служебный) | есть | есть | НЕТ | НЕТ | — (ни в одной) | исключить (шаблонный предмет MDK, не входит в план 1.2) |
 | `outbreak:example_item` | предмет | (исключить: служебный) | есть | есть | НЕТ | НЕТ | — (ни в одной) | исключить (шаблонный предмет MDK, не входит в план 1.2) |
 | `outbreak:infected_meat` | предмет | Еда и материалы | есть | есть | есть | outbreak:item/infected_meat (16x16) | — (ни в одной) | в вкладку |
-| `outbreak:infected_zombie_egg` | предмет | (не классифицирован) | есть | есть | НЕТ | НЕТ | — (ни в одной) | в вкладку |
+| `outbreak:infected_zombie_egg` | предмет | (не классифицирован) | есть | есть | есть | outbreak:item/egg_base (16x16); outbreak:item/egg_spots (16x16) | — (ни в одной) | в вкладку |
 | `outbreak:medkit` | предмет | Лечение | есть | есть | есть | outbreak:item/medkit (16x16) | — (ни в одной) | в вкладку |
 | `outbreak:pills` | предмет | Лечение | есть | есть | есть | outbreak:item/pills (16x16) | — (ни в одной) | в вкладку |
 | `outbreak:supply_crate` | блок (BlockItem) | Блоки | есть | есть | есть | minecraft:block/barrel_side (ванильная) | — (ни в одной) | в вкладку |
@@ -110,5 +110,4 @@
 |---|---|
 | `outbreak:example_block` | нет модели предмета |
 | `outbreak:example_item` | нет модели предмета |
-| `outbreak:infected_zombie_egg` | нет модели предмета |
 

@@ -300,4 +300,43 @@ public class ZombieEggGameTest {
         }
         helper.succeed();
     }
+
+    /**
+     * S23.3: цвет определён для каждой записи каталога, детерминирован
+     * (одинаковый стек — одинаковый цвет); носители используют ванильные
+     * яйца оригинала (у всех 16 носителей мода есть ванильное яйцо).
+     */
+    @GameTest(template = "empty_test", batch = "s233Colors")
+    public static void eggColorsDefinedForCatalog(GameTestHelper helper) {
+        for (ZombieEggCatalog.Entry entry : ZombieEggCatalog.all()) {
+            ItemStack stack = new ItemStack(Outbreak.INFECTED_ZOMBIE_EGG.get());
+            stack.set(Outbreak.ZOMBIE_SPAWN.get(), ZombieEggCatalog.spawnFor(entry));
+            int primary = EggColors.primary(stack);
+            int secondary = EggColors.secondary(stack);
+            if (primary == 0 || secondary == 0) {
+                helper.fail("Цвет не определён для " + entry.id());
+                return;
+            }
+            if (primary != EggColors.primary(stack) || secondary != EggColors.secondary(stack)) {
+                helper.fail("Цвет недетерминирован: " + entry.id());
+                return;
+            }
+            if (entry.kind() == ZombieEggCatalog.Kind.CARRIER_HOSTILE
+                    || entry.kind() == ZombieEggCatalog.Kind.CARRIER_ANIMAL) {
+                var type = BuiltInRegistries.ENTITY_TYPE.get(
+                        ResourceLocation.withDefaultNamespace(entry.id()));
+                if (net.minecraft.world.item.SpawnEggItem.byId(type) == null) {
+                    helper.fail("У оригинала-носителя нет ванильного яйца (проверка запасного пути): " + entry.id());
+                    return;
+                }
+            }
+        }
+        // базовое яйцо без компонента — тоже имеет цвет
+        int basePrimary = EggColors.primary(new ItemStack(Outbreak.INFECTED_ZOMBIE_EGG.get()));
+        if (basePrimary == 0 || basePrimary != EggColors.BASE_PRIMARY) {
+            helper.fail("Базовый цвет яйца не определён");
+            return;
+        }
+        helper.succeed();
+    }
 }
