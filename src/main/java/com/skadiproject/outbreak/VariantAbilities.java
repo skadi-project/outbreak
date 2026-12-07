@@ -382,4 +382,9 @@ public final class VariantAbilities {
     private static boolean cooldownReady(InfectedZombie zombie) {
         return cooldownReady(zombie, COOLDOWN_TICKS);
     }
+
+    /** S28.2: сброс кулдаунов особенностей при старте и остановке сервера. */
+    public static void resetForTests() {
+        LAST_ACTION.clear();
+    }
 }

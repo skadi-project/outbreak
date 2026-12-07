@@ -145,8 +145,8 @@ public final class TextureFallback {
         WARNED.clear();
     }
 
-    /** Сбросить всё (для тестов). */
-    static void resetForTests() {
+    /** Сбросить всё (для тестов и при старте/остановке сервера, S28.2). */
+    public static void resetForTests() {
         CACHE.clear();
         EXISTS_CACHE.clear();
         WARNED.clear();

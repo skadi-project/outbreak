@@ -37,4 +37,9 @@ public class WaveEventSubscriber {
     public static void onServerStopped(ServerStoppedEvent event) {
         lastDay = -1;
     }
+
+    /** S28.2: сброс «последних суток» при старте и остановке сервера. */
+    public static void resetForTests() {
+        lastDay = -1;
+    }
 }

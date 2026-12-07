@@ -45,6 +45,17 @@ public class ZombieCapHandler {
     }
 
     /**
+     * S28.2: сброс кэша подсчёта и лимита к значению конфига. Вызывается при
+     * старте и остановке сервера: {@code perPlayerCap} — состояние прошлого
+     * мира (его меняет {@code /outbreak cap}).
+     */
+    public static void resetForTests() {
+        lastCountTick = -1;
+        cachedWorldCount = 0;
+        perPlayerCap = Config.MAX_ZOMBIES_PER_PLAYER.get();
+    }
+
+    /**
      * Число зомби в измерении (кэшируется на тик).
      */
     static int worldCount(ServerLevel level) {
