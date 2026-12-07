@@ -1,5 +1,7 @@
 package com.skadiproject.outbreak;
 
+import com.skadiproject.outbreak.entity.InfectedZombie;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
