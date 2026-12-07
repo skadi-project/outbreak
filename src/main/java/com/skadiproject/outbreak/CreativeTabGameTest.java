@@ -132,4 +132,28 @@ public class CreativeTabGameTest {
         }
         helper.succeed();
     }
+
+    /**
+     * S22.6: во вкладке мода нет ванильных предметов — только реестр мода
+     * за вычетом исключений TAB_SPEC.md (поиск, модели и текстуры предметов
+     * проверяет scripts/creative_inventory.py check: на выделенном сервере
+     * язык мода не загружается, клиентские ресурсы тесту недоступны).
+     */
+    @GameTest(template = "empty_test", batch = "s226Tests")
+    public static void modTabHasNoVanillaItems(GameTestHelper helper) {
+        CreativeModeTab tab = BuiltInRegistries.CREATIVE_MODE_TAB.get(TAB_ID);
+        if (tab == null) {
+            helper.fail("Вкладка outbreak:outbreak не зарегистрирована");
+            return;
+        }
+        CreativeModeTabs.tryRebuildTabContents(
+                helper.getLevel().enabledFeatures(), false, helper.getLevel().registryAccess());
+        for (ItemStack stack : tab.getDisplayItems()) {
+            if (!Outbreak.MODID.equals(BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace())) {
+                helper.fail("Во вкладке мода ванильный предмет: " + stack.getItem());
+                return;
+            }
+        }
+        helper.succeed();
+    }
 }
