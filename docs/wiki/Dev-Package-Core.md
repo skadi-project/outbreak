@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/Outbreak.java, src/main/java/com/skadiproject/outbreak/CommandHandler.java, src/main/java/com/skadiproject/outbreak/OutbreakSounds.java, src/main/java/com/skadiproject/outbreak/PerformanceBudget.java, src/main/java/com/skadiproject/outbreak/ModelGallery.java]
 updated: 2026-12-07
-commit: 13088df
+commit: f8653ad
 ---
 
 # Пакет core
@@ -26,10 +26,18 @@ commit: 13088df
 | `DebugLogListener` | Лог волн/суток при `debug = true` | `onWaveStart`, `onDayStart` |
 | `ModelGallery` | Стенд моделей: группы `VARIANTS`/`BOSSES`/`CARRIERS`/`ALL`, метка `TAG` (не считается лимитом) | `spawn`, `clear`, `ids`, `isGallery` |
 | `PerfVerdict` | Вердикт по двум замерам кадра (порог `maxFpsDropPercent`, баннер «упёрся в лимит FPS»); без клиентских зависимостей | `evaluate` |
+| `CreativeTabContent` | Содержимое вкладки Креатива из реестров по группам (S22.2); яйца — из каталога (S23.4) | `displayItems`, `groupOf` |
+| `InfectedZombieEggItem` | Яйцо призыва (S23.2): ПКМ по блоку, раздатчик, названия, расход | `spawnZombie`, `useOn`, `DISPENSE_BEHAVIOR` |
+| `ZombieEggCatalog` | Каталог 35 яиц: базовый, виды, боссы, носители (S23.1) | `all`, `spawnFor`, `carriersHostile`, `carriersAnimal` |
+| `ZombieSpawn` | Компонент данных яйца: вид или носитель; кодек и сетевой кодек | `CODEC`, `forVariant`, `forOrigin` |
+| `EggColors` | Цвета яиц: виды — детерминированно из id, носители — смесь ванильного яйца с зелёным `0x4F9E4A` | `primary`, `secondary` |
+| `WarnOnce` | Одно предупреждение в лог на идентификатор, лимит 256 ключей (S24.4) | `first(key)` |
 
 ## Как это работает
 
-В конструкторе `Outbreak` регистрируются все `DeferredRegister` (BLOCKS, ITEMS, ENTITY_TYPES, BLOCK_ENTITY_TYPES, CREATIVE_MODE_TABS, SOUND_EVENTS, ATTACHMENT_TYPES, GLOBAL_LOOT_MODIFIER_SERIALIZERS), два конфига (COMMON и CLIENT) и слушатель `EntityAttributeCreationEvent`. `commonSetup` регистрирует слушателей канала волн. Класс также подписан на игровую шину: `RegisterCommandsEvent`, `AddReloadListenerEvent`, `LevelEvent.Load`, `PlayerEvent.PlayerLoggedInEvent`, `ServerStoppedEvent`.
+В конструкторе `Outbreak` регистрируются все `DeferredRegister` (BLOCKS, ITEMS, ENTITY_TYPES, BLOCK_ENTITY_TYPES, CREATIVE_MODE_TABS, SOUND_EVENTS, ATTACHMENT_TYPES, GLOBAL_LOOT_MODIFIER_SERIALIZERS, DATA_COMPONENT_TYPES), два конфига (COMMON и CLIENT) и слушатель `EntityAttributeCreationEvent`. `commonSetup` регистрирует слушателей канала волн и поведение раздатчика для яйца (`DispenserBlock.registerBehavior`). Класс также подписан на игровую шину: `RegisterCommandsEvent`, `AddReloadListenerEvent`, `LevelEvent.Load`, `PlayerEvent.PlayerLoggedInEvent`, `ServerStoppedEvent`.
+
+Вкладка `outbreak` (S22.1): название `itemGroup.outbreak`, иконка — шприц с антидотом (лениво, с запасным пустым стеком), поиск, `withTabsBefore(SPAWN_EGGS)`. Обработчик `BuildCreativeModeTabContentsEvent` удалён: предметы мода живут только в своей вкладке (S22.3, тест `vanillaTabsHaveNoModItems`).
 
 ## Зависимости
 
@@ -46,16 +54,24 @@ commit: 13088df
 
 ## Подводные камни
 
-- `EXAMPLE_BLOCK`, `EXAMPLE_ITEM`, вкладка `example_tab` — заглушки MDK; не удаляйте без правки `addCreative`.
-- `commonSetup` выполняется один раз; регистрация слушателей волн там, а не в конструкторе.
+- Шаблонные `EXAMPLE_BLOCK`, `EXAMPLE_ITEM` и вкладка `example_tab` удалены из мода целиком (решение 24): новый предмет добавляйте реестром `ITEMS` — во вкладку он попадёт автоматически по классификации (`CreativeTabContent.groupOf`); неклассифицированный предмет пропускается с предупреждением.
+- `commonSetup` выполняется один раз; регистрация слушателей волн и раздатчика яиц — там, а не в конструкторе.
+- Данные видов (`zombie_variants`) не доступны на клиенте при построении вкладки: список яиц — константа `ZombieEggCatalog`, а `catalogMatchesData` следит за совпадением с JSON.
+- Цвет яйца всегда с альфой `0xFF000000|rgb`: `ItemRenderer` 1.21.1 делает квадрат прозрачным, если альфа тона 0.
 
 ## Тесты
 
-`SoundEventsGameTest` (звуки), `ErrorHandlingGameTest`, `DimensionConfigGameTest`.
+`SoundEventsGameTest` (звуки), `ErrorHandlingGameTest`, `DimensionConfigGameTest`, вкладка: `CreativeTabGameTest`, `CreativeBehaviorGameTest`, яйца: `ZombieEggGameTest`, `EggErrorGameTest`.
 
 ## Исходники
 
-- `src/main/java/com/skadiproject/outbreak/Outbreak.java`: главный класс, реестры
+- `src/main/java/com/skadiproject/outbreak/Outbreak.java`: главный класс, реестры, вкладка
+- `src/main/java/com/skadiproject/outbreak/CreativeTabContent.java`: содержимое вкладки
+- `src/main/java/com/skadiproject/outbreak/InfectedZombieEggItem.java`: яйцо призыва
+- `src/main/java/com/skadiproject/outbreak/ZombieEggCatalog.java`: каталог яиц
+- `src/main/java/com/skadiproject/outbreak/ZombieSpawn.java`: компонент данных яйца
+- `src/main/java/com/skadiproject/outbreak/EggColors.java`: цвета яиц
+- `src/main/java/com/skadiproject/outbreak/WarnOnce.java`: одно предупреждение на id
 - `src/main/java/com/skadiproject/outbreak/CommandHandler.java`: команды
 - `src/main/java/com/skadiproject/outbreak/OutbreakSounds.java`: звуки
 - `src/main/java/com/skadiproject/outbreak/PerformanceBudget.java`: бюджет тика
