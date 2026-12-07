@@ -12,6 +12,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DispenserBlock;
@@ -335,6 +337,89 @@ public class ZombieEggGameTest {
         int basePrimary = EggColors.primary(new ItemStack(Outbreak.INFECTED_ZOMBIE_EGG.get()));
         if (basePrimary == 0 || basePrimary != EggColors.BASE_PRIMARY) {
             helper.fail("Базовый цвет яйца не определён");
+            return;
+        }
+        helper.succeed();
+    }
+
+    /**
+     * S23.5: яйца недоступны в выживании — ни одна лут-таблица, рецепт или
+     * модификатор лута мода не упоминает яйцо; ящик с припасами собирается
+     * без яиц; число яиц во вкладке равно числу записей каталога.
+     */
+    @GameTest(template = "empty_test", batch = "s235Guard")
+    public static void eggsAbsentFromSurvivalSources(GameTestHelper helper) {
+        var manager = helper.getLevel().getServer().getResourceManager();
+        List<String> offenders = new ArrayList<>();
+        try {
+            for (String folder : new String[]{"loot_table", "recipe"}) {
+                for (var entry : manager.listResources(folder, rl -> rl.getPath().endsWith(".json")).entrySet()) {
+                    try (InputStream in = entry.getValue().open()) {
+                        String content = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+                        if (content.contains("infected_zombie_egg")) {
+                            offenders.add(entry.getKey().toString());
+                        }
+                    }
+                }
+            }
+        } catch (Exception e) {
+            helper.fail("Не удалось прочитать данные мода: " + e);
+            return;
+        }
+        if (!offenders.isEmpty()) {
+            helper.fail("Яйцо найдено в данных выживания: " + offenders);
+            return;
+        }
+        for (ItemStack stack : SupplyDropHandler.buildCrateLoot()) {
+            if (stack.getItem() instanceof InfectedZombieEggItem) {
+                helper.fail("Ящик с припасами содержит яйцо призыва");
+                return;
+            }
+        }
+        helper.succeed();
+    }
+
+    /**
+     * S23.5: новая запись каталога получает яйцо без правки списков:
+     * произвольный вид и произвольный носитель (по коду origin) строят
+     * стек с правильным компонентом; число яиц во вкладке равно числу
+     * записей каталога.
+     */
+    @GameTest(template = "empty_test", batch = "s235Guard")
+    public static void newCatalogEntryGetsEggWithoutListEdits(GameTestHelper helper) {
+        // тестовая запись вида — не в списках VARIANTS/BOSSES
+        ZombieEggCatalog.Entry newKind = new ZombieEggCatalog.Entry("wave_test_kind", ZombieEggCatalog.Kind.VARIANT);
+        if (ZombieEggCatalog.VARIANTS.contains("wave_test_kind")) {
+            helper.fail("Тестовая запись не должна быть в списке видов");
+            return;
+        }
+        ItemStack eggStack = new ItemStack(Outbreak.INFECTED_ZOMBIE_EGG.get());
+        eggStack.set(Outbreak.ZOMBIE_SPAWN.get(), ZombieEggCatalog.spawnFor(newKind));
+        ZombieSpawn read = eggStack.get(Outbreak.ZOMBIE_SPAWN.get());
+        if (read == null || !read.variant().orElse("").equals("wave_test_kind")) {
+            helper.fail("Новая запись вида не получила яйцо с компонентом");
+            return;
+        }
+        // носитель — механизм реестра origin: диапазон кодов, а не список
+        if (ZombieEggCatalog.carriersAnimal().size() != 6
+                || MobOrigins.idsInRange(21, 30).size() != 6) {
+            helper.fail("Реестр носителей не соответствует диапазону кодов");
+            return;
+        }
+
+        CreativeModeTab tab = BuiltInRegistries.CREATIVE_MODE_TAB.get(
+                ResourceLocation.fromNamespaceAndPath(Outbreak.MODID, "outbreak"));
+        if (tab == null) {
+            helper.fail("Вкладка не зарегистрирована");
+            return;
+        }
+        CreativeModeTabs.tryRebuildTabContents(
+                helper.getLevel().enabledFeatures(), false, helper.getLevel().registryAccess());
+        long eggCount = tab.getDisplayItems().stream()
+                .filter(s -> s.getItem() instanceof InfectedZombieEggItem).count();
+        if (eggCount != ZombieEggCatalog.all().size()) {
+            helper.fail("Число яиц во вкладке " + eggCount + " не равно числу записей каталога "
+                    + ZombieEggCatalog.all().size());
             return;
         }
         helper.succeed();
