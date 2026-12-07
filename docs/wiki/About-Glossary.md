@@ -4,7 +4,7 @@ audience: all
 status: draft
 source: [src/main/java/com/skadiproject/outbreak, src/main/java/com/skadiproject/outbreak/TextureRegistry.java]
 updated: 2026-12-07
-commit: 13088df
+commit: 45c5f37
 ---
 
 # Глоссарий
@@ -39,6 +39,9 @@ commit: 13088df
 | **Галерея** | Стенд моделей перед игроком: `/outbreak gallery [variants\|bosses\|carriers\|all]` |
 | **Замер FPS** | Клиентская команда `/outbreak perf measure <сек>`: сравнивает кадр с текстурами и без, сверяет с `maxFpsDropPercent` |
 | **`customModels`** | Клиентский ключ: `false` возвращает внешний вид версии 1.0 |
+| **Вкладка «Outbreak»** | Собственная вкладка Креатива мода (1.2): все предметы, блоки и яйца призыва, поиск на двух языках |
+| **Яйцо призыва** | Предмет `infected_zombie_egg` только для Креатива: ПКМ по блоку призывает зомби выбранного вида или носителя; всего 35 яиц |
+| **Компонент данных** | Данные на стеке предмета; у яйца это `zombie_spawn` (вид или носитель), сохраняется вместе со стеком |
 
 ## См. также
 
