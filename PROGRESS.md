@@ -363,6 +363,14 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 - Следующий шаг: S?.?
 ```
 
+### 2026-12-07 21:00 · сессия 5
+- Задачи: S30.1–S30.7 (этап S30 целиком)
+- Сделано: `CAPS.md` (инвентаризация 12 зажимов), `SPAWN_CAP.md` (три варианта, выбран `getClassification`), `PERF.md`; лимиты без верхних границ и `0` = без лимита; предупреждения при загрузке и `/outbreak reload`; `ZombieDensityController` (цель по волне, мягкая пауза 16/18 TPS); `InfectedZombie.getClassification(true) = MISC` — зомби не занимают ванильный лимит. 268 GameTest.
+- Не получилось: S30.7 потребовала четыре итерации правок по отзывам человека — (1) обычные мобы на высокой волне, (2) `cap` не ограничивал спавн, (3) неточность `cap 10`/`cap 100`, (4) `cap 0` упирался в лимит мира 300. Причины записаны в «Заметки об API» и `FIX_SPEC.md` (Р25, Р26).
+- Сборка: успешно; `runGameTestServer` — 268 тестов.
+- Расхождения документов и кода: умолчание `maxZombiesPerWorld` изменено с 300 на 0 (без лимита) — `CAPS.md` обновлён.
+- Следующий шаг: S31.1.
+
 ### 2026-12-07 16:32 · сессия 4
 - Задачи: S27.2, S27.3
 - Сделано: `PlayerProtection` (`canModHurt`, `infectionSource`, `isInfectionDamage`), `HealthHazard` (смертельный дебафф — только WITHER: `PoisonMobEffect` не тикает при HP ≤ 1), тип урона `outbreak:infection` (`data/outbreak/damage_type/infection.json`, тег `data/minecraft/tags/damage_type/bypasses_armor.json`), переводы `death.attack.outbreak.infection` (en_us/ru_ru). Заражение наносит `outbreak:infection` вместо `generic_kill`; `resolveStageEnd` вынесен чистой функцией (`StageEnd.NONE/DIED/PROTECTED`); в Творческом/Наблюдателе третья стадия сохраняется, WITHER не накладывается, остальные дебаффы остаются. Тесты: новый `CreativeProtectionGameTest` (9 тестов).
