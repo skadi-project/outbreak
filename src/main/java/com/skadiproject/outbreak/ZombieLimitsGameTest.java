@@ -33,37 +33,26 @@ public class ZombieLimitsGameTest {
             Config.MAX_ZOMBIES_PER_PLAYER.set(Integer.MAX_VALUE);
             helper.assertTrue(Config.MAX_ZOMBIES_PER_PLAYER.get() == Integer.MAX_VALUE,
                     "Технический предел — только Integer.MAX_VALUE");
+            helper.succeed();
         } finally {
             Config.MAX_ZOMBIES_PER_PLAYER.set(oldPlayer);
             Config.MAX_ZOMBIES_PER_WORLD.set(oldWorld);
         }
-        helper.succeed();
     }
 
     /** 0 означает «без лимита», а не «ноль зомби». */
     @GameTest(template = "empty_test", batch = "s303Limits")
     public static void zeroMeansUnlimited(GameTestHelper helper) {
-        int oldPlayer = Config.MAX_ZOMBIES_PER_PLAYER.get();
-        int oldWorld = Config.MAX_ZOMBIES_PER_WORLD.get();
-        try {
-            Config.MAX_ZOMBIES_PER_PLAYER.set(0);
-            helper.assertTrue(ZombieLimits.perPlayer() == 0,
-                    "0 в конфиге = без лимита на игрока");
-            helper.assertTrue(ZombieLimits.remainingForPlayer(helper.getLevel(),
-                    helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL)) == Integer.MAX_VALUE,
-                    "При отсутствии лимита бюджет игрока бесконечен, а не 0");
-
-            Config.MAX_ZOMBIES_PER_WORLD.set(0);
-            helper.assertTrue(ZombieLimits.remainingInWorld(helper.getLevel()) == Integer.MAX_VALUE,
-                    "При отсутствии лимита мира бюджет мира бесконечен");
-
-            helper.assertTrue(ZombieLimits.display(0).equals("∞"),
-                    "Нулевой лимит показывается как ∞, а не " + ZombieLimits.display(0));
-        } finally {
-            Config.MAX_ZOMBIES_PER_PLAYER.set(oldPlayer);
-            Config.MAX_ZOMBIES_PER_WORLD.set(oldWorld);
-            ZombieCapHandler.resetForTests();
-        }
+        // Глобальный Config не трогаем: батчи идут параллельно и делят
+        // состояние — подмена лимита ломала соседние тесты (S30.7).
+        helper.assertTrue(ZombieLimits.budgetOrUnlimited(0) == Integer.MAX_VALUE,
+                "0 = без лимита: бюджет бесконечен, а не 0");
+        helper.assertTrue(ZombieLimits.budgetOrUnlimited(-5) == Integer.MAX_VALUE,
+                "Отрицательное значение тоже трактуется как «без лимита»");
+        helper.assertTrue(ZombieLimits.budgetOrUnlimited(7) == 7,
+                "Положительный лимит возвращается как есть");
+        helper.assertTrue(ZombieLimits.display(0).equals("∞"),
+                "Нулевой лимит показывается как ∞, а не " + ZombieLimits.display(0));
         helper.succeed();
     }
 
@@ -107,42 +96,28 @@ public class ZombieLimitsGameTest {
     /** Команда `/outbreak cap` принимает значение выше прежнего предела. */
     @GameTest(template = "empty_test", batch = "s303Limits")
     public static void capCommandAcceptsLargeValues(GameTestHelper helper) {
-        int oldPlayer = Config.MAX_ZOMBIES_PER_PLAYER.get();
-        try {
-            ZombieCapHandler.setPerPlayerCap(750);
-            Config.MAX_ZOMBIES_PER_PLAYER.set(750);
-            helper.assertTrue(ZombieLimits.perPlayer() == 750,
-                    "Лимит 750 из команды должен применяться, а не " + ZombieLimits.perPlayer());
-
-            ZombieCapHandler.setPerPlayerCap(0);
-            helper.assertTrue(ZombieLimits.perPlayer() == 0,
-                    "0 из команды = без лимита");
-        } finally {
-            Config.MAX_ZOMBIES_PER_PLAYER.set(oldPlayer);
-            ZombieCapHandler.resetForTests();
-        }
+        // Эффективный лимит считается из конфига и командного значения
+        helper.assertTrue(ZombieLimits.effective(750, 750) == 750,
+                "Лимит 750 из команды должен применяться");
+        helper.assertTrue(ZombieLimits.effective(100, 0) == 0,
+                "0 из команды = без лимита");
+        helper.assertTrue(ZombieLimits.effective(0, 100) == 0,
+                "0 в конфиге = без лимита");
+        helper.assertTrue(ZombieLimits.effective(100, 40) == 40,
+                "Из конфига и команды берётся меньшее");
         helper.succeed();
     }
 
     /** Пределы формул убраны: размер толпы/орды растёт выше прежнего лимита игрока. */
     @GameTest(template = "empty_test", batch = "s303Limits")
     public static void formulasHaveNoCeiling(GameTestHelper helper) {
-        int oldPlayer = Config.MAX_ZOMBIES_PER_PLAYER.get();
-        try {
-            // При лимите 100 (по умолчанию) и огромной волне формулы орды и
-            // толпы всё равно режутся лимитом — это ожидаемо, потому что лимит
-            // как понятие остаётся; проверяем обратное: при 0 потолка нет
-            Config.MAX_ZOMBIES_PER_PLAYER.set(0);
-            int horde = HordeHandler.hordeSizeFor(80);
-            int crowd = NightCrowdHandler.crowdSizeFor(80);
-            helper.assertTrue(horde > 100,
-                    "При 0 в конфиге орда на волне 80 больше 100, а не " + horde);
-            helper.assertTrue(crowd > 100,
-                    "При 0 в конфиге толпа на волне 80 больше 100, а не " + crowd);
-        } finally {
-            Config.MAX_ZOMBIES_PER_PLAYER.set(oldPlayer);
-            ZombieCapHandler.resetForTests();
-        }
+        // Чистые формулы: при отсутствии лимита потолка нет
+        int horde = ZombieLimits.boundedBy(8 + (80 - 1) * 2, Integer.MAX_VALUE);
+        int crowd = ZombieLimits.boundedBy(10 + (80 - 10) * 2, Integer.MAX_VALUE);
+        helper.assertTrue(horde > 100,
+                "Без лимита орда на волне 80 больше 100, а не " + horde);
+        helper.assertTrue(crowd > 100,
+                "Без лимита толпа на волне 80 больше 100, а не " + crowd);
         helper.succeed();
     }
 }

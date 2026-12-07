@@ -87,7 +87,9 @@ public final class HordeHandler {
         Random random = new Random();
         int total = 0;
         for (ServerPlayer player : level.players()) {
-            int size = ZombieLimits.boundedBy(hordeSizeFor(wave), worldBudget - total);
+            // S30.7: орда уважает и лимит игрока из /outbreak cap
+            int size = ZombieLimits.boundedBy(hordeSizeFor(wave),
+                    Math.min(worldBudget - total, ZombieLimits.remainingForPlayer(level, player)));
             if (size <= 0) break;
             total += spawnRing(level, player.blockPosition(), size, wave, player, random);
         }

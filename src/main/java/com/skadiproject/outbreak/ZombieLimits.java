@@ -15,14 +15,38 @@ public final class ZombieLimits {
     private ZombieLimits() {
     }
 
-    /** Действующий лимит на игрока: 0 = без лимита. */
-    public static int perPlayer() {
-        int config = Config.MAX_ZOMBIES_PER_PLAYER.get();
-        if (config <= 0) {
+    /** 0 или меньше = без лимита: бюджет бесконечен. Чистая функция для тестов. */
+    public static int budgetOrUnlimited(int limit) {
+        return limit <= 0 ? Integer.MAX_VALUE : limit;
+    }
+
+    /**
+     * Эффективный лимит из двух источников (конфиг и {@code /outbreak cap}).
+     * Чистая функция: 0 в любом источнике = без лимита, иначе меньшее из двух.
+     */
+    public static int effective(int fromConfig, int fromCommand) {
+        if (fromConfig <= 0 || fromCommand <= 0) {
             return 0;
         }
+        return Math.min(fromConfig, fromCommand);
+    }
+
+    /**
+     * Действующий лимит на игрока: 0 = без лимита.
+     *
+     * <p>Значение приходит из конфига; {@code /outbreak cap} перезаписывает
+     * сам конфиг ({@code CommandHandler.cap} делает {@code Config.set}), а
+     * командное поле хранит последнее введённое значение. Если поле не задано
+     * (0), действует конфиг — иначе команда и конфиг путались и «cap 10» давал
+     * не то число.
+     */
+    public static int perPlayer() {
+        int config = Config.MAX_ZOMBIES_PER_PLAYER.get();
         int command = ZombieCapHandler.getPerPlayerCap();
-        return command <= 0 ? 0 : Math.min(config, command);
+        if (command > 0) {
+            return command;
+        }
+        return Math.max(0, config);
     }
 
     /**

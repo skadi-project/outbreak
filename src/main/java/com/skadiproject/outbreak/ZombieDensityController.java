@@ -174,8 +174,11 @@ public final class ZombieDensityController {
         if (missing <= 0) {
             return budget;
         }
-        int total = ZombieLimits.boundedBy(
-                Math.min(missing, budget), ZombieLimits.remainingInWorld(level));
+        // S30.7: не выходим за лимит игрока. target может быть больше лимита
+        // (например, тест передал цель 200 при лимите 6) — берём минимум.
+        int forPlayer = ZombieLimits.remainingForPlayer(level, player);
+        int total = ZombieLimits.boundedBy(Math.min(missing, budget),
+                Math.min(forPlayer, ZombieLimits.remainingInWorld(level)));
         int spawned = 0;
         for (int i = 0; i < total; i++) {
             if (!spawnOne(level, player, wave)) {
@@ -229,16 +232,17 @@ public final class ZombieDensityController {
         return false;
     }
 
-    /** Зомби мода в радиусе подсчёта (только наш вид; ванильные не в счёт). */
+    /**
+     * Зомби вокруг игрока для цели плотности и для лимита {@code /outbreak cap}.
+     *
+     * <p>S30.7: раньше контроллер считал только {@link InfectedZombie}, а
+     * {@code ZombieCapHandler.countNearPlayer} — ещё и ванильных зомби,
+     * утопленников и зомби-жителей. Из-за разницы при {@code cap 100}
+     * получалось меньше ста: контроллер «видел» меньше зомби и спавнил
+     * дальше, но лимит уже был достигнут по расширенному счёту. Теперь
+     * оба используют один и тот же счётчик.
+     */
     public static int countModZombiesNear(ServerLevel level, net.minecraft.world.entity.player.Player player) {
-        double r2 = COUNT_RADIUS * COUNT_RADIUS;
-        int count = 0;
-        for (var entity : level.getEntities().getAll()) {
-            if (entity instanceof InfectedZombie zombie
-                    && zombie.distanceToSqr(player) <= r2) {
-                count++;
-            }
-        }
-        return count;
+        return ZombieCapHandler.countNearPlayer(level, player);
     }
 }

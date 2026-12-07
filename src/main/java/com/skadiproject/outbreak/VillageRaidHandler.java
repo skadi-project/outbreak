@@ -178,7 +178,11 @@ public final class VillageRaidHandler {
         for (ServerPlayer player : level.players()) {
             BlockPos village = findNearestVillage(level, player.blockPosition(), playerVillageRadius());
             if (village == null) continue;
-            int raidSize = Math.max(1, ZombieLimits.boundedBy(size, worldBudget - raided));
+            // S30.7: рейд уважает и лимит игрока из /outbreak cap
+            int forPlayer = ZombieLimits.remainingForPlayer(level, player);
+            int raidSize = ZombieLimits.boundedBy(size,
+                    Math.min(worldBudget - raided, forPlayer));
+            if (raidSize <= 0) continue;
             spawnRaid(level, village, raidSize, wave, random);
             raided += raidSize;
             anyRaid = true;

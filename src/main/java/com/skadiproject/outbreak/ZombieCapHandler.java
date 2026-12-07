@@ -27,7 +27,14 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 public class ZombieCapHandler {
 
     /** Лимит на игрока: текущее значение задаётся командой /outbreak cap. */
-    static volatile int perPlayerCap = 100;
+    /**
+     * S30.7: командный лимит живёт только как отдельное значение; если он не
+     * задан, действует конфиг. Раньше поле стартовало со значением 100 и
+     * перекрывало конфиг, поэтому {@code /outbreak cap 10} при конфиге 1000
+     * давал не 10, а 100 — «спавнится больше указанного», а {@code cap 100}
+     * при конфиге 300 давал меньше.
+     */
+    static volatile int perPlayerCap = 0;
 
     /**
      * Кэш счётчика зомби в мире: полный обход всех сущностей на каждый
@@ -52,7 +59,8 @@ public class ZombieCapHandler {
     public static void resetForTests() {
         lastCountTick = -1;
         cachedWorldCount = 0;
-        perPlayerCap = Config.MAX_ZOMBIES_PER_PLAYER.get();
+        // 0 = «команда не задавала»: действует значение конфига
+        perPlayerCap = 0;
     }
 
     /**

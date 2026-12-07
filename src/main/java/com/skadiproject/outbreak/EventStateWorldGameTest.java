@@ -38,8 +38,11 @@ public class EventStateWorldGameTest {
 
         helper.assertTrue(HordeHandler.executedDayForTests() == -1,
                 "После сброса орда снова может выйти: executedDay = -1");
-        helper.assertTrue(ZombieCapHandler.getPerPlayerCap() == Config.MAX_ZOMBIES_PER_PLAYER.get(),
-                "После сброса лимит берётся из конфига, а не из прошлого мира");
+        // S30.7: командное поле после сброса пустое (0), действует конфиг
+        helper.assertTrue(ZombieCapHandler.getPerPlayerCap() == 0,
+                "После сброса командный лимит снят, действует конфиг");
+        helper.assertTrue(ZombieLimits.perPlayer() == Math.max(0, Config.MAX_ZOMBIES_PER_PLAYER.get()),
+                "Действующий лимит после сброса — из конфига, а не из прошлого мира");
 
         helper.succeed();
     }

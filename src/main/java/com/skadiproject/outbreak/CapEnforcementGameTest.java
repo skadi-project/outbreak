@@ -64,11 +64,18 @@ public class CapEnforcementGameTest {
                             origin.getX(), origin.getY(), origin.getZ(), null),
                     "При нуле зомби у игрока и лимите 1 спавн разрешён");
 
-            // Лимит мира 0 = без лимита: спавн не блокируется ничем
+            // «Без лимита» = 0 и в конфиге, и в команде (S30.7: командное
+            // значение перекрывает конфиг, поэтому нужно снять оба)
             ZombieCapHandler.setPerPlayerCap(0);
-            helper.assertFalse(ZombieCapHandler.exceeds(overworld, 0, 10_000,
-                            origin.getX(), origin.getY(), origin.getZ(), null),
-                    "Лимит 0 = без ограничения: даже 10000 зомби не блокируют спавн");
+            int oldConfig = Config.MAX_ZOMBIES_PER_PLAYER.get();
+            try {
+                Config.MAX_ZOMBIES_PER_PLAYER.set(0);
+                helper.assertFalse(ZombieCapHandler.exceeds(overworld, 0, 10_000,
+                                origin.getX(), origin.getY(), origin.getZ(), null),
+                        "Лимит 0 = без ограничения: даже 10000 зомби не блокируют спавн");
+            } finally {
+                Config.MAX_ZOMBIES_PER_PLAYER.set(oldConfig);
+            }
         } finally {
             ZombieCapHandler.resetForTests();
         }

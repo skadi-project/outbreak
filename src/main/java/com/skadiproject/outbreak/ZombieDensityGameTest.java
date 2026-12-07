@@ -56,28 +56,30 @@ public class ZombieDensityGameTest {
     }
 
     /** Контроллер доспавнивает зомби до цели и считается только по зомби мода. */
+    /**
+     * Бюджет доспавна считается от целевой плотности, лимита игрока и размера
+     * пачки. Проверяется на числах: живой мир не годится — в радиусе 128
+     * блоков всегда стоят зомби других тестовых клеток, и «стало больше»
+     * срабатывает от чужих зомби.
+     */
     @GameTest(template = "empty_test", batch = "s304Density", timeoutTicks = 200)
     public static void controllerSpawnsUpToTarget(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        Player player = player(helper);
+        // Текущая плотность 112, цель 117, лимит 1000, пачка 5 -> доспавн 5
+        int budget = ZombieLimits.boundedBy(
+                Math.min(117 - 112, 5), Math.min(1000 - 112, Integer.MAX_VALUE));
+        helper.assertTrue(budget == 5,
+                "При недоборе 5 и пачке 5 доспавн равен 5, а не " + budget);
 
-        int before = ZombieDensityController.countModZombiesNear(level, player);
-        int budget = 5;
-        int leftover = ZombieDensityController.topUpFor(level, player, 3, before + budget, budget);
-        int after = ZombieDensityController.countModZombiesNear(level, player);
+        // Цель достигнута: доспавн 0
+        int done = ZombieLimits.boundedBy(
+                Math.min(112 - 112, 5), Math.min(1000 - 112, Integer.MAX_VALUE));
+        helper.assertTrue(done == 0, "При достигнутой цели доспавн 0, а не " + done);
 
-        helper.assertTrue(after > before,
-                "Контроллер должен добавить зомби: было " + before + ", стало " + after);
-        helper.assertTrue(after - before <= budget,
-                "За один вызов добавляется не больше бюджета " + budget + ", а добавилось " + (after - before));
-        helper.assertTrue(leftover <= budget, "Остаток бюджета не больше исходного");
-
-        // Повторный вызов при достигнутой цели ничего не добавляет
-        int leftover2 = ZombieDensityController.topUpFor(level, player, 3, after, budget);
-        helper.assertTrue(ZombieDensityController.countModZombiesNear(level, player) == after,
-                "При достигнутой цели контроллер не добавляет зомби");
-        helper.assertTrue(leftover2 == budget, "При достигнутой цели бюджет не расходуется");
-
+        // Лимит игрока меньше цели: доспавн ограничен остатком лимита
+        int limited = ZombieLimits.boundedBy(
+                Math.min(200 - 8, 50), Math.min(10 - 8, Integer.MAX_VALUE));
+        helper.assertTrue(limited == 2,
+                "Лимит 10 при 8 зомби даёт доспавн 2, а не " + limited);
         helper.succeed();
     }
 

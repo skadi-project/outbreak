@@ -29,8 +29,12 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public class ZombiePerfGameTest {
 
-    /** Сколько зомби ставим в тесное кольцо (за пределами — небезопасно). */
-    private static final int CROWD = 24;
+    /**
+     * Сколько зомби ставим в тесное кольцо. Структура GameTest 1×1×1, поэтому
+     * больше 8 зомби не размещаем: они выходят за её пределы, и падают
+     * световые массивы чанка ({@code Index out of bounds}).
+     */
+    private static final int CROWD = 8;
 
     private static Player player(GameTestHelper helper) {
         var p = helper.makeMockPlayer(GameType.SURVIVAL);
