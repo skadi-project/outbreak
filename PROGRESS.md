@@ -104,7 +104,7 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 | Текущая задача | S28.3 |
 | Выполнено задач | 8 из 29 |
 | Последняя успешная сборка | 2026-12-07 16:43 |
-| Последний коммит | 02a7dc0 |
+| Последний коммит | b7055d5 |
 | Версия мода               | 1.2.0 (в разработке 1.2.1-dev) |
 | Открытых блокеров | 0 |
 
@@ -201,7 +201,7 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 |:------:| ----- |:------:|:------:| ----- |
 | S28.1 | Воспроизведение и причина | ✅ | 9e24de0 | FIXES_1_2_1.md дополнен: раздел 2.5 (сводка трёх слоёв A/B/C с полями), 2.6 (три сценария A/B/C: два мира, смена измерения, переподключение), 2.7 (таблица «где состояние должно жить» и три неизменных свойства), 2.8 (места для S28). Проверено по исходникам 21.1.268: ClientPlayerNetworkEvent.LoggingOut/LoggingIn и LevelEvent.Unload существуют. ./gradlew build — BUILD SUCCESSFUL |
 | S28.2 | Привязка состояния к миру | ✅ | 02a7dc0 | ./gradlew build — BUILD SUCCESSFUL; ./gradlew runGameTestServer — All 216 required tests passed. Новый OutbreakStateReset (ServerStartedEvent/ServerStoppedEvent) сбрасывает статику 11 классов; добавлены resetForTests в WaveEventSubscriber, VariantAbilities, ZombieCapHandler, TextureFallback сделан public; EventClientState.clear + подписка EventClientHandler на ClientPlayerNetworkEvent.LoggingOut/LoggingIn; команды event* отклоняются вне Верхнего мира; EventSyncPacket.sendToAll через sendToPlayersInDimension |
-| S28.3 | Тесты и ручная проверка | ⬜ |  |  |
+| S28.3 | Тесты и ручная проверка | 🟦 |  |  |
 
 **Проверка этапа:** событие не переходит между мирами и измерениями, проверено человеком
 
