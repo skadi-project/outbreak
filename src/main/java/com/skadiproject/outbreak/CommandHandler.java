@@ -696,6 +696,8 @@ public class CommandHandler {
             }
         }
         infection.clearAll();
+        // S27.2: снятое заражение — следующее сообщение о защите режимом снова показываем
+        PlayerInfectionHandler.clearProtectedNotices();
     }
 
     /**

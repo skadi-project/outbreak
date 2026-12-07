@@ -59,5 +59,7 @@
   "entity.outbreak.infected_zombie.executioner": "Executioner",
   "entity.outbreak.infected_zombie.hive_queen": "Hive Queen",
   "entity.outbreak.infected_zombie.necromancer": "Necromancer",
-  "entity.outbreak.infected_zombie.patient_zero": "Patient Zero"
+  "entity.outbreak.infected_zombie.patient_zero": "Patient Zero",
+  "death.attack.outbreak.infection": "%1$s died of infection",
+  "death.attack.outbreak.infection.player": "%1$s was killed by infection spread by %2$s"
 }

@@ -187,6 +187,16 @@ public class PlayerDebuffHandler {
             Outbreak.LOGGER.warn("[Outbreak] Unknown debuff effect id: {}", entry.effectId());
             return;
         }
+        // S27.2: «кровотечение» (WITHER) может добить до нуля. В Творческом и
+        // Наблюдателе его не накладываем (PLAN.md 2.1, 2.3): остальные
+        // дебаффы — симптомы и остаются.
+        if (!PlayerProtection.canModHurt(player) && HealthHazard.isFatalDebuff(effect)) {
+            if (Config.DEBUG.get()) {
+                Outbreak.LOGGER.info("[Outbreak] Fatal debuff {} skipped for {} (game mode protects)",
+                        entry.effectId(), player.getName().getString());
+            }
+            return;
+        }
         int duration = entry.isPermanent() ? MobEffectInstance.INFINITE_DURATION : entry.durationTicks();
         player.addEffect(new MobEffectInstance(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(effect), duration, entry.amplifier()));
         data.addDebuff(entry);
