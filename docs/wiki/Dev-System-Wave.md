@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/WaveState.java, src/main/java/com/skadiproject/outbreak/WaveCalculator.java, src/main/java/com/skadiproject/outbreak/WaveEventSubscriber.java, src/main/java/com/skadiproject/outbreak/BossSpawnHandler.java]
 updated: 2026-12-07
-commit: 13088df
+commit: 127993f
 ---
 
 # Система волн
@@ -30,6 +30,8 @@ commit: 13088df
 | 100+ | 10+ | Безумие: ночные толпы, боссы, максимальные шансы |
 
 `getTimeToNextWave()`: `10 − (day % 10)` дней до следующей волны. Пропустить ночь нельзя: `SleepRestrictionHandler` ограничивает сон, а волны считаются по игровым суткам, а не по реальному времени.
+
+Яйцо призыва (1.2) создаёт зомби с умениями текущей волны и босса с боссбаром, но номер волны, счётчики и состояние событий не меняет (правило 19): призыв читает `WaveState`, но не пишет в него.
 
 ## Безумие
 
