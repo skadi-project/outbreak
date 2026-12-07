@@ -3,8 +3,8 @@ title: Пакет item
 audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/MedicalItem.java, src/main/java/com/skadiproject/outbreak/MedicalItemEffects.java, src/main/java/com/skadiproject/outbreak/AntisepticItem.java, src/main/java/com/skadiproject/outbreak/MedicalInterruptHandler.java, src/main/java/com/skadiproject/outbreak/MedicalLootModifier.java, src/main/java/com/skadiproject/outbreak/NetherLootModifier.java]
-updated: 2026-12-05
-commit: 4521d12
+updated: 2026-12-07
+commit: 1c27e67
 ---
 
 # Пакет item
@@ -37,6 +37,10 @@ commit: 4521d12
 - Сыворотка (SERUM): гарантированное лечение любой стадии.
 
 Прерывание: `MedicalInterruptHandler` слушает `LivingIncomingDamageEvent` (если `interruptUseOnDamage`).
+
+## Вкладка Креатива (1.2)
+
+Все предметы группы лежат только во вкладке «Outbreak». Классификация по коду (`CreativeTabContent.groupOf`): `MedicalItem` → «Лечение», а `UseKind.SERUM` → «Трофеи»; еда (`infected_meat`) → «Еда и материалы». Антисептик попадает во вкладку стеком с полной прочностью (`getDefaultInstance`). См. [Креатив и вкладка мода](About-Creative-Tab).
 
 ## Данные
 
