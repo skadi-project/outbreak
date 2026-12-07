@@ -66,6 +66,10 @@ public class Config {
             .comment("Density controller: extra target zombies per wave above the first.",
                     "No upper bound is enforced. Too large values may cause freezes, lag and game crashes.")
             .defineInRange("densityPerWave", 6, 0, Integer.MAX_VALUE);
+    // S30.6: цель производительности (PLAN.md 5.4)
+    public static final ModConfigSpec.DoubleValue PERF_TPS_TARGET = BUILDER
+            .comment("Target server TPS for the default zombie density (PLAN.md 5.4).")
+            .defineInRange("perfTpsTarget", 18.0, 1.0, 20.0);
 
     public static final ModConfigSpec.BooleanValue FORCED_MADNESS = BUILDER
             .comment("Force madness mode (overrides natural progression).")
