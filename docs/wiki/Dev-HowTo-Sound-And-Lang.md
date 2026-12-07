@@ -3,8 +3,8 @@ title: Как добавить звук и перевод
 audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/OutbreakSounds.java, src/main/resources/assets/outbreak/sounds.json, src/main/resources/assets/outbreak/lang/ru_ru.json]
-updated: 2026-12-05
-commit: 13088df
+updated: 2026-12-07
+commit: 1fa6519
 ---
 
 # Как добавить звук и перевод
@@ -40,7 +40,7 @@ public static final Supplier<SoundEvent> METEOR_WHISTLE = register("meteor_whist
 
 ## Шаг 4. Переводы
 
-`assets/outbreak/lang/ru_ru.json` и `en_us.json` (42 ключа каждый):
+`assets/outbreak/lang/ru_ru.json` и `en_us.json` (61 ключ каждый):
 
 ```json
 "item.outbreak.splint": "Шина",
