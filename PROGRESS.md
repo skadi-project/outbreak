@@ -104,7 +104,7 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 | Текущая задача | S27.3 |
 | Выполнено задач | 5 из 29 |
 | Последняя успешная сборка | 2026-12-07 16:24 |
-| Последний коммит | f99ee6f |
+| Последний коммит | cab19fb |
 | Версия мода               | 1.2.0 (в разработке 1.2.1-dev) |
 | Открытых блокеров | 0 |
 
@@ -177,7 +177,7 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 |:------:| ----- |:------:|:------:| ----- |
 | S27.1 | Источники смертельного урона | ✅ | 55925e9 | В docs/fixes/FIX_SPEC.md раздел 1.2: таблица всех источников урона игроку (7 строк) с файлами/строками, типами урона, тегами обхода брони/неуязвимости и решением по каждому; уточнены числа боссов и поведение POISON/WITHER по исходникам 21.1.268; раздел 1.4 с точными путями data/pack и ключами смерти. ./gradlew build — BUILD SUCCESSFUL |
 | S27.2 | Защита Креатива и Наблюдателя | ✅ | f99ee6f | ./gradlew build — BUILD SUCCESSFUL; ./gradlew runGameTestServer — All 206 required tests passed. Добавлены PlayerProtection (canModHurt, infectionSource, isInfectionDamage), HealthHazard, data/outbreak/damage_type/infection.json, тег bypasses_armor, переводы death.attack.outbreak.infection (en_us/ru_ru). Заражение наносит outbreak:infection вместо generic_kill; в Креативе/Наблюдателе 3-я стадия остаётся (resolveStageEnd), WITHER не накладывается. Проверка в игре — S27.3/request-check |
-| S27.3 | Тесты Креатива | ⬜ |  |  |
+| S27.3 | Тесты Креатива | 🟦 |  |  |
 
 **Проверка этапа:** игрок в Креативе не умирает от заражения, боссов и событий, проверено человеком
 
@@ -349,6 +349,14 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 - Расхождения документов и кода: нет / что исправил
 - Следующий шаг: S?.?
 ```
+
+### 2026-12-07 16:32 · сессия 4
+- Задачи: S27.2, S27.3
+- Сделано: `PlayerProtection` (`canModHurt`, `infectionSource`, `isInfectionDamage`), `HealthHazard` (смертельный дебафф — только WITHER: `PoisonMobEffect` не тикает при HP ≤ 1), тип урона `outbreak:infection` (`data/outbreak/damage_type/infection.json`, тег `data/minecraft/tags/damage_type/bypasses_armor.json`), переводы `death.attack.outbreak.infection` (en_us/ru_ru). Заражение наносит `outbreak:infection` вместо `generic_kill`; `resolveStageEnd` вынесен чистой функцией (`StageEnd.NONE/DIED/PROTECTED`); в Творческом/Наблюдателе третья стадия сохраняется, WITHER не накладывается, остальные дебаффы остаются. Тесты: новый `CreativeProtectionGameTest` (9 тестов).
+- Не получилось: `makeMockServerPlayerInLevel()` регистрирует игрока в PlayerList и шлёт пакеты в несуществующее соединение — из-за него упали 21 прежний тест. Решение: логика вынесена в чистую функцию без `ServerPlayer`, тесты используют `makeMockPlayer` + `GameType.updatePlayerAbilities`. Тег `bypasses_armor` сначала лежал в `data/outbreak/tags/` — не слился с ванильным, перенесён в `data/minecraft/tags/`.
+- Сборка: успешно; `runGameTestServer` — All 215 required tests passed (206 прежних + 9 новых).
+- Расхождения документов и кода: `PLAN.md` 2.2 приписывает `genericKill` боссам и событиям — не подтверждается (допущение 14).
+- Следующий шаг: S27.3 закрыта, дальше S28.1 (или проверка этапа S27 с участием человека).
 
 ### 2026-12-07 16:20 · сессия 3
 - Задачи: S26.3

@@ -197,7 +197,18 @@ public class PlayerInfectionHandler {
             if (!data.isInfected()) {
                 continue;
             }
-            if (resolveStageEnd(player, data)) {
+            StageEnd end = resolveStageEnd(data, PlayerProtection.canModHurt(player));
+            if (end == StageEnd.PROTECTED) {
+                if (!lastStageProtected(player)) {
+                    PlayerProtection.sendProtectedMessage(player);
+                    if (Config.DEBUG.get()) {
+                        Outbreak.LOGGER.info("[Outbreak] Infection death prevented for {} (game mode)",
+                                player.getName().getString());
+                    }
+                }
+                continue;
+            }
+            if (end == StageEnd.DIED) {
                 if (Config.DEBUG.get()) {
                     Outbreak.LOGGER.info("[Outbreak] Infection stage 3 ended: player={} dies",
                             player.getName().getString());
@@ -217,43 +228,41 @@ public class PlayerInfectionHandler {
     }
 
     /**
-     * S27.2: один шаг стадий для игрока. Возвращает {@code true}, когда
-     * кончилась третья стадия и наступила смерть.
+     * S27.2: один шаг стадий. Возвращает исход шага, не зависящий от
+     * {@code ServerPlayer}: так же, как {@link #advanceStage}, чистый для тестов.
      *
      * <p>Последняя стадия разбирается отдельно от {@link #advanceStage}:
-     * выживший на ней игрок (Творческий, Наблюдатель, режим с неуязвимостью)
-     * не теряет состояние ({@code PLAN.md} 2.3). Таймер прижимается к нулю,
-     * стадия остаётся третьей, сообщение о защите — один раз на игрока.
-     * При смене режима на Выживание заражение продолжается с этой точки.
+     * если игрок защищён режимом ({@code canHurt == false}), состояние не
+     * теряется ({@code PLAN.md} 2.3). Таймер прижимается к нулю, стадия
+     * остаётся третьей. При смене режима на Выживание заражение продолжается
+     * с этой точки и убивает.
      */
-    public static boolean resolveStageEnd(ServerPlayer player, InfectionData data) {
-        // Последняя стадия уже пройдена и игрок защищён режимом: ничего не
-        // делаем, не трогая данные (иначе world save помечался бы каждый тик)
-        if (!PlayerProtection.canModHurt(player)
-                && data.getStage() >= InfectionData.MAX_STAGE
-                && data.getStageTicksLeft() <= 0) {
-            if (!lastStageProtected(player)) {
-                PlayerProtection.sendProtectedMessage(player);
-            }
-            return false;
+    public static StageEnd resolveStageEnd(InfectionData data, boolean canHurt) {
+        // Последняя стадия уже пройдена и игрок защищён: ничего не делаем,
+        // не трогая данные (иначе world save помечался бы каждый тик)
+        if (!canHurt && data.getStage() >= InfectionData.MAX_STAGE && data.getStageTicksLeft() <= 0) {
+            return StageEnd.PROTECTED;
         }
         boolean fatal = advanceStage(data, 20, stageDurationTicks());
         if (!fatal) {
-            return false;
+            return StageEnd.NONE;
         }
-        if (!PlayerProtection.canModHurt(player)) {
+        if (!canHurt) {
             data.setStage(InfectionData.MAX_STAGE);
             data.setStageTicksLeft(0);
-            if (!lastStageProtected(player)) {
-                PlayerProtection.sendProtectedMessage(player);
-                if (Config.DEBUG.get()) {
-                    Outbreak.LOGGER.info("[Outbreak] Infection death prevented for {} (game mode)",
-                            player.getName().getString());
-                }
-            }
-            return false;
+            return StageEnd.PROTECTED;
         }
-        return true;
+        return StageEnd.DIED;
+    }
+
+    /** Исход шага стадий заражения. */
+    public enum StageEnd {
+        /** Стадия продолжается или сменилась. */
+        NONE,
+        /** Кончилась третья стадия, игрок должен умереть. */
+        DIED,
+        /** Третья стадия кончилась, но режим игры защищает игрока. */
+        PROTECTED
     }
 
     /**

@@ -179,6 +179,11 @@ public class PlayerDebuffHandler {
         return InfectionData.DebuffEntry.PERMANENT;
     }
 
+    /** Накладывает эффект и запоминает его в данных игрока; тесты вызывают напрямую. */
+    public static void applyDebuffForTests(ServerPlayer player, InfectionData data, InfectionData.DebuffEntry entry) {
+        applyDebuff(player, data, entry);
+    }
+
     /** Накладывает эффект и запоминает его в данных игрока. */
     private static void applyDebuff(ServerPlayer player, InfectionData data, InfectionData.DebuffEntry entry) {
         ResourceLocation id = ResourceLocation.parse(entry.effectId());
