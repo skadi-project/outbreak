@@ -104,7 +104,7 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 | Текущая задача | S26.2 |
 | Выполнено задач | 1 из 29 |
 | Последняя успешная сборка | 2026-12-07 15:49 |
-| Последний коммит | 9c9e0dc |
+| Последний коммит | c0619f1 |
 | Версия мода               | 1.2.0 (в разработке 1.2.1-dev) |
 | Открытых блокеров | 0 |
 
@@ -152,7 +152,7 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 | Задача | Что сделать | Статус | Коммит | Заметки и результат проверки |
 |:------:| ----- |:------:|:------:| ----- |
 | S26.1 | Проверка базы 1.2.0 | ✅ | 9c9e0dc | clean build — BUILD SUCCESSFUL; runGameTestServer — All 206 required tests passed; тег v1.2.0 найден; mod_version=1.2.1-dev |
-| S26.2 | Воспроизведение и поиск причин (проблемы 1–3) | ⬜ |  |  |
+| S26.2 | Воспроизведение и поиск причин (проблемы 1–3) | 🟦 |  |  |
 | S26.3 | Спецификация исправлений | ⬜ |  |  |
 
 **Проверка этапа:** причины проблем 1–3 найдены и записаны, FIX_SPEC.md согласован
@@ -346,6 +346,14 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 - Следующий шаг: S?.?
 ```
 
+### 2026-12-07 16:40 · сессия 2
+- Задачи: S26.2
+- Сделано: создан `docs/fixes/FIXES_1_2_1.md`: по каждой проблеме 1–3 записаны симптом, шаги воспроизведения, корневая причина с номерами строк, все затронутые места. Проверено по исходникам NeoForge 21.1.268 из `build/moddev/artifacts` и по ресурсам: `generic_kill` в тегах `bypasses_invulnerability`/`bypasses_armor`; перелив через `ENCHANTMENT_GLINT_OVERRIDE`; `SavedData` на измерение; `boss_serum.png` и `antidote_syringe.png` побайтно совпадают (md5); `resetClient()` ниоткуда не вызывается; `WaveEventState` — мёртвый код. Заметки об API и допущение 14 записаны в PROGRESS.md.
+- Не получилось: нет.
+- Сборка: успешно.
+- Расхождения документов и кода: `PLAN.md` 1.2 приписывает `genericKill` боссам и событиям — в коде такого нет (допущение 14).
+- Следующий шаг: S26.3.
+
 ### 2026-12-07 15:52 · сессия 1
 - Задачи: S26.1
 - Сделано: создал ветку `dev-1.2.1` от `main` (merge `dev-1.2`, 1.2.0 выпущен); разложил документы 1.2.1 из `agent/*v1_2_1.md` в корень (по образцу коммита `7c3fde4` ветки `dev-1.2`); поставил `mod_version=1.2.1-dev`; проверил тег `v1.2.0` (есть); `./gradlew clean build` — успешно; `./gradlew runGameTestServer` — «All 206 required tests passed»; заполнил «Окружение».
@@ -375,6 +383,7 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 | 11 | 2026-12-07 | План 1.2.1 | Ванильный лимит обходится выводом зомби в собственную категорию спавна плюс контроллер плотности; запасной вариант только контроллер | Решение по умолчанию, S30.2 подтверждает исследованием | S30 |
 | 12 | 2026-12-07 | План 1.2.1 | Мягкая пауза роста при TPS ниже порога включена по умолчанию, отключается конфигом; не удаляет существующих зомби | Защита от зависаний без верхнего предела | S30.6 |
 | 13 | 2026-12-07 | План 1.2.1 | Вне релиза: Джунгли-вид, Sodium на сервере, анимации смерти, звуки | Ограничение объёма | Раздел 9 ROADMAP |
+| 14 | 2026-12-07 | S26.2 | Пункт `PLAN.md` 1.2 «урон боссов и событий тоже через `genericKill`» на коде не подтверждается: единственный такой источник — тикер заражения (`PlayerInfectionHandler:188`). Боссы наносят `mob_attack`, Подрывник — `explosion`, Плевун/Токсик — эффект `magic`, дебаффы — `wither`; неуязвимость Креатива они не обходят | Полный перебор вызовов урона в `src/main` | S27 не сокращается: центральная проверка вводится для всех источников, но тест S27.3 на боссах проверяет отсутствие регрессии, а не исправление |
 
 ---
 
@@ -463,4 +472,9 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 | GameTest | `attempts` в `@GameTest` игнорируются; `runAfterDelay` нельзя вызывать из колбэка; для ENTITY_TICKING нужен форс чанков 3×3 | GameTestBatchFactory | 1.0 |
 | GameTest | Мок-игрок не `ServerPlayer`; шаблон структуры теста: бинарный `.nbt` в `data/outbreak/structure` | `makeMockPlayer` | 1.0 |
 | Спавн | Лимит зомби не применяется к `COMMAND`, `SPAWN_EGG`, `BUCKET`, `MOB_SUMMONED`, `CONVERSION`, `TRIGGER_SPAWNER` | `isCappedSpawnType` | 1.0 |
+| Типы урона | `genericKill` входит в тег `bypasses_invulnerability` и `bypasses_armor`: обходит Креатив/Наблюдателя. Собственный тип урона может быть в `bypasses_armor`, но не в `bypasses_invulnerability` | `data/minecraft/tags/damage_type/*.json`, `Entity.isInvulnerableTo` (1.21.1) | S26.2 |
+| Перелив | `ItemStack.hasFoil()` читает компонент `ENCHANTMENT_GLINT_OVERRIDE`, иначе `Item.isFoil` (`stack.isEnchanted()`); компонент — свойство предмета, не стека | `DataComponents.ENCHANTMENT_GLINT_OVERRIDE`, `Items.ENCHANTED_GOLDEN_APPLE` | S26.2 |
+| `SavedData` | `ServerLevel.getDataStorage()` — своё хранилище на измерение и сохранение; перенос данных между мирами невозможен. Общие данные — только через `overworld().getDataStorage()` | `DimensionDataStorage` | S26.2 |
+| Сброс статики | `ServerStoppedEvent` / `ServerStartedEvent` есть в NeoForge; клиент — `ClientPlayerNetworkEvent.LoggingOut`; рассылка по измерению — `PacketDistributor.sendToPlayersInDimension` | `net.neoforged.neoforge.*` | S26.2 |
+| GameTest | `GameTestHelper.makeMockPlayer(GameType)` возвращает анонимный `Player` с переопределёнными `isCreative`/`isSpectator` — годится для проверки защиты Креатива без `ServerPlayer` | `net.minecraft.gametest.framework.GameTestHelper` | S26.2 |
 |      |           |                           |      |
