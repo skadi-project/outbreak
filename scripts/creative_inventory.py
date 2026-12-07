@@ -3,11 +3,11 @@
 
 Данные берутся только из кода и ресурсов мода, не из PLAN.md:
 
-  generate   — пересобирает docs/creative/INVENTORY.md: таблица предметов и блоков
+  generate   — пересобирает docs/_meta/creative/INVENTORY.md: таблица предметов и блоков
                (тип, группа по PLAN 2, переводы en_us/ru_ru, модель и текстура,
                ванильные вкладки сейчас, предлагаемое решение) и каталог зомби
                для яиц (базовый, виды, боссы, носители MobOrigins).
-  check      — сверяет docs/creative/INVENTORY.md с кодом: каждый предмет и блок
+  check      — сверяет docs/_meta/creative/INVENTORY.md с кодом: каждый предмет и блок
                мода присутствует в каталоге и обратно; каталог зомби совпадает
                с данными и MobOrigins. Отдельно печатает предметы без перевода,
                модели или текстуры. Код возврата 1 — каталог разошёлся с кодом.
@@ -28,7 +28,7 @@ JAVA = ROOT / "src/main/java/com/skadiproject/outbreak"
 RES = ROOT / "src/main/resources"
 ASSETS = RES / "assets/outbreak"
 DATA = RES / "data/outbreak"
-OUT = ROOT / "docs/creative/INVENTORY.md"
+OUT = ROOT / "docs/_meta/creative/INVENTORY.md"
 
 OUTBREAK_JAVA = JAVA / "Outbreak.java"
 MOB_ORIGINS_JAVA = JAVA / "MobOrigins.java"
