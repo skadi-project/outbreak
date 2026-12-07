@@ -254,4 +254,36 @@ public class CreativeProtectionGameTest {
         helper.assertTrue(data.getStage() == 2, "Стадия сменилась на 2, а не " + data.getStage());
         helper.succeed();
     }
+
+    /**
+     * Сообщение о смерти заражения переведено на оба языка: в файлах
+     * {@code lang/en_us.json} и {@code lang/ru_ru.json} есть оба ключа.
+     */
+    @GameTest(template = "empty_test", batch = "s273Creative")
+    public static void infectionDeathMessageLocalized(GameTestHelper helper) {
+        for (String lang : new String[] {"en_us", "ru_ru"}) {
+            String path = "assets/outbreak/lang/" + lang + ".json";
+            try (var in = CreativeProtectionGameTest.class.getClassLoader().getResourceAsStream(path)) {
+                if (in == null) {
+                    helper.fail("Нет файла перевода " + path);
+                    return;
+                }
+                var json = new com.google.gson.Gson().fromJson(
+                        new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8),
+                        com.google.gson.JsonObject.class);
+                for (String key : new String[] {
+                        "death.attack.outbreak.infection",
+                        "death.attack.outbreak.infection.player"}) {
+                    if (json == null || !json.has(key) || json.get(key).getAsString().isBlank()) {
+                        helper.fail("В " + lang + " отсутствует ключ " + key);
+                        return;
+                    }
+                }
+            } catch (Exception e) {
+                helper.fail("Не удалось прочитать " + path + ": " + e);
+                return;
+            }
+        }
+        helper.succeed();
+    }
 }
