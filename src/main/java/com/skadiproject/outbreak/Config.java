@@ -57,6 +57,15 @@ public class Config {
     public static final ModConfigSpec.DoubleValue THROTTLE_RESUME_TPS = BUILDER
             .comment("Growth resumes above this TPS.")
             .defineInRange("throttleResumeTps", 18.0, 1.0, 20.0);
+    // S30.4: цель плотности зомби вокруг игрока — база + прирост за волну, без потолка
+    public static final ModConfigSpec.IntValue DENSITY_BASE = BUILDER
+            .comment("Density controller: target zombies around a player on wave 1.",
+                    "No upper bound is enforced. Too large values may cause freezes, lag and game crashes.")
+            .defineInRange("densityBase", 20, 0, Integer.MAX_VALUE);
+    public static final ModConfigSpec.IntValue DENSITY_PER_WAVE = BUILDER
+            .comment("Density controller: extra target zombies per wave above the first.",
+                    "No upper bound is enforced. Too large values may cause freezes, lag and game crashes.")
+            .defineInRange("densityPerWave", 6, 0, Integer.MAX_VALUE);
 
     public static final ModConfigSpec.BooleanValue FORCED_MADNESS = BUILDER
             .comment("Force madness mode (overrides natural progression).")

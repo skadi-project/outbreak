@@ -57,6 +57,7 @@ public final class OutbreakStateReset {
         // Лимиты и особенности видов
         ZombieCapHandler.resetForTests();
         VariantAbilities.resetForTests();
+        ZombieDensityController.resetForTests();
 
         // Прочие статические кэши мода
         TextureFallback.resetForTests();

@@ -104,7 +104,7 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 | Текущая задача | S30.4 |
 | Выполнено задач | 14 из 29 |
 | Последняя успешная сборка | 2026-12-07 17:30 |
-| Последний коммит | d6750b7 |
+| Последний коммит | ff6bd60 |
 | Версия мода               | 1.2.0 (в разработке 1.2.1-dev) |
 | Открытых блокеров | 0 |
 
@@ -249,7 +249,7 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 | S30.1 | Инвентаризация лимитов | ✅ | cfdb3ba | Создан docs/fixes/CAPS.md: все ключи конфига с границами и вердиктами, 12 зажимов в коде по файлам и строкам (включая скрытый предел 1–100 в CommandHandler.cap), механизм ванильного лимита MONSTER (70 на 289 чанков, NaturalSpawner.canSpawnForCategory), 8 путей спавна с указанием, где каждый ограничен, поведение checkDespawn, HUD и пакеты, влияние на тесты. ./gradlew build — BUILD SUCCESSFUL |
 | S30.2 | Исследование снятия ванильного лимита | ✅ | d1b34f9 | Создан docs/fixes/SPAWN_CAP.md: механизм NaturalSpawner по строкам, три варианта (переопределение getClassification / расширение MobCategory через enumextensions.json / только контроллер), сравнение по 7 критериям, решение — первый вариант. Прототип SpawnCapGameTest (3 теста): до правки падал (MONSTER=1), после — MONSTER=0 и MISC=0, контрольный ванильный зомби MONSTER=1. ./gradlew runGameTestServer — All 231 required tests passed. Реализовано getClassification в InfectedZombie |
 | S30.3 | Конфиг: без предела, с предупреждением | ✅ | d6750b7 | ./gradlew build — BUILD SUCCESSFUL; runGameTestServer — All 238 required tests passed (7 новых ZombieLimitsGameTest). Убраны верхние границы maxZombiesPerPlayer/maxZombiesPerWorld (0…Integer.MAX_VALUE), снят скрытый предел 1-100 в /outbreak cap; добавлены limitsWarnThreshold=150, spawnBatchMaxPerTick=2, throttleEnabled, throttleMinTps=16, throttleResumeTps=18; ZombieLimits (0 = без лимита, «∞» в HUD и /outbreak cap). Проверено запуском runServer: значение 5000 принято, ровно одно предупреждение; старый конфиг 1.2.0 читается без ошибок. Найдено: Config не был подписан на шину — предупреждения не работали бы |
-| S30.4 | Снятие ванильного лимита: реализация | ⬜ |  |  |
+| S30.4 | Снятие ванильного лимита: реализация | 🟦 |  |  |
 | S30.5 | Рост по волнам: тесты | ⬜ |  |  |
 | S30.6 | Мягкая пауза и замеры | ⬜ |  |  |
 | S30.7 | Приёмка человеком | ⬜ |  |  |

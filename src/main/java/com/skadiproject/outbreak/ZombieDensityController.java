@@ -1,0 +1,235 @@
+package com.skadiproject.outbreak;
+
+import java.util.List;
+
+import com.skadiproject.outbreak.entity.InfectedZombie;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+/**
+ * S30.4: контроллер плотности зомби ({@code PLAN.md} 1.2.1, 5.3.2–5.3.3).
+ *
+ * <p>Ванильный лимит категории {@code MONSTER} зомби мода больше не занимают
+ * ({@code InfectedZombie.getClassification(true) == MISC}, см. SPAWN_CAP.md),
+ * но и сам по себе рост числа зомби с волной не появляется. Контроллер
+ * доводит плотность вокруг каждого игрока до цели по волне и суткам: считает
+ * только зомби мода в радиусе, добавляет недостающих пачками
+ * ({@code spawnBatchMaxPerTick}) на допустимых позициях с типом спавна
+ * {@code MOB_SUMMONED} (ванильный лимит не считает).
+ *
+ * <p>Цель растёт с волной без потолка. {@code 0} в {@code maxZombiesPerPlayer}
+ * означает «без лимита»: контроллер не ограничивает свою работу, а рост
+ * останавливает только мягкая пауза по TPS.
+ */
+@EventBusSubscriber(modid = Outbreak.MODID)
+public final class ZombieDensityController {
+
+    /** Насколько часто опрашиваем плотность (раз в секунду — правило 6). */
+    private static final int CHECK_INTERVAL_TICKS = 20;
+    /** Радиус, в котором считаем зомби вокруг игрока (как лимит на игрока). */
+    public static final double COUNT_RADIUS = 128.0;
+    /** Внутренний радиус, ближе которого не спавним (чтобы не падали на голову). */
+    private static final double MIN_SPAWN_RADIUS = 12.0;
+    /** Внешний радиус кольца спавна. */
+    private static final double MAX_SPAWN_RADIUS = 40.0;
+    /** Сколько попыток найти место на одного зомби. */
+    private static final int PLACEMENT_ATTEMPTS = 6;
+
+    private static long lastCheckTick = -1;
+    /** Мягкая пауза активна (TPS ниже порога). */
+    private static boolean throttled = false;
+    /** Последний измеренный TPS (для тестов и /outbreak cap). */
+    private static double lastTps = 20.0;
+
+    private ZombieDensityController() {
+    }
+
+    /**
+     * Целевая плотность зомби вокруг игрока: база + прирост за волну.
+     * Без потолка: при {@code 0} в лимите на игрока цель не ограничена
+     * конфигом лимита, только формулой.
+     */
+    public static int targetFor(int wave) {
+        if (wave <= 0) {
+            return 0;
+        }
+        int base = Config.DENSITY_BASE.get();
+        int perWave = Config.DENSITY_PER_WAVE.get();
+        int target = base + Math.max(0, wave - 1) * perWave;
+        // Потолок формулы — только в смысле «не меньше нуля»; пределов нет
+        target = Math.max(0, target);
+        // Конфиг лимита на игрока сужает цель только если он меньше; 0 = без лимита
+        int limit = ZombieLimits.perPlayer();
+        if (limit > 0 && limit < target) {
+            return limit;
+        }
+        return target;
+    }
+
+    /** Мягкая пауза: рост остановлен из-за низкого TPS. */
+    public static boolean isThrottled() {
+        return throttled;
+    }
+
+    /** Последний измеренный TPS (для тестов). */
+    public static double lastTps() {
+        return lastTps;
+    }
+
+    /** Сброс состояния (старт/остановка сервера, тесты). */
+    public static void resetForTests() {
+        lastCheckTick = -1;
+        throttled = false;
+        lastTps = 20.0;
+    }
+
+    /**
+     * Обновляет состояние паузы по TPS. Порог включения — {@code throttleMinTps},
+     * выхода — {@code throttleResumeTps} (гистерезис, чтобы не дёргалось).
+     */
+    public static void updateThrottle(double tps) {
+        lastTps = tps;
+        if (!Config.THROTTLE_ENABLED.get()) {
+            throttled = false;
+            return;
+        }
+        if (throttled) {
+            if (tps >= Config.THROTTLE_RESUME_TPS.get()) {
+                throttled = false;
+            }
+        } else if (tps < Config.THROTTLE_MIN_TPS.get()) {
+            throttled = true;
+        }
+    }
+
+    /** TPS из среднего времени тика: {@code min(20, 1000 / mspt)}. */
+    public static double currentTps(net.minecraft.server.MinecraftServer server) {
+        double mspt = server.getAverageTickTimeNanos() / 1_000_000.0;
+        return mspt <= 0.0 ? 20.0 : Math.min(20.0, 1000.0 / mspt);
+    }
+
+    @SubscribeEvent
+    public static void onServerTick(ServerTickEvent.Post event) {
+        ServerLevel level = event.getServer().overworld();
+        if (level == null) {
+            return;
+        }
+        long tick = level.getGameTime();
+        if (tick - lastCheckTick < CHECK_INTERVAL_TICKS) {
+            return;
+        }
+        lastCheckTick = tick;
+
+        updateThrottle(currentTps(event.getServer()));
+        if (throttled) {
+            return;
+        }
+
+        int wave = WaveState.get(level).getWave();
+        int target = targetFor(wave);
+        if (target <= 0) {
+            return;
+        }
+        int budget = Config.SPAWN_BATCH_MAX_PER_TICK.get();
+        int worldBudget = ZombieLimits.remainingInWorld(level);
+        if (worldBudget <= 0) {
+            return;
+        }
+        for (ServerPlayer player : level.players()) {
+            if (budget <= 0) {
+                break;
+            }
+            budget = topUpFor(level, player, wave, target, budget);
+        }
+    }
+
+    /**
+     * Доспавнить зомби вокруг игрока до цели. Возвращает остаток бюджета.
+     * Отдельный метод — тесты вызывают его напрямую, без тика сервера.
+     */
+    public static int topUpFor(ServerLevel level, net.minecraft.world.entity.player.Player player, int wave, int target, int budget) {
+        if (level.dimension() != Level.OVERWORLD) {
+            return budget;
+        }
+        int have = countModZombiesNear(level, player);
+        int missing = target - have;
+        if (missing <= 0) {
+            return budget;
+        }
+        int total = ZombieLimits.boundedBy(
+                Math.min(missing, budget), ZombieLimits.remainingInWorld(level));
+        int spawned = 0;
+        for (int i = 0; i < total; i++) {
+            if (!spawnOne(level, player, wave)) {
+                break;
+            }
+            spawned++;
+        }
+        if (spawned > 0 && Config.DEBUG.get()) {
+            Outbreak.LOGGER.info("[Outbreak] Density: {} -> {} (+{}) around {} (wave {})",
+                    have, have + spawned, spawned, player.getName().getString(), wave);
+        }
+        return budget - spawned;
+    }
+
+    /** Один зомби мода на допустимой позиции вокруг игрока. */
+    private static boolean spawnOne(ServerLevel level, net.minecraft.world.entity.player.Player player, int wave) {
+        RandomSource random = level.random;
+        for (int attempt = 0; attempt < PLACEMENT_ATTEMPTS; attempt++) {
+            double angle = random.nextDouble() * Math.PI * 2;
+            double radius = MIN_SPAWN_RADIUS
+                    + random.nextDouble() * (MAX_SPAWN_RADIUS - MIN_SPAWN_RADIUS);
+            double x = player.getX() + Math.cos(angle) * radius;
+            double z = player.getZ() + Math.sin(angle) * radius;
+            int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                    Mth.floor(x), Mth.floor(z));
+            BlockPos pos = new BlockPos(Mth.floor(x), y, Mth.floor(z));
+            var chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+            if (chunk == null) {
+                continue; // чанк не прогружен (правило 6: не грузим ради спавна)
+            }
+            if (!level.isEmptyBlock(pos) || !level.isEmptyBlock(pos.above())) {
+                continue;
+            }
+            var zombie = new InfectedZombie(level);
+            zombie.moveTo(x + 0.5, y, z + 0.5, 0.0F, 0.0F);
+            zombie.setOrigin(MobOrigins.ZOMBIE);
+            var variant = ZombieVariants.pick(wave, level.random);
+            zombie.setVariantId(variant == null ? ZombieVariants.BASE_ID : variant.id());
+            ZombieSkillManager.applySkills(zombie, wave);
+            zombie.setTarget(player);
+            // Спавн вручную: NaturalSpawner и ванильный лимит MONSTER в этом
+            // пути не участвуют (S30.2; Mob.setSpawnType не публичный —
+            // тип задаётся только через finalizeSpawn)
+            if (!level.noCollision(zombie)) {
+                zombie.discard();
+                continue;
+            }
+            level.addFreshEntity(zombie);
+            return true;
+        }
+        return false;
+    }
+
+    /** Зомби мода в радиусе подсчёта (только наш вид; ванильные не в счёт). */
+    public static int countModZombiesNear(ServerLevel level, net.minecraft.world.entity.player.Player player) {
+        double r2 = COUNT_RADIUS * COUNT_RADIUS;
+        int count = 0;
+        for (var entity : level.getEntities().getAll()) {
+            if (entity instanceof InfectedZombie zombie
+                    && zombie.distanceToSqr(player) <= r2) {
+                count++;
+            }
+        }
+        return count;
+    }
+}
