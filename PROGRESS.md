@@ -99,16 +99,16 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 
 | Параметр                  | Значение         |
 | ------------------------- | ---------------- |
-| Обновлено | 2026-12-07 17:30 |
+| Обновлено | 2026-12-07 17:33 |
 | Текущий этап | S30 |
-| Текущая задача | S30.4 |
-| Выполнено задач | 14 из 29 |
-| Последняя успешная сборка | 2026-12-07 17:30 |
-| Последний коммит | ff6bd60 |
+| Текущая задача | S30.5 |
+| Выполнено задач | 15 из 29 |
+| Последняя успешная сборка | 2026-12-07 17:33 |
+| Последний коммит | 95987bf |
 | Версия мода               | 1.2.0 (в разработке 1.2.1-dev) |
 | Открытых блокеров | 0 |
 
-**Следующий шаг:** S30.4, Снятие ванильного лимита: реализация.
+**Следующий шаг:** S30.5, Рост по волнам: тесты.
 
 ---
 
@@ -136,10 +136,10 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 | S27 | Креатив и Наблюдатель | 3 / 3 | ✅ | 1.2.1-dev.1 |
 | S28 | События и миры | 3 / 3 | ✅ | 1.2.1-dev.1 |
 | S29 | Перелив сыворотки босса | 2 / 2 | ✅ | 1.2.1-dev.1 |
-| S30 | Лимиты зомби | 3 / 7 | 🟦 | 1.2.1-dev.2 |
+| S30 | Лимиты зомби | 4 / 7 | 🟦 | 1.2.1-dev.2 |
 | S31 | Регрессия, совместимость, приёмка, ошибки | 0 / 4 | ⬜ | 1.2.1-dev.2 |
 | S32 | Релиз 1.2.1 | 0 / 7 | ⬜ | 1.2.1 |
-|  | **Итого** | **14 / 29** |  |  |
+|  | **Итого** | **15 / 29** |  |  |
 
 ---
 
@@ -249,7 +249,7 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 | S30.1 | Инвентаризация лимитов | ✅ | cfdb3ba | Создан docs/fixes/CAPS.md: все ключи конфига с границами и вердиктами, 12 зажимов в коде по файлам и строкам (включая скрытый предел 1–100 в CommandHandler.cap), механизм ванильного лимита MONSTER (70 на 289 чанков, NaturalSpawner.canSpawnForCategory), 8 путей спавна с указанием, где каждый ограничен, поведение checkDespawn, HUD и пакеты, влияние на тесты. ./gradlew build — BUILD SUCCESSFUL |
 | S30.2 | Исследование снятия ванильного лимита | ✅ | d1b34f9 | Создан docs/fixes/SPAWN_CAP.md: механизм NaturalSpawner по строкам, три варианта (переопределение getClassification / расширение MobCategory через enumextensions.json / только контроллер), сравнение по 7 критериям, решение — первый вариант. Прототип SpawnCapGameTest (3 теста): до правки падал (MONSTER=1), после — MONSTER=0 и MISC=0, контрольный ванильный зомби MONSTER=1. ./gradlew runGameTestServer — All 231 required tests passed. Реализовано getClassification в InfectedZombie |
 | S30.3 | Конфиг: без предела, с предупреждением | ✅ | d6750b7 | ./gradlew build — BUILD SUCCESSFUL; runGameTestServer — All 238 required tests passed (7 новых ZombieLimitsGameTest). Убраны верхние границы maxZombiesPerPlayer/maxZombiesPerWorld (0…Integer.MAX_VALUE), снят скрытый предел 1-100 в /outbreak cap; добавлены limitsWarnThreshold=150, spawnBatchMaxPerTick=2, throttleEnabled, throttleMinTps=16, throttleResumeTps=18; ZombieLimits (0 = без лимита, «∞» в HUD и /outbreak cap). Проверено запуском runServer: значение 5000 принято, ровно одно предупреждение; старый конфиг 1.2.0 читается без ошибок. Найдено: Config не был подписан на шину — предупреждения не работали бы |
-| S30.4 | Снятие ванильного лимита: реализация | 🟦 |  |  |
+| S30.4 | Снятие ванильного лимита: реализация | ✅ | 95987bf | ./gradlew build — BUILD SUCCESSFUL; runGameTestServer — All 245 required tests passed (7 новых ZombieDensityGameTest). Добавлен ZombieDensityController: цель densityBase=20 + densityPerWave=6 за волну без потолка, подсчёт только зомби мода в 128 блоках, доспавн spawnBatchMaxPerTick на прогруженных чанках, мягкая пауза по TPS с гистерезисом 16/18, только Верхний мир; getClassification(true)=MISC уже в S30.2; новые ключи densityBase/densityPerWave без верхних границ; контроллер в OutbreakStateReset |
 | S30.5 | Рост по волнам: тесты | ⬜ |  |  |
 | S30.6 | Мягкая пауза и замеры | ⬜ |  |  |
 | S30.7 | Приёмка человеком | ⬜ |  |  |
@@ -342,6 +342,7 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 | 13 | 2026-12-07 17:07 | S30.1 | cfdb3ba | Создан docs/fixes/CAPS.md: все ключи конфига с границами и вердиктами, 12 зажимов в коде по файлам и строкам (включая скрытый предел 1–100 в CommandHandler.cap), механизм ванильного лимита MONSTER (70 на 289 чанков, NaturalSpawner.canSpawnForCategory), 8 путей спавна с указанием, где каждый ограничен, поведение checkDespawn, HUD и пакеты, влияние на тесты. ./gradlew build — BUILD SUCCESSFUL |
 | 14 | 2026-12-07 17:15 | S30.2 | d1b34f9 | Создан docs/fixes/SPAWN_CAP.md: механизм NaturalSpawner по строкам, три варианта (переопределение getClassification / расширение MobCategory через enumextensions.json / только контроллер), сравнение по 7 критериям, решение — первый вариант. Прототип SpawnCapGameTest (3 теста): до правки падал (MONSTER=1), после — MONSTER=0 и MISC=0, контрольный ванильный зомби MONSTER=1. ./gradlew runGameTestServer — All 231 required tests passed. Реализовано getClassification в InfectedZombie |
 | 15 | 2026-12-07 17:30 | S30.3 | d6750b7 | ./gradlew build — BUILD SUCCESSFUL; runGameTestServer — All 238 required tests passed (7 новых ZombieLimitsGameTest). Убраны верхние границы maxZombiesPerPlayer/maxZombiesPerWorld (0…Integer.MAX_VALUE), снят скрытый предел 1-100 в /outbreak cap; добавлены limitsWarnThreshold=150, spawnBatchMaxPerTick=2, throttleEnabled, throttleMinTps=16, throttleResumeTps=18; ZombieLimits (0 = без лимита, «∞» в HUD и /outbreak cap). Проверено запуском runServer: значение 5000 принято, ровно одно предупреждение; старый конфиг 1.2.0 читается без ошибок. Найдено: Config не был подписан на шину — предупреждения не работали бы |
+| 16 | 2026-12-07 17:33 | S30.4 | 95987bf | ./gradlew build — BUILD SUCCESSFUL; runGameTestServer — All 245 required tests passed (7 новых ZombieDensityGameTest). Добавлен ZombieDensityController: цель densityBase=20 + densityPerWave=6 за волну без потолка, подсчёт только зомби мода в 128 блоках, доспавн spawnBatchMaxPerTick на прогруженных чанках, мягкая пауза по TPS с гистерезисом 16/18, только Верхний мир; getClassification(true)=MISC уже в S30.2; новые ключи densityBase/densityPerWave без верхних границ; контроллер в OutbreakStateReset |
 
 ---
 
