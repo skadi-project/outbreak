@@ -137,15 +137,12 @@ public class ZombieCapHandler {
         if (type != null && !isCapped(type)) {
             return false;
         }
-        // S30.3: 0 = без лимита (PLAN.md 5.2.2)
+        // 0 = без лимита (PLAN.md 5.2.2)
         int worldLimit = Config.MAX_ZOMBIES_PER_WORLD.get();
         if (worldLimit > 0 && worldCount(level) >= worldLimit) {
             return true;
         }
-        int perPlayerConfig = Config.MAX_ZOMBIES_PER_PLAYER.get();
-        int perPlayer = perPlayerConfig <= 0 || perPlayerCap <= 0
-                ? 0
-                : Math.min(perPlayerConfig, perPlayerCap);
+        int perPlayer = ZombieLimits.perPlayer();
         if (perPlayer <= 0) {
             return false;
         }
@@ -164,6 +161,41 @@ public class ZombieCapHandler {
     }
 
     /**
+     * S30.7 (вторая итерация): чистая проверка «лимит превышен» по готовым
+     * числам. Вынесена, чтобы её проверяли тесты без глобального конфига и
+     * без игрока в {@code level.players()} (мок-игрок туда не попадает).
+     */
+    static boolean exceeds(ServerLevel level, int worldCount, double x, double y, double z,
+            @org.jetbrains.annotations.Nullable EntityType<?> type) {
+        return exceeds(level, worldCount, 0, x, y, z, type);
+    }
+
+    /**
+     * Чистая проверка «лимит превышен» с явным числом зомби у игрока — для
+     * тестов: мок-игрок не попадает в {@code level.players()}, поэтому
+     * подсчёт у игрока нужно передать снаружи.
+     *
+     * @param nearPlayerCount число зомби вокруг игрока (0 для проверки мира)
+     */
+    static boolean exceeds(ServerLevel level, int worldCount, int nearPlayerCount,
+            double x, double y, double z,
+            @org.jetbrains.annotations.Nullable EntityType<?> type) {
+        if (type != null && !isCapped(type)) {
+            return false;
+        }
+        // 0 = без лимита (PLAN.md 5.2.2)
+        int worldLimit = Config.MAX_ZOMBIES_PER_WORLD.get();
+        if (worldLimit > 0 && worldCount >= worldLimit) {
+            return true;
+        }
+        int perPlayer = ZombieLimits.perPlayer();
+        if (perPlayer <= 0) {
+            return false;
+        }
+        return nearPlayerCount >= perPlayer;
+    }
+
+    /**
      * Источники спавна, подпадающие под лимит: натуральный спавн, спавнеры,
      * генерация чанков, патрули, осады и прочая «эпидемийная» масса.
      * Командные и игровые спавны (/summon, яйцо призыва, ведро) лимитом
@@ -178,15 +210,13 @@ public class ZombieCapHandler {
     }
 
     /**
-     * Натуральный спавн и спавнеры: при превышении лимита зомби мод больше
-     * не отменяет спавн.
+     * Натуральный спавн и спавнеры: при превышении лимита моб не входит в мир.
      *
-     * <p>Раньше спавн отменялся, и при переполненном лимите моб просто
-     * исчезал: замена его удаляла, а зомби не появлялся. На высокой волне
-     * это выглядело как «обычные мобы спавнятся вместо заражённых» —
-     * ванильный моб оставался либо пропадал. Теперь спавн разрешается,
-     * а предел числа зомби держат только пути спавна мода и мягкая пауза
-     * (S30.4); ванильный спавн ограничен ванильными лимитами.
+     * <p>Так работает {@code /outbreak cap} и {@code maxZombiesPerPlayer}:
+     * спавн ванильного монстра отменяется до того, как его увидит замена,
+     * поэтому ни ванильный моб, ни лишний зомби в мир не попадают. Раньше
+     * (S30.7, первая итерация) отмена была убрана целиком — тогда лимит
+     * перестал работать совсем, и зомби спавнились без ограничений.
      */
     @SubscribeEvent
     public static void onFinalizeSpawn(FinalizeSpawnEvent event) {
@@ -213,9 +243,10 @@ public class ZombieCapHandler {
         if (!isCappedSpawnType(event.getSpawnType())) {
             return;
         }
-        // Исправление 1.2.1: спавн не отменяется (см. javadoc выше)
-        if (Config.DEBUG.get() && capExceeded(level, mob)) {
-            logThrottled("Cap: spawn allowed above the limit for {} ({}) at ({}, {}, {})",
+        if (capExceeded(level, mob)) {
+            event.setSpawnCancelled(true);
+            // Лог не чаще раза в секунду: при эпидемии отмены идут потоком
+            logThrottled("Cap: cancelled spawn of {} ({}) at ({}, {}, {})",
                     mob.getType(), event.getSpawnType(), mob.getX(), mob.getY(), mob.getZ());
         }
     }

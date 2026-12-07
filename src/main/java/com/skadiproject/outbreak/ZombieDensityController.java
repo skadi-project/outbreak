@@ -54,25 +54,34 @@ public final class ZombieDensityController {
     }
 
     /**
+     * S30.4: цель плотности для явных параметров — чистая функция для тестов,
+     * чтобы проверки не трогали глобальный конфиг (батчи GameTest идут
+     * параллельно и делят состояние).
+     *
+     * @param wave          текущая волна
+     * @param base          база цели на волне 1
+     * @param perWave       прирост за волну
+     * @param playerLimit   действующий лимит на игрока, 0 = без лимита
+     */
+    public static int targetFor(int wave, int base, int perWave, int playerLimit) {
+        if (wave <= 0) {
+            return 0;
+        }
+        int target = Math.max(0, base + Math.max(0, wave - 1) * perWave);
+        if (playerLimit > 0 && playerLimit < target) {
+            return playerLimit;
+        }
+        return target;
+    }
+
+    /**
      * Целевая плотность зомби вокруг игрока: база + прирост за волну.
      * Без потолка: при {@code 0} в лимите на игрока цель не ограничена
      * конфигом лимита, только формулой.
      */
     public static int targetFor(int wave) {
-        if (wave <= 0) {
-            return 0;
-        }
-        int base = Config.DENSITY_BASE.get();
-        int perWave = Config.DENSITY_PER_WAVE.get();
-        int target = base + Math.max(0, wave - 1) * perWave;
-        // Потолок формулы — только в смысле «не меньше нуля»; пределов нет
-        target = Math.max(0, target);
-        // Конфиг лимита на игрока сужает цель только если он меньше; 0 = без лимита
-        int limit = ZombieLimits.perPlayer();
-        if (limit > 0 && limit < target) {
-            return limit;
-        }
-        return target;
+        return targetFor(wave, Config.DENSITY_BASE.get(), Config.DENSITY_PER_WAVE.get(),
+                ZombieLimits.perPlayer());
     }
 
     /** Мягкая пауза: рост остановлен из-за низкого TPS. */

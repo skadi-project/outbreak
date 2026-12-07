@@ -35,21 +35,15 @@ public class ZombieGrowthGameTest {
     /** Цель для волн 20, 40, 80 строго растёт и превышает прежний потолок. */
     @GameTest(template = "empty_test", batch = "s305Growth")
     public static void targetsIncreaseAcrossWaves(GameTestHelper helper) {
-        int oldPlayer = Config.MAX_ZOMBIES_PER_PLAYER.get();
-        try {
-            Config.MAX_ZOMBIES_PER_PLAYER.set(0);
-            ZombieCapHandler.setPerPlayerCap(0);
-            int t20 = ZombieDensityController.targetFor(20);
-            int t40 = ZombieDensityController.targetFor(40);
-            int t80 = ZombieDensityController.targetFor(80);
-            helper.assertTrue(t20 < t40 && t40 < t80,
-                    "Цели должны расти: 20=" + t20 + ", 40=" + t40 + ", 80=" + t80);
-            helper.assertTrue(t20 > 70,
-                    "Уже на волне 20 цель выше прежнего ванильного потолка 70, а не " + t20);
-        } finally {
-            Config.MAX_ZOMBIES_PER_PLAYER.set(oldPlayer);
-            ZombieCapHandler.resetForTests();
-        }
+        int base = Config.DENSITY_BASE.get();
+        int perWave = Config.DENSITY_PER_WAVE.get();
+        int t20 = ZombieDensityController.targetFor(20, base, perWave, 0);
+        int t40 = ZombieDensityController.targetFor(40, base, perWave, 0);
+        int t80 = ZombieDensityController.targetFor(80, base, perWave, 0);
+        helper.assertTrue(t20 < t40 && t40 < t80,
+                "Цели должны расти: 20=" + t20 + ", 40=" + t40 + ", 80=" + t80);
+        helper.assertTrue(t20 > 70,
+                "Уже на волне 20 цель выше прежнего ванильного потолка 70, а не " + t20);
         helper.succeed();
     }
 
@@ -59,19 +53,14 @@ public class ZombieGrowthGameTest {
      */
     @GameTest(template = "empty_test", batch = "s305Growth")
     public static void lowWaveBehaviourUnchanged(GameTestHelper helper) {
-        int oldPlayer = Config.MAX_ZOMBIES_PER_PLAYER.get();
-        try {
-            Config.MAX_ZOMBIES_PER_PLAYER.set(0);
-            ZombieCapHandler.setPerPlayerCap(0);
-            int wave1 = ZombieDensityController.targetFor(1);
-            helper.assertTrue(wave1 == Config.DENSITY_BASE.get(),
-                    "На волне 1 цель равна базе " + Config.DENSITY_BASE.get() + ", а не " + wave1);
-            helper.assertTrue(ZombieDensityController.targetFor(9) < ZombieDensityController.targetFor(40),
-                    "Волна 9 всё ещё существенно ниже волны 40");
-        } finally {
-            Config.MAX_ZOMBIES_PER_PLAYER.set(oldPlayer);
-            ZombieCapHandler.resetForTests();
-        }
+        int base = Config.DENSITY_BASE.get();
+        int perWave = Config.DENSITY_PER_WAVE.get();
+        int wave1 = ZombieDensityController.targetFor(1, base, perWave, 0);
+        helper.assertTrue(wave1 == base,
+                "На волне 1 цель равна базе " + base + ", а не " + wave1);
+        helper.assertTrue(ZombieDensityController.targetFor(9, base, perWave, 0)
+                        < ZombieDensityController.targetFor(40, base, perWave, 0),
+                "Волна 9 всё ещё существенно ниже волны 40");
         helper.succeed();
     }
 
@@ -136,21 +125,15 @@ public class ZombieGrowthGameTest {
         level.addFreshEntity(zombie);
         int before = ZombieDensityController.countModZombiesNear(level, player);
 
-        int oldPlayer = Config.MAX_ZOMBIES_PER_PLAYER.get();
-        int oldWorld = Config.MAX_ZOMBIES_PER_WORLD.get();
+        // Лимит ставим командным значением; глобальный конфиг не трогаем
+        ZombieCapHandler.setPerPlayerCap(1);
         try {
-            // Лимиты выставлены так, что новые зомби не добавляются
-            Config.MAX_ZOMBIES_PER_PLAYER.set(1);
-            Config.MAX_ZOMBIES_PER_WORLD.set(1);
-            ZombieCapHandler.setPerPlayerCap(1);
             ZombieDensityController.topUpFor(level, player, 40, 1000, 40);
             helper.assertTrue(zombie.isAlive(),
                     "Существующий зомби не должен исчезать по лимиту");
             helper.assertTrue(ZombieDensityController.countModZombiesNear(level, player) >= before,
                     "Число зомби вокруг игрока не уменьшилось по лимиту");
         } finally {
-            Config.MAX_ZOMBIES_PER_PLAYER.set(oldPlayer);
-            Config.MAX_ZOMBIES_PER_WORLD.set(oldWorld);
             ZombieCapHandler.resetForTests();
         }
         helper.succeed();
