@@ -4,7 +4,7 @@ audience: all
 status: draft
 source: [README.md, PLAN.md, src/main/java/com/skadiproject/outbreak/TextureRegistry.java]
 updated: 2026-12-07
-commit: 50be428
+commit: c554dae
 ---
 
 # Outbreak — документация
@@ -20,6 +20,7 @@ Wiki-документация мода «Outbreak» (NeoForge 1.21.1, Java 21). 
 - [Заражённые зомби и виды](About-Zombies)
 - [Заражение игрока](About-Infection)
 - [Предметы лечения и рецепты](About-Items-And-Recipes)
+- [Креатив и вкладка мода](About-Creative-Tab) — вкладка «Outbreak» и яйца призыва (1.2)
 - [События мира](About-Events)
 - [Правила мира](About-World-Rules)
 - [Глоссарий](About-Glossary)
@@ -81,6 +82,6 @@ Wiki-документация мода «Outbreak» (NeoForge 1.21.1, Java 21). 
 | Minecraft | 1.21.1 |
 | Загрузчик | NeoForge 21.1.268 |
 | Java | 21 |
-| Версия мода | 1.1.0 |
+| Версия мода | 1.2.0 |
 | ModID | `outbreak` |
 | Команда мода | `/outbreak` (уровень оператора) |

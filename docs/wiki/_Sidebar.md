@@ -6,6 +6,7 @@
 - [Зомби](About-Zombies)
 - [Заражение](About-Infection)
 - [Предметы и рецепты](About-Items-And-Recipes)
+- [Креатив и вкладка](About-Creative-Tab)
 - [События](About-Events)
 - [Мир и правила](About-World-Rules)
 - [Глоссарий](About-Glossary)
