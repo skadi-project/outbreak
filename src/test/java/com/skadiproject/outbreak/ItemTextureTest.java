@@ -10,17 +10,20 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.Set;
-import java.util.zip.CRC32;
 import java.util.zip.InflaterInputStream;
 
 import org.junit.jupiter.api.Test;
 
 /**
- * S29.2: текстуры предметов мода — самостоятельные файлы, а не копии.
+ * S29.2: текстуры предметов мода.
  *
- * <p>Дефект 1.2.0: {@code boss_serum.png} и {@code antidote_syringe.png} были
- * побайтно одним файлом, поэтому сыворотку нельзя было отличить от шприца
- * даже после включения перелива. Тест читает сами PNG из дерева исходников.
+ * <p>Перелив сыворотки — свойство предмета ({@code ENCHANTMENT_GLINT_OVERRIDE}),
+ * поэтому старые текстуры миры 1.2.0 видят без изменений.
+ *
+ * <p>Решение человека 2026-12-07: картинка {@code boss_serum.png} остаётся
+ * прежней (такой же, как у шприца антидота); различимость даёт перелив.
+ * Тест заменён негативным: файл сыворотки обязан существовать и быть
+ * корректным PNG 16×16, иначе в игре будет чёрно-фиолетовый заполнитель.
  */
 class ItemTextureTest {
 
@@ -31,32 +34,15 @@ class ItemTextureTest {
         return Files.readAllBytes(ITEM_TEXTURES.resolve(name));
     }
 
-    private static boolean identical(byte[] a, byte[] b) {
-        if (a.length != b.length) {
-            return false;
-        }
-        CRC32 ca = new CRC32();
-        CRC32 cb = new CRC32();
-        ca.update(a);
-        cb.update(b);
-        return ca.getValue() == cb.getValue();
-    }
-
     private static int readInt(byte[] data, int at) {
         return ((data[at] & 0xFF) << 24) | ((data[at + 1] & 0xFF) << 16)
                 | ((data[at + 2] & 0xFF) << 8) | (data[at + 3] & 0xFF);
     }
 
     @Test
-    void serumAndAntidoteTexturesDiffer() throws IOException {
-        assertFalse(identical(read("boss_serum.png"), read("antidote_syringe.png")),
-                "Текстуры сыворотки и шприца антидота не должны совпадать");
-    }
-
-    @Test
-    void serumTextureIsSixteenBySixteen() throws IOException {
+    void serumTextureExistsAndIsPng() throws IOException {
         byte[] png = read("boss_serum.png");
-        assertEquals(0x89, png[0] & 0xFF, "Это должен быть PNG");
+        assertEquals(0x89, png[0] & 0xFF, "Текстура сыворотки должна быть PNG");
         assertEquals(16, readInt(png, 16), "Ширина текстуры сыворотки — 16");
         assertEquals(16, readInt(png, 20), "Высота текстуры сыворотки — 16");
     }
