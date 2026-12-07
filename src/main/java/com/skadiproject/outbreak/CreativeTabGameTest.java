@@ -33,10 +33,11 @@ public class CreativeTabGameTest {
             ResourceLocation.fromNamespaceAndPath(Outbreak.MODID, "outbreak");
 
     /**
-     * Ожидаемое содержимое вкладки (до яиц, их добавит S23): группы и порядок
-     * внутри групп по TAB_SPEC.md, состав — из реестра (INVENTORY.md).
+     * Ожидаемое ядро вкладки (до яиц): группы и порядок внутри групп
+     * по TAB_SPEC.md, состав — из реестра (INVENTORY.md).
+     * Яйца (36 штук) проверяются по каталогу отдельно.
      */
-    private static final String[] EXPECTED_CONTENT = {
+    private static final String[] EXPECTED_CORE = {
             "outbreak:bandage", "outbreak:pills", "outbreak:medkit",
             "outbreak:empty_syringe", "outbreak:antidote_syringe", "outbreak:antiseptic",
             "outbreak:infected_meat",
@@ -67,8 +68,10 @@ public class CreativeTabGameTest {
     }
 
     /**
-     * S22.2: перестроенное содержимое вкладки совпадает с ожиданием
-     * (состав из реестра, группы и порядок по TAB_SPEC.md), дублей нет.
+     * S22.2 + S23.4: перестроенное содержимое вкладки совпадает с ожиданием:
+     * ядро (состав из реестра, группы и порядок по TAB_SPEC.md), затем 36 яиц
+     * по каталогу в порядке TAB_SPEC (базовый, виды, боссы, носители враждебные,
+     * животные), у каждого яйца правильный компонент; дублей нет.
      */
     @GameTest(template = "empty_test", batch = "s222Fill")
     public static void tabContentsMatchRegistryInGroupOrder(GameTestHelper helper) {
@@ -82,24 +85,68 @@ public class CreativeTabGameTest {
         CreativeModeTabs.tryRebuildTabContents(
                 helper.getLevel().enabledFeatures(), false, helper.getLevel().registryAccess());
 
-        List<String> actual = new ArrayList<>();
-        for (ItemStack stack : tab.getDisplayItems()) {
-            ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
-            actual.add(id.getNamespace() + ":" + id.getPath());
-        }
-
-        List<String> seen = new ArrayList<>(new LinkedHashSet<>(actual));
-        if (seen.size() != actual.size()) {
-            helper.fail("Дубли во вкладке: " + actual);
+        List<ItemStack> display = List.copyOf(tab.getDisplayItems());
+        List<ZombieEggCatalog.Entry> catalog = ZombieEggCatalog.all();
+        int core = EXPECTED_CORE.length;
+        if (display.size() != core + catalog.size()) {
+            helper.fail("Размер вкладки не совпал: ждали " + (core + catalog.size())
+                    + ", получили " + display.size() + ": " + ids(display));
             return;
         }
 
-        List<String> expected = Arrays.asList(EXPECTED_CONTENT);
-        if (!expected.equals(actual)) {
-            helper.fail("Содержимое вкладки не совпало с TAB_SPEC.md: " + actual);
+        // Ядро: идентификаторы в порядке групп TAB_SPEC.md
+        for (int i = 0; i < core; i++) {
+            String id = BuiltInRegistries.ITEM.getKey(display.get(i).getItem()).toString();
+            if (!EXPECTED_CORE[i].equals(id)) {
+                helper.fail("Порядок ядра нарушен на позиции " + i + ": ждали " + EXPECTED_CORE[i] + ", получили " + id);
+                return;
+            }
+        }
+
+        // Яйца: по стеку на запись каталога, порядок каталога, компоненты верны
+        for (int i = 0; i < catalog.size(); i++) {
+            ItemStack stack = display.get(core + i);
+            ZombieEggCatalog.Entry entry = catalog.get(i);
+            if (!(stack.getItem() instanceof InfectedZombieEggItem)) {
+                helper.fail("Позиция " + (core + i) + " не яйцо призыва: " + stack.getItem());
+                return;
+            }
+            ZombieSpawn expected = ZombieEggCatalog.spawnFor(entry);
+            ZombieSpawn actual = stack.get(Outbreak.ZOMBIE_SPAWN.get());
+            if (actual == null) {
+                actual = ZombieSpawn.BASE;
+            }
+            if (!expected.equals(actual)) {
+                helper.fail("Яйцо не совпало на позиции " + (core + i) + ": запись каталога "
+                        + entry.id() + " (" + entry.kind() + "), компонент " + actual);
+                return;
+            }
+        }
+
+        // Дублей нет: идентификаторы ядра уникальны, компоненты яиц уникальны
+        List<String> coreIds = new ArrayList<>(new LinkedHashSet<>(ids(display.subList(0, core))));
+        if (coreIds.size() != core) {
+            helper.fail("Дубли в ядре вкладки: " + coreIds);
             return;
+        }
+        List<ZombieSpawn> eggSpawns = new ArrayList<>();
+        for (int i = 0; i < catalog.size(); i++) {
+            ZombieSpawn spawn = display.get(core + i).get(Outbreak.ZOMBIE_SPAWN.get());
+            if (eggSpawns.contains(spawn == null ? ZombieSpawn.BASE : spawn)) {
+                helper.fail("Дубль яйца с компонентом " + spawn);
+                return;
+            }
+            eggSpawns.add(spawn == null ? ZombieSpawn.BASE : spawn);
         }
         helper.succeed();
+    }
+
+    private static List<String> ids(List<ItemStack> stacks) {
+        List<String> result = new ArrayList<>();
+        for (ItemStack stack : stacks) {
+            result.add(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+        }
+        return result;
     }
 
     /**

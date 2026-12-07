@@ -41,6 +41,9 @@ public final class CreativeTabContent {
     private static final List<String> TROPHY_ORDER = List.of("boss_serum");
     private static final List<String> BLOCK_ORDER = List.of("supply_crate");
 
+    /** Идентификатор предмета-яйца: его содержимое строит каталог (не реестр). */
+    public static final String EGG_ID = "infected_zombie_egg";
+
     /** Группы по PLAN 2; порядок перечисления = порядок групп во вкладке. */
     public enum Group {
         TREATMENT(TREATMENT_ORDER),
@@ -83,6 +86,8 @@ public final class CreativeTabContent {
     /**
      * Генератор содержимого для {@link CreativeModeTab.Builder#displayItems}.
      * Стеки создаются как стеки по умолчанию: антисептик — с полной прочностью.
+     * Яйца призыва — отдельная группа «Яйца призыва» (S23.4): по записи на
+     * каждый пункт каталога, порядок каталога (TAB_SPEC.md, раздел 4).
      */
     public static void displayItems(CreativeModeTab.ItemDisplayParameters parameters, CreativeModeTab.Output output) {
         Map<Group, List<Map.Entry<String, ItemStack>>> grouped = new LinkedHashMap<>();
@@ -92,6 +97,10 @@ public final class CreativeTabContent {
         for (Map.Entry<ResourceKey<Item>, Item> entry : BuiltInRegistries.ITEM.entrySet()) {
             ResourceLocation id = entry.getKey().location();
             if (!Outbreak.MODID.equals(id.getNamespace()) || EXCLUDED.contains(id.getPath())) {
+                continue;
+            }
+            if (EGG_ID.equals(id.getPath())) {
+                // Яйца добавляются ниже из каталога — по стеку на каждую запись
                 continue;
             }
             Group group = groupOf(id.getPath(), entry.getValue());
@@ -110,6 +119,13 @@ public final class CreativeTabContent {
             for (Map.Entry<String, ItemStack> e : stacks) {
                 output.accept(e.getValue());
             }
+        }
+        // S23.4: группа «Яйца призыва» — базовый, виды по волнам, боссы,
+        // носители враждебные, носители животные (порядок каталога)
+        for (ZombieEggCatalog.Entry entry : ZombieEggCatalog.all()) {
+            ItemStack egg = new ItemStack(Outbreak.INFECTED_ZOMBIE_EGG.get());
+            egg.set(Outbreak.ZOMBIE_SPAWN.get(), ZombieEggCatalog.spawnFor(entry));
+            output.accept(egg);
         }
     }
 }

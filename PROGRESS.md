@@ -104,7 +104,7 @@ python3 scripts/progress.py report-pack BUG-S22.2-01
 | Текущая задача | S23.4 |
 | Выполнено задач | 12 из 25 |
 | Последняя успешная сборка | 2026-12-07 13:25 |
-| Последний коммит | feb49dd |
+| Последний коммит | 26bf6d2 |
 | Версия мода               | 1.1.0 (в разработке 1.2.0-dev) |
 | Открытых блокеров | 0 |
 
@@ -203,7 +203,7 @@ python3 scripts/progress.py report-pack BUG-S22.2-01
 | S23.1 | Предмет-яйцо и компонент `zombie_spawn` | ✅ | ca01a0f | gradlew build: успех; runGameTestServer: 190 тестов (4 новых: catalogMatchesData — каталог совпадает с данными видов, eggStacksAndComponentRoundTrip — 36 стеков и кодек туда-обратно, eggTranslationsPresent — ключи en/ru для всех видов и боссов, carrierNamesUseTemplate — 10+6 носителей по шаблону); creative_inventory.py check: 12 предметов синхронны (яйцо без модели/текстуры до S23.3 — планово); решение по источнику списка — константа+тест (PLAN 5), записано (решение 19) |
 | S23.2 | Спавн яйцом и раздатчиком | ✅ | 8a00fc7 | gradlew build: успех; runGameTestServer: 193 теста. GameTest: eggSpawnsRightZombie — яйцо каждой записи каталога (36) создаёт зомби с нужным variant/origin, состояние волны не изменилось; dispenserSpawnsZombie — раздатчик создаёт зомби и расходует яйцо; eggWithUnknownOriginSpawnsNothing — неизвестный носитель не спавнит и не роняет сервер + расход: выживание/раздатчик расходуют, instabuild нет (креативное поведение в игре подтвердит человек на проверке S23). Лимит зомби не затронут: спавн идёт мимо FinalizeSpawnEvent, как команда |
 | S23.3 | Текстуры и цвета яиц | ✅ | feb49dd | python3 scripts/textures/infected_egg.py: egg_base.png и egg_spots.png 16x16 (оригинальный рисунок); модель item с layer0/layer1; EggColors: виды/боссы — детерминированный цвет из id (данные вида цветов не задают, решение 21), носители — смесь ванильного яйца оригинала и зелёного (у всех 16 есть ванильное яйцо); EggClient — тонирование слоёв; runGameTestServer: 194 теста (новый eggColorsDefinedForCatalog); creative_inventory.py check: 0 проблем, хэш-сверка с ванилью 0 совпадений |
-| S23.4 | Яйца во вкладке | ⬜ |  |  |
+| S23.4 | Яйца во вкладке | 🟦 |  |  |
 | S23.5 | Автотесты яиц | ⬜ |  |  |
 
 **Проверка этапа:** яйца видов, боссов и носителей создают нужных зомби, в выживании недоступны

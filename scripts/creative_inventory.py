@@ -51,6 +51,7 @@ GROUP_TREATMENT = "Лечение"
 GROUP_FOOD = "Еда и материалы"
 GROUP_TROPHY = "Трофеи"
 GROUP_BLOCKS = "Блоки"
+GROUP_EGGS = "Яйца призыва"
 
 
 class ItemRow:
@@ -247,6 +248,8 @@ def item_model_report(item_id):
 def classify(row):
     if row.item_id.startswith("example_"):
         return GROUP_EXCLUDE
+    if row.item_id == "infected_zombie_egg":
+        return GROUP_EGGS
     if getattr(row, "is_medical", False):
         return GROUP_TROPHY if row.use_kind == "SERUM" else GROUP_TREATMENT
     if row.is_block_item:
@@ -383,7 +386,8 @@ def render(data):
     lines.append(f"- Вкладка: группы «Лечение» ({sum(1 for r in data['items'] if r.group == GROUP_TREATMENT)}), "
                  f"«Еда и материалы» ({sum(1 for r in data['items'] if r.group == GROUP_FOOD)}), "
                  f"«Трофеи» ({sum(1 for r in data['items'] if r.group == GROUP_TROPHY)}), "
-                 f"«Блоки» ({sum(1 for r in data['items'] if r.group == GROUP_BLOCKS)})")
+                 f"«Блоки» ({sum(1 for r in data['items'] if r.group == GROUP_BLOCKS)}), "
+                 f"«Яйца призыва» ({sum(1 for r in data['items'] if r.group == GROUP_EGGS)} предмет с {eggs} вариантами)")
     lines.append(f"- Каталог зомби: базовый {1} + видов {len(data['kinds'])} + боссов {len(data['bosses'])} "
                  f"+ носители враждебные {carriers_hostile} + животные {carriers_animal} = яиц {eggs}")
     lines.append(f"- Носители-жители: {carriers_villager} ( `{', '.join(o['id'] for o in data['origins'] if o['category'] == 'жители')}` ) — яйцо не входит (допущение 9: зомби-житель вне состава)")
