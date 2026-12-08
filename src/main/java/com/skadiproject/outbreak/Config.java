@@ -175,6 +175,14 @@ public class Config {
             .comment("Fraction of the infected zombie's max health transferred to the cured mob (capped by the mob's max health).")
             .defineInRange("cure.healthFraction", 0.5, 0.0, 1.0);
 
+    public static final ModConfigSpec.IntValue CURE_MIN_SECONDS = BUILDER
+            .comment("Minimum cure duration in seconds (antidote conversion, human decision: 2-5 minutes, random).")
+            .defineInRange("cure.minSeconds", 120, 0, 3600);
+
+    public static final ModConfigSpec.IntValue CURE_MAX_SECONDS = BUILDER
+            .comment("Maximum cure duration in seconds (random in min..max; max < min is clamped to min).")
+            .defineInRange("cure.maxSeconds", 300, 0, 3600);
+
     public static final ModConfigSpec.BooleanValue WEATHER_AFFECTED = BUILDER
             .comment("Should weather affect infection spread?")
             .define("weatherAffected", true);

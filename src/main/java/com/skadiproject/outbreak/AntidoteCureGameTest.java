@@ -7,6 +7,7 @@ import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -166,34 +167,105 @@ public class AntidoteCureGameTest {
     }
 
     /**
-     * Успешное лечение расходует шприц (tryCureMob по корове-носителю).
-     * S40.6-fix: проверка при волне >= 2 (реальный сценарий) — корова
-     * остаётся в мире, а не исчезает.
+     * Шприц запускает конвертацию (решение 26): расходуется, зомби в
+     * состоянии лечения (isCuring, 2-5 мин в тиках), моб ещё не создан.
+     * Повторное применение по лечимому зомби — false и без расхода.
      */
     @GameTest(template = "empty_test", batch = "s402Cure")
-    public static void successfulCureConsumesSyringe(GameTestHelper helper) {
+    public static void syringeStartsCureAndConsumes(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         prepareWorld(level);
         try {
             var player = helper.makeMockPlayer(GameType.SURVIVAL);
             var cow = spawnInfected(level, helper, MobOrigins.COW);
-            var stack = new ItemStack(Outbreak.ANTIDOTE_SYRINGE.get(), 1);
-            boolean cured = AntidoteHandler.tryCureMob(player, stack, cow);
-            helper.assertTrue(cured, "Лечение коровы-носителя выполнено");
-            helper.assertTrue(stack.getCount() == 0,
-                    "Шприц расходуется при успешном лечении, а осталось " + stack.getCount());
-            // вылеченный моб — рядом, с иммунитетом
-            var curedMob = level.getEntitiesOfClass(net.minecraft.world.entity.animal.Cow.class,
-                    new AABB(cow.getX() - 2, cow.getY() - 2, cow.getZ() - 2,
-                            cow.getX() + 2, cow.getY() + 2, cow.getZ() + 2));
-            helper.assertTrue(curedMob.size() >= 1,
-                    "Корова вернулась в мир и не исчезла (найдено " + curedMob.size() + ")");
-            for (var mob : curedMob) {
-                helper.assertTrue(InfectionImmunity.has(mob), "Вылеченная корова иммунна");
-                mob.discard();
+            var stack = new ItemStack(Outbreak.ANTIDOTE_SYRINGE.get(), 2);
+            boolean started = AntidoteHandler.tryCureMob(player, stack, cow);
+            helper.assertTrue(started, "Шприц запустил лечение коровы-носителя");
+            helper.assertTrue(stack.getCount() == 1,
+                    "Шприц израсходован при запуске (осталось " + stack.getCount() + " из 2)");
+            helper.assertTrue(cow.isCuring(), "Зомби в состоянии лечения");
+            helper.assertTrue(cow.cureTicks() > 0, "Таймер лечения запущен");
+
+            // Повторное применение: уже лечится — запуск не происходит, расхода нет
+            boolean again = AntidoteHandler.tryCureMob(player, stack, cow);
+            helper.assertTrue(!again, "Повторный шприц по лечимому зомби не срабатывает");
+            helper.assertTrue(stack.getCount() == 1, "Повторный шприц не расходуется");
+
+            cow.discard();
+        } finally {
+            restoreWorld(level);
+        }
+        helper.succeed();
+    }
+
+    /**
+     * Конвертация завершается по таймеру: таймер выкручиваем в 1 тик,
+     * зомби тикает — корова появляется, иммунитет выдан (волна >= 2,
+     * реальный сценарий).
+     */
+    @GameTest(template = "empty_test", batch = "s402Cure", timeoutTicks = 100)
+    public static void cureCompletesAfterTimer(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        prepareWorld(level);
+        try {
+            double x = helper.absolutePos(new BlockPos(1, 1, 1)).getX() + 0.5;
+            var cow = spawnInfected(level, helper, MobOrigins.COW);
+            int oldMin = Config.CURE_MIN_SECONDS.get();
+            int oldMax = Config.CURE_MAX_SECONDS.get();
+            Config.CURE_MIN_SECONDS.set(0);
+            Config.CURE_MAX_SECONDS.set(0);
+            try {
+                helper.assertTrue(cow.startCure(), "Лечение запущено");
+                // Зомби не в структуре: тикаем вручную до завершения
+                cow.tick();
+                helper.assertTrue(cow.isRemoved(), "Зомби удалён после завершения лечения");
+                var cured = level.getEntitiesOfClass(net.minecraft.world.entity.animal.Cow.class,
+                        new AABB(x - 2, cow.getY() - 2, cow.getZ() - 2, x + 2, cow.getY() + 2, cow.getZ() + 2));
+                helper.assertTrue(cured.size() >= 1,
+                        "Корова появилась после таймера лечения (найдено " + cured.size() + ")");
+                for (var mob : cured) {
+                    helper.assertTrue(InfectionImmunity.has(mob), "Вылеченная корова иммунна");
+                    mob.discard();
+                }
+            } finally {
+                Config.CURE_MIN_SECONDS.set(oldMin);
+                Config.CURE_MAX_SECONDS.set(oldMax);
             }
         } finally {
             restoreWorld(level);
+        }
+        helper.succeed();
+    }
+
+    /**
+     * Таймер лечения переживает сохранение/загрузку NBT.
+     */
+    @GameTest(template = "empty_test", batch = "s402Cure")
+    public static void cureTimerSurvivesNbt(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        var zombie = spawnInfected(level, helper, MobOrigins.SHEEP);
+        int oldMin = Config.CURE_MIN_SECONDS.get();
+        int oldMax = Config.CURE_MAX_SECONDS.get();
+        Config.CURE_MIN_SECONDS.set(120);
+        Config.CURE_MAX_SECONDS.set(300);
+        try {
+            helper.assertTrue(zombie.startCure(), "Лечение запущено");
+            int ticks = zombie.cureTicks();
+            helper.assertTrue(ticks >= 120 * 20 && ticks <= 300 * 20,
+                    "Длительность в диапазоне 2-5 минут (тиков: " + ticks + ")");
+
+            CompoundTag saved = new CompoundTag();
+            zombie.saveWithoutId(saved);
+            var loaded = new InfectedZombie(level);
+            loaded.load(saved);
+            helper.assertTrue(loaded.isCuring(), "Состояние лечения пережило NBT");
+            helper.assertTrue(loaded.cureTicks() == ticks,
+                    "Таймер лечения пережил NBT: " + loaded.cureTicks() + " == " + ticks);
+            loaded.discard();
+        } finally {
+            Config.CURE_MIN_SECONDS.set(oldMin);
+            Config.CURE_MAX_SECONDS.set(oldMax);
+            zombie.discard();
         }
         helper.succeed();
     }
@@ -293,7 +365,8 @@ public class AntidoteCureGameTest {
 
     /**
      * Повторное применение антидота по вылеченному мобу ничего не делает
-     * и не расходует предмет (PLAN 3.3).
+     * и не расходует предмет (PLAN 3.3). Конечное состояние получено
+     * прямым вызовом cureInfectedZombie (мгновенное завершение).
      */
     @GameTest(template = "empty_test", batch = "s403CureExtra")
     public static void reCureDoesNothingAndDoesNotConsume(GameTestHelper helper) {
@@ -303,10 +376,7 @@ public class AntidoteCureGameTest {
             var player = helper.makeMockPlayer(GameType.SURVIVAL);
             var cow = spawnInfected(level, helper, MobOrigins.COW);
             var first = new ItemStack(Outbreak.ANTIDOTE_SYRINGE.get(), 2);
-            helper.assertTrue(AntidoteHandler.tryCureMob(player, first, cow),
-                    "Первое лечение выполнено");
-            helper.assertTrue(first.getCount() == 1, "Первый шприц потрачен");
-
+            AntidoteHandler.cureInfectedZombie(cow); // мгновенное завершение
             // Вылеченная корова — больше не InfectedZombie
             var curedCow = level.getEntitiesOfClass(net.minecraft.world.entity.animal.Cow.class,
                     new AABB(cow.getX() - 2, cow.getY() - 2, cow.getZ() - 2,
@@ -315,7 +385,7 @@ public class AntidoteCureGameTest {
             long cowsBefore = curedCow.size();
             boolean again = AntidoteHandler.tryCureMob(player, first, curedCow.get(0));
             helper.assertTrue(!again, "Повторное лечение не срабатывает");
-            helper.assertTrue(first.getCount() == 1,
+            helper.assertTrue(first.getCount() == 2,
                     "Шприц не расходуется при повторном применении");
             long cowsAfter = level.getEntitiesOfClass(net.minecraft.world.entity.animal.Cow.class,
                     new AABB(cow.getX() - 2, cow.getY() - 2, cow.getZ() - 2,

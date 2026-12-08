@@ -41,7 +41,7 @@
 
 ### 1.4. Конфиг (S39.2)
 
-Новые ключи COMMON (`Config`, раздел 7 PLAN): `drops.enabled` (bool, true), `drops.extraChance` (int %, 35), `drops.rottenFleshChance` (int %, 75), `drops.rottenFleshMin` (int, 0), `drops.rottenFleshMax` (int, 2), `drops.stringCount` (int, 1), `drops.woolCount` (int, 1), `drops.leatherCount` (int, 1), `drops.rabbitFootCount` (int, 1), `drops.featherCount` (int, 1). Перечитываются `/outbreak reload` (механизм существующий). Ключ `drops.cobwebCount` из ранней редакции удалён до релиза (решение 25).
+Новые ключи COMMON (`Config`, раздел 7 PLAN): `drops.enabled` (bool, true), `drops.extraChance` (int %, 35), `drops.rottenFleshChance` (int %, 75), `drops.rottenFleshMin` (int, 0), `drops.rottenFleshMax` (int, 2), `drops.stringCount` (int, 1), `drops.woolCount` (int, 1), `drops.leatherCount` (int, 1), `drops.rabbitFootCount` (int, 1), `drops.featherCount` (int, 1), `cure.infectedMobs` (bool, true), `cure.immunity` (bool, true), `cure.healthFraction` (double, 0.5), `cure.minSeconds` (int, 120), `cure.maxSeconds` (int, 300; max < min — берётся min; решение 26). Перечитываются `/outbreak reload` (механизм существующий). Ключ `drops.cobwebCount` из ранней редакции удалён до релиза (решение 25).
 
 ## 2. Иммунитет (S40.1)
 
@@ -59,14 +59,14 @@
 
 `MedicalItem.interactLivingEntity` (FACTS 4): новая ветка `target instanceof InfectedZombie zombie` **до** ветки `ZombieVillager` (классы не пересекаются, порядок нейтрален, но по задаче — перед). Общий гейт `cure.infectedMobs == true`.
 
-### 3.2. Условия лечения (д5, д6)
+### 3.2. Условия лечения (д5, д6/решение 26)
 
 1. `MobOrigins.typeFor(zombie.getOrigin()) != null` — известный тип носителя (коды 1–11, 21–26).
 2. Не босс — любой из признаков (FACTS 5): `getVariantId()` входит в `BossSpawnHandler.BOSS_CYCLE` (patient_zero, colossus, hive_queen, executioner, necromancer), **или** `getBossRound() >= 1`, **или** `BossSpawnHandler.hasBossBar(getId())`.
 3. Не двойник игрока: `getPlayerUuid() == null`.
 4. Зомби не удалён (`isRemoved()`), уровень серверный.
 
-Успех — 100 %, без броска шанса (д6). **При отказе — `InteractionResult.PASS`, предмет не расходуется.** При успехе — `InteractionResult.SUCCESS` и `stack.consume(1, player)`.
+Успех — 100 %, без броска шанса (д6). **Длительность (решение 26, указание человека 2026-12-09): не мгновенная — случайно в `cure.minSeconds..cure.maxSeconds` (по умолчанию 2–5 минут, 2400–6000 тиков)**: шприц запускает конвертацию (`InfectedZombie.startCure()`), зомби получает слабость→силу (как ванильная конвертация), не деспавнит, изредка подаёт звук; завершение — в тике зомби, вызывает `cureInfectedZombie` (результат по 3.4). Состояние переживает перезапуск (NBT `CureTicks`). **При отказе на старте (условия 1–3) — `InteractionResult.PASS`, предмет не расходуется.** При запуске — `InteractionResult.SUCCESS` и `stack.consume(1, player)`. Повторное применение по лечимому зомби — PASS без расхода; по вылеченному мобу — PASS (он больше не `InfectedZombie`).
 
 ### 3.3. Дополнительный дроп и лечение боссов/двойников (д4)
 

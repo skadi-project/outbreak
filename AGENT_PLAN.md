@@ -150,6 +150,7 @@ python3 scripts/progress.py report-pack BUG-S40.6-01      # → reports/BUG-S40.
 | `cure.infectedMobs` | `true` | 3, 7 |
 | `cure.immunity` | `true` | 3.2, 7 |
 | `cure.healthFraction` | 0,5 (доля здоровья зомби, переносимая мобу) | 3.1 |
+| `cure.minSeconds` / `cure.maxSeconds` | 120 / 300 (длительность лечения, случайно 2–5 минут) | 3.1 (решение 26) |
 | `loot.bossSerumWeight` | 1 | 5 |
 | `loot.infectedMeatWeight` | 12 | 5 |
 

@@ -170,17 +170,26 @@ public final class AntidoteHandler {
     }
 
     /**
-     * 1.3.1 (S40.2): применение шприца по заражённому мобу из
+     * 1.3.1 (S40.2, решение 26): применение шприца по заражённому мобу из
      * {@link MedicalItem#interactLivingEntity} (и GameTest: мок-игрок не
      * ServerPlayer, поэтому ветка выделена). Гейт — {@code cure.infectedMobs}.
+     * Лечение не мгновенное: запускает конвертацию на случайные
+     * {@code cure.minSeconds..cure.maxSeconds} (по умолчанию 2-5 минут);
+     * шприц расходуется сразу при успешном запуске; повторное применение
+     * по уже лечимому зомби ничего не делает и не расходует предмет.
      *
-     * @return true, если лечение выполнено (шприц расходуется)
+     * @return true, если конвертация запущена (шприц расходуется)
      */
     public static boolean tryCureMob(Player player, ItemStack stack, LivingEntity target) {
         if (target instanceof com.skadiproject.outbreak.entity.InfectedZombie infected
                 && Config.CURE_INFECTED_MOBS.get()) {
-            LivingEntity cured = cureInfectedZombie(infected);
-            if (cured != null) {
+            // Отказ на старте (правило 13, д5): предмет не расходуется
+            if (MobOrigins.typeFor(infected.getOrigin()) == null
+                    || BossSpawnHandler.isBoss(infected)
+                    || infected.getPlayerUuid() != null) {
+                return false;
+            }
+            if (infected.startCure()) {
                 stack.consume(1, player);
                 return true;
             }

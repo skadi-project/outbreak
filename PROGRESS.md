@@ -369,6 +369,8 @@ python3 scripts/progress.py report-pack BUG-S40.6-01
 | 23 | 2026-12-08 | S38.3 | Мёртвый файл entities/infected_zombie.json в 1.3.1 не удаляется | Поведение не меняется, правка вне объёма релиза | S42 |
 | 24 | 2026-12-08 | S39.1 | Тест обратного отображения — GameTest, не юнит-тест; gameTestServer получил отдельный рабочий каталог run-gametest (build.gradle) | Test classpath без Minecraft (реестры недоступны в JUnit); клиентский run/config ломал 4 теста лимитов | S39+ |
 | 25 | 2026-12-08 | S39.2 | Изменение перечня дропа указанием человека: паук и пещерный паук → нити (string), кролик → кроличья лапка (rabbit_foot), курица → перо (feather); ключи конфига drops.stringCount, drops.featherCount, drops.rabbitFootCount (drops.cobwebCount удалён до релиза). Обновляет допущение д1 PLAN 10.2 (перечень «паутина, шерсть, кожа») | Указание человека 2026-12-08 | S39.2, S39.4, S39.5 |
+| 26 | 2026-12-09 | S40.6 | Время лечения антидотом: не мгновенное, случайно 2–5 минут (конфиг cure.minSeconds/cure.maxSeconds, 120/300). Меняет д6 PLAN 10.2 для лечения мобов; конвертация переживает перезапуск (NBT CureTicks), шприц расходуется при запуске, повторное применение по лечимому зомби не расходует предмет | Указание человека 2026-12-09 («всё работает, добавь время на лечение… 2-5 минут, случайно») | S40.2, S40.6 |
+| 27 | 2026-12-09 | S40.6 | Допущение (ждёт подтверждения): время 2–5 мин применено к лечению заражённых мобов (InfectedZombie); зомби-житель лечится антидотом мгновенно, как в 1.0.0–1.3.0 (д6). Если нужно время и для зомби-жителя — скажите | Минимальный риск для выпущенной механики | S40.6 |
 
 ---
 
@@ -435,7 +437,7 @@ python3 scripts/progress.py report-pack BUG-S40.6-01
 
 ## Состояние конфига
 
-Релиз 1.3.1 добавляет ключи дропа и лечения (раздел 7 `PLAN.md`, таблица 0.3 `AGENT_PLAN.md`): `drops.enabled`, `drops.extraChance`, `drops.rottenFleshChance`, `drops.rottenFleshMin`, `drops.rottenFleshMax`, `drops.stringCount`, `drops.woolCount`, `drops.leatherCount`, `drops.rabbitFootCount`, `drops.featherCount`, `cure.infectedMobs`, `cure.immunity`, `cure.healthFraction`, `loot.bossSerumWeight`, `loot.infectedMeatWeight`. Ключ `drops.cobwebCount` из ранней редакции удалён до релиза (решение 25: нити вместо паутины). Существующие ключи не меняются; старые конфиги дополняются значениями по умолчанию.
+Релиз 1.3.1 добавляет ключи дропа и лечения (раздел 7 `PLAN.md`, таблица 0.3 `AGENT_PLAN.md`): `drops.enabled`, `drops.extraChance`, `drops.rottenFleshChance`, `drops.rottenFleshMin`, `drops.rottenFleshMax`, `drops.stringCount`, `drops.woolCount`, `drops.leatherCount`, `drops.rabbitFootCount`, `drops.featherCount`, `cure.infectedMobs`, `cure.immunity`, `cure.healthFraction`, `cure.minSeconds`, `cure.maxSeconds`, `loot.bossSerumWeight`, `loot.infectedMeatWeight`. Ключ `drops.cobwebCount` из ранней редакции удалён до релиза (решение 25: нити вместо паутины). Существующие ключи не меняются; старые конфиги дополняются значениями по умолчанию.
 
 ---
 
