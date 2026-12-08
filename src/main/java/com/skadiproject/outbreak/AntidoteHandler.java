@@ -103,6 +103,11 @@ public final class AntidoteHandler {
             }
             double maxHealth = villager.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).getValue();
             villager.setHealth((float) Math.min(maxHealth, zombieVillager.getHealth()));
+            // 1.3.1 (S40.6, д8): иммунитет и вылеченному зомби-жителю —
+            // единая награда за оба пути лечения (гейт cure.immunity)
+            if (Config.CURE_IMMUNITY.get()) {
+                InfectionImmunity.grant(villager);
+            }
             serverLevel.playSound(null, villager.getX(), villager.getY(), villager.getZ(),
                     SoundEvents.ZOMBIE_VILLAGER_CURE, SoundSource.PLAYERS, 1.0F, 1.0F);
         }
@@ -144,15 +149,19 @@ public final class AntidoteHandler {
         }
         // Снаряжение и «карман» выпадают рядом (д7) — правило смерти двойника
         zombie.dropCarriedItems();
-        zombie.discard();
+        // 1.3.1 (S40.6, fix cured-mob-vanishes): иммунитет выдаётся ДО
+        // addFreshEntity — иначе onEntityJoin съедает cured-моба как обычное
+        // животное (волна >= 2) до выдачи признака. Добавление в мир — до
+        // discard зомби, как в ванильном convertTo (add -> discard).
+        if (Config.CURE_IMMUNITY.get()) {
+            InfectionImmunity.grant(mob);
+        }
         serverLevel.addFreshEntity(mob);
+        zombie.discard();
         serverLevel.playSound(null, mob.getX(), mob.getY(), mob.getZ(),
                 SoundEvents.ZOMBIE_VILLAGER_CURE, SoundSource.PLAYERS, 1.0F, 1.0F);
         serverLevel.sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER,
                 mob.getX(), mob.getY() + 1.0, mob.getZ(), 8, 0.3, 0.5, 0.3, 1.0);
-        if (Config.CURE_IMMUNITY.get()) {
-            InfectionImmunity.grant(mob);
-        }
         if (Config.DEBUG.get()) {
             Outbreak.LOGGER.info("[Outbreak] Cured infected zombie (origin {}) into {} at ({}, {}, {})",
                     zombie.getOrigin(), type.toShortString(), mob.getX(), mob.getY(), mob.getZ());

@@ -38,22 +38,25 @@ public class AntidoteCureGameTest {
     }
 
     /**
-     * Волна 0 на время СИНХРОННОЙ логики теста: вылеченные ванильные мобы
-     * (корова, житель, ванильный зомби) при addFreshEntity не попадают в
-     * обработчик замены (он гейтится волной). Вся логика лечения
-     * синхронна (тик 0), поэтому волну нужно ВОССТАНОВИТЬ до конца теста —
-     * иначе параллельные тесты, читающие волну (например, зов крикуна),
-     * получают 0 и падают в зависимости от порядка тика.
+     * Волна N на время СИНХРОННОЙ логики теста (лечения/проверки), затем
+     * восстановление. С S40.6-фикса лечение корректно работает и на реальной
+     * волне (иммунитет выдаётся до addFreshEntity) — тесты гоняют волну >= 2
+     * (реальный сценарий «животные заражаются»), чтобы регрессия «моб
+     * исчезает» ловилась сразу, а не маскировалась волной 0.
      */
     private static int savedWave;
 
     private static void prepareWorld(ServerLevel level) {
         savedWave = WaveState.get(level).getWave();
-        WaveState.get(level).setWaveSilent(level, 0);
+        if (savedWave < 2) {
+            WaveState.get(level).setWaveSilent(level, 2);
+        }
     }
 
     private static void restoreWorld(ServerLevel level) {
-        WaveState.get(level).setWaveSilent(level, savedWave);
+        if (savedWave < 2) {
+            WaveState.get(level).setWaveSilent(level, savedWave);
+        }
     }
 
     private static long carriedNear(ServerLevel level, InfectedZombie zombie, net.minecraft.world.item.Item item) {
@@ -164,6 +167,8 @@ public class AntidoteCureGameTest {
 
     /**
      * Успешное лечение расходует шприц (tryCureMob по корове-носителю).
+     * S40.6-fix: проверка при волне >= 2 (реальный сценарий) — корова
+     * остаётся в мире, а не исчезает.
      */
     @GameTest(template = "empty_test", batch = "s402Cure")
     public static void successfulCureConsumesSyringe(GameTestHelper helper) {
@@ -181,7 +186,8 @@ public class AntidoteCureGameTest {
             var curedMob = level.getEntitiesOfClass(net.minecraft.world.entity.animal.Cow.class,
                     new AABB(cow.getX() - 2, cow.getY() - 2, cow.getZ() - 2,
                             cow.getX() + 2, cow.getY() + 2, cow.getZ() + 2));
-            helper.assertTrue(curedMob.size() >= 1, "Корова вернулась в мир");
+            helper.assertTrue(curedMob.size() >= 1,
+                    "Корова вернулась в мир и не исчезла (найдено " + curedMob.size() + ")");
             for (var mob : curedMob) {
                 helper.assertTrue(InfectionImmunity.has(mob), "Вылеченная корова иммунна");
                 mob.discard();
