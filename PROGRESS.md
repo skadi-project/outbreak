@@ -99,16 +99,16 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 
 | Параметр                  | Значение         |
 | ------------------------- | ---------------- |
-| Обновлено | 2026-12-08 11:22 |
+| Обновлено | 2026-12-08 11:23 |
 | Текущий этап | S32 |
-| Текущая задача | S32.5 |
-| Выполнено задач | 26 из 29 |
-| Последняя успешная сборка | 2026-12-08 11:22 |
-| Последний коммит | 6f04594 |
+| Текущая задача | S32.6 |
+| Выполнено задач | 27 из 29 |
+| Последняя успешная сборка | 2026-12-08 11:23 |
+| Последний коммит | 79305c8 |
 | Версия мода               | 1.2.0 (в разработке 1.2.1-dev) |
 | Открытых блокеров | 0 |
 
-**Следующий шаг:** S32.5, Лицензия и права.
+**Следующий шаг:** S32.6, Публикация.
 
 ---
 
@@ -138,8 +138,8 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 | S29 | Перелив сыворотки босса | 2 / 2 | ✅ | 1.2.1-dev.1 |
 | S30 | Лимиты зомби | 7 / 7 | ✅ | 1.2.1-dev.2 |
 | S31 | Регрессия, совместимость, приёмка, ошибки | 4 / 4 | ✅ | 1.2.1-dev.2 |
-| S32 | Релиз 1.2.1 | 4 / 7 | 🟦 | 1.2.1 |
-|  | **Итого** | **26 / 29** |  |  |
+| S32 | Релиз 1.2.1 | 5 / 7 | 🟦 | 1.2.1 |
+|  | **Итого** | **27 / 29** |  |  |
 
 ---
 
@@ -303,7 +303,7 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 | S32.2 | Чистая сборка | ✅ | cf8d4b3 | ./gradlew clean build — BUILD SUCCESSFUL. В jar: 165 → 119 классов, 612 → 399 КБ; GameTest-классы и структуры тестов исключены из релиза через jar { exclude }. Внутри: neoforge.mods.toml с version=1.2.1 и license=MIT, LICENSE, data/outbreak/damage_type/infection.json, data/minecraft/tags/damage_type/bypasses_armor.json, lang en_us/ru_ru, 19 видов зомби. Собранный jar положен в чистый run/mods и запущен: «Outbreak 1.2.1 (outbreak)», «Loaded 19 zombie variants», Done — стартует без ошибок |
 | S32.3 | Финальный прогон | ✅ | 5e03e8a | Финальный прогон релизного jar пройден человеком (CHECK-S32.3-01, 10 шагов): клиент с outbreak-1.2.1.jar, выделенный сервер, рост зомби. runGameTestServer — All 280 required tests passed |
 | S32.4 | Документация | ✅ | 2d30b0c | docs_check.py check — 0 ошибок, код выхода 0. По решению человека 6 файлов перенесены git mv из docs/fixes в docs/_meta/fixes (папка docs/fixes удалена), ссылки внутри обновлены. Обновлены README.md (версия 1.2.1, раздел «Лимиты зомби» с таблицей 0=без лимита, порог предупреждения, пауза по TPS) и docs/_meta/release-page.md (jar 1.2.1, блок про лимиты, 280 тестов, чек-лист скриншотов). Ref-Config.md: переписаны maxZombiesPerPlayer/PerWorld, добавлены limitsWarnThreshold, spawnBatchMaxPerTick, throttleEnabled/MinTps/ResumeTps, densityBase, densityPerWave, perfTpsTarget. CHANGELOG.md дополнен пунктами про точность cap, cap 0, мусор в событиях и защиту контроллера. ./gradlew build — BUILD SUCCESSFUL |
-| S32.5 | Лицензия и права | 🟦 |  |  |
+| S32.5 | Лицензия и права | ✅ | 79305c8 | docs/_meta/fixes/LICENSE_CHECK_1_2_1.md: LICENSE MIT в репозитории и в jar, поле license=MIT в neoforge.mods.toml. Новые ресурсы 1.2.1 (damage_type/infection.json, тег bypasses_armor, 4 ключа lang) написаны для проекта; текстуры не менялись (решение человека). В jar 72 PNG — все под assets/outbreak/; namespace minecraft — только дополнение тега, neoforge — только список собственных лут-модификаторов; 0 ссылок на чужие namespace в моделях. jarJar NO-SOURCE, сторонних библиотек нет. docs_check.py check — 0 ошибок |
 | S32.6 | Публикация | ⬜ |  |  |
 | S32.7 | Постпроверка | ⬜ |  |  |
 
@@ -354,6 +354,7 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 | 25 | 2026-12-08 11:02 | S32.2 | cf8d4b3 | ./gradlew clean build — BUILD SUCCESSFUL. В jar: 165 → 119 классов, 612 → 399 КБ; GameTest-классы и структуры тестов исключены из релиза через jar { exclude }. Внутри: neoforge.mods.toml с version=1.2.1 и license=MIT, LICENSE, data/outbreak/damage_type/infection.json, data/minecraft/tags/damage_type/bypasses_armor.json, lang en_us/ru_ru, 19 видов зомби. Собранный jar положен в чистый run/mods и запущен: «Outbreak 1.2.1 (outbreak)», «Loaded 19 zombie variants», Done — стартует без ошибок |
 | 26 | 2026-12-08 11:13 | S32.3 | 5e03e8a | Финальный прогон релизного jar пройден человеком (CHECK-S32.3-01, 10 шагов): клиент с outbreak-1.2.1.jar, выделенный сервер, рост зомби. runGameTestServer — All 280 required tests passed |
 | 27 | 2026-12-08 11:22 | S32.4 | 2d30b0c | docs_check.py check — 0 ошибок, код выхода 0. По решению человека 6 файлов перенесены git mv из docs/fixes в docs/_meta/fixes (папка docs/fixes удалена), ссылки внутри обновлены. Обновлены README.md (версия 1.2.1, раздел «Лимиты зомби» с таблицей 0=без лимита, порог предупреждения, пауза по TPS) и docs/_meta/release-page.md (jar 1.2.1, блок про лимиты, 280 тестов, чек-лист скриншотов). Ref-Config.md: переписаны maxZombiesPerPlayer/PerWorld, добавлены limitsWarnThreshold, spawnBatchMaxPerTick, throttleEnabled/MinTps/ResumeTps, densityBase, densityPerWave, perfTpsTarget. CHANGELOG.md дополнен пунктами про точность cap, cap 0, мусор в событиях и защиту контроллера. ./gradlew build — BUILD SUCCESSFUL |
+| 28 | 2026-12-08 11:23 | S32.5 | 79305c8 | docs/_meta/fixes/LICENSE_CHECK_1_2_1.md: LICENSE MIT в репозитории и в jar, поле license=MIT в neoforge.mods.toml. Новые ресурсы 1.2.1 (damage_type/infection.json, тег bypasses_armor, 4 ключа lang) написаны для проекта; текстуры не менялись (решение человека). В jar 72 PNG — все под assets/outbreak/; namespace minecraft — только дополнение тега, neoforge — только список собственных лут-модификаторов; 0 ссылок на чужие namespace в моделях. jarJar NO-SOURCE, сторонних библиотек нет. docs_check.py check — 0 ошибок |
 
 ---
 
