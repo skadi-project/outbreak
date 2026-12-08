@@ -57,6 +57,10 @@ GROUP_EGGS = "Яйца призыва"
 # базового яйца заражённого зомби
 EGGS_EXCLUDED_CARRIERS = {"zombie"}
 
+# Границы текстур по TEXTURE_SPEC.md релиза 1.3.0 (AGEN_PLAN 0.3): квадрат
+# до 128×128, полупрозрачность разрешена (с 1.3.0 жёсткие 16×16 сняты)
+MAX_TEX_SIDE = 128
+
 
 class ItemRow:
     def __init__(self, item_id):
@@ -417,8 +421,9 @@ def render(data):
             problems.append("текстура отсутствует или не совпадает с моделью")
         if row.texture and re.search(r"\((\d+)x(\d+)\)", row.texture):
             w, h = map(int, re.search(r"\((\d+)x(\d+)\)", row.texture).groups())
-            if not row.is_block_item and (w, h) != (16, 16):
-                problems.append(f"размер текстуры {w}x{h}, ожидается 16x16")
+            if not row.is_block_item and not (w == h and w <= MAX_TEX_SIDE):
+                problems.append(f"размер текстуры {w}x{h}: ожидается квадрат до "
+                                f"{MAX_TEX_SIDE}x{MAX_TEX_SIDE} (TEXTURE_SPEC.md)")
         if problems:
             lines.append(f"| `outbreak:{row.item_id}` | {'; '.join(problems)} |")
     lines.append("")
@@ -480,7 +485,7 @@ def vanilla_png_hashes():
 
 def problems_of(row, vanilla_hashes):
     """Проблемы предмета: перевод, модель, текстура (существование, путь,
-    размер 16x16 для предметов, совпадение хэша с ванилью)."""
+    размер по TEXTURE_SPEC.md — квадрат до 128, совпадение хэша с ванилью)."""
     found = []
     if row.group != GROUP_EXCLUDE:
         if row.lang_en == "НЕТ" or row.lang_ru == "НЕТ":
@@ -492,8 +497,9 @@ def problems_of(row, vanilla_hashes):
         found.append("текстура объявлена в модели, но файл отсутствует")
     if row.texture and re.search(r"\((\d+)x(\d+)\)", row.texture):
         w, h = map(int, re.search(r"\((\d+)x(\d+)\)", row.texture).groups())
-        if not row.is_block_item and (w, h) != (16, 16):
-            found.append(f"размер текстуры {w}x{h}, ожидается 16x16")
+        if not row.is_block_item and not (w == h and w <= MAX_TEX_SIDE):
+            found.append(f"размер текстуры {w}x{h}: ожидается квадрат до "
+                         f"{MAX_TEX_SIDE}x{MAX_TEX_SIDE} (TEXTURE_SPEC.md)")
     if vanilla_hashes is not None and row.texture:
         for m in re.finditer(r"`?outbreak:[\w/]+", row.texture):
             png = ASSETS / "textures" / m.group(0).split("outbreak:", 1)[1]

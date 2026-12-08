@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak, docs/_meta/inventory.md, src/main/java/com/skadiproject/outbreak/TextureRegistry.java, src/main/java/com/skadiproject/outbreak/PerfVerdict.java]
 updated: 2026-12-08
-commit: dd85e20
+commit: 2874a98
 ---
 
 # Карта кода
@@ -16,7 +16,7 @@ commit: dd85e20
 | Класс | Роль | Страница пакета |
 |---|---|---|
 | `Outbreak` | Главный класс: реестры, конфиги, пакеты, слушатели шин | [core](Dev-Package-Core) |
-| `Config` | Общий конфиг (146 ключей) | [config](Dev-Package-Config) |
+| `Config` | Общий конфиг (145 ключей) | [config](Dev-Package-Config) |
 | `ClientConfig` | Клиентский конфиг HUD, симптомов, внешнего вида (12 ключей) | [config](Dev-Package-Config) |
 | `OutbreakStateReset` | Сброс статических кэшей мира на `ServerStartedEvent`/`ServerStoppedEvent` (1.2.1) | [core](Dev-Package-Core) |
 | `ZombieLimits` | Лимиты зомби без верхних границ; `0` = без лимита (1.2.1) | [config](Dev-Package-Config) |
@@ -151,7 +151,16 @@ commit: dd85e20
 |---|---|---|
 | `CommandHandler` | Команда `/outbreak` (галерея, модель, стресс-тест) | [core](Dev-Package-Core) |
 | `OutbreakSounds` | Звуковые события | [core](Dev-Package-Core) |
-| 27 классов `*GameTest` | 206 методов игровых тестов (вкладка: `CreativeTabGameTest`, `CreativeBehaviorGameTest`; яйца: `ZombieEggGameTest`, `EggErrorGameTest`) | [testing](Dev-Testing) |
+
+## Тесты и инструменты (1.3)
+
+| Класс / скрипт | Роль | Страница |
+|---|---|---|
+| 41 класс `*GameTest` | 280 методов игровых тестов (вкладка: `CreativeTabGameTest`, `CreativeBehaviorGameTest`; яйца: `ZombieEggGameTest`, `EggErrorGameTest`) | [testing](Dev-Testing) |
+| `ResourceTextureTest` | Юнит-тест JUnit 5: ресурсы 1.3.0 — границы PNG, отсутствие заполнителя, `.mcmeta`, отражение текстур в `docs/textures/MAPPING.md` | [testing](Dev-Testing) |
+| `scripts/texture_swap.py` | Замена текстур релиза 1.3.0: `inventory`, `check-files`, `preview`, `provenance`, `sheet`, `confirm`, `apply`, `verify` | [структура проекта](Dev-Project-Structure) |
+
+Генераторы `scripts/textures/` (инфицированное мясо, слои яйца) удалены в 1.3.0 — остались в истории git; их роль взяли на себя авторские файлы и `texture_swap.py`.
 
 ## См. также
 

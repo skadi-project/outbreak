@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/resources]
 updated: 2026-12-08
-commit: dd85e20
+commit: 2874a98
 ---
 
 # Файлы данных
@@ -38,7 +38,7 @@ commit: dd85e20
 |---|---|---|
 | `lang/ru_ru.json`, `lang/en_us.json` | 61 ключ перевода каждый: предметы, вкладка (`itemGroup.outbreak`), яйца призыва (`entity.outbreak.infected_zombie.<вид>`, шаблоны `item.outbreak.infected_zombie_egg[.carrier]`) | JSON |
 | `sounds.json` | 11 звуковых событий; все ссылаются на ванильные звуки, собственных .ogg нет | JSON |
-| `textures/item/*.png` | Текстуры 8 предметов + пара текстур яйца (`egg_base.png`, `egg_spots.png` 16×16 для тонирования; 10 PNG, сгенерированы `scripts/textures/`) | PNG |
+| `textures/item/*.png` | Текстуры 8 предметов + пара текстур яйца (`egg_base.png`, `egg_spots.png` 16×16 для тонирования; 10 PNG; с релиза 1.3.0 — файлы человека из `checks/var-1`, происхождение в `docs/textures/MAPPING.md`) | PNG |
 | `textures/entity/infected_zombie/*.png` | 39 текстур зомби (по одной на вид, носителя, босса, базу, зомби-жителя и двойника) | PNG 64×64 RGBA |
 | `textures/entity/infected_zombie/*_glow.png` | 17 слоёв свечения (глаза и вены, `RenderType.eyes`) | PNG |
 | `textures/entity/infected_zombie/*_empowered.png` | 5 слоёв усиленного облика боссов второго круга | PNG |
@@ -52,6 +52,14 @@ commit: dd85e20
 |---|---|
 | `data/outbreak/damage_type/infection.json` | Тип урона `outbreak:infection`: `message_id` = `outbreak.infection`, `scaling` = `always`, `exhaustion` = 0 |
 | `data/minecraft/tags/damage_type/bypasses_armor.json` | Дополняет ванильный тег: `outbreak:infection` обходит броню, но **не** неуязвимость |
+
+## Ресурсы 1.3.0
+
+| Путь | Назначение |
+|---|---|
+| `assets/outbreak/textures/item/*.png` (10 файлов) | С релиза 1.3.0 — авторские файлы человека из `checks/var-1`: 8 предметов плюс слои яйца (`egg_base`, `egg_spots`); все 16×16, `.mcmeta` нет. Хэши и журнал замены — `docs/textures/MAPPING.md`, происхождение — `docs/textures/PROVENANCE.md` |
+
+Модели (`models/item/*.json`, `models/block/supply_crate.json`), blockstate ящика и его текстура в 1.3.0 не менялись: файл замены для `minecraft:block/barrel_side` не передавался. Проверка ресурсов — юнит-тест `ResourceTextureTest`, замена — `scripts/texture_swap.py`.
 
 ## См. также
 

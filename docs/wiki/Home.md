@@ -4,12 +4,14 @@ audience: all
 status: draft
 source: [README.md, PLAN.md, src/main/java/com/skadiproject/outbreak/TextureRegistry.java]
 updated: 2026-12-08
-commit: dd85e20
+commit: 2874a98
 ---
 
 # Outbreak — документация
 
 Wiki-документация мода «Outbreak» (NeoForge 1.21.1, Java 21). Outbreak — зомби-мод с волнами: каждые 10 игровых суток начинается новая волна эпидемии, зомби умнеют и мутируют, а после 100 суток наступает бесконечное Безумие.
+
+Релиз **1.3.0**: у предметов появились авторские текстуры — лекарства, заражённое мясо, редкая сыворотка и слои яйца призыва; игровые правила не менялись (см. [Предметы и рецепты](About-Items-And-Recipes)).
 
 **Быстрый старт:** [Установка](Player-Installation) → [Первые дни](Player-First-Days) → [Как лечиться](Player-Healing-Guide).
 
@@ -82,6 +84,6 @@ Wiki-документация мода «Outbreak» (NeoForge 1.21.1, Java 21). 
 | Minecraft | 1.21.1 |
 | Загрузчик | NeoForge 21.1.268 |
 | Java | 21 |
-| Версия мода | 1.2.1 |
+| Версия мода | 1.3.0 |
 | ModID | `outbreak` |
 | Команда мода | `/outbreak` (уровень оператора) |
