@@ -99,16 +99,16 @@ python3 scripts/progress.py report-pack BUG-S40.6-01
 
 | Параметр                  | Значение         |
 | ------------------------- | ---------------- |
-| Обновлено | 2026-12-08 21:46 |
+| Обновлено | 2026-12-08 21:50 |
 | Текущий этап | S39 |
-| Текущая задача | S39.2 |
-| Выполнено задач | 4 из 25 |
-| Последняя успешная сборка | 2026-12-08 21:46 |
-| Последний коммит | 5107bf6 |
+| Текущая задача | S39.3 |
+| Выполнено задач | 5 из 25 |
+| Последняя успешная сборка | 2026-12-08 21:50 |
+| Последний коммит | 3ee5ba7 |
 | Версия мода               | 1.3.0 (в разработке 1.3.1-dev) |
 | Открытых блокеров | 0 |
 
-**Следующий шаг:** S39.2, Таблица дополнительного дропа и конфиг.
+**Следующий шаг:** S39.3, Гнилая плоть с заражённых животных.
 
 ---
 
@@ -136,11 +136,11 @@ python3 scripts/progress.py report-pack BUG-S40.6-01
 | Этап | Название | Выполнено | Статус | Версия |
 |:----:| ----- |:---------:|:------:|:------:|
 | S38 | Подготовка: база, факты, спецификация | 3 / 3 | ✅ | 1.3.1-dev.1 |
-| S39 | Дроп заражённых | 1 / 5 | 🟦 | 1.3.1-dev.1 |
+| S39 | Дроп заражённых | 2 / 5 | 🟦 | 1.3.1-dev.1 |
 | S40 | Лечение заражённого моба и иммунитет | 0 / 6 | ⬜ | 1.3.1-dev.2 |
 | S41 | Рецепт кожи и лут данжей | 0 / 5 | ⬜ | 1.3.1-dev.2 |
 | S42 | Регрессия, приёмка, релиз 1.3.1 | 0 / 6 | ⬜ | 1.3.1 |
-|  | **Итого** | **4 / 25** |  |  |
+|  | **Итого** | **5 / 25** |  |  |
 
 ---
 
@@ -177,7 +177,7 @@ python3 scripts/progress.py report-pack BUG-S40.6-01
 | Задача | Что сделать | Статус | Коммит | Заметки и результат проверки |
 |:------:| ----- |:------:|:------:| ----- |
 | S39.1 | Обратное отображение кодов носителя | ✅ | 271a350 | MobOrigins: idFor(code) -> путь носителя или null, typeFor(code) -> EntityType или null (обратная карта по CODES, коды 1-11 и 21-26). Тест обратного отображения - GameTest MobOriginsGameTest.reverseMappingCoversAllCodes (юнит-тест невозможен: test classpath без Minecraft). Для стабильности тестов gameTestServer получил отдельный gameDirectory run-gametest (конфиг всегда дефолтный). gradlew build: BUILD SUCCESSFUL; runGameTestServer: 281/281 (280 старых + 1 новый), пользовательский конфиг на тесты больше не влияет |
-| S39.2 | Таблица дополнительного дропа и конфиг | 🟦 |  |  |
+| S39.2 | Таблица дополнительного дропа и конфиг | ✅ | 3ee5ba7 | InfectedDrops: карта код-материал (spider/cave_spider->cobweb, cow/horse/rabbit->leather, sheep->white_wool), dropFor(): гейт drops.enabled, исключение боссов (BossSpawnHandler.isBoss) и двойников, один бросок drops.extraChance, число из границ (leather/wool = count..count+1). Config: секция [drops] с 8 ключами (enabled, extraChance, rottenFleshChance, rottenFleshMin/Max, cobwebCount, woolCount, leatherCount), живое чтение .get() как у всех ключей (reload). Вызов в InfectedZombie.dropCustomDeathLoot после жемчуга - один на смерть. gradlew build: BUILD SUCCESSFUL; runGameTestServer: 281/281; секция [drops] видна в сгенерированном run-gametest/config/outbreak-common.toml |
 | S39.3 | Гнилая плоть с заражённых животных | ⬜ |  |  |
 | S39.4 | Тесты дропа | ⬜ |  |  |
 | S39.5 | Дроп в игре (человек) | ⬜ |  |  |
@@ -286,6 +286,7 @@ python3 scripts/progress.py report-pack BUG-S40.6-01
 | 2 | 2026-12-08 21:41 | S38.2 | d8d6d8d | Собран docs/release131/FACTS.md по фактическому коду: точки изменения с файлами, классами, методами и строками для дропа (InfectedZombie.dropCustomDeathLoot 713-724, getDefaultLootTable 762-769, MobOrigins без обратного отображения), путей заражения (onEntityJoin 82-191, ExistingMobReplacer.onWaveStart 27-75, forceInfect 325-335, snapshot 283-317), лечения (MedicalItem.interactLivingEntity 90-113, AntidoteHandler.cureZombieVillager 92-108), боссов/двойников (BOSS_CYCLE 47-53, hasBossBar, getPlayerUuid), лута (medical_loot веса, 15 модификаторов, отсутствие подводных руин и бастиона) и мёртвый файл entities/infected_zombie.json. gradlew build: BUILD SUCCESSFUL |
 | 3 | 2026-12-08 21:43 | S38.3 | c2f25cc | Создан docs/release131/SPEC.md: таблица код-материал-число-шанс (все 6 кодов из PLAN 2.1), правила лечения (условия typeFor/босс/двойник, здоровье fraction*max, снаряжение выпадает), формат иммунитета (AttachmentType outbreak:infection_immunity, отсутствие = не иммунен), формат рецепта по образцу infected_meat_clean, веса medical_loot 100->113, 2 новых модификатора (underwater_ruins, bastion), таблица тестов на каждое правило, допущения д1-д15, 6 решений в Решения и допущения (18-23). gradlew build: BUILD SUCCESSFUL |
 | 4 | 2026-12-08 21:46 | S39.1 | 271a350 | MobOrigins: idFor(code) -> путь носителя или null, typeFor(code) -> EntityType или null (обратная карта по CODES, коды 1-11 и 21-26). Тест обратного отображения - GameTest MobOriginsGameTest.reverseMappingCoversAllCodes (юнит-тест невозможен: test classpath без Minecraft). Для стабильности тестов gameTestServer получил отдельный gameDirectory run-gametest (конфиг всегда дефолтный). gradlew build: BUILD SUCCESSFUL; runGameTestServer: 281/281 (280 старых + 1 новый), пользовательский конфиг на тесты больше не влияет |
+| 5 | 2026-12-08 21:50 | S39.2 | 3ee5ba7 | InfectedDrops: карта код-материал (spider/cave_spider->cobweb, cow/horse/rabbit->leather, sheep->white_wool), dropFor(): гейт drops.enabled, исключение боссов (BossSpawnHandler.isBoss) и двойников, один бросок drops.extraChance, число из границ (leather/wool = count..count+1). Config: секция [drops] с 8 ключами (enabled, extraChance, rottenFleshChance, rottenFleshMin/Max, cobwebCount, woolCount, leatherCount), живое чтение .get() как у всех ключей (reload). Вызов в InfectedZombie.dropCustomDeathLoot после жемчуга - один на смерть. gradlew build: BUILD SUCCESSFUL; runGameTestServer: 281/281; секция [drops] видна в сгенерированном run-gametest/config/outbreak-common.toml |
 
 ---
 
