@@ -139,7 +139,20 @@ public final class ZombieDensityController {
         }
         lastCheckTick = tick;
 
-        updateThrottle(currentTps(event.getServer()));
+        // S31.4: сбой контроллера не должен ронять сервер. Ошибка логируется
+        // один раз на тип (WarnOnce), дальше контроллер молча пропускает тики.
+        try {
+            tickDensity(level, event.getServer());
+        } catch (Exception e) {
+            if (WarnOnce.first("density-controller:" + e.getClass().getName())) {
+                Outbreak.LOGGER.error("[Outbreak] Density controller failed, growth skipped: {}", e.toString());
+            }
+        }
+    }
+
+    /** Один проход контроллера: пауза, цель, доспавн по бюджету. */
+    private static void tickDensity(ServerLevel level, net.minecraft.server.MinecraftServer server) {
+        updateThrottle(currentTps(server));
         if (throttled) {
             return;
         }
@@ -150,8 +163,7 @@ public final class ZombieDensityController {
             return;
         }
         int budget = Config.SPAWN_BATCH_MAX_PER_TICK.get();
-        int worldBudget = ZombieLimits.remainingInWorld(level);
-        if (worldBudget <= 0) {
+        if (ZombieLimits.remainingInWorld(level) <= 0) {
             return;
         }
         for (ServerPlayer player : level.players()) {

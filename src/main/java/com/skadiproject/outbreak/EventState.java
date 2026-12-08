@@ -237,11 +237,22 @@ public class EventState extends SavedData {
         ListTag list = tag.getList("active", Tag.TAG_STRING);
         for (int i = 0; i < list.size(); i++) {
             String[] parts = list.getString(i).split(":");
-            if (parts.length == 2) {
-                try {
-                    state.active.put(parts[0], Integer.parseInt(parts[1]));
-                } catch (NumberFormatException ignored) {
+            if (parts.length != 2) {
+                continue;
+            }
+            // S31.4: мусор в сохранении не должен давать активных событий.
+            // Известный тип, остаток дней больше нуля — иначе запись мусорная
+            // (например «fog:-5» или «unknown_type:2»).
+            if (!ALL_TYPES.contains(parts[0])) {
+                continue;
+            }
+            try {
+                int days = Integer.parseInt(parts[1]);
+                if (days > 0) {
+                    state.active.put(parts[0], days);
                 }
+            } catch (NumberFormatException ignored) {
+                // Нечисловой остаток дней — запись мусорная
             }
         }
         return state;
