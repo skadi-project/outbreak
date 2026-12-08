@@ -104,7 +104,7 @@ python3 scripts/progress.py report-pack BUG-S35.2-01
 | Текущая задача | S35.4 |
 | Выполнено задач | 9 из 22 |
 | Последняя успешная сборка | 2026-12-08 12:23 |
-| Последний коммит | ea73c14 |
+| Последний коммит | e124f47 |
 | Версия мода               | 1.2.1 (в разработке 1.3.0-dev) |
 | Открытых блокеров | 0 |
 
@@ -201,7 +201,7 @@ python3 scripts/progress.py report-pack BUG-S35.2-01
 | S35.1 | Лекарства | ✅ | 4016787 | texture_swap.py apply meds: 6 файлов (bandage, pills, medkit, empty_syringe, antidote_syringe, antiseptic) скопированы в textures/item/ по утверждённому сопоставлению, хэши совпадают с источником; verify --group meds: ок (модели ссылаются на существующие файлы, заполнителей нет); ./gradlew build зелёный; runGameTestServer: 280/280 |
 | S35.2 | Заражённое мясо и редкая сыворотка | ✅ | ecad4ec | apply meat-serum: infected_meat и boss_serum заменены, хэши совпадают с checks/var-1; verify --group meat-serum: ок; перелив сыворотки не тронут (свойство предмета); ./gradlew build зелёный; runGameTestServer: 280/280 (тесты свойства сыворотки зелёные) |
 | S35.3 | Ящик с припасами | ✅ | ea73c14 | apply crate: пропущено supply_crate — файла в checks/var-1 нет (утверждено S34.3), записано в MAPPING.md как «без изменений»; verify --group crate: ок (модель блока и предмета корректны, blockstates не менялись); ./gradlew build зелёный |
-| S35.4 | Яйца призыва | ⬜ |  |  |
+| S35.4 | Яйца призыва | 🟦 |  |  |
 | S35.5 | Прочие предметы и иконка вкладки | ⬜ |  |  |
 | S35.6 | Вывод из обращения старых генераторов и обновление проверок | ⬜ |  |  |
 
