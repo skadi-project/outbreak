@@ -21,6 +21,24 @@ import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 @EventBusSubscriber(modid = Outbreak.MODID)
 public class PlayerInfectionHandler {
 
+    /**
+     * S27.2: игроки, которым уже выведено сообщение о защите режимом.
+     * Ключ — UUID; очищается при снятии заражения, чтобы сообщение не
+     * повторялось каждый тик и не спамило журнал.
+     */
+    private static final java.util.Set<java.util.UUID> PROTECTED_NOTIFIED =
+            java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    private static boolean lastStageProtected(ServerPlayer player) {
+        return !PROTECTED_NOTIFIED.add(player.getUUID());
+    }
+
+    /** Сброс уведомлений (выход из игры, снятие заражения, тесты). */
+    public static void clearProtectedNotices() {
+        PROTECTED_NOTIFIED.clear();
+    }
+
+
     @SubscribeEvent
     public static void onLivingDamage(LivingDamageEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
@@ -179,25 +197,23 @@ public class PlayerInfectionHandler {
             if (!data.isInfected()) {
                 continue;
             }
-            boolean died = advanceStage(data, 20, stageDurationTicks());
-            if (died) {
+            StageEnd end = resolveStageEnd(data, PlayerProtection.canModHurt(player));
+            if (end == StageEnd.PROTECTED) {
+                if (!lastStageProtected(player)) {
+                    PlayerProtection.sendProtectedMessage(player);
+                    if (Config.DEBUG.get()) {
+                        Outbreak.LOGGER.info("[Outbreak] Infection death prevented for {} (game mode)",
+                                player.getName().getString());
+                    }
+                }
+                continue;
+            }
+            if (end == StageEnd.DIED) {
                 if (Config.DEBUG.get()) {
                     Outbreak.LOGGER.info("[Outbreak] Infection stage 3 ended: player={} dies",
                             player.getName().getString());
                 }
-                boolean killed = player.hurt(player.damageSources().genericKill(), Float.MAX_VALUE);
-                if (!killed) {
-                    // Урон не применился (креатив/неуязвимость): смерть невозможна,
-                    // иначе стадия 3 застревает навсегда — снимаем заражение
-                    data.clearAll();
-                    InfectionSyncPacket.send(player, 0);
-                    player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
-                            "§7Заражение завершено (вы неуязвимы — смерть не сработала)"));
-                    if (Config.DEBUG.get()) {
-                        Outbreak.LOGGER.info("[Outbreak] Infection death skipped for {} (invulnerable) — infection cleared",
-                                player.getName().getString());
-                    }
-                }
+                player.hurt(PlayerProtection.infectionSource(player.level()), Float.MAX_VALUE);
             } else if (data.getStageTicksLeft() == stageDurationTicks()) {
                 // Таймер только что перезапущен — стадия сменилась
                 player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
@@ -212,10 +228,51 @@ public class PlayerInfectionHandler {
     }
 
     /**
-     * S4.5: смерть от заражения (кончилась 3-я стадия — genericKill из
-     * тикера стадий). Вместо игрока появляется InfectedZombie-двойник со
-     * скином и всеми предметами игрока (PLAN.md раздел 6). Инвентарь игрока
-     * очищается, поэтому ваниль ничего не выпадает — вещи несёт зомби.
+     * S27.2: один шаг стадий. Возвращает исход шага, не зависящий от
+     * {@code ServerPlayer}: так же, как {@link #advanceStage}, чистый для тестов.
+     *
+     * <p>Последняя стадия разбирается отдельно от {@link #advanceStage}:
+     * если игрок защищён режимом ({@code canHurt == false}), состояние не
+     * теряется ({@code PLAN.md} 2.3). Таймер прижимается к нулю, стадия
+     * остаётся третьей. При смене режима на Выживание заражение продолжается
+     * с этой точки и убивает.
+     */
+    public static StageEnd resolveStageEnd(InfectionData data, boolean canHurt) {
+        // Последняя стадия уже пройдена и игрок защищён: ничего не делаем,
+        // не трогая данные (иначе world save помечался бы каждый тик)
+        if (!canHurt && data.getStage() >= InfectionData.MAX_STAGE && data.getStageTicksLeft() <= 0) {
+            return StageEnd.PROTECTED;
+        }
+        boolean fatal = advanceStage(data, 20, stageDurationTicks());
+        if (!fatal) {
+            return StageEnd.NONE;
+        }
+        if (!canHurt) {
+            data.setStage(InfectionData.MAX_STAGE);
+            data.setStageTicksLeft(0);
+            return StageEnd.PROTECTED;
+        }
+        return StageEnd.DIED;
+    }
+
+    /** Исход шага стадий заражения. */
+    public enum StageEnd {
+        /** Стадия продолжается или сменилась. */
+        NONE,
+        /** Кончилась третья стадия, игрок должен умереть. */
+        DIED,
+        /** Третья стадия кончилась, но режим игры защищает игрока. */
+        PROTECTED
+    }
+
+    /**
+     * S4.5: смерть от заражения (кончилась 3-я стадия). Вместо игрока
+     * появляется InfectedZombie-двойник со скином и всеми предметами игрока
+     * (PLAN.md раздел 6). Инвентарь игрока очищается, поэтому ваниль ничего
+     * не выпадает — вещи несёт зомби.
+     *
+     * <p>S27.2: причина смерти определяется собственным типом урона
+     * {@code outbreak:infection} (раньше — {@code generic_kill}).
      */
     @SubscribeEvent
     public static void onLivingDeath(net.neoforged.neoforge.event.entity.living.LivingDeathEvent event) {
@@ -226,7 +283,7 @@ public class PlayerInfectionHandler {
         if (!data.isInfected()) {
             return;
         }
-        if (!event.getSource().is(net.minecraft.world.damagesource.DamageTypes.GENERIC_KILL)) {
+        if (!PlayerProtection.isInfectionDamage(event.getSource())) {
             // Смерть от другой причины (моб, лава и т.д.): двойник не появляется,
             // но заражение обязано сброситься — игрок возрождается здоровым
             data.clearAll();

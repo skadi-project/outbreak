@@ -53,10 +53,11 @@ public record EventSyncPacket(boolean bloodMoon, boolean blueMoon, boolean fog)
     }
 
     /**
-     * Отправить пакет всем игрокам.
+     * Отправить пакет всем игрокам измерения, которому принадлежат события
+     * (S28.2: не всем игрокам сервера — эффект рисуется только в Верхнем).
      */
     public static void sendToAll(ServerLevel overworld) {
-        PacketDistributor.sendToAllPlayers(current(overworld));
+        PacketDistributor.sendToPlayersInDimension(overworld, current(overworld));
     }
 
     /**

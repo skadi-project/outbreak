@@ -264,6 +264,29 @@ public class InfectedZombie extends Zombie {
     }
 
     /**
+     * S30.2: зомби мода не занимают ванильный лимит категории
+     * {@link net.minecraft.world.entity.MobCategory#MONSTER}.
+     *
+     * <p>{@code NaturalSpawner.SpawnState} считает мобов по
+     * {@code entity.getClassification(true)} (строки 68–90, 73) и через
+     * {@code LocalMobCapCalculator} ограничивает число мобов на игрока.
+     * Возвращая {@code MISC} при {@code forSpawnCount = true}, зомби мода
+     * перестают съедать лимит в 70 монстров на область из 289 чанков, но
+     * остаются монстрами по данным {@code EntityType}: спавн, проверки
+     * позиции и удаление вдали (128 блоков) не меняются.
+     *
+     * <p>Для всех прочих запросов возвращается обычная категория, чтобы
+     * {@code isFriendly()} и прочие флаги работали как раньше.
+     */
+    @Override
+    public net.minecraft.world.entity.MobCategory getClassification(boolean forSpawnCount) {
+        if (forSpawnCount) {
+            return net.minecraft.world.entity.MobCategory.MISC;
+        }
+        return super.getClassification(forSpawnCount);
+    }
+
+    /**
      * S9.4: нейтральность голубой луны — неспровоцированный зомби в период
      * события не может выбрать игрока целью (NearestAttackableTargetGoal и
      * прочие цели проверяют canAttack). Спровоцированный (NBT-флаг от удара

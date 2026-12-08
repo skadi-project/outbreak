@@ -293,13 +293,14 @@ public final class SupplyDropHandler {
         int wave = WaveState.get(level).getWave();
         int wanted = Config.SUPPLY_CROWD_COUNT.get();
 
-        int worldBudget = Math.max(0,
-                Config.MAX_ZOMBIES_PER_WORLD.get() - ZombieCapHandler.worldCount(level));
-        int budget = Math.min(wanted, worldBudget);
-        if (budget <= 0) return 0;
-
         ServerPlayer target = nearestPlayer(level, cratePos);
         if (target == null) return 0;
+
+        // S30.7: толпа у ящика уважает и лимит игрока из /outbreak cap
+        int budget = ZombieLimits.boundedBy(wanted, Math.min(
+                ZombieLimits.remainingInWorld(level),
+                ZombieLimits.remainingForPlayer(level, target)));
+        if (budget <= 0) return 0;
 
         java.util.Random random = new java.util.Random();
         int spawned = 0;

@@ -44,9 +44,12 @@ public class WaveHUDRenderer {
                         : style.withColor(0xFFFFFF));
 
         if (ClientConfig.HUD_SHOW_CAP.get()) {
+            // S30.3: 0 означает «без лимита», в HUD показываем ∞
+            String capText = WaveHUDPacketHandler.clientMaxZombies <= 0
+                    ? "∞"
+                    : String.valueOf(WaveHUDPacketHandler.clientMaxZombies);
             hudText = hudText.copy().append(Component.literal("  |  "))
-                    .append(Component.translatable("hud.outbreak.cap",
-                            WaveHUDPacketHandler.clientMaxZombies));
+                    .append(Component.translatable("hud.outbreak.cap", capText));
         }
 
         int posX = Mth.clamp(ClientConfig.HUD_X.get(), 0, mc.getWindow().getGuiScaledWidth() - 16);

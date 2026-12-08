@@ -189,6 +189,10 @@ neoForge.ideSyncTask generateModMetadata
 // S12.2: лицензия включается в итоговый .jar
 tasks.named('jar', Jar).configure {
     from('LICENSE')
+    // S32.2: GameTest-классы живут в src/main (чтобы видеть пакетные
+    // обработчики), но в релизе не нужны: исключаем их и тестовые ресурсы
+    exclude('**/*GameTest*.class')
+    exclude('data/outbreak/structure/**')
 }
 
 // Example configuration to allow publishing using the maven-publish plugin

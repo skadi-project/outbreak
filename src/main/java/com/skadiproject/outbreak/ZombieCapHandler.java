@@ -27,7 +27,14 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 public class ZombieCapHandler {
 
     /** Лимит на игрока: текущее значение задаётся командой /outbreak cap. */
-    static volatile int perPlayerCap = 100;
+    /**
+     * S30.7: командный лимит живёт только как отдельное значение; если он не
+     * задан, действует конфиг. Раньше поле стартовало со значением 100 и
+     * перекрывало конфиг, поэтому {@code /outbreak cap 10} при конфиге 1000
+     * давал не 10, а 100 — «спавнится больше указанного», а {@code cap 100}
+     * при конфиге 300 давал меньше.
+     */
+    static volatile int perPlayerCap = 0;
 
     /**
      * Кэш счётчика зомби в мире: полный обход всех сущностей на каждый
@@ -37,11 +44,23 @@ public class ZombieCapHandler {
     private static int cachedWorldCount;
 
     public static void setPerPlayerCap(int cap) {
-        perPlayerCap = Math.max(1, cap);
+        perPlayerCap = Math.max(0, cap);
     }
 
     public static int getPerPlayerCap() {
         return perPlayerCap;
+    }
+
+    /**
+     * S28.2: сброс кэша подсчёта и лимита к значению конфига. Вызывается при
+     * старте и остановке сервера: {@code perPlayerCap} — состояние прошлого
+     * мира (его меняет {@code /outbreak cap}).
+     */
+    public static void resetForTests() {
+        lastCountTick = -1;
+        cachedWorldCount = 0;
+        // 0 = «команда не задавала»: действует значение конфига
+        perPlayerCap = 0;
     }
 
     /**
@@ -126,10 +145,15 @@ public class ZombieCapHandler {
         if (type != null && !isCapped(type)) {
             return false;
         }
-        if (worldCount(level) >= Config.MAX_ZOMBIES_PER_WORLD.get()) {
+        // 0 = без лимита (PLAN.md 5.2.2)
+        int worldLimit = Config.MAX_ZOMBIES_PER_WORLD.get();
+        if (worldLimit > 0 && worldCount(level) >= worldLimit) {
             return true;
         }
-        int perPlayer = Math.min(Config.MAX_ZOMBIES_PER_PLAYER.get(), perPlayerCap);
+        int perPlayer = ZombieLimits.perPlayer();
+        if (perPlayer <= 0) {
+            return false;
+        }
         double r2 = 128.0 * 128.0;
         for (var player : level.players()) {
             double dx = player.getX() - x;
@@ -142,6 +166,41 @@ public class ZombieCapHandler {
             }
         }
         return false;
+    }
+
+    /**
+     * S30.7 (вторая итерация): чистая проверка «лимит превышен» по готовым
+     * числам. Вынесена, чтобы её проверяли тесты без глобального конфига и
+     * без игрока в {@code level.players()} (мок-игрок туда не попадает).
+     */
+    static boolean exceeds(ServerLevel level, int worldCount, double x, double y, double z,
+            @org.jetbrains.annotations.Nullable EntityType<?> type) {
+        return exceeds(level, worldCount, 0, x, y, z, type);
+    }
+
+    /**
+     * Чистая проверка «лимит превышен» с явным числом зомби у игрока — для
+     * тестов: мок-игрок не попадает в {@code level.players()}, поэтому
+     * подсчёт у игрока нужно передать снаружи.
+     *
+     * @param nearPlayerCount число зомби вокруг игрока (0 для проверки мира)
+     */
+    static boolean exceeds(ServerLevel level, int worldCount, int nearPlayerCount,
+            double x, double y, double z,
+            @org.jetbrains.annotations.Nullable EntityType<?> type) {
+        if (type != null && !isCapped(type)) {
+            return false;
+        }
+        // 0 = без лимита (PLAN.md 5.2.2)
+        int worldLimit = Config.MAX_ZOMBIES_PER_WORLD.get();
+        if (worldLimit > 0 && worldCount >= worldLimit) {
+            return true;
+        }
+        int perPlayer = ZombieLimits.perPlayer();
+        if (perPlayer <= 0) {
+            return false;
+        }
+        return nearPlayerCount >= perPlayer;
     }
 
     /**
@@ -160,6 +219,12 @@ public class ZombieCapHandler {
 
     /**
      * Натуральный спавн и спавнеры: при превышении лимита моб не входит в мир.
+     *
+     * <p>Так работает {@code /outbreak cap} и {@code maxZombiesPerPlayer}:
+     * спавн ванильного монстра отменяется до того, как его увидит замена,
+     * поэтому ни ванильный моб, ни лишний зомби в мир не попадают. Раньше
+     * (S30.7, первая итерация) отмена была убрана целиком — тогда лимит
+     * перестал работать совсем, и зомби спавнились без ограничений.
      */
     @SubscribeEvent
     public static void onFinalizeSpawn(FinalizeSpawnEvent event) {

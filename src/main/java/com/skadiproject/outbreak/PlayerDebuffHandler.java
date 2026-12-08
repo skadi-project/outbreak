@@ -179,12 +179,27 @@ public class PlayerDebuffHandler {
         return InfectionData.DebuffEntry.PERMANENT;
     }
 
+    /** Накладывает эффект и запоминает его в данных игрока; тесты вызывают напрямую. */
+    public static void applyDebuffForTests(ServerPlayer player, InfectionData data, InfectionData.DebuffEntry entry) {
+        applyDebuff(player, data, entry);
+    }
+
     /** Накладывает эффект и запоминает его в данных игрока. */
     private static void applyDebuff(ServerPlayer player, InfectionData data, InfectionData.DebuffEntry entry) {
         ResourceLocation id = ResourceLocation.parse(entry.effectId());
         MobEffect effect = BuiltInRegistries.MOB_EFFECT.get(id);
         if (effect == null) {
             Outbreak.LOGGER.warn("[Outbreak] Unknown debuff effect id: {}", entry.effectId());
+            return;
+        }
+        // S27.2: «кровотечение» (WITHER) может добить до нуля. В Творческом и
+        // Наблюдателе его не накладываем (PLAN.md 2.1, 2.3): остальные
+        // дебаффы — симптомы и остаются.
+        if (!PlayerProtection.canModHurt(player) && HealthHazard.isFatalDebuff(effect)) {
+            if (Config.DEBUG.get()) {
+                Outbreak.LOGGER.info("[Outbreak] Fatal debuff {} skipped for {} (game mode protects)",
+                        entry.effectId(), player.getName().getString());
+            }
             return;
         }
         int duration = entry.isPermanent() ? MobEffectInstance.INFINITE_DURATION : entry.durationTicks();

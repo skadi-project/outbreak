@@ -33,8 +33,14 @@ public class HordeFogGameTest {
 
         helper.assertTrue(wave1 >= 1, "Размер орды на волне 1 >= 1");
         helper.assertTrue(wave10 > wave1, "Размер орды растёт с волной: " + wave10 + " > " + wave1);
-        helper.assertTrue(wave1000 <= Config.MAX_ZOMBIES_PER_PLAYER.get(),
-                "Размер орды зажат лимитом на игрока: " + wave1000);
+        // 1.2.1: потолок формулы убран (PLAN.md 5.1); при лимите 0 = без лимита
+        if (Config.MAX_ZOMBIES_PER_PLAYER.get() > 0) {
+            helper.assertTrue(wave1000 <= Config.MAX_ZOMBIES_PER_PLAYER.get(),
+                    "Размер орды зажат лимитом на игрока: " + wave1000);
+        } else {
+            helper.assertTrue(wave1000 > 100,
+                    "Без лимита размер орды растёт без потолка: " + wave1000);
+        }
         helper.succeed();
     }
 

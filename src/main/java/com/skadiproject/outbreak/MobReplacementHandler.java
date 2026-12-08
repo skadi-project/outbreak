@@ -41,6 +41,13 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * отменяется и ставится в очередь замены. Очередь обрабатывается в конце
  * тика сервера: во время загрузки чанка событие может прийти до статуса
  * FULL, и трогать мир в этот момент нельзя (риск дедлока загрузки чанков).
+ *
+ * <p>Исправление 1.2.1: замена враждебных мобов больше не блокируется
+ * лимитом числа зомби. Раньше при переполненном лимите ванильный моб
+ * оставался ванильным навсегда, а с контроллером плотности (S30.4) лимит
+ * почти всегда заполнен — мир наполнялся обычными скелетами и криперами на
+ * высокой волне. Замена население не увеличивает (один моб уходит, один
+ * приходит), поэтому предел не нарушается.
  */
 @EventBusSubscriber(modid = Outbreak.MODID)
 public class MobReplacementHandler {
@@ -99,11 +106,13 @@ public class MobReplacementHandler {
         if (entity instanceof Animal && Config.INFECT_ANIMALS.get()) {
             WaveState waveState = WaveState.get(level.getServer().overworld());
             if (waveState.getWave() >= 2 && !isTamed(entity)) {
-                // Лимит зомби (S3.8): при переполнении моб остаётся ванильным,
-                // а не исчезает — замена пройдёт при следующем триггере
+                // Лимит зомби (S3.8, S30.7): при переполнении животное не
+                // остаётся ванильным и не превращается в зомби — оно уходит
+                // из мира. Иначе лимит не работает, а ванильные мобы копятся.
                 if (ZombieCapHandler.capReached(level, entity.getX(), entity.getY(), entity.getZ())) {
+                    event.setCanceled(true);
                     if (Config.DEBUG.get()) {
-                        Outbreak.LOGGER.info("[Outbreak] SKIP animal infection (cap) {} at ({}, {}, {}), worldCount={}",
+                        Outbreak.LOGGER.info("[Outbreak] DROP animal above cap {} at ({}, {}, {}), worldCount={}",
                                 entity.getType(), entity.getX(), entity.getY(), entity.getZ(),
                                 ZombieCapHandler.countInWorld(level));
                     }
@@ -123,8 +132,10 @@ public class MobReplacementHandler {
         if (entity instanceof Villager && Config.INFECT_VILLAGERS.get()) {
             WaveState waveState = WaveState.get(level.getServer().overworld());
             if (waveState.getWave() >= 1) {
-                // Лимит зомби: при переполнении житель остаётся обычным
+                // Лимит зомби (S30.7): при переполнении житель уходит из мира,
+                // а не остаётся обычным (иначе лимит не работает)
                 if (ZombieCapHandler.capReached(level, entity.getX(), entity.getY(), entity.getZ())) {
+                    event.setCanceled(true);
                     return;
                 }
                 event.setCanceled(true);
@@ -159,8 +170,15 @@ public class MobReplacementHandler {
             return;
         }
 
-        // Лимит зомби: при переполнении моб остаётся ванильным (не исчезает)
+        // S30.7: при переполненном лимите моб не остаётся ванильным (иначе на
+        // высокой волне мир полон обычных мобов) и не превращается в зомби
+        // (иначе лимит не работает). Моб просто уходит из мира.
         if (ZombieCapHandler.capReached(level, entity.getX(), entity.getY(), entity.getZ())) {
+            event.setCanceled(true);
+            if (Config.DEBUG.get()) {
+                Outbreak.LOGGER.info("[Outbreak] DROP hostile above cap {} at ({}, {}, {})",
+                        entity.getType(), entity.getX(), entity.getY(), entity.getZ());
+            }
             return;
         }
 

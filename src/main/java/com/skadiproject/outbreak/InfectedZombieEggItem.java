@@ -57,7 +57,8 @@ public class InfectedZombieEggItem extends Item {
         // повторная обёртка давала дубль префикса (исправлено по проверке S23-02)
         if (spawn != null && spawn.origin().isPresent()) {
             String originId = spawn.origin().get();
-            return Component.translatable("item.outbreak.infected_zombie_egg.carrier",
+            // S31.2: «Заражённая корова», «Заражённый кролик» — род по носителю
+            return Component.translatable(CarrierGrammar.carrierKey(originId),
                     // S24.4: перевода нет — запасное имя из идентификатора
                     Component.translatableWithFallback("entity.minecraft." + originId, readableId(originId)));
         }

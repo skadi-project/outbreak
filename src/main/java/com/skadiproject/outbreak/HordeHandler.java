@@ -52,7 +52,8 @@ public final class HordeHandler {
     public static int hordeSizeFor(int wave) {
         int size = Config.HORDE_BASE_SIZE.get()
                 + Math.max(0, wave - 1) * Config.HORDE_PER_WAVE.get();
-        return Math.max(1, Math.min(size, Config.MAX_ZOMBIES_PER_PLAYER.get()));
+        // S30.3: предел формулы убран; 0 в конфиге = без ограничения
+        return Math.max(1, ZombieLimits.boundedBy(size, ZombieLimits.perPlayerBudget()));
     }
 
     /** Радиус кольца спавна орды (внутренний, из конфига). */
@@ -79,14 +80,16 @@ public final class HordeHandler {
     public static int execute(ServerLevel level) {
         if (level.dimension() != Level.OVERWORLD) return 0;
         int wave = WaveState.get(level).getWave();
-        int worldBudget = Math.max(0,
-                Config.MAX_ZOMBIES_PER_WORLD.get() - ZombieCapHandler.worldCount(level));
+        // S30.3: 0 = без лимита, budget = Integer.MAX_VALUE не режет пачку
+        int worldBudget = ZombieLimits.remainingInWorld(level);
         if (worldBudget <= 0) return 0;
 
         Random random = new Random();
         int total = 0;
         for (ServerPlayer player : level.players()) {
-            int size = Math.min(hordeSizeFor(wave), worldBudget - total);
+            // S30.7: орда уважает и лимит игрока из /outbreak cap
+            int size = ZombieLimits.boundedBy(hordeSizeFor(wave),
+                    Math.min(worldBudget - total, ZombieLimits.remainingForPlayer(level, player)));
             if (size <= 0) break;
             total += spawnRing(level, player.blockPosition(), size, wave, player, random);
         }

@@ -10,7 +10,11 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 /**
  * Configuration for the Outbreak mod.
  * All values from table 0.3 AGENT_PLAN.md are defined here with default values.
+ *
+ * <p>S30.3: класс подписан на шину, иначе {@link #onModConfigEvent} не
+ * вызывался бы и предупреждения о больших лимитах не появлялись.
  */
+@EventBusSubscriber(modid = Outbreak.MODID, bus = EventBusSubscriber.Bus.MOD)
 public class Config {
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
 
@@ -23,13 +27,53 @@ public class Config {
             .comment("Chance (in percent) for infected to spawn naturally. Range: 0-100")
             .defineInRange("spawnChance", 5, 0, 100);
 
+    // S30.3: лимиты числа зомби без верхних границ (PLAN.md 1.2.1, 5.2).
+    // 0 = без лимита. Слишком большие значения могут привести к зависаниям,
+    // лагам и вылетам игры — отсюда только предупреждения, а не пределы.
     public static final ModConfigSpec.IntValue MAX_ZOMBIES_PER_PLAYER = BUILDER
-            .comment("Maximum number of zombies allowed per player. Range: 1-100")
-            .defineInRange("maxZombiesPerPlayer", 100, 1, 1000);
+            .comment("Maximum number of zombies allowed per player. 0 = no limit.",
+                    "No upper bound is enforced. Too large values may cause freezes, lag and game crashes.")
+            .defineInRange("maxZombiesPerPlayer", 100, 0, Integer.MAX_VALUE);
 
+    // S30.7: по умолчанию лимита мира НЕТ. Раньше здесь стояло 300, и даже при
+    // maxZombiesPerPlayer = 0 спавн упирался в 300 — человек видел «не больше
+    // ~100 зомби» и думал, что безлимит не работает. Лимит мира остаётся
+    // настраиваемым: поставь положительное число, чтобы ограничить мир.
     public static final ModConfigSpec.IntValue MAX_ZOMBIES_PER_WORLD = BUILDER
-            .comment("Maximum number of zombies allowed in the world. Range: 1-1000")
-            .defineInRange("maxZombiesPerWorld", 300, 1, 1000);
+            .comment("Maximum number of zombies allowed in the world. 0 = no limit (default).",
+                    "No upper bound is enforced. Too large values may cause freezes, lag and game crashes.")
+            .defineInRange("maxZombiesPerWorld", 0, 0, Integer.MAX_VALUE);
+
+    // S30.3: порог предупреждения и параметры контроллера плотности (PLAN.md 5.2–5.3).
+    public static final ModConfigSpec.IntValue LIMITS_WARN_THRESHOLD = BUILDER
+            .comment("Zombie-per-player limit above which the mod logs a warning (one per key).",
+                    "Not a cap: values above it are applied as is.")
+            .defineInRange("limitsWarnThreshold", 150, 1, Integer.MAX_VALUE);
+    public static final ModConfigSpec.IntValue SPAWN_BATCH_MAX_PER_TICK = BUILDER
+            .comment("How many zombies the density controller may add per tick.")
+            .defineInRange("spawnBatchMaxPerTick", 2, 1, 64);
+    public static final ModConfigSpec.BooleanValue THROTTLE_ENABLED = BUILDER
+            .comment("Pause zombie growth while the server TPS is low (existing zombies are kept).")
+            .define("throttleEnabled", true);
+    public static final ModConfigSpec.DoubleValue THROTTLE_MIN_TPS = BUILDER
+            .comment("Growth pauses below this TPS.")
+            .defineInRange("throttleMinTps", 16.0, 1.0, 20.0);
+    public static final ModConfigSpec.DoubleValue THROTTLE_RESUME_TPS = BUILDER
+            .comment("Growth resumes above this TPS.")
+            .defineInRange("throttleResumeTps", 18.0, 1.0, 20.0);
+    // S30.4: цель плотности зомби вокруг игрока — база + прирост за волну, без потолка
+    public static final ModConfigSpec.IntValue DENSITY_BASE = BUILDER
+            .comment("Density controller: target zombies around a player on wave 1.",
+                    "No upper bound is enforced. Too large values may cause freezes, lag and game crashes.")
+            .defineInRange("densityBase", 20, 0, Integer.MAX_VALUE);
+    public static final ModConfigSpec.IntValue DENSITY_PER_WAVE = BUILDER
+            .comment("Density controller: extra target zombies per wave above the first.",
+                    "No upper bound is enforced. Too large values may cause freezes, lag and game crashes.")
+            .defineInRange("densityPerWave", 6, 0, Integer.MAX_VALUE);
+    // S30.6: цель производительности (PLAN.md 5.4)
+    public static final ModConfigSpec.DoubleValue PERF_TPS_TARGET = BUILDER
+            .comment("Target server TPS for the default zombie density (PLAN.md 5.4).")
+            .defineInRange("perfTpsTarget", 18.0, 1.0, 20.0);
 
     public static final ModConfigSpec.BooleanValue FORCED_MADNESS = BUILDER
             .comment("Force madness mode (overrides natural progression).")
@@ -540,6 +584,31 @@ public class Config {
 
     @SubscribeEvent
     public static void onModConfigEvent(final ModConfigEvent event) {
-        // Config loaded or reloaded, can be used to update in-game data
+        // S30.3: одна строка предупреждения на ключ при загрузке и /outbreak reload
+        if (event instanceof ModConfigEvent.Loading || event instanceof ModConfigEvent.Reloading) {
+            warnLargeLimits();
+        }
+    }
+
+    /**
+     * S30.3: предупреждения о слишком больших лимитах зомби ({@code PLAN.md} 5.2.3).
+     * Верхних границ нет намеренно; вместо них — одно сообщение на ключ при
+     * загрузке конфига и после {@code /outbreak reload}.
+     */
+    public static void warnLargeLimits() {
+        try {
+            int threshold = LIMITS_WARN_THRESHOLD.get();
+            warnLimit("maxZombiesPerPlayer", MAX_ZOMBIES_PER_PLAYER.get(), threshold);
+            warnLimit("maxZombiesPerWorld", MAX_ZOMBIES_PER_WORLD.get(), threshold * 3);
+        } catch (IllegalStateException e) {
+            // Конфиг ещё не загружен (вызов до загрузки) — предупреждать не о чем
+        }
+    }
+
+    private static void warnLimit(String key, int value, int threshold) {
+        if (value > threshold) {
+            Outbreak.LOGGER.warn("[Outbreak] {} = {} is above the warning threshold {}: "
+                    + "too many zombies may cause freezes, lag and game crashes", key, value, threshold);
+        }
     }
 }

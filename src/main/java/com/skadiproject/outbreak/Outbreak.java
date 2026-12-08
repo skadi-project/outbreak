@@ -160,10 +160,13 @@ public class Outbreak {
     public static final DeferredItem<Item> ANTISEPTIC = ITEMS.registerItem("antiseptic",
             props -> new AntisepticItem(props, "item.outbreak.antiseptic.desc"),
             new Item.Properties().durability(4).setNoRepair());
-    // S8.4: редкая сыворотка — трофей боссов, гарантированное лечение любой стадии
+    // S8.4: редкая сыворотка — трофей боссов, гарантированное лечение любой стадии.
+    // S29.1: перелив (ENCHANTMENT_GLINT_OVERRIDE, как у зачарованного золотого
+    // яблока) — свойство предмета, поэтому стеки из миров 1.2.0 тоже блестят.
     public static final DeferredItem<Item> BOSS_SERUM = ITEMS.registerItem("boss_serum",
             props -> new MedicalItem(props, "item.outbreak.boss_serum.desc", MedicalItem.UseKind.SERUM),
-            new Item.Properties().rarity(net.minecraft.world.item.Rarity.EPIC).stacksTo(4));
+            new Item.Properties().rarity(net.minecraft.world.item.Rarity.EPIC).stacksTo(4)
+                    .component(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true));
 
     // S23.1: яйцо призыва — один предмет для всех зомби мода; содержимое
     // (вид или носитель) в компоненте zombie_spawn; только Креатив (PLAN 1.2, раздел 5)
@@ -239,9 +242,8 @@ public class Outbreak {
 
 
     private void commonSetup(FMLCommonSetupEvent event) {
-        // Some common setup code
-        LOGGER.info("HELLO FROM COMMON SETUP");
-        LOGGER.info("Outbreak mod configuration loaded");
+        // Конфиг загружен: версия и число видов видны в логе при отладке
+        LOGGER.debug("Outbreak common setup, config loaded");
 
         // Log config values with debug level
         LOGGER.debug("Config values:");

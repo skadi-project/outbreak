@@ -111,4 +111,23 @@ public final class EventClientHandler {
     public static void resetClient() {
         lastBloodNight = -1;
     }
+
+    /**
+     * S28.2: выход клиента из мира и вход в новый. Клиент живёт в том же
+     * процессе, что и встроенный сервер, поэтому статическое состояние
+     * прошлого мира остаётся, пока его не сбросить ({@code PLAN.md} 3.2).
+     */
+    @SubscribeEvent
+    public static void onLoggingOut(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
+        EventClientState.clear();
+        resetClient();
+    }
+
+    @SubscribeEvent
+    public static void onLoggingIn(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingIn event) {
+        // Новый мир не наследует события прошлого: данные придут пакетом
+        // EventSyncPacket, а до него небо должно быть обычным
+        EventClientState.clear();
+        resetClient();
+    }
 }
