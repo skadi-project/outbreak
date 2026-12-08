@@ -99,12 +99,12 @@ python3 scripts/progress.py report-pack BUG-S40.6-01
 
 | Параметр                  | Значение         |
 | ------------------------- | ---------------- |
-| Обновлено | 2026-12-08 22:07 |
+| Обновлено | 2026-12-08 22:08 |
 | Текущий этап | S39 |
 | Текущая задача | S39.5 |
 | Выполнено задач | 7 из 25 |
 | Последняя успешная сборка | 2026-12-08 22:07 |
-| Последний коммит | 302fc66 |
+| Последний коммит | 4e84466 |
 | Версия мода               | 1.3.0 (в разработке 1.3.1-dev) |
 | Открытых блокеров | 0 |
 
@@ -180,7 +180,7 @@ python3 scripts/progress.py report-pack BUG-S40.6-01
 | S39.2 | Таблица дополнительного дропа и конфиг | ✅ | 3ee5ba7 | InfectedDrops: карта код-материал (spider/cave_spider->cobweb, cow/horse/rabbit->leather, sheep->white_wool), dropFor(): гейт drops.enabled, исключение боссов (BossSpawnHandler.isBoss) и двойников, один бросок drops.extraChance, число из границ (leather/wool = count..count+1). Config: секция [drops] с 8 ключами (enabled, extraChance, rottenFleshChance, rottenFleshMin/Max, cobwebCount, woolCount, leatherCount), живое чтение .get() как у всех ключей (reload). Вызов в InfectedZombie.dropCustomDeathLoot после жемчуга - один на смерть. gradlew build: BUILD SUCCESSFUL; runGameTestServer: 281/281; секция [drops] видна в сгенерированном run-gametest/config/outbreak-common.toml |
 | S39.3 | Гнилая плоть с заражённых животных | ✅ | 7938cf5 | InfectedDrops.dropRottenFlesh: origin 21-30, отдельный бросок drops.rottenFleshChance, число в границах rottenFleshMin..Max (0-2); вызывается из dropFor после материала. Не-животные (1-10) не получают второй гнилой плоти (ванильная таблица не тронута). Тесты InfectedDropsGameTest: cowDropsLeatherAndRottenFlesh (100% шансы: корова роняет кожу и гнилую плоть), zombieNoDoubleRottenFlesh (прямой вызов dropFor: наш бросок не добавляет гнилую плоть origin zombie; первый вариант теста был flaky - ванильная таблица даёт 0-2 случайно, переписан, attempt ok). gradlew build: BUILD SUCCESSFUL; runGameTestServer: 283/283 (два повторных прогона зелёные; одно редкое падение throttleKeepsExistingZombies - известный flake параллельных батчей, записан в Известные проблемы N4) |
 | S39.4 | Тесты дропа | ✅ | 302fc66 | InfectedDropsGameTest: cowDropsLeatherAndRottenFlesh, zombieNoDoubleRottenFlesh (прямой вызов dropFor: не добавляет гнилую плоть/кожу/паутину origin zombie), spiderDropsCobweb, sheepDropsWool, rabbitDropsLeather (ровно 1), disabledDropsDropNothing (drops.enabled=false), dropTableMapsCodesToItems (itemFor/boundsFor: 6 кодов и границы 1-1/1-2/1-2, 9 кодов вне таблицы). Все тесты в одном батче s394Drops (последовательность - глобальный конфиг общий). Попутный fix: ZombiePerfGameTest.clearCrowd мутация карты в итерации (AIOOBE, 4 из 8 прогонов) - сбор целей перед discard, 5 прогонов подряд зелёные. gradlew build: BUILD SUCCESSFUL; runGameTestServer: 288/288 x5 |
-| S39.5 | Дроп в игре (человек) | ⬜ |  |  |
+| S39.5 | Дроп в игре (человек) | 🟨 |  | ждёт проверки человеком: checks/CHECK-S39.5-01.md |
 
 **Проверка этапа:** дроп всех носителей виден в игре, обычный зомби не даёт лишнего
 
@@ -306,6 +306,14 @@ python3 scripts/progress.py report-pack BUG-S40.6-01
 - Следующий шаг: S?.?
 ```
 
+### 2026-12-08 22:10 · сессия 1 (релиз 1.3.1)
+- Задачи: S38.1, S38.2, S38.3, S39.1, S39.2, S39.3, S39.4; S39.5 — запрос проверки человеку
+- Сделано: переход на план 1.3.1 (активированы документы из agent/, ветка dev-1.3.1, версия 1.3.1-dev); docs/release131/FACTS.md и SPEC.md; MobOrigins.idFor/typeFor + GameTest; InfectedDrops (материалы + гнилая плоть) + секция [drops] конфига; 7 GameTest дропа в одном батче; fix-и: отдельный каталог run-gametest для GameTest-сервера (клиентский конфиг ломал 4 теста лимитов), clearCrowd без мутации entity-карты в итерации (AIOOBE, 4 из 8 прогонов), zombieNoDoubleRottenFlesh переписан детерминированно (ванильная таблица зомби даёт 0–2 гнилой плоти случайно)
+- Не получилось: юнит-тест обратного отображения невозможен (test classpath без Minecraft) — сделан GameTest (допущение 24 в «Решениях и допущениях»)
+- Сборка: успешно (288 GameTest + 36 юнит-тестов, 5 прогонов подряд зелёные)
+- Расхождения документов и кода: нет
+- Следующий шаг: S39.5 — ждёт проверки человеком (checks/CHECK-S39.5-01.md), затем Проверка этапа S39 (request-check S39)
+
 ---
 
 ## Решения и допущения
@@ -347,7 +355,7 @@ python3 scripts/progress.py report-pack BUG-S40.6-01
 
 | №   | Дата       | Задача | Файл инструкции | Что проверить | Статус | Результат |
 |:---:|:----------:|:------:| ----- | ----- |:------:| ----- |
-| _пока нет_ |  |  |  |  |  |  |
+| 1 | 2026-12-08 | S39.5 | checks/CHECK-S39.5-01.md | Дополнительный дроп заражённых носителей в игре | ожидает ответа |  |
 
 ---
 
