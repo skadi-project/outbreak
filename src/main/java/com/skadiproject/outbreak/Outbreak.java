@@ -81,6 +81,13 @@ public class Outbreak {
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES =
             DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, MODID);
 
+    // 1.3.1 (S40.1): признак иммунитета к заражению (выдаётся лечением антидотом)
+    public static final Supplier<AttachmentType<Boolean>> INFECTION_IMMUNITY =
+            ATTACHMENT_TYPES.register("infection_immunity",
+                    () -> AttachmentType.builder(() -> false)
+                            .serialize(com.mojang.serialization.Codec.BOOL)
+                            .build());
+
     // S5.7: тип глобального модификатора лута (лекарства в сундуках структур)
     public static final DeferredRegister<MapCodec<? extends IGlobalLootModifier>> GLOBAL_LOOT_MODIFIER_SERIALIZERS =
             DeferredRegister.create(NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, MODID);    public static final DeferredHolder<MapCodec<? extends IGlobalLootModifier>, MapCodec<MedicalLootModifier>> MEDICAL_LOOT_MODIFIER_TYPE =
