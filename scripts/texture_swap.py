@@ -8,6 +8,9 @@
   inventory    — пересобирает docs/textures/INVENTORY.md: файлы checks/var-1,
                  цели замены в моде (модели, блоки, слои, иконка вкладки),
                  предложенное сопоставление по именам, итоговые счётчики.
+  sheet        — создаёт docs/textures/MAPPING.md (лист сопоставления для
+                 человека: старая и новая текстура рядом, натуральный размер
+                 и увеличение) и картинки сравнения в docs/textures/preview/compare/.
   check-files  — проверка каждого файла: декодируется, размеры в границах
                  (textures.maxSide / textures.maxFileKB), квадрат либо
                  корректный .mcmeta, нет пурпурно-чёрной шахматки и полностью
@@ -24,6 +27,7 @@
     python3 scripts/texture_swap.py check-files
     python3 scripts/texture_swap.py preview
     python3 scripts/texture_swap.py provenance
+    python3 scripts/texture_swap.py sheet
 
 Остальные команды (apply, verify) добавляются задачами S35; папка checks/ им
 не требуется после подтверждения сопоставления.
@@ -324,10 +328,12 @@ def propose_mapping(files, targets):
     return rows, extra
 
 
-def render(files, rows, extra, tab_id, tab_err):
-    def esc(s):
-        return str(s).replace("|", "\\|")
+def esc(s):
+    """Экранирование вертикальной черты для markdown-таблиц."""
+    return str(s).replace("|", "\\|")
 
+
+def render(files, rows, extra, tab_id, tab_err):
     out = ["# INVENTORY.md: инвентаризация `checks/var-1` и целей замены (релиз 1.3.0)",
            "",
            "Сгенерировано командой `python3 scripts/texture_swap.py inventory`. "
@@ -721,6 +727,135 @@ def cmd_provenance(_args):
     return 0
 
 
+# ----------------------------------------------------------------- лист сопоставления
+
+COMPARE_DIR = ROOT / "docs" / "textures" / "preview" / "compare"
+OUT_MAPPING = ROOT / "docs" / "textures" / "MAPPING.md"
+COMPARE_SCALE = 8
+
+
+def texture_image(path_or_bytes):
+    """RGBA-изображение из файла или байтов."""
+    if isinstance(path_or_bytes, (bytes, bytearray)):
+        return Image.open(io.BytesIO(path_or_bytes)).convert("RGBA")
+    with Image.open(path_or_bytes) as im:
+        return im.convert("RGBA")
+
+
+def load_vanilla_png(sub):
+    data = vanilla_asset(sub)
+    return data  # байты или None
+
+
+def compare_image(old_src, new_src, scale):
+    """Картинка сравнения: старая и новая текстура рядом, увеличение NEAREST.
+    old_src/new_src — путь или байты; None рисуется как серый квадрат."""
+    def tile(src):
+        if src is None:
+            im = Image.new("RGBA", (16, 16), (128, 128, 128, 255))
+        else:
+            im = texture_image(src)
+        return im.resize((im.width * scale, im.height * scale), Image.NEAREST)
+    old = tile(old_src)
+    new = tile(new_src)
+    gap = scale
+    canvas = Image.new("RGBA", (old.width + new.width + gap * 3,
+                                max(old.height, new.height) + gap * 2), GRID_BG)
+    canvas.alpha_composite(old, (gap, gap))
+    canvas.alpha_composite(new, (old.width + gap * 2, gap))
+    return canvas
+
+
+def cmd_sheet(_args):
+    """Лист сопоставления: картинки сравнения и MAPPING.md (ожидает подтверждения)."""
+    if not SRC.is_dir():
+        print(f"ОШИБКА: папка {SRC} не найдена.")
+        return 2
+    files = scan_source()
+    targets = load_targets()
+    tab_id, tab_err = parse_tab_icon()
+    rows, extra = propose_mapping(files, targets)
+    by_stem = {f["path"].stem: f for f in files if f["kind"].startswith("png")}
+    COMPARE_DIR.mkdir(parents=True, exist_ok=True)
+
+    out = ["# MAPPING.md: сопоставление файлов текстур и целей замены (релиз 1.3.0)",
+           "",
+           "Сгенерировано командой `python3 scripts/texture_swap.py sheet` (S34.3).",
+           "Статус: **ожидает подтверждения человеком** (S34.3). После подтверждения",
+           "статусы меняются на «утверждено», при замене сюда дописываются хэши",
+           "назначения и правки моделей (формат — TEXTURE_SPEC.md, раздел 7).",
+           "",
+           "Картинки сравнения (слева старая, справа новая, увеличение 8x):",
+           "`docs/textures/preview/compare/<предмет>_<слот>.png`",
+           "",
+           "| № | Цель | Предмет | Слот | Файл из `checks/var-1` | Уверенность | Сравнение | Статус |",
+           "| - | ---- | ------- | ---- | ---------------------- | ----------- | --------- | ------ |"]
+    for i, row in enumerate(rows, 1):
+        t = row["target"]
+        if row["file"] == "—":
+            compare = "—"
+        else:
+            stem = Path(row["file"]).stem
+            name = f"{t['id']}_{t['slot']}"
+            old_src = None
+            if t["png"] is not None:
+                old_src = t["png"]
+            elif t["ref"].startswith("minecraft:"):
+                import zipfile
+                for jar in sorted(CLIENT_JARS.glob("*client-extra*.jar")):
+                    name_v = f"assets/minecraft/textures/{t['ref'].partition(':')[2]}.png"
+                    with zipfile.ZipFile(jar) as z:
+                        if name_v in z.namelist():
+                            old_src = z.read(name_v)
+                    break
+            new_src = SRC / row["file"]
+            cmp_img = compare_image(old_src, new_src, COMPARE_SCALE)
+            cmp_path = COMPARE_DIR / f"{t['id']}_{t['slot']}.png"
+            cmp_img.save(cmp_path)
+            compare = f"[сравнение](preview/compare/{cmp_path.name})"
+        out.append(f"| {len(rows) and len(rows) and rows.index(row) + 1} | `{t['ref']}` | "
+                   f"{esc(t['id'])} | {esc(t['slot'])} | {esc(row['file'])} | "
+                   f"{esc(row['confidence'])} | {compare} | ожидает подтверждения |")
+    if extra:
+        out += ["", "### Лишние файлы (не используются)", ""]
+        out += [f"- {esc(name)}" for name in extra]
+    out += ["", "## План замены", "",
+            "| Цель | Слой | Правки модели | Группа (задача) |",
+            "| ---- | ---- | -------------- | --------------- |"]
+    groups = {"bandage": "S35.1 Лекарства", "pills": "S35.1 Лекарства",
+              "medkit": "S35.1 Лекарства", "empty_syringe": "S35.1 Лекарства",
+              "antidote_syringe": "S35.1 Лекарства", "antiseptic": "S35.1 Лекарства",
+              "infected_meat": "S35.2 Мясо и сыворотка", "boss_serum": "S35.2 Мясо и сыворотка",
+              "supply_crate": "S35.3 Ящик с припасами",
+              "infected_zombie_egg": "S35.4 Яйца призыва"}
+    for row in rows:
+        t = row["target"]
+        if row["confidence"] == "нет файла":
+            plan = "без изменений (файла нет)"
+        else:
+            plan = "нет" if not row["confidence"].startswith("псевдоним") else \
+                "нет: файл копируется под именем текущей текстуры слоя"
+        out.append(f"| `{t['ref']}` | {esc(t['slot'])} | {plan} | {groups.get(t['id'], 'S35.5 Прочие')} |")
+    if tab_id:
+        out.append(f"\nИконка вкладки: `{tab_id}` — обновляется вместе с текстурой "
+                   f"предмета, отдельной замены нет.")
+    if tab_err:
+        out.append(f"\nВНИМАНИЕ: {esc(tab_err)}")
+    out += ["", "## Журнал замены (заполняется на S35)", "",
+            "| Источник | Назначение | Размер | sha256 источника | sha256 назначения | Правки модели | Задача | Дата |",
+            "| -------- | ---------- | ------ | ---------------- | ----------------- | ------------- | ------ | ------ |",
+            "| | | | | | | | |", ""]
+    OUT_MAPPING.parent.mkdir(parents=True, exist_ok=True)
+    OUT_MAPPING.write_text("\n".join(out), encoding="utf-8")
+
+    # картинки сравнения уже записаны в цикле выше
+    COMPARE_DIR.mkdir(parents=True, exist_ok=True)
+    print(f"Сравнения: {sum(1 for r in rows if r['file'] != '—')} картинок в "
+          f"{COMPARE_DIR.relative_to(ROOT)}")
+    print(f"Записан {OUT_MAPPING.relative_to(ROOT)} (статус: ожидает подтверждения)")
+    return 0
+
+
 def main(argv):
     parser = argparse.ArgumentParser(description="Замена текстур Outbreak 1.3.0")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -728,6 +863,7 @@ def main(argv):
     sub.add_parser("check-files", help="проверить файлы источника (S34.1)")
     sub.add_parser("preview", help="предпросмотры в docs/textures/preview/")
     sub.add_parser("provenance", help="сверка с ванилью, копия, PROVENANCE.md (S34.2)")
+    sub.add_parser("sheet", help="лист сопоставления MAPPING.md и сравнения (S34.3)")
     # apply, verify добавляются задачами S35
     args = parser.parse_args(argv)
     if args.command == "inventory":
@@ -738,6 +874,8 @@ def main(argv):
         return cmd_preview(args)
     if args.command == "provenance":
         return cmd_provenance(args)
+    if args.command == "sheet":
+        return cmd_sheet(args)
     return 1
 
 
