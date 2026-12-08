@@ -47,6 +47,10 @@ public class ExistingMobReplacer implements WaveEventListener {
             if (entity instanceof InfectedZombie || entity instanceof ZombieVillager) {
                 continue;
             }
+            // 1.3.1 (S40.4, правило 14): иммунный моб не заменяется при старте волны
+            if (entity instanceof LivingEntity living && InfectionImmunity.has(living)) {
+                continue;
+            }
             // Враждебные мобы и жители — с волны 1, животные кроме прирученных — с волны 2
             boolean target = (entity instanceof Enemy || entity instanceof Villager
                     || (animals && entity instanceof Animal && !MobReplacementHandler.isTamed(entity)))
