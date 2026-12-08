@@ -135,4 +135,4 @@
 2. Потолки бюджетов спавна: при `0` — без ограничения.
 3. Категорию спавна `InfectedZombie` (решение S30.2) либо обход контроллером плотности.
 
-Следующий шаг — S30.2: `docs/fixes/SPAWN_CAP.md` о механизме `NaturalSpawner`, расширении `MobCategory` в NeoForge 21.1.x и выборе варианта.
+Следующий шаг — S30.2: `docs/_meta/fixes/SPAWN_CAP.md` о механизме `NaturalSpawner`, расширении `MobCategory` в NeoForge 21.1.x и выборе варианта.
