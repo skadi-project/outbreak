@@ -19,21 +19,21 @@
 
 ## 2. Цели замены в моде
 
-Цели — слои моделей предметов и текстуры блоков из `assets/outbreak`. Иконка вкладки Креатива — предмет-шприц с антидотом (`Outbreak.java`, `.icon`).
+Цели — слои моделей предметов и текстуры блоков из `assets/outbreak`. Иконка вкладки Креатива — предмет-шприц с антидотом (`Outbreak.java`, `.icon`, создаётся лениво из предмета `antidote_syringe`).
 
-| Цель (слот) | Предмет/блок | Текущая текстура | Модель | Текущий размер | Файл в папке |
-| ----------- | ------------ | ---------------- | ------ | -------------- | ------------ |
-| `outbreak:item/antidote_syringe` (layer0) | antidote_syringe | `outbreak:item/antidote_syringe` | `src/main/resources/assets/outbreak/models/item/antidote_syringe.json` | 16×16 | точное совпадение |
-| `outbreak:item/antiseptic` (layer0) | antiseptic | `outbreak:item/antiseptic` | `src/main/resources/assets/outbreak/models/item/antiseptic.json` | 16×16 | точное совпадение |
-| `outbreak:item/bandage` (layer0) | bandage | `outbreak:item/bandage` | `src/main/resources/assets/outbreak/models/item/bandage.json` | 16×16 | точное совпадение |
-| `outbreak:item/boss_serum` (layer0) | boss_serum | `outbreak:item/boss_serum` | `src/main/resources/assets/outbreak/models/item/boss_serum.json` | 16×16 | точное совпадение |
-| `outbreak:item/empty_syringe` (layer0) | empty_syringe | `outbreak:item/empty_syringe` | `src/main/resources/assets/outbreak/models/item/empty_syringe.json` | 16×16 | точное совпадение |
-| `outbreak:item/infected_meat` (layer0) | infected_meat | `outbreak:item/infected_meat` | `src/main/resources/assets/outbreak/models/item/infected_meat.json` | 16×16 | точное совпадение |
-| `outbreak:item/egg_base` (layer0) | infected_zombie_egg | `outbreak:item/egg_base` | `src/main/resources/assets/outbreak/models/item/infected_zombie_egg.json` | 16×16 | псевдоним |
-| `outbreak:item/egg_spots` (layer1) | infected_zombie_egg | `outbreak:item/egg_spots` | `src/main/resources/assets/outbreak/models/item/infected_zombie_egg.json` | 16×16 | псевдоним |
-| `outbreak:item/medkit` (layer0) | medkit | `outbreak:item/medkit` | `src/main/resources/assets/outbreak/models/item/medkit.json` | 16×16 | точное совпадение |
-| `outbreak:item/pills` (layer0) | pills | `outbreak:item/pills` | `src/main/resources/assets/outbreak/models/item/pills.json` | 16×16 | точное совпадение |
-| `minecraft:block/barrel_side` (all) | supply_crate | `minecraft:block/barrel_side` | `src/main/resources/assets/outbreak/models/block/supply_crate.json` | 16×16 (ваниль) | нет файла |
+| Цель (слот) | Предмет/блок | Модель | Текущий размер | Файл в папке |
+| ----------- | ------------ | ------ | -------------- | ------------ |
+| `outbreak:item/antidote_syringe` (layer0) | antidote_syringe | `src/main/resources/assets/outbreak/models/item/antidote_syringe.json` | 16×16 | точное совпадение |
+| `outbreak:item/antiseptic` (layer0) | antiseptic | `src/main/resources/assets/outbreak/models/item/antiseptic.json` | 16×16 | точное совпадение |
+| `outbreak:item/bandage` (layer0) | bandage | `src/main/resources/assets/outbreak/models/item/bandage.json` | 16×16 | точное совпадение |
+| `outbreak:item/boss_serum` (layer0) | boss_serum | `src/main/resources/assets/outbreak/models/item/boss_serum.json` | 16×16 | точное совпадение |
+| `outbreak:item/empty_syringe` (layer0) | empty_syringe | `src/main/resources/assets/outbreak/models/item/empty_syringe.json` | 16×16 | точное совпадение |
+| `outbreak:item/infected_meat` (layer0) | infected_meat | `src/main/resources/assets/outbreak/models/item/infected_meat.json` | 16×16 | точное совпадение |
+| `outbreak:item/egg_base` (layer0) | infected_zombie_egg | `src/main/resources/assets/outbreak/models/item/infected_zombie_egg.json` | 16×16 | псевдоним |
+| `outbreak:item/egg_spots` (layer1) | infected_zombie_egg | `src/main/resources/assets/outbreak/models/item/infected_zombie_egg.json` | 16×16 | псевдоним |
+| `outbreak:item/medkit` (layer0) | medkit | `src/main/resources/assets/outbreak/models/item/medkit.json` | 16×16 | точное совпадение |
+| `outbreak:item/pills` (layer0) | pills | `src/main/resources/assets/outbreak/models/item/pills.json` | 16×16 | точное совпадение |
+| `minecraft:block/barrel_side` (all) | supply_crate | `src/main/resources/assets/outbreak/models/block/supply_crate.json` | 16×16 (ваниль) | нет файла |
 
 ## 3. Предложенное сопоставление
 

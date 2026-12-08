@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "checks" / "var-1"
 ASSETS = ROOT / "src/main/resources/assets/outbreak"
 OUT = ROOT / "docs" / "textures" / "INVENTORY.md"
-CLIENT_JARS = ROOT / "build/moddev/artifacts"
+CLIENT_JARS = ROOT / "build" / "moddev" / "artifacts"
 
 # Константы по умолчанию из AGENT_PLAN 0.3 (PLAN 3.5, 3.6)
 MAX_SIDE = 128
@@ -70,13 +70,9 @@ def png_info(path):
             info["size"] = tuple(im.size)
             if "A" in im.getbands():
                 alpha = im.getchannel("A")
-                lo, hi = alpha.getextrema()
+                lo, _ = alpha.getextrema()
                 info["transparent"] = lo < 255
-                semi = 0
-                if 0 < lo or lo < 255:
-                    hist = alpha.histogram()
-                    semi = sum(hist[1:255])
-                info["semi"] = semi
+                info["semi"] = sum(alpha.histogram()[1:255])
             else:
                 info["transparent"] = False
                 info["semi"] = 0
@@ -188,19 +184,16 @@ def load_targets():
     return targets
 
 
-def add_tab_icon_notes(targets):
-    """Отметить цель-иконку вкладки (предмет из .icon() в Outbreak.java)."""
+def parse_tab_icon_note():
+    """Заметка об иконке вкладки из кода."""
     tab_id, err = parse_tab_icon()
-    for t in targets:
-        t["tab_icon"] = (t["id"] == tab_id and t["kind"] == "предмет")
     return tab_id, err
 
 
 # ------------------------------------------------------------- файлы источника
 
 def scan_source():
-    """Файлы checks/var-1: PNG, .mcmeta и прочие. Путь относительный, ключи
-    словаря — технические сведения для таблиц."""
+    """Файлы checks/var-1: PNG, .mcmeta и прочие. Возвращает список записей."""
     files = []
     for path in sorted(SRC.rglob("*")):
         if not path.is_file():
@@ -210,7 +203,6 @@ def scan_source():
                  "sha256": sha256(path), "remarks": [], "frames": None}
         if path.suffix.lower() == ".mcmeta":
             entry["kind"] = "mcmeta"
-            raw = path.stem  # имя без .mcmeta, пары с PNG
             data = None
             try:
                 data = json.loads(path.read_text(encoding="utf-8"))
@@ -249,7 +241,6 @@ def scan_source():
             entry["remarks"].append(f"файл больше {MAX_FILE_KB} КБ")
         if info["size"][1] > info["size"][0] and info["size"][1] % info["size"][0] == 0:
             entry["remarks"].append("похоже на ленту анимации без .mcmeta")
-        # кадры из парного .mcmeta
         meta = path.with_suffix(".png.mcmeta")
         if meta.exists():
             entry["frames"] = mcmeta_frames(meta, *info["size"])
@@ -264,7 +255,12 @@ def scan_source():
 # ----------------------------------------------------------------- сопоставление
 
 def propose_mapping(files, targets):
-    """Предложенное сопоставление файл → цель по правилам имён PLAN 3.3."""
+    """Предложенное сопоставление файл → цель по правилам имён PLAN 3.3.
+
+    Точное совпадение: имя файла равно идентификатору предмета (слот layer0).
+    Псевдоним: имя совпадает с текущим файлом текстуры слоя (яйца призыва).
+    Неоднозначно: несколько кандидатов. Нет файла: цель без кандидата.
+    """
     by_stem = {}
     for f in files:
         if f["kind"].startswith("png"):
@@ -274,7 +270,6 @@ def propose_mapping(files, targets):
         candidates = []
         if t["kind"] == "предмет" and t["slot"] == "layer0" and t["id"] in by_stem:
             candidates.append(("точное совпадение", by_stem[t["id"]]))
-        # слой: <id>_<слой> или совпадение с именем текущей текстуры слоя
         if t["png"] is not None and t["png"].stem in by_stem and \
                 (t["slot"] != "layer0" or t["id"] not in by_stem):
             candidates.append(("псевдоним (имя текущей текстуры слоя)", by_stem[t["png"].stem]))
@@ -300,10 +295,10 @@ def render(files, rows, extra, tab_id, tab_err):
 
     out = ["# INVENTORY.md: инвентаризация `checks/var-1` и целей замены (релиз 1.3.0)",
            "",
-           f"Сгенерировано командой `python3 scripts/texture_swap.py inventory`. "
-           f"Источник: `checks/var-1` (только чтение), ресурсы и код мода. Правила "
-           f"сопоставления: `PLAN.md` раздел 3.3. Файл перегенерируется командой "
-           f"`inventory`, вручную не правится.",
+           "Сгенерировано командой `python3 scripts/texture_swap.py inventory`. "
+           "Источник: `checks/var-1` (только чтение), ресурсы и код мода. Правила "
+           "сопоставления: `PLAN.md` раздел 3.3. Файл перегенерируется командой "
+           "`inventory`, вручную не правится.",
            ""]
 
     out += ["## 1. Файлы папки `checks/var-1`", "",
@@ -327,17 +322,18 @@ def render(files, rows, extra, tab_id, tab_err):
 
     out += ["", "## 2. Цели замены в моде", "",
             "Цели — слои моделей предметов и текстуры блоков из `assets/outbreak`. "
-            "Иконка вкладки Креатива — предмет-шприц с антидотом (`Outbreak.java`, `.icon`).",
+            "Иконка вкладки Креатива — предмет-шприц с антидотом (`Outbreak.java`, "
+            "`.icon`, создаётся лениво из предмета `antidote_syringe`).",
             "",
-            "| Цель (слот) | Предмет/блок | Текущая текстура | Модель | Текущий размер | Файл в папке |",
-            "| ----------- | ------------ | ---------------- | ------ | -------------- | ------------ |"]
+            "| Цель (слот) | Предмет/блок | Модель | Текущий размер | Файл в папке |",
+            "| ----------- | ------------ | ------ | -------------- | ------------ |"]
     for row in rows:
         t = row["target"]
-        conf = row["confidence"]
-        mark = {"точное совпадение": "точное совпадение",
-                "псевдоним (имя текущей текстуры слоя)": "псевдоним"}.get(conf, conf)
-        out.append(f"| `{t['ref']}` ({esc(t['slot'])}) | {esc(t['id'])} | `{t['ref']}` | "
-                   f"`{t['model']}` | {esc(t['size'])} | {mark} |")
+        conf = {"точное совпадение": "точное совпадение",
+                "псевдоним (имя текущей текстуры слоя)": "псевдоним"}.get(
+                    row["confidence"], row["confidence"])
+        out.append(f"| `{t['ref']}` ({esc(t['slot'])}) | {esc(t['id'])} | "
+                   f"`{t['model']}` | {esc(t['size'])} | {conf} |")
 
     out += ["", "## 3. Предложенное сопоставление", "",
             "Правила: точное совпадение — имя файла совпадает с идентификатором "
@@ -370,7 +366,8 @@ def render(files, rows, extra, tab_id, tab_err):
             f"| Неоднозначно | {ambiguous} |",
             f"| Целей без файла | {nofile} |",
             f"| Лишних файлов | {len(extra)} |",
-            f"| Иконка вкладки | {esc(tab_id)} (предмет; иконка переезжает вместе с текстурой) |",
+            f"| Иконка вкладки | {esc(tab_id) if tab_id else 'не распознана'} "
+            f"(предмет; иконка переезжает вместе с текстурой) |",
             ""]
     return "\n".join(out)
 
