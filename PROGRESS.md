@@ -99,16 +99,16 @@ python3 scripts/progress.py report-pack BUG-S40.6-01
 
 | Параметр                  | Значение         |
 | ------------------------- | ---------------- |
-| Обновлено | 2026-12-08 23:51 |
+| Обновлено | 2026-12-08 23:58 |
 | Текущий этап | S40 |
-| Текущая задача | S40.4 |
-| Выполнено задач | 11 из 25 |
-| Последняя успешная сборка | 2026-12-08 23:51 |
-| Последний коммит | e559b8d |
+| Текущая задача | S40.5 |
+| Выполнено задач | 12 из 25 |
+| Последняя успешная сборка | 2026-12-08 23:58 |
+| Последний коммит | 1e586f1 |
 | Версия мода               | 1.3.0 (в разработке 1.3.1-dev) |
 | Открытых блокеров | 0 |
 
-**Следующий шаг:** S40.4, Иммунитет во всех путях заражения.
+**Следующий шаг:** S40.5, Команда проверки иммунитета.
 
 ---
 
@@ -137,10 +137,10 @@ python3 scripts/progress.py report-pack BUG-S40.6-01
 |:----:| ----- |:---------:|:------:|:------:|
 | S38 | Подготовка: база, факты, спецификация | 3 / 3 | ✅ | 1.3.1-dev.1 |
 | S39 | Дроп заражённых | 5 / 5 | ✅ | 1.3.1-dev.1 |
-| S40 | Лечение заражённого моба и иммунитет | 3 / 6 | 🟦 | 1.3.1-dev.2 |
+| S40 | Лечение заражённого моба и иммунитет | 4 / 6 | 🟦 | 1.3.1-dev.2 |
 | S41 | Рецепт кожи и лут данжей | 0 / 5 | ⬜ | 1.3.1-dev.2 |
 | S42 | Регрессия, приёмка, релиз 1.3.1 | 0 / 6 | ⬜ | 1.3.1 |
-|  | **Итого** | **11 / 25** |  |  |
+|  | **Итого** | **12 / 25** |  |  |
 
 ---
 
@@ -205,7 +205,7 @@ python3 scripts/progress.py report-pack BUG-S40.6-01
 | S40.1 | Признак иммунитета | ✅ | ab52736 | InfectionImmunity: has(Entity)/grant(Entity)/revoke(Entity), вложение outbreak:infection_immunity (Boolean, builder+Codec.BOOL; serializable() требует INBTSerializable и для Boolean не подходит), отсутствие признака = не иммунен, клиентские сущности игнорируются. Тесты InfectionImmunityGameTest: immunitySurvivesNbtSaveLoad (зомби и корова: grant -> saveWithoutId -> load -> has; житель: revoke), immunityDoesNotChangeBehaviour (враждебность/здоровье/origin не изменены). gradlew build: BUILD SUCCESSFUL; runGameTestServer: 292/292 |
 | S40.2 | Лечение InfectedZombie антидотом | ✅ | e4798ad | AntidoteHandler.cureInfectedZombie: typeFor(origin) != null, не босс (isBoss: вариант BOSS_CYCLE/bossRound>=1/hasBossBar), не двойник (getPlayerUuid); оригинал type.create + moveTo, dropCarriedItems (карман+снаряжение), звук ZOMBIE_VILLAGER_CURE + частицы HAPPY_VILLAGER, иммунитет при cure.immunity. tryCureMob вызван в MedicalItem.interactLivingEntity до ветки ZombieVillager; отказ - PASS без расхода. Ключи cure.infectedMobs/immunity/healthFraction. Тесты AntidoteCureGameTest: 17 кодов лечатся в свои типы (+иммунитет), неизвестные коды не лечатся, босс/усиленный/двойник не лечатся и шприц не тратится, успешное лечение расходует шприц и возвращает корову. Стабилизация: дроп-тесты assert'ят немедленно (окно 5 тиков позволяло зомби соседних батчей подбирать дроп; attempt drop-flake-intermittent ok), выключатель setupTicks=100, тесты лечения восстанавливают волну в том же тике. gradlew build: BUILD SUCCESSFUL; runGameTestServer: 296/296 x12 |
 | S40.3 | Здоровье, снаряжение и повторное лечение | ✅ | 1f2d578 | cureInfectedZombie переносит здоровье: max(1, min(макс_зомби * cure.healthFraction, макс_мба)) до addFreshEntity. Тесты: curedMobHealthIsFractionOfZombieMax (корова: 0.5*20=10 = её максимум; при доле 1.0 - полный максимум коровы), cureDropsEquipmentAndPocket (шлем из слота и алмазы x3 из кармана двойника выпадают рядом, слот очищен), reCureDoesNothingAndDoesNotConsume (повторный антидот по вылеченной корове: false, шприц не тратится, дублей нет). gradlew build: BUILD SUCCESSFUL; runGameTestServer: 299/299 x6 |
-| S40.4 | Иммунитет во всех путях заражения | 🟦 |  |  |
+| S40.4 | Иммунитет во всех путях заражения | ✅ | 1e586f1 | Гейт InfectionImmunity.has добавлен: onEntityJoin (после removed-boss, до всех ветвей - животные/жители/враги, спавн и загрузка), ExistingMobReplacer.onWaveStart (continue в цикле целей), forceInfect (ранний выход до cap/PENDING.add - замены в очереди не остаётся). clearPendingForTests - тест-хелпер. Тесты s404Paths (5): иммунный житель (волна 1), корова (волна 2), ванильный зомби остаются при спавне; контрольные не-иммунные заменяются; иммунные не заменяются в onWaveStart; forceInfect по иммунному - очередь пуста и сущность жива (контроль - 1 в очереди). Уточнена модель: батчи последовательно, параллельны тесты внутри батча. gradlew build: BUILD SUCCESSFUL; runGameTestServer: 304/304 x5 |
 | S40.5 | Команда проверки иммунитета | ⬜ |  |  |
 | S40.6 | Лечение и иммунитет в игре (человек) | ⬜ |  |  |
 
@@ -293,6 +293,7 @@ python3 scripts/progress.py report-pack BUG-S40.6-01
 | 9 | 2026-12-08 23:16 | S40.1 | ab52736 | InfectionImmunity: has(Entity)/grant(Entity)/revoke(Entity), вложение outbreak:infection_immunity (Boolean, builder+Codec.BOOL; serializable() требует INBTSerializable и для Boolean не подходит), отсутствие признака = не иммунен, клиентские сущности игнорируются. Тесты InfectionImmunityGameTest: immunitySurvivesNbtSaveLoad (зомби и корова: grant -> saveWithoutId -> load -> has; житель: revoke), immunityDoesNotChangeBehaviour (враждебность/здоровье/origin не изменены). gradlew build: BUILD SUCCESSFUL; runGameTestServer: 292/292 |
 | 10 | 2026-12-08 23:50 | S40.2 | e4798ad | AntidoteHandler.cureInfectedZombie: typeFor(origin) != null, не босс (isBoss: вариант BOSS_CYCLE/bossRound>=1/hasBossBar), не двойник (getPlayerUuid); оригинал type.create + moveTo, dropCarriedItems (карман+снаряжение), звук ZOMBIE_VILLAGER_CURE + частицы HAPPY_VILLAGER, иммунитет при cure.immunity. tryCureMob вызван в MedicalItem.interactLivingEntity до ветки ZombieVillager; отказ - PASS без расхода. Ключи cure.infectedMobs/immunity/healthFraction. Тесты AntidoteCureGameTest: 17 кодов лечатся в свои типы (+иммунитет), неизвестные коды не лечатся, босс/усиленный/двойник не лечатся и шприц не тратится, успешное лечение расходует шприц и возвращает корову. Стабилизация: дроп-тесты assert'ят немедленно (окно 5 тиков позволяло зомби соседних батчей подбирать дроп; attempt drop-flake-intermittent ok), выключатель setupTicks=100, тесты лечения восстанавливают волну в том же тике. gradlew build: BUILD SUCCESSFUL; runGameTestServer: 296/296 x12 |
 | 11 | 2026-12-08 23:51 | S40.3 | 1f2d578 | cureInfectedZombie переносит здоровье: max(1, min(макс_зомби * cure.healthFraction, макс_мба)) до addFreshEntity. Тесты: curedMobHealthIsFractionOfZombieMax (корова: 0.5*20=10 = её максимум; при доле 1.0 - полный максимум коровы), cureDropsEquipmentAndPocket (шлем из слота и алмазы x3 из кармана двойника выпадают рядом, слот очищен), reCureDoesNothingAndDoesNotConsume (повторный антидот по вылеченной корове: false, шприц не тратится, дублей нет). gradlew build: BUILD SUCCESSFUL; runGameTestServer: 299/299 x6 |
+| 12 | 2026-12-08 23:58 | S40.4 | 1e586f1 | Гейт InfectionImmunity.has добавлен: onEntityJoin (после removed-boss, до всех ветвей - животные/жители/враги, спавн и загрузка), ExistingMobReplacer.onWaveStart (continue в цикле целей), forceInfect (ранний выход до cap/PENDING.add - замены в очереди не остаётся). clearPendingForTests - тест-хелпер. Тесты s404Paths (5): иммунный житель (волна 1), корова (волна 2), ванильный зомби остаются при спавне; контрольные не-иммунные заменяются; иммунные не заменяются в onWaveStart; forceInfect по иммунному - очередь пуста и сущность жива (контроль - 1 в очереди). Уточнена модель: батчи последовательно, параллельны тесты внутри батча. gradlew build: BUILD SUCCESSFUL; runGameTestServer: 304/304 x5 |
 
 ---
 
