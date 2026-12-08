@@ -90,4 +90,30 @@ public final class MobOrigins {
                 .map(Map.Entry::getKey)
                 .toList();
     }
+
+    /**
+     * 1.3.1 (S39.1): идентификатор носителя по коду — обратное отображение
+     * {@link #CODES}; null — код неизвестен (0, 12-20, 27-30).
+     */
+    public static String idFor(int code) {
+        for (var entry : CODES.entrySet()) {
+            if (entry.getValue() == code) {
+                return entry.getKey().getPath();
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 1.3.1 (S39.1): тип сущности носителя по коду; null — код неизвестен
+     * или тип не зарегистрирован.
+     */
+    public static EntityType<?> typeFor(int code) {
+        String id = idFor(code);
+        if (id == null) {
+            return null;
+        }
+        return BuiltInRegistries.ENTITY_TYPE.get(
+                ResourceLocation.withDefaultNamespace(id));
+    }
 }
