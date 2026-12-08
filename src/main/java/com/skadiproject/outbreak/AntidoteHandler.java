@@ -132,6 +132,16 @@ public final class AntidoteHandler {
             return null;
         }
         mob.moveTo(zombie.getX(), zombie.getY(), zombie.getZ(), zombie.getYRot(), 0.0F);
+        // 1.3.1 (S40.3, SPEC 3.4): доля максимума зомби (cure.healthFraction),
+        // но не больше максимума моба (д7/PLAN 3.1)
+        var zombieMaxAttr = zombie.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+        var mobMaxAttr = mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+        if (zombieMaxAttr != null && mobMaxAttr != null) {
+            float health = (float) Math.min(
+                    zombieMaxAttr.getValue() * Config.CURE_HEALTH_FRACTION.get(),
+                    mobMaxAttr.getValue());
+            mob.setHealth(Math.max(1.0F, health));
+        }
         // Снаряжение и «карман» выпадают рядом (д7) — правило смерти двойника
         zombie.dropCarriedItems();
         zombie.discard();

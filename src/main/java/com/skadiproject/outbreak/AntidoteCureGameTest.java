@@ -191,4 +191,136 @@ public class AntidoteCureGameTest {
         }
         helper.succeed();
     }
+
+    // ------------------------------------------------------------------
+    // 1.3.1 (S40.3): здоровье, снаряжение, повторное лечение
+    // ------------------------------------------------------------------
+
+    private static final net.minecraft.world.entity.ai.attributes.Attribute MAX_HEALTH =
+            net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH;
+
+    /**
+     * Здоровье вылеченного моба = доля максимума зомби (cure.healthFraction),
+     * но не больше максимума моба: корова (макс. 10) от зомби (20) при
+     * доле 0,5 получает 10 (потолок сработал); овца (макс. 8) — 8.
+     */
+    @GameTest(template = "empty_test", batch = "s403CureExtra")
+    public static void curedMobHealthIsFractionOfZombieMax(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        prepareWorld(level);
+        try {
+            var zombie = spawnInfected(level, helper, MobOrigins.COW);
+            double zombieMax = zombie.getAttribute(MAX_HEALTH).getValue();
+            var cow = AntidoteHandler.cureInfectedZombie(zombie);
+            helper.assertTrue(cow != null, "Корова вылечена");
+            if (cow != null) {
+                double expected = Math.min(
+                        zombieMax * Config.CURE_HEALTH_FRACTION.get(),
+                        cow.getAttribute(MAX_HEALTH).getValue());
+                helper.assertTrue(Math.abs(cow.getHealth() - expected) < 0.01F,
+                        "Здоровье коровы = min(доля x макс. зомби, макс. коровы): ожидалось "
+                                + expected + ", получено " + cow.getHealth());
+                helper.assertTrue(cow.getHealth() <= cow.getAttribute(MAX_HEALTH).getValue(),
+                        "Здоровье не превышает максимум моба");
+                cow.discard();
+            }
+
+            // Доля 1.0: корова получает максимум зомби, зажатый её максимумом
+            double oldFraction = Config.CURE_HEALTH_FRACTION.get();
+            Config.CURE_HEALTH_FRACTION.set(1.0);
+            try {
+                var zombie2 = spawnInfected(level, helper, MobOrigins.COW);
+                var cow2 = AntidoteHandler.cureInfectedZombie(zombie2);
+                helper.assertTrue(cow2 != null, "Корова 2 вылечена");
+                if (cow2 != null) {
+                    helper.assertTrue(cow2.getHealth() == cow2.getAttribute(MAX_HEALTH).getValue(),
+                            "При доле 1.0 корова полная (максимум зомби >= её максимума)");
+                    cow2.discard();
+                }
+            } finally {
+                Config.CURE_HEALTH_FRACTION.set(oldFraction);
+            }
+        } finally {
+            restoreWorld(level);
+        }
+        helper.succeed();
+    }
+
+    /**
+     * Снаряжение и «карман» зомби при лечении выпадают рядом и не теряются
+     * (д7): шлем из слота и предмет из инвентаря двойника — рядом, зомби
+     * пуст.
+     */
+    @GameTest(template = "empty_test", batch = "s403CureExtra")
+    public static void cureDropsEquipmentAndPocket(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        prepareWorld(level);
+        try {
+            var donor = helper.makeMockPlayer(GameType.SURVIVAL);
+            donor.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD,
+                    new ItemStack(Items.IRON_HELMET));
+            donor.getInventory().add(new ItemStack(Items.DIAMOND, 3));
+
+            var zombie = spawnInfected(level, helper, MobOrigins.ZOMBIE);
+            zombie.takePlayerItems(donor);
+            helper.assertTrue(!zombie.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).isEmpty(),
+                    "Зомби забрал шлем");
+
+            var cured = AntidoteHandler.cureInfectedZombie(zombie);
+            helper.assertTrue(cured != null, "Зомби вылечен");
+            if (cured != null) {
+                var drops = InfectedZombie.droppedItems(level, cured.getX(), cured.getY(), cured.getZ(), 2.0);
+                boolean helmet = drops.stream().anyMatch(e -> e.getItem().is(Items.IRON_HELMET));
+                boolean diamond = drops.stream().anyMatch(e -> e.getItem().is(Items.DIAMOND)
+                        && e.getItem().getCount() == 3);
+                helper.assertTrue(helmet, "Шлем выпал рядом при лечении");
+                helper.assertTrue(diamond, "Карман (алмазы x3) выпал рядом и не потерялся");
+                helper.assertTrue(zombie.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).isEmpty(),
+                        "Слот шлема зомби очищен");
+                cured.discard();
+            }
+        } finally {
+            restoreWorld(level);
+        }
+        helper.succeed();
+    }
+
+    /**
+     * Повторное применение антидота по вылеченному мобу ничего не делает
+     * и не расходует предмет (PLAN 3.3).
+     */
+    @GameTest(template = "empty_test", batch = "s403CureExtra")
+    public static void reCureDoesNothingAndDoesNotConsume(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        prepareWorld(level);
+        try {
+            var player = helper.makeMockPlayer(GameType.SURVIVAL);
+            var cow = spawnInfected(level, helper, MobOrigins.COW);
+            var first = new ItemStack(Outbreak.ANTIDOTE_SYRINGE.get(), 2);
+            helper.assertTrue(AntidoteHandler.tryCureMob(player, first, cow),
+                    "Первое лечение выполнено");
+            helper.assertTrue(first.getCount() == 1, "Первый шприц потрачен");
+
+            // Вылеченная корова — больше не InfectedZombie
+            var curedCow = level.getEntitiesOfClass(net.minecraft.world.entity.animal.Cow.class,
+                    new AABB(cow.getX() - 2, cow.getY() - 2, cow.getZ() - 2,
+                            cow.getX() + 2, cow.getY() + 2, cow.getZ() + 2));
+            helper.assertTrue(curedCow.size() == 1, "Вылеченная корова в мире");
+            long cowsBefore = curedCow.size();
+            boolean again = AntidoteHandler.tryCureMob(player, first, curedCow.get(0));
+            helper.assertTrue(!again, "Повторное лечение не срабатывает");
+            helper.assertTrue(first.getCount() == 1,
+                    "Шприц не расходуется при повторном применении");
+            long cowsAfter = level.getEntitiesOfClass(net.minecraft.world.entity.animal.Cow.class,
+                    new AABB(cow.getX() - 2, cow.getY() - 2, cow.getZ() - 2,
+                            cow.getX() + 2, cow.getY() + 2, cow.getZ() + 2)).size();
+            helper.assertTrue(cowsAfter == cowsBefore, "Новых коров не появилось");
+            for (var mob : curedCow) {
+                mob.discard();
+            }
+        } finally {
+            restoreWorld(level);
+        }
+        helper.succeed();
+    }
 }
