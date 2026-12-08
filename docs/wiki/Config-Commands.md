@@ -3,8 +3,8 @@ title: Админ-команды
 audience: admin
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/CommandHandler.java, src/main/java/com/skadiproject/outbreak/ModelGallery.java, src/main/java/com/skadiproject/outbreak/ClientPerfHandler.java]
-updated: 2026-12-07
-commit: 13088df
+updated: 2026-12-08
+commit: dd85e20
 ---
 
 # Админ-команды
@@ -48,3 +48,7 @@ commit: 13088df
 
 - [Справочник команд](Ref-Commands)
 - [Рецепты настроек](Config-Cookbook)
+
+## `/outbreak cap` в 1.2.1
+
+Команда принимает любые неотрицательные значения, верхней границы нет. `0` снимает лимит (в HUD и в выводе команды показывается `∞`). Значение выше `limitsWarnThreshold` (по умолчанию 150) даёт предупреждение о возможных зависаниях.

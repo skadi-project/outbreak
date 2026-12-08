@@ -3,8 +3,8 @@ title: Система событий
 audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/EventState.java]
-updated: 2026-12-05
-commit: 13088df
+updated: 2026-12-08
+commit: dd85e20
 ---
 
 # Система событий
@@ -40,9 +40,19 @@ commit: 13088df
 
 `/outbreak event start <type> | stop [type] | list` — типы из `EventState.ALL_TYPES`. Отказ старта при конфликте или если событие уже активно.
 
-## Хранение
+## Хранение и привязка к миру (1.2.1)
 
-`EventState` — SavedData `outbreak_event_state` (карта «тип → оставшиеся дни»), переживает перезапуск сервера.
+`EventState` — SavedData `outbreak_event_state` (карта «тип → оставшиеся дни»), переживает перезапуск сервера. Формат не менялся: имя данных и ключ `active` (`тип:дни`) те же, миры 1.2.0 читаются без миграции.
+
+`EventState.get(ServerLevel)` всегда обращается к данным **Верхнего мира** — события принадлежат ему одному. Команды `event start|stop|list` из другого измерения отклоняются с пояснением.
+
+`OutbreakStateReset` сбрасывает статические кэши на `ServerStartedEvent` и `ServerStoppedEvent`: `WaveEventSubscriber.lastDay`, `HordeHandler.executedDay`, `BloodMoonHandler.lastCheckTick/announcedNight`, `BlueMoonHandler`, `NightCrowdHandler`, `SupplyDropHandler`, `BossSpawnHandler.BOSS_BARS`, `StorageIndex`, `RemoteVillageInfection`, `ZombieCapHandler`, `VariantAbilities`, `ZombieDensityController`, `TextureFallback`. Без этого ключи суток и ночей прошлого мира совпадали с новым, и события «не срабатывали».
+
+На клиенте `EventClientState.clear()` вызывается на `ClientPlayerNetworkEvent.LoggingOut` и `LoggingIn` — иначе небо и туман прошлого мира оставались на экране. Рассылка `EventSyncPacket` идёт по измерению (`sendToPlayersInDimension`), а не всем игрокам сервера.
+
+### Загрузка повреждённых данных
+
+`EventState.load` пропускает записи, которых нет в `ALL_TYPES`, и записи с нечисловым или неположительным остатком дней. Раньше строка `fog:-5` или `unknown_type:2` из мусора становилась активным событием.
 
 ## Тесты
 

@@ -3,8 +3,8 @@ title: Ключи локализации
 audience: developer
 status: draft
 source: [src/main/resources/assets/outbreak/lang/ru_ru.json, src/main/resources/assets/outbreak/lang/en_us.json]
-updated: 2026-12-07
-commit: df0f85a
+updated: 2026-12-08
+commit: dd85e20
 ---
 
 # Ключи локализации
@@ -64,6 +64,17 @@ commit: df0f85a
 - `itemGroup.outbreak` — название вкладки Креатива «Outbreak» (шаблонный ключ MDK с этим же именем был заменён в S22.1); шаблонные `block.outbreak.example_block` и `item.outbreak.example_item` удалены вместе с предметами (решение 24).
 - Ключи `entity.outbreak.infected_zombie.<вид>` (19 шт.) введены в 1.2 для названий яиц призыва (решение 20); в `en_us`/`ru_ru` нет ключей для двойника игрока и носителя-жителя — их имена в UI яиц не используются.
 - Шаблоны яиц: обычный — `item.outbreak.infected_zombie_egg` (подставляется вид), носитель — `.carrier` (подставляется ванильное имя оригинала из `entity.minecraft.<originId>`; без перевода — читаемое имя из идентификатора через `Component.translatableWithFallback`).
+
+## Ключи 1.2.1
+
+| Ключ | ru_ru | en_us |
+|---|---|---|
+| `death.attack.outbreak.infection` | `%1$s умер от заражения` | `%1$s died of infection` |
+| `death.attack.outbreak.infection.player` | `%1$s погиб от заражения, которое распространил %2$s` | `%1$s was killed by infection spread by %2$s` |
+| `item.outbreak.infected_zombie_egg.carrier` | `Яйцо призыва: Заражённый %s` | `Spawn Egg: Infected %s` |
+| `item.outbreak.infected_zombie_egg.carrier_f` | `Яйцо призыва: Заражённая %s` | `Spawn Egg: Infected %s` |
+
+Ключ `carrier_f` выбирается для носителей женского рода: корова, овца, курица, свинья, лошадь (`CarrierGrammar`).
 
 ## См. также
 

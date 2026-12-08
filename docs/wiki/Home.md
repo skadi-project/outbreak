@@ -3,8 +3,8 @@ title: Outbreak — документация
 audience: all
 status: draft
 source: [README.md, PLAN.md, src/main/java/com/skadiproject/outbreak/TextureRegistry.java]
-updated: 2026-12-07
-commit: c554dae
+updated: 2026-12-08
+commit: dd85e20
 ---
 
 # Outbreak — документация
@@ -82,6 +82,6 @@ Wiki-документация мода «Outbreak» (NeoForge 1.21.1, Java 21). 
 | Minecraft | 1.21.1 |
 | Загрузчик | NeoForge 21.1.268 |
 | Java | 21 |
-| Версия мода | 1.2.0 |
+| Версия мода | 1.2.1 |
 | ModID | `outbreak` |
 | Команда мода | `/outbreak` (уровень оператора) |

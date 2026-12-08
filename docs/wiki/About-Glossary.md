@@ -3,8 +3,8 @@ title: Глоссарий
 audience: all
 status: draft
 source: [src/main/java/com/skadiproject/outbreak, src/main/java/com/skadiproject/outbreak/TextureRegistry.java]
-updated: 2026-12-07
-commit: 45c5f37
+updated: 2026-12-08
+commit: dd85e20
 ---
 
 # Глоссарий
@@ -46,3 +46,11 @@ commit: 45c5f37
 ## См. также
 
 - [FAQ](About-FAQ)
+
+## Лимиты (1.2.1)
+
+- **Лимит на игрока** (`maxZombiesPerPlayer`) — сколько зомби допускается вокруг одного игрока. `0` = без лимита.
+- **Лимит на мир** (`maxZombiesPerWorld`) — общий предел на измерение. По умолчанию отсутствует.
+- **Цель плотности** (`densityBase` + `densityPerWave × (волна − 1)`) — сколько зомби контроллер хочет держать вокруг игрока на текущей волне.
+- **Мягкая пауза** (`throttle*`) — остановка роста при низком TPS без удаления уже существующих зомби.
+- **Перелив** — блеск предмета, как у зачарованного золотого яблока; у редкой сыворотки с 1.2.1.

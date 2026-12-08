@@ -42,3 +42,29 @@ commit: 5eee91f
 - Расхождения код/PLAN.md: новых нет. 1.2.0 не добавляет ключей конфига (подтверждено по `Config.java`/`ClientConfig.java`); известные проблемы 1.2.0 из CHANGELOG (потеря example-стеков, genericKill в Креативе, мерцание огня, Jungle) отражены в Dev-Known-Issues.
 - Не проверено (человек): вид вкладки, иконки и текстур в игре — приёмка уже выполнена человеком в S22.5/S24.3 (CHECK-*); на страницах стоит пометка «Не проверено в игре» только у художественных оценок.
 - Проблемы: `_Sidebar.md` и `_Footer.md` без front matter не принимаются `stamp` и не попадают в `stale` (штатно, NO_FM в docs_check.py) — версия «1.1.0» в колонтитуле `_Footer.md` не актуализирована (правка колонтитула вне задачи, отмечено человеку).
+
+### 2026-12-08 · сессия 5 (релиз 1.2.1: исправления и снятие лимитов)
+
+- Задача: привести вики к релизу 1.2.1. `docs_check.py check` — 0 ошибок до и после.
+- Страницы, обновлённые по смыслу (stamp):
+  - `About-Infection` — раздел «Режимы игры (1.2.1)»: Творческий и Наблюдатель не умирают, состояние третьей стадии сохраняется, `/kill` работает, тип урона `outbreak:infection`;
+  - `Config-Server` — «Лимиты без верхних границ (1.2.1)» с таблицей девяти ключей и «Контроллер плотности» (цель по волне, пауза 16/18 TPS, зомби не удаляются);
+  - `Config-Overview`, `Config-Commands`, `Ref-Commands` — `cap` без верхней границы, `0` = без лимита, предупреждения;
+  - `About-Events` — «События принадлежат своему миру (1.2.1)»: сброс клиентских эффектов, состояние в данных мира, только Верхний мир;
+  - `About-Items-And-Recipes` — «Перелив редкой сыворотки (1.2.1)»: `enchantment_glint_override`, стеки старых миров, отличие от шприца;
+  - `About-Creative-Tab` — род названий яиц-носителей (5 животных женского рода, кролик мужского);
+  - `About-FAQ` — 5 новых вопросов (лимиты и `0`, почему зомби не останавливаются на сотне, Креатив, перенос событий, перелив);
+  - `About-World-Rules`, `About-Glossary` — краткие разделы про лимиты и термины;
+  - `Player-Troubleshooting` — «Зомби слишком много и сервер тормозит»;
+  - `Dev-System-Spawning` — переписан раздел «Лимиты»: `getClassification(true) = MISC`, `NaturalSpawner` пропускает `MISC`, `ZombieDensityController`, `ZombieLimits`;
+  - `Dev-System-Events` — «Хранение и привязка к миру»: `OutbreakStateReset`, `EventClientState.clear`, загрузка повреждённых данных;
+  - `Dev-Code-Map` — новые классы (`PlayerProtection`, `HealthHazard`, `CarrierGrammar`, `ZombieDensityController`, `ZombieLimits`, `OutbreakStateReset`), `Config` 146 ключей;
+  - `Dev-Package-Core`, `Dev-Package-Config`, `Dev-Package-Infection` — разделы про сброс статики, новые ключи и защиту игрока;
+  - `Dev-Testing` — 280 GameTest в 41 классе;
+  - `Dev-Known-Issues` — три пункта помечены исправленными, обновлена совместимость (1.2.1: JEI/Jade/MezzConfig/Sodium/Iris);
+  - `Dev-Build-And-Release` — релиз 1.2.1: jar 399 КБ, 119 классов, GameTest исключены;
+  - `Ref-Lang-Keys`, `Ref-Data-Files`, `Ref-Registry` — ключи смерти и `carrier_f`, файл типа урона и тег обхода брони;
+  - `About-Overview`, `Home`, `Player-Installation`, `Dev-Overview`, `Dev-Getting-Started`, `Dev-Project-Structure`, `Config-Server-Admin`, `Dev-Writing-An-Addon`, `_Footer` — версия 1.2.1.
+- Остались в статусе `stale` страницы, которых 1.2.1 не касается по смыслу (клиентский рендер, модель каталог, звуки, сетевые пакеты без изменений). Их `updated`/`commit` не двигались намеренно: код в этих областях не менялся, а массовый `stamp` без сверки дал бы ложное «актуально».
+- Проверено: `python3 scripts/docs_check.py check` — 0 ошибок, код выхода 0; `status` — 73/73 страницы, отсутствующих нет.
+- Не проверено (человек): описание новых разделов в игре; страницы получили статус `draft`, не `reviewed`, — ревью человеком отдельно.

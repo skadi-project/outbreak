@@ -3,8 +3,8 @@ title: Справочник команд
 audience: admin
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/CommandHandler.java, src/main/java/com/skadiproject/outbreak/ModelGallery.java, src/main/java/com/skadiproject/outbreak/ClientPerfHandler.java]
-updated: 2026-12-07
-commit: 13088df
+updated: 2026-12-08
+commit: dd85e20
 ---
 
 # Справочник команд
@@ -20,7 +20,7 @@ commit: 13088df
 | `/outbreak day <value>` | уровень 2 | Задать номер суток (1–10000). Волна пересчитывается из суток. | `/outbreak day 100` |
 | `/outbreak info` | уровень 2 | Показать состояние: волна, сутки, время до следующей волны, лимит зомби, Безумие, заражение смотрящего, счётчик Нижнего мира. | `/outbreak info` |
 | `/outbreak reload` | уровень 2 | Перечитать конфиги мода. | `/outbreak reload` |
-| `/outbreak cap <value>` | уровень 2 | Задать лимит зомби на игрока (1–100), с синхронизацией на клиент. | `/outbreak cap 50` |
+| `/outbreak cap <value>` | уровень 2 | Задать лимит зомби на игрока. Верхней границы нет; **`0` = без лимита** (в HUD `∞`). Значение выше порога (`limitsWarnThreshold`, по умолчанию 150) даёт предупреждение. Синхронизируется на клиент. | `/outbreak cap 50`, `/outbreak cap 500`, `/outbreak cap 0` |
 | `/outbreak madness <on\|off>` | уровень 2 | Включить или выключить Безумие принудительно (значения: `on`, `off`, `true`, `false`). | `/outbreak madness on` |
 | `/outbreak infect <player> [stage]` | уровень 2 | Заразить игрока; `stage` 0–3 (по умолчанию 1). | `/outbreak infect Steve 2` |
 | `/outbreak cure <player>` | уровень 2 | Полностью вылечить игрока от заражения. | `/outbreak cure Steve` |

@@ -15,7 +15,7 @@ commit: ebcf4d3
 
 Outbreak **не публикует API-артефакт** (нет maven-репозитория): классы подключаются локально, совместимость между версиями не гарантируется (см. [точки расширения](Dev-Extension-Points)).
 
-Вариант 1 — jar-зависимость: соберите Outbreak (`./gradlew build` → `build/libs/outbreak-1.2.0.jar`), положите jar в `libs/` аддона:
+Вариант 1 — jar-зависимость: соберите Outbreak (`./gradlew build` → `build/libs/outbreak-1.2.1.jar`), положите jar в `libs/` аддона:
 
 ```groovy
 repositories {

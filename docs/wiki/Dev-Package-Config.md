@@ -3,8 +3,8 @@ title: Пакет config
 audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/Config.java, src/main/java/com/skadiproject/outbreak/ClientConfig.java]
-updated: 2026-12-07
-commit: 13088df
+updated: 2026-12-08
+commit: dd85e20
 ---
 
 # Пакет config
@@ -49,3 +49,17 @@ commit: 13088df
 
 - `src/main/java/com/skadiproject/outbreak/Config.java`
 - `src/main/java/com/skadiproject/outbreak/ClientConfig.java`
+
+## Лимиты (1.2.1)
+
+Девять ключей добавлены в `Config.java` (без верхних границ, `0` = без лимита):
+
+- `limitsWarnThreshold` — порог предупреждения;
+- `spawnBatchMaxPerTick` — размер пачки контроллера;
+- `throttleEnabled`, `throttleMinTps`, `throttleResumeTps` — мягкая пауза роста;
+- `densityBase`, `densityPerWave` — цель плотности вокруг игрока;
+- `perfTpsTarget` — цель производительности для отчётов.
+
+Предупреждения о больших значениях — `Config.warnLargeLimits()` на `ModConfigEvent.Loading` и `Reloading`. Класс `Config` подписан на шину как `MOD`; до 1.2.1 подписки не было, и обработчик конфига не вызывался никогда.
+
+Семантика лимитов вынесена в `ZombieLimits`: `perPlayer`, `perWorld`, `remainingForPlayer`, `remainingInWorld`, `budgetOrUnlimited`, `effective`, `display`. Ключевое правило: `0` = «без лимита», а не «ноль зомби».

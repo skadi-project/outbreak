@@ -3,8 +3,8 @@ title: Реестр идентификаторов
 audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/Outbreak.java, src/main/java/com/skadiproject/outbreak/OutbreakSounds.java, src/main/java/com/skadiproject/outbreak/TextureRegistry.java]
-updated: 2026-12-07
-commit: ebcf4d3
+updated: 2026-12-08
+commit: dd85e20
 ---
 
 # Реестр идентификаторов
@@ -97,6 +97,10 @@ commit: ebcf4d3
 | `necromancer` | 10 | 280.0 | 0.23 | 18.0 |
 
 Порядок круга боссов: `patient_zero` → `colossus` → `hive_queen` → `executioner` → `necromancer` (`BossSpawnHandler.BOSS_CYCLE`). Поля без значения в JSON наследуют ванильного зомби (20 HP, скорость 0.23).
+
+## Реестры 1.2.1
+
+Новых предметов, блоков и сущностей в 1.2.1 нет. Добавлены только тип урона (`data/outbreak/damage_type/infection.json`) и тег обхода брони — они живут в реестре `minecraft:damage_type`, а не в `DeferredRegister`.
 
 ## См. также
 

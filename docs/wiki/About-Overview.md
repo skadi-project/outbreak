@@ -3,8 +3,8 @@ title: О моде
 audience: all
 status: draft
 source: [README.md, src/main/java/com/skadiproject/outbreak/Outbreak.java, gradle.properties, src/main/java/com/skadiproject/outbreak/TextureRegistry.java]
-updated: 2026-12-07
-commit: 60eea44
+updated: 2026-12-08
+commit: dd85e20
 ---
 
 # О моде
@@ -34,7 +34,7 @@ commit: 60eea44
 | Minecraft | 1.21.1 |
 | Загрузчик | NeoForge 21.1.x |
 | Java | 21 |
-| Версия мода | 1.2.0 |
+| Версия мода | 1.2.1 |
 
 ## Режимы
 

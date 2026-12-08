@@ -3,8 +3,8 @@ title: Настройка мода
 audience: admin
 status: reviewed
 source: [src/main/java/com/skadiproject/outbreak/Outbreak.java, src/main/java/com/skadiproject/outbreak/Config.java, run/config/outbreak-common.toml]
-updated: 2026-12-07
-commit: 65efcf0
+updated: 2026-12-08
+commit: dd85e20
 ---
 
 # Настройка мода
@@ -54,3 +54,9 @@ commit: 65efcf0
 - [Клиентский конфиг](Config-Client) — HUD и эффекты
 - [Пресеты](Config-Presets) — готовые наборы значений
 - [Рецепты настроек](Config-Cookbook) — «как сделать X»
+
+## Что изменилось в 1.2.1
+
+У лимитов зомби больше нет верхних границ, а `0` означает «без лимита». Появились ключи контроллера плотности и мягкой паузы (`densityBase`, `densityPerWave`, `spawnBatchMaxPerTick`, `throttleEnabled`, `throttleMinTps`, `throttleResumeTps`, `limitsWarnThreshold`, `perfTpsTarget`). По умолчанию `maxZombiesPerWorld = 0` — лимита на мир нет.
+
+Предупреждения о рискованных значениях приходят тремя способами: комментарий в TOML, строка в журнале сервера при загрузке и `/outbreak reload`, строка в `/outbreak cap`. Полные таблицы — [Справочник конфига](Ref-Config), пояснения — [серверный конфиг](Config-Server).

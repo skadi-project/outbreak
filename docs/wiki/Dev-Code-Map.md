@@ -3,8 +3,8 @@ title: Карта кода
 audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak, docs/_meta/inventory.md, src/main/java/com/skadiproject/outbreak/TextureRegistry.java, src/main/java/com/skadiproject/outbreak/PerfVerdict.java]
-updated: 2026-12-07
-commit: 19dce17
+updated: 2026-12-08
+commit: dd85e20
 ---
 
 # Карта кода
@@ -16,8 +16,10 @@ commit: 19dce17
 | Класс | Роль | Страница пакета |
 |---|---|---|
 | `Outbreak` | Главный класс: реестры, конфиги, пакеты, слушатели шин | [core](Dev-Package-Core) |
-| `Config` | Общий конфиг (138 ключей) | [config](Dev-Package-Config) |
+| `Config` | Общий конфиг (146 ключей) | [config](Dev-Package-Config) |
 | `ClientConfig` | Клиентский конфиг HUD, симптомов, внешнего вида (12 ключей) | [config](Dev-Package-Config) |
+| `OutbreakStateReset` | Сброс статических кэшей мира на `ServerStartedEvent`/`ServerStoppedEvent` (1.2.1) | [core](Dev-Package-Core) |
+| `ZombieLimits` | Лимиты зомби без верхних границ; `0` = без лимита (1.2.1) | [config](Dev-Package-Config) |
 | `PerformanceBudget` | Бюджет тяжёлых операций в тик | [core](Dev-Package-Core) |
 | `DebugLogListener` | Расширенный лог волн | [core](Dev-Package-Core) |
 
@@ -80,10 +82,20 @@ commit: 19dce17
 | Класс | Роль | Страница |
 |---|---|---|
 | `MobReplacementHandler` | Замена спавнящихся мобов, заражение жителей/животных | [spawning-and-conversion](Dev-System-Spawning) |
-| `ZombieCapHandler` | Лимиты зомби | [spawning-and-conversion](Dev-System-Spawning) |
+| `ZombieCapHandler` | Лимиты зомби, отмена ванильного спавна при переполнении | [spawning-and-conversion](Dev-System-Spawning) |
+| `ZombieDensityController` | Контроллер плотности: цель по волне, доспавн, мягкая пауза по TPS (1.2.1) | [spawning-and-conversion](Dev-System-Spawning) |
+| `ZombieLimits` | Единая семантика `0` = без лимита для всех путей спавна (1.2.1) | [spawning-and-conversion](Dev-System-Spawning) |
 | `NightCrowdHandler` | Ночные толпы | [spawning-and-conversion](Dev-System-Spawning) |
 | `BossSpawnHandler` | Боссы, боссбар, трофеи | [spawning-and-conversion](Dev-System-Spawning) |
 | `NetherSpawnHandler` | Блокировка спавна враждебных мобов в Нижнем мире | [world](Dev-Package-World) |
+
+## Защита игрока (1.2.1)
+
+| Класс | Роль | Страница пакета |
+|---|---|---|
+| `PlayerProtection` | Единая проверка «может ли мод повредить игроку»; тип урона `outbreak:infection` | [infection](Dev-Package-Infection) |
+| `HealthHazard` | Какие дебаффы могут добить до смерти (только «кровотечение») | [infection](Dev-Package-Infection) |
+| `CarrierGrammar` | Грамматический род названий яиц-носителей (`Заражённая корова`) | [item](Dev-Package-Item) |
 
 ## Заражение игроков
 

@@ -3,8 +3,8 @@ title: Пакет core
 audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/Outbreak.java, src/main/java/com/skadiproject/outbreak/CommandHandler.java, src/main/java/com/skadiproject/outbreak/OutbreakSounds.java, src/main/java/com/skadiproject/outbreak/PerformanceBudget.java, src/main/java/com/skadiproject/outbreak/ModelGallery.java]
-updated: 2026-12-07
-commit: f8653ad
+updated: 2026-12-08
+commit: dd85e20
 ---
 
 # Пакет core
@@ -76,3 +76,9 @@ commit: f8653ad
 - `src/main/java/com/skadiproject/outbreak/OutbreakSounds.java`: звуки
 - `src/main/java/com/skadiproject/outbreak/PerformanceBudget.java`: бюджет тика
 - `src/main/java/com/skadiproject/outbreak/DebugLogListener.java`: отладочный лог
+
+## Сброс состояния мира (1.2.1)
+
+`OutbreakStateReset` подписан на `ServerStartedEvent` и `ServerStoppedEvent` и обнуляет статические кэши: орду (`HordeHandler.executedDay`), луны (`announcedNight`/`announcedDay`), ночную толпу, боссбары, индекс хранилищ (`StorageIndex`), очередь чанков деревень, лимит из `/outbreak cap`, кулдауны видов, контроллер плотности, кэш текстур и уведомления о защите режимом. Публичный `resetAll()` используют и тесты.
+
+Причина: ключи суток и ночей у разных миров совпадают, и без сброса события нового мира считались «уже сыгранными».

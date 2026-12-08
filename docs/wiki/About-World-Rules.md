@@ -3,8 +3,8 @@ title: Правила мира
 audience: all
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/VillageRaidHandler.java, src/main/java/com/skadiproject/outbreak/EndBlockHandler.java, src/main/java/com/skadiproject/outbreak/SunRuleHandler.java, src/main/java/com/skadiproject/outbreak/SleepRestrictionHandler.java]
-updated: 2026-12-05
-commit: 13088df
+updated: 2026-12-08
+commit: dd85e20
 ---
 
 # Правила мира
@@ -38,6 +38,14 @@ commit: 13088df
 ## Боссы
 
 С 10-й волны каждую волну кратную 10 ночью приходит босс (круг из пяти). Трофеи: Редкая сыворотка и звезда Нижнего мира. Питомцы (приручённые животные) не заражаются.
+
+## Зомби и лимиты (1.2.1)
+
+Число зомби больше не упирается в ванильный лимит спавна: мод сам управляет плотностью. По умолчанию вокруг игрока держится около 100 зомби, а на высоких волнах — заметно больше (волна 40 → около 250). Лимит на мир по умолчанию отсутствует.
+
+Лимиты настраиваются в `config/outbreak-common.toml`: `maxZombiesPerPlayer`, `maxZombiesPerWorld`, где `0` означает «без лимита». Подробнее — [серверный конфиг](Config-Server) и [Справочник конфига](Ref-Config).
+
+Требования к ресурсам: на очень высокой волне зомби много, поэтому мод приостанавливает рост, если сервер проседает ниже 16 TPS.
 
 ## См. также
 

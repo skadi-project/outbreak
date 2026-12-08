@@ -3,8 +3,8 @@ title: Креатив и вкладка мода
 audience: all
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/Outbreak.java, src/main/java/com/skadiproject/outbreak/CreativeTabContent.java, src/main/java/com/skadiproject/outbreak/InfectedZombieEggItem.java, src/main/java/com/skadiproject/outbreak/ZombieEggCatalog.java, src/main/java/com/skadiproject/outbreak/ZombieSpawn.java, src/main/java/com/skadiproject/outbreak/EggColors.java, docs/_meta/creative/TAB_SPEC.md, docs/_meta/creative/INVENTORY.md]
-updated: 2026-12-07
-commit: ebcf4d3
+updated: 2026-12-08
+commit: dd85e20
 ---
 
 # Креатив и вкладка мода
@@ -70,6 +70,8 @@ commit: ebcf4d3
 | Носитель-зомби | Дубль базового яйца: зомби от зомби и есть базовый заражённый зомби (решение 25); код origin в `MobOrigins` остался — нужен замене мобов |
 | Двойник игрока | Особый случай, вне состава (допущение 9) |
 | Носитель-житель | Вне состава (допущение 9) |
+
+Названия яиц-носителей согласованы по роду в русском (1.2.1): «Яйцо призыва: Заражённая корова», «…Заражённая овца», «…Заражённая курица», «…Заражённая свинья», «…Заражённая лошадь»; у мужских родов остаётся «Заражённый» (например, «Заражённый кролик»). В английском языке форма одна: `Spawn Egg: Infected …`.
 
 Полный список яиц с названиями — в группе «Яйца призыва» вкладки; порядок: базовый → виды по возрастанию волны (при равной — по идентификатору) → боссы → носители враждебные по коду origin → носители животные по коду origin. Список яиц строится из каталога автоматически: новый вид или носитель получает яйцо без правки списков (для видов — тест `ZombieEggGameTest.catalogMatchesData` напомнит о добавлении идентификатора в каталог).
 

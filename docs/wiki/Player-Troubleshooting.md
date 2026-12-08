@@ -3,8 +3,8 @@ title: Проблемы игрока
 audience: player
 status: draft
 source: [README.md, CHANGELOG.md, src/main/java/com/skadiproject/outbreak/ClientConfig.java]
-updated: 2026-12-07
-commit: c90aa32
+updated: 2026-12-08
+commit: dd85e20
 ---
 
 # Проблемы игрока
@@ -35,3 +35,14 @@ commit: c90aa32
 ## См. также
 
 - [FAQ](About-FAQ)
+
+## Зомби слишком много и сервер тормозит (1.2.1)
+
+С 1.2.1 число зомби растёт с волной и не упирается в ванильный лимит спавна. Если производительность проседает:
+
+1. Проверьте `/outbreak cap` — текущий лимит на игрока.
+2. Поставьте разумное число: `/outbreak cap 100` (0 = без лимита, это самая тяжёлая настройка).
+3. Убедитесь, что мягкая пауза включена: `throttleEnabled = true`, пороги `throttleMinTps = 16` и `throttleResumeTps = 18`. При низком TPS рост приостанавливается сам, существующие зомби не удаляются.
+4. Снизьте `densityBase` и `densityPerWave`, если цель по волне слишком велика.
+
+Перезагрузка конфига: `/outbreak reload` (уровень оператора).

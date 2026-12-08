@@ -3,8 +3,8 @@ title: Сборка и публикация
 audience: developer
 status: draft
 source: [build.gradle, gradle.properties, CHANGELOG.md, PROGRESS.md, src/main/java/com/skadiproject/outbreak/TextureRegistry.java]
-updated: 2026-12-07
-commit: 19776f0
+updated: 2026-12-08
+commit: dd85e20
 ---
 
 # Сборка и публикация
@@ -17,8 +17,9 @@ commit: 19776f0
 ./gradlew build
 ```
 
-Результат: `build/libs/outbreak-1.2.0.jar` (имя = `mod_id` + `mod_version` из `gradle.properties`). В jar включается `LICENSE` (S12.2); файлы `.bbmodel` и кэш datagen исключены.
+Результат: `build/libs/outbreak-1.2.1.jar` (имя = `mod_id` + `mod_version` из `gradle.properties`). В jar включается `LICENSE` (S12.2); файлы `.bbmodel` и кэш datagen исключены.
 Релиз 1.1.0: jar 496 КБ, 297 файлов, 39+17+5 текстур внутри, исходники генератора не входят (S20.2). Релиз 1.2.0: jar 531 КБ, 318 файлов (плюс вкладка, текстура мяса, пара текстур яйца и переводы яиц).
+Релиз 1.2.1: jar 399 КБ, 119 классов — GameTest-классы и структуры тестов исключены из релизной сборки (`jar { exclude '**/*GameTest*.class' }`), тег `v1.2.1`.
 
 ## Версии
 

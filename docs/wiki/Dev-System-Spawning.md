@@ -3,8 +3,8 @@ title: Спавн и замена мобов
 audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/MobReplacementHandler.java, src/main/java/com/skadiproject/outbreak/ZombieCapHandler.java, src/main/java/com/skadiproject/outbreak/ExistingMobReplacer.java, src/main/java/com/skadiproject/outbreak/NightCrowdHandler.java, src/main/java/com/skadiproject/outbreak/BossSpawnHandler.java, src/main/java/com/skadiproject/outbreak/NetherSpawnHandler.java, src/main/java/com/skadiproject/outbreak/ModelGallery.java]
-updated: 2026-12-07
-commit: 127993f
+updated: 2026-12-08
+commit: dd85e20
 ---
 
 # Спавн и замена мобов
@@ -15,9 +15,23 @@ commit: 127993f
 
 `MobReplacementHandler.onEntityJoin` (`EntityJoinLevelEvent`), с волны 1 (`replaceHostileMobs`): враждебный моб Верхнего мира заменяется `outbreak:infected_zombie`. С 1-й волны жители → зомби-жители (`infectVillagers`, интеракция — `onEntityInteract`), со 2-й — животные → зомби-версии (`infectAnimals`, кроме приручённых). `ExistingMobReplacer` (слушатель `onWaveStart`) заменяет уже живущих мобов при старте волны.
 
-## Лимиты
+## Лимиты (переписано в 1.2.1)
 
-`ZombieCapHandler`: не более `maxZombiesPerPlayer` (100) на игрока и `maxZombiesPerWorld` (300) на мир; превышение блокируется в `FinalizeSpawnEvent` и тикере. Пакет `zombie_sync` передаёт лимит на HUD.
+`ZombieLimits` — единая точка семантики: **`0` означает «без лимита»** на всём пути (цель плотности, бюджет игрока, бюджет мира). Раньше `0` путалось с «нулевым бюджетом», и формулы толпы давали одного зомби вместо отсутствия предела.
+
+`ZombieCapHandler` проверяет лимиты **до** спавна: `FinalizeSpawnEvent` отменяет появление ванильного монстра при переполнении (`setSpawnCancelled`). Это и есть работа `/outbreak cap`: замена моба на зомби лимит не проверяет, потому что население при замене не растёт; в путях замены животных и жителей при переполнении моб уходит из мира, а не остаётся ванильным.
+
+Значения по умолчанию: `maxZombiesPerPlayer` = 100, `maxZombiesPerWorld` = 0 (без лимита). Верхних границ нет — только тип `int`; вместо предела работает предупреждение (`limitsWarnThreshold`, одно сообщение на ключ в журнале и строка в `/outbreak cap`).
+
+Пакет `zombie_sync` передаёт лимит на HUD; `0` рисуется как `∞`.
+
+### Зомби мода вне ванильного лимита
+
+`InfectedZombie.getClassification(forSpawnCount)` возвращает `MobCategory.MISC` при `forSpawnCount = true`. `NaturalSpawner.SpawnState.createState` пропускает `MISC` целиком (`NaturalSpawner.java:74`), поэтому зомби не занимают ни лимит области (70 на 289 чанков), ни локальный лимит на игрока (`LocalMobCapCalculator`). При этом `EntityType.getCategory()` остаётся `MONSTER`: спавн, проверки позиции и удаление в 128 блоках не меняются.
+
+### Контроллер плотности
+
+`ZombieDensityController` раз в секунду считает зомби вокруг каждого игрока и добирает до цели `densityBase + densityPerWave × (волна − 1)`, не больше `spawnBatchMaxPerTick` за тик. Спавн — только в прогруженных чанках, в кольце 12–40 блоков, тип спавна `MOB_SUMMONED`. Пауза: ниже `throttleMinTps` рост встаёт, выше `throttleResumeTps` возобновляется; существующие зомби не удаляются. Все исключения ловятся и логируются один раз на тип через `WarnOnce` — сбой не роняет сервер.
 
 ## Ночные толпы (Безумие)
 

@@ -3,8 +3,8 @@ title: Файлы данных
 audience: developer
 status: draft
 source: [src/main/resources]
-updated: 2026-12-07
-commit: d52428a
+updated: 2026-12-08
+commit: dd85e20
 ---
 
 # Файлы данных
@@ -45,6 +45,13 @@ commit: d52428a
 | `textures/entity/zombie/double_rot.png` | Слой «гниль» двойника игрока поверх скина | PNG |
 | `models/item/*.json`, `models/block/supply_crate.json` | Модели предметов и блока (геометрия зомби ванильная, своих моделей нет) | JSON |
 | `blockstates/supply_crate.json` | Blockstate ящика | JSON |
+
+## Файлы данных 1.2.1
+
+| Путь | Назначение |
+|---|---|
+| `data/outbreak/damage_type/infection.json` | Тип урона `outbreak:infection`: `message_id` = `outbreak.infection`, `scaling` = `always`, `exhaustion` = 0 |
+| `data/minecraft/tags/damage_type/bypasses_armor.json` | Дополняет ванильный тег: `outbreak:infection` обходит броню, но **не** неуязвимость |
 
 ## См. также
 
