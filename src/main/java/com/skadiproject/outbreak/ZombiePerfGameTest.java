@@ -2,6 +2,9 @@ package com.skadiproject.outbreak;
 
 import com.skadiproject.outbreak.entity.InfectedZombie;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -66,14 +69,19 @@ public class ZombiePerfGameTest {
 
     /** Удаляет зомби мода из мира (замер не должен влиять на другие батчи). */
     private static int clearCrowd(ServerLevel level) {
-        int removed = 0;
+        // 1.3.1 (S39.4, fix): сначала собираем — discard() во время итерации
+        // роняет итератор entity-карты (AIOOBE в fastutil, дроп-тесты 1.3.1
+        // сделали совпадение вероятным). Образец паттерна: ExistingMobReplacer.
+        List<InfectedZombie> targets = new ArrayList<>();
         for (var entity : level.getEntities().getAll()) {
             if (entity instanceof InfectedZombie zombie) {
-                zombie.discard();
-                removed++;
+                targets.add(zombie);
             }
         }
-        return removed;
+        for (var zombie : targets) {
+            zombie.discard();
+        }
+        return targets.size();
     }
 
     /** TPS из среднего времени тика. */
