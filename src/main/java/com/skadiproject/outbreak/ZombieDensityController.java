@@ -90,6 +90,11 @@ public final class ZombieDensityController {
         return throttled;
     }
 
+    /** Разрешён ли рост зомби сейчас (пауза снята и режим не запрещает). */
+    public static boolean growthAllowed() {
+        return !throttled;
+    }
+
     /** Последний измеренный TPS (для тестов). */
     public static double lastTps() {
         return lastTps;
@@ -153,7 +158,7 @@ public final class ZombieDensityController {
     /** Один проход контроллера: пауза, цель, доспавн по бюджету. */
     private static void tickDensity(ServerLevel level, net.minecraft.server.MinecraftServer server) {
         updateThrottle(currentTps(server));
-        if (throttled) {
+        if (!growthAllowed()) {
             return;
         }
 

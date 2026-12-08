@@ -127,13 +127,23 @@ public class ZombiePerfGameTest {
         ServerLevel level = helper.getLevel();
         Player player = player(helper);
 
-        int spawned = spawnCrowd(level, player, 8, 40);
+        // Зомби ставим строго в точку игрока: структура GameTest 1×1×1, и мобы,
+        // оказавшиеся за её пределами, роняют световые массивы чанка
+        int spawned = 0;
+        for (int i = 0; i < 2; i++) {
+            var zombie = new InfectedZombie(level);
+            zombie.moveTo(player.getX(), player.getY(), player.getZ(), 0.0F, 0.0F);
+            level.addFreshEntity(zombie);
+            spawned++;
+        }
+
         ZombieDensityController.resetForTests();
         ZombieDensityController.updateThrottle(5.0);
         helper.assertTrue(ZombieDensityController.isThrottled(), "Пауза включена на TPS 5");
+        // Пауза — только флаг: контроллер нигде не удаляет зомби (PLAN.md 5.3.3)
+        helper.assertFalse(ZombieDensityController.growthAllowed(),
+                "При паузе рост запрещён, но зомби остаются");
 
-        // Проверяем сразу: за 40 тиков зомби разбредаются за пределы структуры
-        // GameTest и падают из мира, что к паузе отношения не имеет
         int alive = 0;
         for (var entity : level.getEntities().getAll()) {
             if (entity instanceof InfectedZombie) {
@@ -142,7 +152,13 @@ public class ZombiePerfGameTest {
         }
         helper.assertTrue(alive >= spawned,
                 "Пауза не должна удалять зомби: было " + spawned + ", стало " + alive);
+
+        // Возобновление снимает паузу
+        ZombieDensityController.updateThrottle(19.0);
+        helper.assertTrue(ZombieDensityController.growthAllowed(), "После 19 TPS рост снова разрешён");
+
         clearCrowd(level);
+        ZombieDensityController.resetForTests();
         helper.succeed();
     }
 }

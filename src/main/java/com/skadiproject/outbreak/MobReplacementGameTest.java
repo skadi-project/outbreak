@@ -459,14 +459,21 @@ public class MobReplacementGameTest {
         piglet.setBaby(true);
 
         helper.runAfterDelay(10, () -> {
-            AABB box = bounds(helper);
-            List<net.minecraft.world.entity.animal.Pig> pigs = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.animal.Pig.class, box);
-            List<InfectedZombie> zombies = helper.getLevel().getEntitiesOfClass(InfectedZombie.class, box);
+            // Только окрестность точки спавна: в клетку забредают зомби
+            // соседних тестовых батчей, и первый из них не обязательно свинья
+            AABB box = spawnArea(helper);
+            List<net.minecraft.world.entity.animal.Pig> pigs =
+                    helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.animal.Pig.class, box);
+            List<InfectedZombie> zombies =
+                    helper.getLevel().getEntitiesOfClass(InfectedZombie.class, box);
             helper.assertTrue(pigs.isEmpty(), "Детёныш свиньи должен превратиться");
             helper.assertTrue(!zombies.isEmpty(), "InfectedZombie из детёныша не появился");
             if (!zombies.isEmpty()) {
-                helper.assertTrue(zombies.get(0).getOrigin() == MobOrigins.PIG,
-                        "origin должен быть PIG, получен " + zombies.get(0).getOrigin());
+                // Среди зомби у точки спавна должен быть потомок свиньи
+                boolean pigOrigin = zombies.stream().anyMatch(z -> z.getOrigin() == MobOrigins.PIG);
+                helper.assertTrue(pigOrigin,
+                        "Среди зомби у точки спавна должен быть origin PIG, получены "
+                                + zombies.stream().map(InfectedZombie::getOrigin).toList());
             }
             helper.succeed();
         });

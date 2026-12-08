@@ -242,9 +242,8 @@ public class Outbreak {
 
 
     private void commonSetup(FMLCommonSetupEvent event) {
-        // Some common setup code
-        LOGGER.info("HELLO FROM COMMON SETUP");
-        LOGGER.info("Outbreak mod configuration loaded");
+        // Конфиг загружен: версия и число видов видны в логе при отладке
+        LOGGER.debug("Outbreak common setup, config loaded");
 
         // Log config values with debug level
         LOGGER.debug("Config values:");

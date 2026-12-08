@@ -99,12 +99,12 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 
 | Параметр                  | Значение         |
 | ------------------------- | ---------------- |
-| Обновлено | 2026-12-08 11:23 |
+| Обновлено | 2026-12-08 11:25 |
 | Текущий этап | S32 |
 | Текущая задача | S32.6 |
 | Выполнено задач | 27 из 29 |
 | Последняя успешная сборка | 2026-12-08 11:23 |
-| Последний коммит | 79305c8 |
+| Последний коммит | f65e040 |
 | Версия мода               | 1.2.0 (в разработке 1.2.1-dev) |
 | Открытых блокеров | 0 |
 
@@ -304,7 +304,7 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 | S32.3 | Финальный прогон | ✅ | 5e03e8a | Финальный прогон релизного jar пройден человеком (CHECK-S32.3-01, 10 шагов): клиент с outbreak-1.2.1.jar, выделенный сервер, рост зомби. runGameTestServer — All 280 required tests passed |
 | S32.4 | Документация | ✅ | 2d30b0c | docs_check.py check — 0 ошибок, код выхода 0. По решению человека 6 файлов перенесены git mv из docs/fixes в docs/_meta/fixes (папка docs/fixes удалена), ссылки внутри обновлены. Обновлены README.md (версия 1.2.1, раздел «Лимиты зомби» с таблицей 0=без лимита, порог предупреждения, пауза по TPS) и docs/_meta/release-page.md (jar 1.2.1, блок про лимиты, 280 тестов, чек-лист скриншотов). Ref-Config.md: переписаны maxZombiesPerPlayer/PerWorld, добавлены limitsWarnThreshold, spawnBatchMaxPerTick, throttleEnabled/MinTps/ResumeTps, densityBase, densityPerWave, perfTpsTarget. CHANGELOG.md дополнен пунктами про точность cap, cap 0, мусор в событиях и защиту контроллера. ./gradlew build — BUILD SUCCESSFUL |
 | S32.5 | Лицензия и права | ✅ | 79305c8 | docs/_meta/fixes/LICENSE_CHECK_1_2_1.md: LICENSE MIT в репозитории и в jar, поле license=MIT в neoforge.mods.toml. Новые ресурсы 1.2.1 (damage_type/infection.json, тег bypasses_armor, 4 ключа lang) написаны для проекта; текстуры не менялись (решение человека). В jar 72 PNG — все под assets/outbreak/; namespace minecraft — только дополнение тега, neoforge — только список собственных лут-модификаторов; 0 ссылок на чужие namespace в моделях. jarJar NO-SOURCE, сторонних библиотек нет. docs_check.py check — 0 ошибок |
-| S32.6 | Публикация | ⬜ |  |  |
+| S32.6 | Публикация | 🟦 |  |  |
 | S32.7 | Постпроверка | ⬜ |  |  |
 
 **Проверка этапа:** опубликованная версия скачивается, устанавливается и работает
