@@ -751,6 +751,27 @@ public class InfectedZombie extends Zombie {
     }
 
     /**
+     * 1.3.1 (S40.2): выпадение снаряжения и «кармана» рядом (д7) — то же
+     * правило, что при смерти двойника, но для лечения антидотом (без
+     * жемчуга и лут-таблицы). Очищает слоты и карман.
+     */
+    public void dropCarriedItems() {
+        for (ItemStack stack : this.carriedItems) {
+            if (!stack.isEmpty()) {
+                this.spawnAtLocation(stack.copy());
+            }
+        }
+        this.carriedItems.clear();
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            ItemStack equipped = this.getItemBySlot(slot);
+            if (!equipped.isEmpty()) {
+                this.spawnAtLocation(equipped.copy());
+                this.setItemSlot(slot, ItemStack.EMPTY);
+            }
+        }
+    }
+
+    /**
      * Происхождение — животное (S3.5): диапason кодов 21-30.
      * Такие зомби дают заражённое мясо (S3.6).
      */

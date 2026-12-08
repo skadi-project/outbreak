@@ -162,6 +162,19 @@ public class Config {
             .comment("Base leather count from infected cow and horse (range: count..count+1, 1-2 by default); rabbit gets exactly this count.")
             .defineInRange("drops.leatherCount", 1, 0, 64);
 
+    // ===== Cure of infected mobs (1.3.1, S40.2; PLAN.md 1.3.1 раздел 7) =====
+    public static final ModConfigSpec.BooleanValue CURE_INFECTED_MOBS = BUILDER
+            .comment("Allow curing infected mobs back to their original form with the antidote syringe.")
+            .define("cure.infectedMobs", true);
+
+    public static final ModConfigSpec.BooleanValue CURE_IMMUNITY = BUILDER
+            .comment("Grant infection immunity to a mob cured with the antidote (cured mob and cured zombie villager).")
+            .define("cure.immunity", true);
+
+    public static final ModConfigSpec.DoubleValue CURE_HEALTH_FRACTION = BUILDER
+            .comment("Fraction of the infected zombie's max health transferred to the cured mob (capped by the mob's max health).")
+            .defineInRange("cure.healthFraction", 0.5, 0.0, 1.0);
+
     public static final ModConfigSpec.BooleanValue WEATHER_AFFECTED = BUILDER
             .comment("Should weather affect infection spread?")
             .define("weatherAffected", true);

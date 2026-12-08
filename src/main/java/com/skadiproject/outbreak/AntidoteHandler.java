@@ -4,10 +4,12 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.ZombieVillager;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * S5.5: логика антидота (PLAN.md раздел 6).
@@ -105,6 +107,66 @@ public final class AntidoteHandler {
                     SoundEvents.ZOMBIE_VILLAGER_CURE, SoundSource.PLAYERS, 1.0F, 1.0F);
         }
         return villager;
+    }
+
+    /**
+     * 1.3.1 (S40.2, SPEC 3.2): лечение заражённого моба антидотом — возвращает
+     * оригинального моба. Условия (PLAN 3.1, д5): известный тип носителя
+     * ({@link MobOrigins#typeFor}), не босс, не двойник игрока. Успех 100 %,
+     * без броска шанса (д6). Снаряжение и «карман» выпадают рядом (д7),
+     * выдаётся иммунитет (д8, гейт {@code cure.immunity}), звук и частицы
+     * как у лечения зомби-жителя.
+     *
+     * @return новый моб или null, если лечение не применимо (предмет не расходуется)
+     */
+    public static LivingEntity cureInfectedZombie(com.skadiproject.outbreak.entity.InfectedZombie zombie) {
+        if (!(zombie.level() instanceof ServerLevel serverLevel) || zombie.isRemoved()) {
+            return null;
+        }
+        net.minecraft.world.entity.EntityType<?> type = MobOrigins.typeFor(zombie.getOrigin());
+        if (type == null || BossSpawnHandler.isBoss(zombie) || zombie.getPlayerUuid() != null) {
+            return null;
+        }
+        Entity created = type.create(serverLevel);
+        if (!(created instanceof LivingEntity mob)) {
+            return null;
+        }
+        mob.moveTo(zombie.getX(), zombie.getY(), zombie.getZ(), zombie.getYRot(), 0.0F);
+        // Снаряжение и «карман» выпадают рядом (д7) — правило смерти двойника
+        zombie.dropCarriedItems();
+        zombie.discard();
+        serverLevel.addFreshEntity(mob);
+        serverLevel.playSound(null, mob.getX(), mob.getY(), mob.getZ(),
+                SoundEvents.ZOMBIE_VILLAGER_CURE, SoundSource.PLAYERS, 1.0F, 1.0F);
+        serverLevel.sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER,
+                mob.getX(), mob.getY() + 1.0, mob.getZ(), 8, 0.3, 0.5, 0.3, 1.0);
+        if (Config.CURE_IMMUNITY.get()) {
+            InfectionImmunity.grant(mob);
+        }
+        if (Config.DEBUG.get()) {
+            Outbreak.LOGGER.info("[Outbreak] Cured infected zombie (origin {}) into {} at ({}, {}, {})",
+                    zombie.getOrigin(), type.toShortString(), mob.getX(), mob.getY(), mob.getZ());
+        }
+        return mob;
+    }
+
+    /**
+     * 1.3.1 (S40.2): применение шприца по заражённому мобу из
+     * {@link MedicalItem#interactLivingEntity} (и GameTest: мок-игрок не
+     * ServerPlayer, поэтому ветка выделена). Гейт — {@code cure.infectedMobs}.
+     *
+     * @return true, если лечение выполнено (шприц расходуется)
+     */
+    public static boolean tryCureMob(Player player, ItemStack stack, LivingEntity target) {
+        if (target instanceof com.skadiproject.outbreak.entity.InfectedZombie infected
+                && Config.CURE_INFECTED_MOBS.get()) {
+            LivingEntity cured = cureInfectedZombie(infected);
+            if (cured != null) {
+                stack.consume(1, player);
+                return true;
+            }
+        }
+        return false;
     }
 
 }

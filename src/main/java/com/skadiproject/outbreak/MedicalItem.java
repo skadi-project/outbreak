@@ -102,6 +102,11 @@ public class MedicalItem extends Item {
             player.setItemInHand(usedHand, ItemStack.EMPTY);
             return InteractionResult.SUCCESS;
         }
+        // 1.3.1 (S40.2): лечение заражённого моба антидотом — до ветки
+        // зомби-жителя (SPEC 3.1); при отказе предмет не расходуется (PASS)
+        if (AntidoteHandler.tryCureMob(player, stack, target)) {
+            return InteractionResult.SUCCESS;
+        }
         if (target instanceof ZombieVillager zombieVillager) {
             Villager villager = AntidoteHandler.cureZombieVillager(zombieVillager);
             if (villager != null) {
