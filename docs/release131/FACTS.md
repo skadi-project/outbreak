@@ -35,6 +35,7 @@
 | Таблица мяса заражённых животных: `src/main/resources/data/outbreak/loot_table/entities/infected_zombie_animal.json` | ресурс |
 | Животные без кода (лиса, волк и т. п.) получают origin 0 в `snapshot()` → НЕ animal-origin → ванильная таблица зомби (гнилая плоть ванилью) | `MobReplacementHandler.snapshot`, строка 285; следствие для S39.3 |
 | **Реализовано в S39.2:** класс `src/main/java/com/skadiproject/outbreak/InfectedDrops.java` — карта MATERIALS (SPIDER/CAVE_SPIDER→COBWEB, COW/HORSE/RABBIT→LEATHER, SHEEP→WHITE_WOOL), метод `dropFor(InfectedZombie, ServerLevel)`: гейт `DROPS_ENABLED`, босс/двойник (`BossSpawnHandler.isBoss`, `getPlayerUuid`), бросок `DROPS_EXTRA_CHANCE`, число из границ; вызов добавлен в `InfectedZombie.dropCustomDeathLoot` после жемчуга; проверщик `BossSpawnHandler.isBoss(InfectedZombie)` (вариант ∈ BOSS_CYCLE ∪ bossRound ≥ 1 ∪ hasBossBar); ключи `[drops]` в Config (8 шт., фактические имена секции — `run-gametest/config/outbreak-common.toml`) | InfectedDrops.java, InfectedZombie.java, BossSpawnHandler.java, Config.java |
+| **Реализовано в S39.3:** `InfectedDrops.dropRottenFlesh` (private, вызывается из `dropFor`) — origin 21–30, отдельный бросок `DROPS_ROTTEN_FLESH_CHANCE`, число в границах `DROPS_ROTTEN_FLESH_MIN..MAX` (0–2); тест-хелперы `itemFor(code)`, `boundsFor(code)` (для S39.4); выбор «Java-бросок, не JSON» — SPEC 1.3 | InfectedDrops.java |
 
 ## 3. Пути заражения — для S40.4
 

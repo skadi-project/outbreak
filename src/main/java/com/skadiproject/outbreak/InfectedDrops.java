@@ -66,10 +66,10 @@ public final class InfectedDrops {
     }
 
     /**
-     * Дополнительный дроп материалов оригинала: один бросок
-     * {@code drops.extraChance} на смерть; при успехе — случайное число
-     * в границах материала. Не дропает: выключенный конфиг, код не из
-     * таблицы, босс, двойник игрока (д4).
+     * Дополнительный дроп материалов оригинала и гнилая плоть с животных:
+     * один бросок {@code drops.extraChance} на смерть для материала и
+     * отдельный бросок {@code drops.rottenFleshChance} для гнилой плоти.
+     * Не дропает: выключенный конфиг, босс, двойник игрока (д4).
      */
     public static void dropFor(InfectedZombie zombie, net.minecraft.server.level.ServerLevel level) {
         if (!Config.DROPS_ENABLED.get()) {
@@ -78,6 +78,12 @@ public final class InfectedDrops {
         if (zombie.getPlayerUuid() != null || BossSpawnHandler.isBoss(zombie)) {
             return; // д4: двойник игрока и боссы дополнительного дропа не дают
         }
+        dropMaterial(zombie, level);
+        dropRottenFlesh(zombie, level);
+    }
+
+    /** Материал носителя: бросок extraChance, число в границах материала (SPEC 1.2). */
+    private static void dropMaterial(InfectedZombie zombie, net.minecraft.server.level.ServerLevel level) {
         Material material = MATERIALS.get(zombie.getOrigin());
         if (material == null) {
             return;
@@ -91,5 +97,40 @@ public final class InfectedDrops {
         if (count > 0) {
             zombie.spawnAtLocation(new ItemStack(material.item().get(), count));
         }
+    }
+
+    /**
+     * 1.3.1 (S39.3, SPEC 1.3): гнилая плоть с заражённых животных
+     * (origin 21-30) — отдельный бросок {@code drops.rottenFleshChance},
+     * число в границах {@code drops.rottenFleshMin..Max} (0-2 по умолчанию).
+     * У не-животных гнилую плоть даёт ванильная таблица зомби (д3) —
+     * второй гнилой плоти не появляется.
+     */
+    private static void dropRottenFlesh(InfectedZombie zombie, net.minecraft.server.level.ServerLevel level) {
+        if (!zombie.isAnimalOrigin()) {
+            return;
+        }
+        if (level.random.nextInt(100) >= Config.DROPS_ROTTEN_FLESH_CHANCE.get()) {
+            return;
+        }
+        int min = Config.DROPS_ROTTEN_FLESH_MIN.get();
+        int max = Math.max(min, Config.DROPS_ROTTEN_FLESH_MAX.get());
+        int count = min + (max > min ? level.random.nextInt(max - min + 1) : 0);
+        if (count > 0) {
+            zombie.spawnAtLocation(new ItemStack(net.minecraft.world.item.Items.ROTTEN_FLESH, count));
+        }
+    }
+
+    /** 1.3.1 (S39.4): предмет материала по коду; null — код не в таблице. */
+    public static Item itemFor(int origin) {
+        Material material = MATERIALS.get(origin);
+        return material == null ? null : material.item().get();
+    }
+
+    /** 1.3.1 (S39.4): границы [min, max] числа материала по коду; null — код не в таблице. */
+    public static int[] boundsFor(int origin) {
+        Material material = MATERIALS.get(origin);
+        return material == null ? null
+                : new int[] { material.minCount().getAsInt(), material.maxCount().getAsInt() };
     }
 }

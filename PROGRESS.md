@@ -99,12 +99,12 @@ python3 scripts/progress.py report-pack BUG-S40.6-01
 
 | Параметр                  | Значение         |
 | ------------------------- | ---------------- |
-| Обновлено | 2026-12-08 21:50 |
+| Обновлено | 2026-12-08 21:59 |
 | Текущий этап | S39 |
 | Текущая задача | S39.3 |
 | Выполнено задач | 5 из 25 |
 | Последняя успешная сборка | 2026-12-08 21:50 |
-| Последний коммит | 3ee5ba7 |
+| Последний коммит | d15a673 |
 | Версия мода               | 1.3.0 (в разработке 1.3.1-dev) |
 | Открытых блокеров | 0 |
 
@@ -178,7 +178,7 @@ python3 scripts/progress.py report-pack BUG-S40.6-01
 |:------:| ----- |:------:|:------:| ----- |
 | S39.1 | Обратное отображение кодов носителя | ✅ | 271a350 | MobOrigins: idFor(code) -> путь носителя или null, typeFor(code) -> EntityType или null (обратная карта по CODES, коды 1-11 и 21-26). Тест обратного отображения - GameTest MobOriginsGameTest.reverseMappingCoversAllCodes (юнит-тест невозможен: test classpath без Minecraft). Для стабильности тестов gameTestServer получил отдельный gameDirectory run-gametest (конфиг всегда дефолтный). gradlew build: BUILD SUCCESSFUL; runGameTestServer: 281/281 (280 старых + 1 новый), пользовательский конфиг на тесты больше не влияет |
 | S39.2 | Таблица дополнительного дропа и конфиг | ✅ | 3ee5ba7 | InfectedDrops: карта код-материал (spider/cave_spider->cobweb, cow/horse/rabbit->leather, sheep->white_wool), dropFor(): гейт drops.enabled, исключение боссов (BossSpawnHandler.isBoss) и двойников, один бросок drops.extraChance, число из границ (leather/wool = count..count+1). Config: секция [drops] с 8 ключами (enabled, extraChance, rottenFleshChance, rottenFleshMin/Max, cobwebCount, woolCount, leatherCount), живое чтение .get() как у всех ключей (reload). Вызов в InfectedZombie.dropCustomDeathLoot после жемчуга - один на смерть. gradlew build: BUILD SUCCESSFUL; runGameTestServer: 281/281; секция [drops] видна в сгенерированном run-gametest/config/outbreak-common.toml |
-| S39.3 | Гнилая плоть с заражённых животных | ⬜ |  |  |
+| S39.3 | Гнилая плоть с заражённых животных | 🟦 |  |  |
 | S39.4 | Тесты дропа | ⬜ |  |  |
 | S39.5 | Дроп в игре (человек) | ⬜ |  |  |
 
@@ -355,7 +355,7 @@ python3 scripts/progress.py report-pack BUG-S40.6-01
 
 | №   | Дата       | Задача | Ошибка | Что сделано | Результат | Отчёт  |
 |:---:|:----------:|:------:| ----- | ----- |:---------:|:------:|
-| _пока нет_ |  |  |  |  |  |  |
+| 1 | 2026-12-08 | S39.3 | flaky-vanilla-rotten-flesh | Тест zombieNoDoubleRottenFlesh ждал ровно 1 стак ванильной гнилой плоти, а ванильная таблица зомби даёт 0-2 случайно (0 возможен). Переписал тест на детерминированный прямой вызов InfectedDrops.dropFor по живому зомби: проверяется именно наш бросок (не добавляет гнилую плоть origin<21) без зависимости от ванильного рандома | ok | — |
 
 ---
 
@@ -376,6 +376,7 @@ python3 scripts/progress.py report-pack BUG-S40.6-01
 | 1 | 2026-12-01 | 1.0 | Джунгли-вид (Jungle) требует доработки спавна в биомах | | низкая | отложено, вне релиза |
 | 2 | 2026-12-07 | 1.1.0 | Sodium при установке на выделенный сервер не запускается (`NoClassDefFoundError: org/lwjgl/Version`): ограничение самого Sodium, он клиентский | Установить Sodium на выделенный сервер | низкая | ограничение, вне релиза |
 | 3 | 2026-12-08 | 1.3.1 | Яйца призыва недоступны в выживании (намеренно) | Попытаться добыть яйцо в выживании | не проблема | сохраняется по плану |
+| 4 | 2026-12-08 | 1.3.1 | Редкий flake в GameTest `throttleKeepsExistingZombies` (IndexOutOfBounds 50/33 на итерации общих сущностей мира, гонка параллельных батчей; 1 падение на ~6 прогонов, оба повтора после — зелёные) | `./gradlew runGameTestServer` несколько раз | низкая | наблюдение, pre-existing (заметка об API: батчи делят глобальное состояние) |
 
 ---
 
