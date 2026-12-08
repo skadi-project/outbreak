@@ -4,7 +4,7 @@ audience: player
 status: draft
 source: [README.md, gradle.properties]
 updated: 2026-12-08
-commit: dd85e20
+commit: 2874a98
 ---
 
 # Установка
@@ -17,7 +17,7 @@ commit: dd85e20
 |---|---|
 | Minecraft Java Edition | 1.21.1 |
 | NeoForge | 21.1.x |
-| Мод | `outbreak-1.2.1.jar` |
+| Мод | `outbreak-1.3.0.jar` |
 | Java | 21 (идёт с лаунчером) |
 
 ## Шаги
@@ -26,7 +26,7 @@ commit: dd85e20
 2. Найдите папку `mods`:
    - официальный лаунчер: `%APPDATA%\.minecraft\mods` (Windows), `~/Library/Application Support/minecraft/mods` (macOS), `~/.minecraft/mods` (Linux);
    - Prism/MultiMC: папка сборки → `minecraft/mods`.
-3. Положите `outbreak-1.2.1.jar` в `mods`.
+3. Положите `outbreak-1.3.0.jar` в `mods`.
 4. Запустите игру с профилем NeoForge.
 5. Проверка: в главном меню → «Моды» → в списке есть **Outbreak**; в мире появится HUD волны в левом верхнем углу.
 

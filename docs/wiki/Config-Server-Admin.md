@@ -4,7 +4,7 @@ audience: admin
 status: draft
 source: [src/main/java/com/skadiproject/outbreak, README.md, src/main/java/com/skadiproject/outbreak/TextureRegistry.java]
 updated: 2026-12-08
-commit: dd85e20
+commit: 2874a98
 ---
 
 # Администрирование сервера
@@ -14,7 +14,7 @@ commit: dd85e20
 ## Установка
 
 1. Установите NeoForge-сервер для Minecraft 1.21.1 (неофорджевский инсталлятор, версия NeoForge 21.1.x).
-2. Положите `outbreak-1.2.1.jar` в папку `mods/`.
+2. Положите `outbreak-1.3.0.jar` в папку `mods/`.
 3. Запустите сервер один раз — создастся `config/outbreak-common.toml`.
 4. Настройте конфиг (см. [Серверный конфиг](Config-Server)) и перезапустите.
 

@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/resources]
 updated: 2026-12-08
-commit: dd85e20
+commit: 2874a98
 ---
 
 # Файлы данных
@@ -52,6 +52,14 @@ commit: dd85e20
 |---|---|
 | `data/outbreak/damage_type/infection.json` | Тип урона `outbreak:infection`: `message_id` = `outbreak.infection`, `scaling` = `always`, `exhaustion` = 0 |
 | `data/minecraft/tags/damage_type/bypasses_armor.json` | Дополняет ванильный тег: `outbreak:infection` обходит броню, но **не** неуязвимость |
+
+## Ресурсы 1.3.0
+
+| Путь | Назначение |
+|---|---|
+| `assets/outbreak/textures/item/*.png` (10 файлов) | С релиза 1.3.0 — авторские файлы человека из `checks/var-1`: 8 предметов плюс слои яйца (`egg_base`, `egg_spots`); все 16×16, `.mcmeta` нет. Хэши и журнал замены — `docs/textures/MAPPING.md`, происхождение — `docs/textures/PROVENANCE.md` |
+
+Модели (`models/item/*.json`, `models/block/supply_crate.json`), blockstate ящика и его текстура в 1.3.0 не менялись: файл замены для `minecraft:block/barrel_side` не передавался. Проверка ресурсов — юнит-тест `ResourceTextureTest`, замена — `scripts/texture_swap.py`.
 
 ## См. также
 

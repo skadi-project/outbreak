@@ -28,6 +28,10 @@ commit: 8824161
 | `images/blood-moon-sky.png` | Красное небо кровавой луны | `About-Events.md` |
 | `images/blue-moon-sky.png` | Голубая луна | `About-Events.md` |
 | `images/fog-event.png` | Туман на максимальной густоте | `About-Events.md` |
+| `images/items-tab-13.png` | Вкладка «Outbreak» целиком: все предметы с новыми текстурами 1.3.0 | `About-Items-And-Recipes.md`, `Home.md` |
+| `images/items-medical-13.png` | Лекарства крупно (бинт, таблетки, аптечка, шприцы, антисептик) в инвентаре | `About-Items-And-Recipes.md` |
+| `images/serum-vs-syringe-13.png` | Редкая сыворотка с переливом рядом со шприцем антидота — различимость | `About-Items-And-Recipes.md` |
+| `images/egg-frame-13.png` | Яйцо призыва в рамке: основа, пятна, цвет вида | `About-Items-And-Recipes.md` |
 | `images/supply-crate.png` | Ящик с припасами (закрытый и открытый) | `About-Events.md` |
 | `images/medical-items.png` | Предметы лечения во вкладке творчества | `About-Items-And-Recipes.md` |
 | `images/antidote-use.png` | Применение антидота (индикатор использования) | `Player-Healing-Guide.md` |
