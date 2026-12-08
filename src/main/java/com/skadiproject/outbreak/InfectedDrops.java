@@ -10,13 +10,16 @@ import net.minecraft.world.item.Items;
 
 /**
  * 1.3.1 (S39.2): дополнительный дроп заражённых носителей — материалы
- * оригинала (PLAN.md 1.3.1 раздел 2.1, SPEC 1.2).
+ * оригинала (PLAN.md 1.3.1 раздел 2.1, SPEC 1.2; перечень обновлён
+ * указанием человека 2026-12-08: нити вместо паутины, кроличья лапка
+ * вместо кожи у кролика, перо у курицы).
  *
  * <p>Таблица «код носителя → материал → число»: паук и пещерный паук —
- * паутина; корова, лошадь и кролик — кожа; овца — белая шерсть (д2).
- * Материал падает при одном броске {@code drops.extraChance} на убийство
- * (вызов из {@code InfectedZombie.dropCustomDeathLoot}); боссы и двойники
- * игрока дополнительного дропа не дают (д4).
+ * нити; корова и лошадь — кожа; кролик — кроличья лапка; курица — перо;
+ * овца — белая шерсть (д2). Материал падает при одном броске
+ * {@code drops.extraChance} на убийство (вызов из
+ * {@code InfectedZombie.dropCustomDeathLoot}); боссы и двойники игрока
+ * дополнительного дропа не дают (д4).
  *
  * <p>Гнилая плоть с заражённых животных — отдельный бросок (S39.3).
  */
@@ -31,20 +34,22 @@ public final class InfectedDrops {
     /**
      * Код носителя → материал. Числа: у коровы/лошади диапазон
      * {@code leatherCount..leatherCount+1} (1-2 по умолчанию), у овцы —
-     * {@code woolCount..woolCount+1} (1-2), у пауков и кролика — фикс
-     * (SPEC 1.2, решение 18 в PROGRESS.md).
+     * {@code woolCount..woolCount+1} (1-2), у пауков, кролика и курицы —
+     * фикс (SPEC 1.2, решения 18 и 25 в PROGRESS.md).
      */
     private static final Map<Integer, Material> MATERIALS = Map.ofEntries(
-            Map.entry(MobOrigins.SPIDER, material(() -> net.minecraft.world.item.Items.COBWEB,
-                    () -> Config.DROPS_COBWEB_COUNT.get(), () -> Config.DROPS_COBWEB_COUNT.get())),
-            Map.entry(MobOrigins.CAVE_SPIDER, material(() -> net.minecraft.world.item.Items.COBWEB,
-                    () -> Config.DROPS_COBWEB_COUNT.get(), () -> Config.DROPS_COBWEB_COUNT.get())),
+            Map.entry(MobOrigins.SPIDER, material(() -> net.minecraft.world.item.Items.STRING,
+                    () -> Config.DROPS_STRING_COUNT.get(), () -> Config.DROPS_STRING_COUNT.get())),
+            Map.entry(MobOrigins.CAVE_SPIDER, material(() -> net.minecraft.world.item.Items.STRING,
+                    () -> Config.DROPS_STRING_COUNT.get(), () -> Config.DROPS_STRING_COUNT.get())),
             Map.entry(MobOrigins.COW, material(() -> net.minecraft.world.item.Items.LEATHER,
                     () -> Config.DROPS_LEATHER_COUNT.get(), () -> Config.DROPS_LEATHER_COUNT.get() + 1)),
             Map.entry(MobOrigins.HORSE, material(() -> net.minecraft.world.item.Items.LEATHER,
                     () -> Config.DROPS_LEATHER_COUNT.get(), () -> Config.DROPS_LEATHER_COUNT.get() + 1)),
-            Map.entry(MobOrigins.RABBIT, material(() -> net.minecraft.world.item.Items.LEATHER,
-                    () -> Config.DROPS_LEATHER_COUNT.get(), () -> Config.DROPS_LEATHER_COUNT.get())),
+            Map.entry(MobOrigins.RABBIT, material(() -> net.minecraft.world.item.Items.RABBIT_FOOT,
+                    () -> Config.DROPS_RABBIT_FOOT_COUNT.get(), () -> Config.DROPS_RABBIT_FOOT_COUNT.get())),
+            Map.entry(MobOrigins.CHICKEN, material(() -> net.minecraft.world.item.Items.FEATHER,
+                    () -> Config.DROPS_FEATHER_COUNT.get(), () -> Config.DROPS_FEATHER_COUNT.get())),
             Map.entry(MobOrigins.SHEEP, material(() -> net.minecraft.world.item.Items.WHITE_WOOL,
                     () -> Config.DROPS_WOOL_COUNT.get(), () -> Config.DROPS_WOOL_COUNT.get() + 1)));
 

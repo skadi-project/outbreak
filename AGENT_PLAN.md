@@ -142,9 +142,11 @@ python3 scripts/progress.py report-pack BUG-S40.6-01      # → reports/BUG-S40.
 | `drops.extraChance` | 35 (%) | 2.2 |
 | `drops.rottenFleshChance` | 75 (%) | 2.2 |
 | `drops.rottenFleshMin` / `drops.rottenFleshMax` | 0 / 2 | 2.1 |
-| `drops.cobwebCount` | 1 | 2.1 |
+| `drops.stringCount` | 1 | 2.1 (решение 25: нити вместо паутины) |
 | `drops.woolCount` | 1 | 2.1 |
 | `drops.leatherCount` | 1 (у коровы и лошади 1–2) | 2.1 |
+| `drops.rabbitFootCount` | 1 | 2.1 (решение 25: лапка вместо кожи) |
+| `drops.featherCount` | 1 | 2.1 (решение 25: перо у курицы) |
 | `cure.infectedMobs` | `true` | 3, 7 |
 | `cure.immunity` | `true` | 3.2, 7 |
 | `cure.healthFraction` | 0,5 (доля здоровья зомби, переносимая мобу) | 3.1 |

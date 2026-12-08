@@ -110,8 +110,10 @@ public class InfectedDropsGameTest {
                             + before + ", стало " + after + ")");
             helper.assertTrue(countDrops(level, zombie, net.minecraft.world.item.Items.LEATHER) == 0,
                     "Заражённый зомби не роняет кожу");
-            helper.assertTrue(countDrops(level, zombie, net.minecraft.world.item.Items.COBWEB) == 0,
-                    "Заражённый зомби не роняет паутину");
+            helper.assertTrue(countDrops(level, zombie, net.minecraft.world.item.Items.STRING) == 0,
+                    "Заражённый зомби не роняет нити");
+            helper.assertTrue(countDrops(level, zombie, net.minecraft.world.item.Items.FEATHER) == 0,
+                    "Заражённый зомби не роняет перо");
             restoreDropConfig(old);
             helper.succeed();
         } catch (RuntimeException e) {
@@ -121,13 +123,28 @@ public class InfectedDropsGameTest {
     }
 
     /**
-     * Заражённый паук при 100 % шансе роняет паутину — S39.4 (образец —
-     * endermanPearlDrop: смерть через урон, дроп рядом с зомби).
+     * Заражённый паук при 100 % шансе роняет нити — S39.4 (образец —
+     * endermanPearlDrop: смерть через урон, дроп рядом с зомби; материал
+     * обновлён указанием человека 2026-12-08: нити вместо паутины).
      */
     @GameTest(template = "empty_test", batch = "s394Drops", timeoutTicks = 200)
-    public static void spiderDropsCobweb(GameTestHelper helper) {
-        deathDropTest(helper, MobOrigins.SPIDER, net.minecraft.world.item.Items.COBWEB,
-                "Заражённый паук роняет паутину");
+    public static void spiderDropsString(GameTestHelper helper) {
+        deathDropTest(helper, MobOrigins.SPIDER, net.minecraft.world.item.Items.STRING,
+                "Заражённый паук роняет нити");
+    }
+
+    /** Заражённый пещерный паук при 100 % шансе роняет нити — S39.4. */
+    @GameTest(template = "empty_test", batch = "s394Drops", timeoutTicks = 200)
+    public static void caveSpiderDropsString(GameTestHelper helper) {
+        deathDropTest(helper, MobOrigins.CAVE_SPIDER, net.minecraft.world.item.Items.STRING,
+                "Заражённый пещерный паук роняет нити");
+    }
+
+    /** Заражённая курица при 100 % шансе роняет перо — S39.4 (указание человека). */
+    @GameTest(template = "empty_test", batch = "s394Drops", timeoutTicks = 200)
+    public static void chickenDropsFeather(GameTestHelper helper) {
+        deathDropTest(helper, MobOrigins.CHICKEN, net.minecraft.world.item.Items.FEATHER,
+                "Заражённая курица роняет перо");
     }
 
     /** Заражённая овца при 100 % шансе роняет белую шерсть — S39.4 (д2). */
@@ -137,9 +154,9 @@ public class InfectedDropsGameTest {
                 "Заражённая овца роняет шерсть");
     }
 
-    /** Заражённый кролик при 100 % шансе роняет кожу (ровно leatherCount=1) — S39.4. */
+    /** Заражённый кролик при 100 % шансе роняет кроличью лапку (ровно 1) — S39.4 (указание человека). */
     @GameTest(template = "empty_test", batch = "s394Drops", timeoutTicks = 200)
-    public static void rabbitDropsLeather(GameTestHelper helper) {
+    public static void rabbitDropsRabbitFoot(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         int[] old = setDropConfig(100, 100, 1, 1);
         try {
@@ -148,12 +165,12 @@ public class InfectedDropsGameTest {
             rabbit.hurt(source, Float.MAX_VALUE);
             helper.runAfterDelay(5, () -> {
                 try {
-                    long stacks = countDrops(level, rabbit, net.minecraft.world.item.Items.LEATHER);
+                    long stacks = countDrops(level, rabbit, net.minecraft.world.item.Items.RABBIT_FOOT);
                     helper.assertTrue(stacks == 1,
-                            "Заражённый кролик роняет кожу (одна стака), а стаков: " + stacks);
-                    helper.assertTrue(totalLeatherCount(level, rabbit) == 1,
-                            "Кролик даёт ровно leatherCount кожи, а получено "
-                                    + totalLeatherCount(level, rabbit));
+                            "Заражённый кролик роняет кроличью лапку (одна стака), а стаков: " + stacks);
+                    helper.assertTrue(totalItemCount(level, rabbit, net.minecraft.world.item.Items.RABBIT_FOOT) == 1,
+                            "Кролик даёт ровно rabbitFootCount лапки, а получено "
+                                    + totalItemCount(level, rabbit, net.minecraft.world.item.Items.RABBIT_FOOT));
                     helper.succeed();
                 } catch (RuntimeException e) {
                     helper.fail(e.getMessage());
@@ -169,9 +186,11 @@ public class InfectedDropsGameTest {
 
     /**
      * Выключенный {@code drops.enabled} отключает и материал, и гнилую
-     * плоть — S39.4.
+     * плоть — S39.4. Тесты батча стартуют одновременно и делят глобальный
+     * конфиг: ставим {@code setupTicks}, чтобы выключение началось после
+     * смертей зомби остальных тестов (тик 0) и не выключало их дроп.
      */
-    @GameTest(template = "empty_test", batch = "s394Drops", timeoutTicks = 200)
+    @GameTest(template = "empty_test", batch = "s394Drops", timeoutTicks = 200, setupTicks = 30)
     public static void disabledDropsDropNothing(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         int[] old = setDropConfig(100, 100, 1, 1);
@@ -187,7 +206,7 @@ public class InfectedDropsGameTest {
                             "При drops.enabled=false корова не роняет кожу");
                     helper.assertTrue(countDrops(level, cow, Items.ROTTEN_FLESH) == 0,
                             "При drops.enabled=false корова не роняет гнилую плоть");
-                    helper.assertTrue(countDrops(level, cow, net.minecraft.world.item.Items.COBWEB) == 0,
+                    helper.assertTrue(countDrops(level, cow, net.minecraft.world.item.Items.STRING) == 0,
                             "Дроп не появляется у носителей не из таблицы");
                     helper.succeed();
                 } catch (RuntimeException e) {
@@ -216,6 +235,7 @@ public class InfectedDropsGameTest {
                 { MobOrigins.COW, 1, 2 },
                 { MobOrigins.HORSE, 1, 2 },
                 { MobOrigins.RABBIT, 1, 1 },
+                { MobOrigins.CHICKEN, 1, 1 },
                 { MobOrigins.SHEEP, 1, 2 }
         };
         for (int[] row : expected) {
@@ -227,7 +247,7 @@ public class InfectedDropsGameTest {
                             + "], получено " + java.util.Arrays.toString(bounds));
         }
         for (int absent : new int[] { MobOrigins.ZOMBIE, MobOrigins.VILLAGER, MobOrigins.PIG,
-                MobOrigins.CHICKEN, MobOrigins.ENDERMAN, 0, 12, 27, 30 }) {
+                MobOrigins.ENDERMAN, 0, 12, 27, 30 }) {
             helper.assertTrue(InfectedDrops.itemFor(absent) == null,
                     "Код " + absent + " не в таблице дополнительного дропа");
             helper.assertTrue(InfectedDrops.boundsFor(absent) == null,
@@ -261,10 +281,10 @@ public class InfectedDropsGameTest {
         }
     }
 
-    /** Суммарное число предметов (не стаков) кожи рядом с зомби. */
-    private static int totalLeatherCount(ServerLevel level, InfectedZombie zombie) {
+    /** Суммарное число предметов (не стаков) данного материала рядом с зомби. */
+    private static int totalItemCount(ServerLevel level, InfectedZombie zombie, net.minecraft.world.item.Item item) {
         return InfectedZombie.droppedItems(level, zombie.getX(), zombie.getY(), zombie.getZ(), 2.0)
-                .stream().filter(e -> e.getItem().is(net.minecraft.world.item.Items.LEATHER))
+                .stream().filter(e -> e.getItem().is(item))
                 .mapToInt(e -> e.getItem().getCount()).sum();
     }
 }

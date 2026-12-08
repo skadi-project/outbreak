@@ -99,12 +99,12 @@ python3 scripts/progress.py report-pack BUG-S40.6-01
 
 | Параметр                  | Значение         |
 | ------------------------- | ---------------- |
-| Обновлено | 2026-12-08 22:08 |
+| Обновлено | 2026-12-08 22:56 |
 | Текущий этап | S39 |
 | Текущая задача | S39.5 |
 | Выполнено задач | 7 из 25 |
 | Последняя успешная сборка | 2026-12-08 22:07 |
-| Последний коммит | 4e84466 |
+| Последний коммит | 298528b |
 | Версия мода               | 1.3.0 (в разработке 1.3.1-dev) |
 | Открытых блокеров | 0 |
 
@@ -314,6 +314,14 @@ python3 scripts/progress.py report-pack BUG-S40.6-01
 - Расхождения документов и кода: нет
 - Следующий шаг: S39.5 — ждёт проверки человеком (checks/CHECK-S39.5-01.md), затем Проверка этапа S39 (request-check S39)
 
+### 2026-12-08 23:00 · сессия 2 (релиз 1.3.1)
+- Задачи: изменение перечня дропа указанием человека (S39.2/S39.4 пересмотрены), S39.5 — запрос проверки обновлён
+- Сделано: паук/пещерный паук → нити (string), кролик → кроличья лапка (rabbit_foot), курица → перо (feather); конфиг: drops.stringCount/featherCount/rabbitFootCount вместо drops.cobwebCount; тесты обновлены (9 в батче, 290 GameTest); обновлены PLAN (2.1, 7, 10.1 п.3), SPEC, FACTS, ROADMAP разд. 8, CHECK-S39.5-01
+- Не получилось: тесты sheep/spider/cow падали случайно — тесты одного батча стартуют одновременно, выключающий тест отравлял конфиг (drops.enabled=false в тик 0); исправлено setupTicks=30 (attempt parallel-config-poison ok, 5 прогонов 290/290)
+- Сборка: успешно (290 GameTest × 5 прогонов + 36 юнит-тестов)
+- Расхождения документов и кода: нет (все документы обновлены под решение 25)
+- Следующий шаг: S39.5 — ждёт проверки человеком по обновлённой инструкции (checks/CHECK-S39.5-01.md)
+
 ---
 
 ## Решения и допущения
@@ -346,6 +354,7 @@ python3 scripts/progress.py report-pack BUG-S40.6-01
 | 22 | 2026-12-08 | S38.3 | Веса meat/serum статичны в JSON (12 и 1); ключи loot.*Weight — эталон, сверяется юнит-тестом | Вес лут-таблицы не читает конфиг в runtime | S41.2, S41.4 |
 | 23 | 2026-12-08 | S38.3 | Мёртвый файл entities/infected_zombie.json в 1.3.1 не удаляется | Поведение не меняется, правка вне объёма релиза | S42 |
 | 24 | 2026-12-08 | S39.1 | Тест обратного отображения — GameTest, не юнит-тест; gameTestServer получил отдельный рабочий каталог run-gametest (build.gradle) | Test classpath без Minecraft (реестры недоступны в JUnit); клиентский run/config ломал 4 теста лимитов | S39+ |
+| 25 | 2026-12-08 | S39.2 | Изменение перечня дропа указанием человека: паук и пещерный паук → нити (string), кролик → кроличья лапка (rabbit_foot), курица → перо (feather); ключи конфига drops.stringCount, drops.featherCount, drops.rabbitFootCount (drops.cobwebCount удалён до релиза). Обновляет допущение д1 PLAN 10.2 (перечень «паутина, шерсть, кожа») | Указание человека 2026-12-08 | S39.2, S39.4, S39.5 |
 
 ---
 
@@ -367,6 +376,7 @@ python3 scripts/progress.py report-pack BUG-S40.6-01
 |:---:|:----------:|:------:| ----- | ----- |:---------:|:------:|
 | 1 | 2026-12-08 | S39.3 | flaky-vanilla-rotten-flesh | Тест zombieNoDoubleRottenFlesh ждал ровно 1 стак ванильной гнилой плоти, а ванильная таблица зомби даёт 0-2 случайно (0 возможен). Переписал тест на детерминированный прямой вызов InfectedDrops.dropFor по живому зомби: проверяется именно наш бросок (не добавляет гнилую плоть origin<21) без зависимости от ванильного рандома | ok | — |
 | 2 | 2026-12-08 | S39.4 | throttle-aioobe | throttleKeepsExistingZombies падал IndexOutOfBounds 43-78/33-65 в 4 из 8 прогонов. Инструментация try/catch дала стектрейс: AIOOBE в fastutil Int2ObjectLinkedOpenHashMap итераторе - clearCrowd вызывал discard() во время итерации level.getEntities().getAll(). Исправил по паттерну ExistingMobReplacer (сначала собрать цели, затем discard). 5 прогонов подряд 288/288 зелёные | ok | — |
+| 3 | 2026-12-08 | S39.5 | parallel-config-poison | После изменения перечня дропа тесты sheep/spider/cow стали падать случайно (3 из 3 прогонов). Причина: тесты одного батча стартуют одновременно и делят глобальный конфиг - disabledDropsDropNothing ставил drops.enabled=false в тик 0, а тесты после него в порядке тика убивали зомби уже с выключенным дропом. Исправлено: setupTicks=30 у выключающего теста (стартует после смертей остальных), снята отладочная инструментация. 5 прогонов подряд 290/290 зелёные | ok | — |
 
 ---
 
@@ -404,7 +414,7 @@ python3 scripts/progress.py report-pack BUG-S40.6-01
 
 ## Состояние конфига
 
-Релиз 1.3.1 добавляет ключи дропа и лечения (раздел 7 `PLAN.md`, таблица 0.3 `AGENT_PLAN.md`): `drops.enabled`, `drops.extraChance`, `drops.rottenFleshChance`, `drops.rottenFleshMin`, `drops.rottenFleshMax`, `drops.cobwebCount`, `drops.woolCount`, `drops.leatherCount`, `cure.infectedMobs`, `cure.immunity`, `cure.healthFraction`, `loot.bossSerumWeight`, `loot.infectedMeatWeight`. Существующие ключи не меняются; старые конфиги дополняются значениями по умолчанию.
+Релиз 1.3.1 добавляет ключи дропа и лечения (раздел 7 `PLAN.md`, таблица 0.3 `AGENT_PLAN.md`): `drops.enabled`, `drops.extraChance`, `drops.rottenFleshChance`, `drops.rottenFleshMin`, `drops.rottenFleshMax`, `drops.stringCount`, `drops.woolCount`, `drops.leatherCount`, `drops.rabbitFootCount`, `drops.featherCount`, `cure.infectedMobs`, `cure.immunity`, `cure.healthFraction`, `loot.bossSerumWeight`, `loot.infectedMeatWeight`. Ключ `drops.cobwebCount` из ранней редакции удалён до релиза (решение 25: нити вместо паутины). Существующие ключи не меняются; старые конфиги дополняются значениями по умолчанию.
 
 ---
 
@@ -423,4 +433,5 @@ python3 scripts/progress.py report-pack BUG-S40.6-01
 | GameTest-конфиг | `runGameTestServer` читает COMMON-конфиг из `run/config/outbreak-common.toml`; изменённые вручную значения (например, `maxZombiesPerPlayer=1` вместо 100) ломают зависимые от лимитов тесты (S38.1: 4 падения, на дефолте 280/280) | `ZombieLimits.perPlayerBudget()` | 1.3.1 |
 | GameTest-каталог | С S39.1 у `gameTestServer` отдельный `gameDirectory = run-gametest` (build.gradle): конфиг всегда дефолтный; лог тестов теперь в `run-gametest/logs/latest.log`, а не `run/logs/` | build.gradle runs.gameTestServer | 1.3.1 |
 | Юнит-тесты | Test classpath не содержит Minecraft/NeoForge (build.gradle 40–48): юнит-тесты только для чистой логики; тесты с реестрами — GameTest | build.gradle sourceSets.test | 1.3.1 |
+| Параллельность тестов | Тесты одного батча стартуют одновременно и делят глобальный конфиг: .set() в одном тесте ломает тесты, идущие после него в том же тике (S39.4: 3 случайных падения). Мутирующим конфиг тестам ставить setupTicks, чтобы их окно не пересекалось со смертью сущностей соседних тестов; assert-тесты («== 0») при отравленном состоянии проходят ложно | GameTestTicker, S39.4 attempt parallel-config-poison | 1.3.1 |
 |      |           |                           |      |

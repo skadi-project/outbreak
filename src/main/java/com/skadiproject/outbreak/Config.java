@@ -142,9 +142,17 @@ public class Config {
             .comment("Maximum rotten flesh count from infected animals.")
             .defineInRange("drops.rottenFleshMax", 2, 0, 64);
 
-    public static final ModConfigSpec.IntValue DROPS_COBWEB_COUNT = BUILDER
-            .comment("Cobweb count from infected spider and cave spider carriers.")
-            .defineInRange("drops.cobwebCount", 1, 0, 64);
+    public static final ModConfigSpec.IntValue DROPS_STRING_COUNT = BUILDER
+            .comment("String count from infected spider and cave spider carriers.")
+            .defineInRange("drops.stringCount", 1, 0, 64);
+
+    public static final ModConfigSpec.IntValue DROPS_FEATHER_COUNT = BUILDER
+            .comment("Feather count from infected chicken carriers.")
+            .defineInRange("drops.featherCount", 1, 0, 64);
+
+    public static final ModConfigSpec.IntValue DROPS_RABBIT_FOOT_COUNT = BUILDER
+            .comment("Rabbit foot count from infected rabbit carriers.")
+            .defineInRange("drops.rabbitFootCount", 1, 0, 64);
 
     public static final ModConfigSpec.IntValue DROPS_WOOL_COUNT = BUILDER
             .comment("Base wool count from infected sheep (range: count..count+1, 1-2 by default).")
