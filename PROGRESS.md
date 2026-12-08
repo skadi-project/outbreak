@@ -101,14 +101,14 @@ python3 scripts/progress.py report-pack BUG-S40.6-01
 | ------------------------- | ---------------- |
 | Обновлено | 2026-12-08 23:50 |
 | Текущий этап | S40 |
-| Текущая задача | S40.2 |
-| Выполнено задач | 9 из 25 |
-| Последняя успешная сборка | 2026-12-08 23:16 |
-| Последний коммит | 88265ec |
+| Текущая задача | S40.3 |
+| Выполнено задач | 10 из 25 |
+| Последняя успешная сборка | 2026-12-08 23:50 |
+| Последний коммит | e4798ad |
 | Версия мода               | 1.3.0 (в разработке 1.3.1-dev) |
 | Открытых блокеров | 0 |
 
-**Следующий шаг:** S40.2, Лечение InfectedZombie антидотом.
+**Следующий шаг:** S40.3, Здоровье, снаряжение и повторное лечение.
 
 ---
 
@@ -137,10 +137,10 @@ python3 scripts/progress.py report-pack BUG-S40.6-01
 |:----:| ----- |:---------:|:------:|:------:|
 | S38 | Подготовка: база, факты, спецификация | 3 / 3 | ✅ | 1.3.1-dev.1 |
 | S39 | Дроп заражённых | 5 / 5 | ✅ | 1.3.1-dev.1 |
-| S40 | Лечение заражённого моба и иммунитет | 1 / 6 | 🟦 | 1.3.1-dev.2 |
+| S40 | Лечение заражённого моба и иммунитет | 2 / 6 | 🟦 | 1.3.1-dev.2 |
 | S41 | Рецепт кожи и лут данжей | 0 / 5 | ⬜ | 1.3.1-dev.2 |
 | S42 | Регрессия, приёмка, релиз 1.3.1 | 0 / 6 | ⬜ | 1.3.1 |
-|  | **Итого** | **9 / 25** |  |  |
+|  | **Итого** | **10 / 25** |  |  |
 
 ---
 
@@ -203,7 +203,7 @@ python3 scripts/progress.py report-pack BUG-S40.6-01
 | Задача | Что сделать | Статус | Коммит | Заметки и результат проверки |
 |:------:| ----- |:------:|:------:| ----- |
 | S40.1 | Признак иммунитета | ✅ | ab52736 | InfectionImmunity: has(Entity)/grant(Entity)/revoke(Entity), вложение outbreak:infection_immunity (Boolean, builder+Codec.BOOL; serializable() требует INBTSerializable и для Boolean не подходит), отсутствие признака = не иммунен, клиентские сущности игнорируются. Тесты InfectionImmunityGameTest: immunitySurvivesNbtSaveLoad (зомби и корова: grant -> saveWithoutId -> load -> has; житель: revoke), immunityDoesNotChangeBehaviour (враждебность/здоровье/origin не изменены). gradlew build: BUILD SUCCESSFUL; runGameTestServer: 292/292 |
-| S40.2 | Лечение InfectedZombie антидотом | 🟦 |  |  |
+| S40.2 | Лечение InfectedZombie антидотом | ✅ | e4798ad | AntidoteHandler.cureInfectedZombie: typeFor(origin) != null, не босс (isBoss: вариант BOSS_CYCLE/bossRound>=1/hasBossBar), не двойник (getPlayerUuid); оригинал type.create + moveTo, dropCarriedItems (карман+снаряжение), звук ZOMBIE_VILLAGER_CURE + частицы HAPPY_VILLAGER, иммунитет при cure.immunity. tryCureMob вызван в MedicalItem.interactLivingEntity до ветки ZombieVillager; отказ - PASS без расхода. Ключи cure.infectedMobs/immunity/healthFraction. Тесты AntidoteCureGameTest: 17 кодов лечатся в свои типы (+иммунитет), неизвестные коды не лечатся, босс/усиленный/двойник не лечатся и шприц не тратится, успешное лечение расходует шприц и возвращает корову. Стабилизация: дроп-тесты assert'ят немедленно (окно 5 тиков позволяло зомби соседних батчей подбирать дроп; attempt drop-flake-intermittent ok), выключатель setupTicks=100, тесты лечения восстанавливают волну в том же тике. gradlew build: BUILD SUCCESSFUL; runGameTestServer: 296/296 x12 |
 | S40.3 | Здоровье, снаряжение и повторное лечение | ⬜ |  |  |
 | S40.4 | Иммунитет во всех путях заражения | ⬜ |  |  |
 | S40.5 | Команда проверки иммунитета | ⬜ |  |  |
@@ -291,6 +291,7 @@ python3 scripts/progress.py report-pack BUG-S40.6-01
 | 7 | 2026-12-08 22:07 | S39.4 | 302fc66 | InfectedDropsGameTest: cowDropsLeatherAndRottenFlesh, zombieNoDoubleRottenFlesh (прямой вызов dropFor: не добавляет гнилую плоть/кожу/паутину origin zombie), spiderDropsCobweb, sheepDropsWool, rabbitDropsLeather (ровно 1), disabledDropsDropNothing (drops.enabled=false), dropTableMapsCodesToItems (itemFor/boundsFor: 6 кодов и границы 1-1/1-2/1-2, 9 кодов вне таблицы). Все тесты в одном батче s394Drops (последовательность - глобальный конфиг общий). Попутный fix: ZombiePerfGameTest.clearCrowd мутация карты в итерации (AIOOBE, 4 из 8 прогонов) - сбор целей перед discard, 5 прогонов подряд зелёные. gradlew build: BUILD SUCCESSFUL; runGameTestServer: 288/288 x5 |
 | 8 | 2026-12-08 23:09 | S39.5 | 74b11f0 | Проверка человеком (checks/CHECK-S39.5-01.md, обновлена под решение 25): все шаги ОК - нити с паука и пещерного паука, шерсть с овцы, кожа с коровы и лошади (1-2), кроличья лапка с кролика (1), перо с курицы (1), гнилая плоть со всех заражённых животных (1-2 при rottenFleshMin=1), обычный заражённый зомби без лишнего дропа, drops.enabled=false отключает дроп после /outbreak reload. Автоматические проверки: gradlew build зелёный, runGameTestServer 290/290 (5 прогонов) |
 | 9 | 2026-12-08 23:16 | S40.1 | ab52736 | InfectionImmunity: has(Entity)/grant(Entity)/revoke(Entity), вложение outbreak:infection_immunity (Boolean, builder+Codec.BOOL; serializable() требует INBTSerializable и для Boolean не подходит), отсутствие признака = не иммунен, клиентские сущности игнорируются. Тесты InfectionImmunityGameTest: immunitySurvivesNbtSaveLoad (зомби и корова: grant -> saveWithoutId -> load -> has; житель: revoke), immunityDoesNotChangeBehaviour (враждебность/здоровье/origin не изменены). gradlew build: BUILD SUCCESSFUL; runGameTestServer: 292/292 |
+| 10 | 2026-12-08 23:50 | S40.2 | e4798ad | AntidoteHandler.cureInfectedZombie: typeFor(origin) != null, не босс (isBoss: вариант BOSS_CYCLE/bossRound>=1/hasBossBar), не двойник (getPlayerUuid); оригинал type.create + moveTo, dropCarriedItems (карман+снаряжение), звук ZOMBIE_VILLAGER_CURE + частицы HAPPY_VILLAGER, иммунитет при cure.immunity. tryCureMob вызван в MedicalItem.interactLivingEntity до ветки ZombieVillager; отказ - PASS без расхода. Ключи cure.infectedMobs/immunity/healthFraction. Тесты AntidoteCureGameTest: 17 кодов лечатся в свои типы (+иммунитет), неизвестные коды не лечатся, босс/усиленный/двойник не лечатся и шприц не тратится, успешное лечение расходует шприц и возвращает корову. Стабилизация: дроп-тесты assert'ят немедленно (окно 5 тиков позволяло зомби соседних батчей подбирать дроп; attempt drop-flake-intermittent ok), выключатель setupTicks=100, тесты лечения восстанавливают волну в том же тике. gradlew build: BUILD SUCCESSFUL; runGameTestServer: 296/296 x12 |
 
 ---
 
