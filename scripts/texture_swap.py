@@ -25,6 +25,9 @@
                  в docs/textures/source/var-1/ и запись PROVENANCE.md.
   apply        — копирует утверждённые файлы по назначениям (технические
                  операции над копией), дописывает журнал в MAPPING.md.
+  verify       — проверка ресурсов: модели ссылаются на существующие файлы,
+                 назначенные файлы совпадают с источником по sha256
+                 (журнал MAPPING.md или checks/var-1), заполнителей нет.
 
 Использование:
     python3 scripts/texture_swap.py inventory
@@ -34,6 +37,7 @@
     python3 scripts/texture_swap.py sheet
     python3 scripts/texture_swap.py confirm
     python3 scripts/texture_swap.py apply <группа>
+    python3 scripts/texture_swap.py verify [--group <группа>]
 
 Команда verify добавляется задачей S35.6; после S34.3 папка checks/ для apply
 не требуется — сопоставление живёт в MAPPING.md.
@@ -947,13 +951,13 @@ def cmd_apply(args):
         if old_data is not None and dest.read_bytes() == old_data:
             model_edit = "нет (совпадает с прежней)"
         done.append((row["file"], dest, info["size"], hashlib.sha256(data).hexdigest(), t, model_edit))
-    # журнал в MAPPING.md
+    # журнал в MAPPING.md (полные sha256 — по ним работает verify)
     if done:
         journal = []
         for src_rel, dest, size, digest, t, edit in done:
             dest_sha = hashlib.sha256(dest.read_bytes()).hexdigest()
             journal.append(f"| `checks/var-1/{src_rel}` | `{dest.relative_to(ROOT)}` | "
-                           f"{size[0]}×{size[1]} | `{digest[:16]}…` | `{dest_sha[:16]}…` | "
+                           f"{size[0]}×{size[1]} | `{digest}` | `{dest_sha}` | "
                            f"{edit} | {args.task} | 2026-12-08 |")
         text = OUT_MAPPING.read_text(encoding="utf-8")
         marker = "| | | | | | | | |"
@@ -985,6 +989,103 @@ def png_info_path_bytes(data, expected_size):
         return im.size == tuple(expected_size)
 
 
+# ----------------------------------------------------------------- verify
+
+JOURNAL_RE = re.compile(
+    r"^\| `checks/var-1/(?P<src>[^`]+)` \| `(?P<dest>[^`]+)` \| "
+    r"(?P<size>\d+×\d+) \| `(?P<srcsha>[0-9a-f]{16,64})` \| "
+    r"`(?P<destsha>[0-9a-f]{16,64})` \|", re.M)
+
+
+def mapping_journal():
+    """Строки журнала замены из MAPPING.md: dest → (src, srcsha, destsha)."""
+    result = {}
+    if not OUT_MAPPING.exists():
+        return result
+    for m in JOURNAL_RE.finditer(OUT_MAPPING.read_text(encoding="utf-8")):
+        result[m.group("dest")] = (m.group("src"), m.group("srcsha"), m.group("destsha"))
+    return result
+
+
+def cmd_verify(args):
+    """Проверка ресурсов: модели и файлы, совпадение хэшей, заполнители."""
+    targets = load_targets()
+    if args.group:
+        if args.group not in APPLY_GROUPS:
+            print(f"ОШИБКА: группа {args.group} неизвестна.")
+            return 2
+        ids = set(APPLY_GROUPS[args.group])
+        targets = [t for t in targets if t["id"] in ids]
+        if not targets:
+            print(f"Группа {args.group}: целей нет — нечего проверять.")
+            return 0
+    journal = mapping_journal()
+    problems = []
+    checked = 0
+    for t in targets:
+        # 1. модель существует и разбирается
+        model_path = ROOT / t["model"]
+        if not model_path.exists():
+            problems.append(f"{t['id']}: модель {t['model']} не найдена")
+            continue
+        try:
+            model = json.loads(model_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as e:
+            problems.append(f"{t['id']}: модель не разбирается ({e})")
+            continue
+        # 2. ссылка текстуры существует: outbreak — в ассетах мода,
+        #    minecraft — в клиентском jar (ваниль)
+        ns, _, sub = t["ref"].partition(":")
+        sub = sub or t["ref"]
+        dest_png = (ASSETS / "textures" / f"{sub}.png") if ns == "outbreak" else None
+        if dest_png is not None and not dest_png.exists():
+            problems.append(f"{t['id']} ({t['slot']}): файл {t['ref']} отсутствует")
+            continue
+        if ns == "minecraft":
+            data = vanilla_asset(sub)
+            if data is None:
+                problems.append(f"{t['id']} ({t['slot']}): ванильная текстура "
+                                f"{t['ref']} не найдена в клиентском jar")
+                continue
+            dest_rel = None  # ванильная: заменяется только правкой модели
+        else:
+            dest_rel = str(dest_png.relative_to(ROOT))
+        if model.get("textures", {}) and t["slot"] in model.get("textures", {}) \
+                and model["textures"][t["slot"]] != t["ref"]:
+            problems.append(f"{t['id']} ({t['slot']}): модель ссылается на "
+                            f"{model['textures'][t['slot']]}, ожидалось {t['ref']}")
+        # 3. совпадение хэша с журналом MAPPING (для заменённых outbreak-файлов)
+        if dest_rel is not None:
+            dest_sha = hashlib.sha256((ROOT / dest_rel).read_bytes()).hexdigest()
+            if dest_rel in journal:
+                _src, srcsha, destsha = journal[dest_rel]
+                if not (dest_sha == destsha or dest_sha.startswith(destsha)
+                        or destsha.startswith(dest_sha[:16])):
+                    problems.append(f"{t['id']}: хэш {dest_rel} не совпадает с журналом")
+                # сверка с источником, если папка checks/ доступна
+                src_path = SRC / _src
+                if SRC.is_dir() and src_path.exists():
+                    if sha256(src_path) != dest_sha:
+                        problems.append(f"{t['id']}: файл не совпадает с "
+                                        f"checks/var-1/{_src}")
+            checked += 1
+            # 4. заполнитель в назначенном файле (только модовые текстуры)
+            share = checkerboard_share(ROOT / dest_rel)
+            if share > CHECKER_MIN_SHARE:
+                problems.append(f"{t['id']}: в текстуре шахматка заполнителя ({share:.0%})")
+        else:
+            checked += 1  # ванильная текстура учтена, замен нет
+    if problems:
+        print("ОШИБКИ verify:")
+        for p in problems:
+            print(f"  - {p}")
+        return 1
+    print(f"verify: ок ({checked} целей"
+          f"{f', группа {args.group}' if args.group else ''}; "
+          f"модели ссылаются на существующие файлы, хэши совпадают, заполнителей нет).")
+    return 0
+
+
 def main(argv):
     parser = argparse.ArgumentParser(description="Замена текстур Outbreak 1.3.0")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -997,7 +1098,8 @@ def main(argv):
     p_apply = sub.add_parser("apply", help="скопировать утверждённые файлы по назначению (S35)")
     p_apply.add_argument("group", help="meds | meat-serum | crate | egg | misc")
     p_apply.add_argument("--task", default="S35", help="номер задачи для журнала")
-    # verify добавляется задачей S35.6
+    p_verify = sub.add_parser("verify", help="проверка ресурсов по MAPPING.md (S35+)")
+    p_verify.add_argument("--group", default=None, help="ограничить проверку группой")
     args = parser.parse_args(argv)
     if args.command == "inventory":
         return cmd_inventory(args)
@@ -1013,6 +1115,8 @@ def main(argv):
         return cmd_confirm(args)
     if args.command == "apply":
         return cmd_apply(args)
+    if args.command == "verify":
+        return cmd_verify(args)
     return 1
 
 

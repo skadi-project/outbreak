@@ -44,4 +44,9 @@
 
 | Источник | Назначение | Размер | sha256 источника | sha256 назначения | Правки модели | Задача | Дата |
 | -------- | ---------- | ------ | ---------------- | ----------------- | ------------- | ------ | ------ |
-| | | | | | | | |
+| `checks/var-1/antidote_syringe.png` | `src/main/resources/assets/outbreak/textures/item/antidote_syringe.png` | 16×16 | `f0255bba4c2800e51e023a430ee9cffe6a938f3f7632981da1940b174ede3abe` | `f0255bba4c2800e51e023a430ee9cffe6a938f3f7632981da1940b174ede3abe` | нет (совпадает с прежней) | S35.1 | 2026-12-08 |
+| `checks/var-1/antiseptic.png` | `src/main/resources/assets/outbreak/textures/item/antiseptic.png` | 16×16 | `3fb0cd70c224a9a81c788d870a684a86f045929e5fa1d84f3aecf1b830ee53a6` | `3fb0cd70c224a9a81c788d870a684a86f045929e5fa1d84f3aecf1b830ee53a6` | нет (совпадает с прежней) | S35.1 | 2026-12-08 |
+| `checks/var-1/bandage.png` | `src/main/resources/assets/outbreak/textures/item/bandage.png` | 16×16 | `b6cda059e0a07ac329148b37095aa41ea9609caf21382b09702e385dc311cf98` | `b6cda059e0a07ac329148b37095aa41ea9609caf21382b09702e385dc311cf98` | нет (совпадает с прежней) | S35.1 | 2026-12-08 |
+| `checks/var-1/empty_syringe.png` | `src/main/resources/assets/outbreak/textures/item/empty_syringe.png` | 16×16 | `ed70eacd374f1610795e01a40663fb7fa6b1d3141ccb6f40233d5d66ec59d71c` | `ed70eacd374f1610795e01a40663fb7fa6b1d3141ccb6f40233d5d66ec59d71c` | нет (совпадает с прежней) | S35.1 | 2026-12-08 |
+| `checks/var-1/medkit.png` | `src/main/resources/assets/outbreak/textures/item/medkit.png` | 16×16 | `58c45347a50193c4fc41cc38770c2482299ad2c6e9d6383aea1b165dafebd797` | `58c45347a50193c4fc41cc38770c2482299ad2c6e9d6383aea1b165dafebd797` | нет (совпадает с прежней) | S35.1 | 2026-12-08 |
+| `checks/var-1/pills.png` | `src/main/resources/assets/outbreak/textures/item/pills.png` | 16×16 | `ecd47c355cf2b43db837ffe53841b11a0c11e251115db53c0ad17dcc75ffeeb3` | `ecd47c355cf2b43db837ffe53841b11a0c11e251115db53c0ad17dcc75ffeeb3` | нет (совпадает с прежней) | S35.1 | 2026-12-08 |
