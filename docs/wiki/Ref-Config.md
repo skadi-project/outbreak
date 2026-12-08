@@ -3,8 +3,8 @@ title: Справочник конфига
 audience: admin
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/Config.java, src/main/java/com/skadiproject/outbreak/ClientConfig.java]
-updated: 2026-12-07
-commit: 13088df
+updated: 2026-12-08
+commit: d67e745
 ---
 
 # Справочник конфига
@@ -39,8 +39,16 @@ commit: 13088df
 | `removedBosses` | List<String> | `List.of("minecraft:ender_dragon", "minecraft:wither"), o -> o instanceof String s && s.contains(":")` | — | Should weather affect infection spread? Should infection spread only at night? At wave 1+ replace vanilla hostile mobs in the Overworld with InfectedZombie. At wave 1+ villagers become zombie villagers (S3.4). At wave 2+ passive and neutral animals (except tamed pets) become infected zombies (S3.5). Entity type IDs that are removed from the world and blocked from spawning at any wave. |
 | `spawnInfected` | Boolean | `true` | — | Should infected zombies spawn in the world? |
 | `spawnChance` | Int | `5, 0, 100` | 0–100 | Chance (in percent) for infected to spawn naturally. Range: 0-100 |
-| `maxZombiesPerPlayer` | Int | `100, 1, 1000` | 1–1000 | Maximum number of zombies allowed per player. Range: 1-100 |
-| `maxZombiesPerWorld` | Int | `300, 1, 1000` | 1–1000 | Maximum number of zombies allowed in the world. Range: 1-1000 |
+| `maxZombiesPerPlayer` | Int | `100, 0, Integer.MAX_VALUE` | 0–`Integer.MAX_VALUE` | Максимум зомби на игрока. **0 = без лимита**; верхней границы нет (только тип `int`). Слишком большие значения могут вызвать зависания и лаги |
+| `maxZombiesPerWorld` | Int | `0, 0, Integer.MAX_VALUE` | 0–`Integer.MAX_VALUE` | Максимум зомби в мире. **По умолчанию 0 = без лимита**; верхней границы нет |
+| `limitsWarnThreshold` | Int | `150, 1, Integer.MAX_VALUE` | 1–`Integer.MAX_VALUE` | Порог предупреждения о большом лимите зомби на игрока. Не предел: значения выше применяются, но мод пишет предупреждение (один раз на ключ) |
+| `spawnBatchMaxPerTick` | Int | `2, 1, 64` | 1–64 | Сколько зомби контроллер плотности может добавить за один тик |
+| `throttleEnabled` | Boolean | `true` | — | Мягкая пауза роста при низком TPS. Существующие зомби не удаляются |
+| `throttleMinTps` | Double | `16.0, 1.0, 20.0` | 1.0–20.0 | Ниже этого TPS рост приостанавливается |
+| `throttleResumeTps` | Double | `18.0, 1.0, 20.0` | 1.0–20.0 | Выше этого TPS рост возобновляется |
+| `densityBase` | Int | `20, 0, Integer.MAX_VALUE` | 0–`Integer.MAX_VALUE` | Цель плотности зомби вокруг игрока на волне 1 |
+| `densityPerWave` | Int | `6, 0, Integer.MAX_VALUE` | 0–`Integer.MAX_VALUE` | Прирост цели плотности за каждую волну выше первой |
+| `perfTpsTarget` | Double | `18.0, 1.0, 20.0` | 1.0–20.0 | Целевой TPS при штатной плотности зомби (используется в отчётах о производительности) |
 | `forcedMadness` | Boolean | `false` | — | Force madness mode (overrides natural progression). |
 | `storageBlocks` | List<String> | `java.util.List.of("minecraft:chest", "minecraft:trapped_chest", "minecraft:barrel", "minecraft:shulker_box", "minecraft:white_shulker_box", "minecraft:orange_shulker_box", "minecraft:magenta_shulker_box", "minecraft:light_blue_shulker_box", "minecraft:yellow_shulker_box", "minecraft:lime_shulker_box", "minecraft:pink_shulker_box", "minecraft:gray_shulker_box", "minecraft:light_gray_shulker_box", "minecraft:cyan_shulker_box", "minecraft:purple_shulker_box", "minecraft:blue_shulker_box", "minecraft:brown_shulker_box", "minecraft:green_shulker_box", "minecraft:red_shulker_box", "minecraft:black_shulker_box", "minecraft:hopper", "minecraft:dispenser", "minecraft:dropper", "minecraft:furnace", "minecraft:blast_furnace", "minecraft:smoker"), o -> true` | — |  |
 | `viralPropagation` | Boolean | `true` | — | Should infected spread the virus on death? |
