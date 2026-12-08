@@ -132,9 +132,12 @@ public class InfectionImmunityGameTest {
             level.addFreshEntity(immune);
             level.addFreshEntity(control);
         });
-        helper.assertTrue(immune.isAddedToWorld() && !immune.isRemoved(),
+        // При отмене EntityJoinLevelEvent сущность не добавляется в мир,
+        // но isRemoved() остаётся false — проверяем через выборку по области
+        var found = level.getEntitiesOfClass(Villager.class, area(helper));
+        helper.assertTrue(found.contains(immune),
                 "Иммунный житель остался жителем при спавне на волне 1");
-        helper.assertTrue(!control.isAddedToWorld() || control.isRemoved(),
+        helper.assertTrue(!found.contains(control),
                 "Контрольный не-иммунный житель заменён (не добавлен в мир)");
         MobReplacementHandler.clearPendingForTests();
         immune.discard();
@@ -155,9 +158,10 @@ public class InfectionImmunityGameTest {
             level.addFreshEntity(immune);
             level.addFreshEntity(control);
         });
-        helper.assertTrue(immune.isAddedToWorld() && !immune.isRemoved(),
+        var found = level.getEntitiesOfClass(Cow.class, area(helper));
+        helper.assertTrue(found.contains(immune),
                 "Иммунная корова осталась в мире (не заражена) на волне 2");
-        helper.assertTrue(!control.isAddedToWorld() || control.isRemoved(),
+        helper.assertTrue(!found.contains(control),
                 "Контрольная не-иммунная корова заражена (не добавлена в мир)");
         MobReplacementHandler.clearPendingForTests();
         immune.discard();
@@ -178,13 +182,22 @@ public class InfectionImmunityGameTest {
             level.addFreshEntity(immune);
             level.addFreshEntity(control);
         });
-        helper.assertTrue(immune.isAddedToWorld() && !immune.isRemoved(),
+        var found = level.getEntitiesOfClass(net.minecraft.world.entity.monster.Zombie.class, area(helper));
+        helper.assertTrue(found.contains(immune),
                 "Иммунный ванильный зомби не заменён при спавне на волне 1");
-        helper.assertTrue(!control.isAddedToWorld() || control.isRemoved(),
+        helper.assertTrue(!found.contains(control),
                 "Контрольный крипер заменён (не добавлен в мир)");
         MobReplacementHandler.clearPendingForTests();
         immune.discard();
         helper.succeed();
+    }
+
+    /** Область двух клеток теста (спавн + контроль) с запасом. */
+    private static net.minecraft.world.phys.AABB area(GameTestHelper helper) {
+        return new net.minecraft.world.phys.AABB(
+                net.minecraft.world.phys.Vec3.atLowerCornerOf(helper.absolutePos(new BlockPos(1, 1, 1))),
+                net.minecraft.world.phys.Vec3.atLowerCornerOf(helper.absolutePos(new BlockPos(2, 1, 1))))
+                .inflate(1.0);
     }
 
     /**

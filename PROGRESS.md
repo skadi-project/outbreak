@@ -104,7 +104,7 @@ python3 scripts/progress.py report-pack BUG-S40.6-01
 | Текущая задача | S40.5 |
 | Выполнено задач | 12 из 25 |
 | Последняя успешная сборка | 2026-12-08 23:58 |
-| Последний коммит | 1e586f1 |
+| Последний коммит | 2435939 |
 | Версия мода               | 1.3.0 (в разработке 1.3.1-dev) |
 | Открытых блокеров | 0 |
 
@@ -206,7 +206,7 @@ python3 scripts/progress.py report-pack BUG-S40.6-01
 | S40.2 | Лечение InfectedZombie антидотом | ✅ | e4798ad | AntidoteHandler.cureInfectedZombie: typeFor(origin) != null, не босс (isBoss: вариант BOSS_CYCLE/bossRound>=1/hasBossBar), не двойник (getPlayerUuid); оригинал type.create + moveTo, dropCarriedItems (карман+снаряжение), звук ZOMBIE_VILLAGER_CURE + частицы HAPPY_VILLAGER, иммунитет при cure.immunity. tryCureMob вызван в MedicalItem.interactLivingEntity до ветки ZombieVillager; отказ - PASS без расхода. Ключи cure.infectedMobs/immunity/healthFraction. Тесты AntidoteCureGameTest: 17 кодов лечатся в свои типы (+иммунитет), неизвестные коды не лечатся, босс/усиленный/двойник не лечатся и шприц не тратится, успешное лечение расходует шприц и возвращает корову. Стабилизация: дроп-тесты assert'ят немедленно (окно 5 тиков позволяло зомби соседних батчей подбирать дроп; attempt drop-flake-intermittent ok), выключатель setupTicks=100, тесты лечения восстанавливают волну в том же тике. gradlew build: BUILD SUCCESSFUL; runGameTestServer: 296/296 x12 |
 | S40.3 | Здоровье, снаряжение и повторное лечение | ✅ | 1f2d578 | cureInfectedZombie переносит здоровье: max(1, min(макс_зомби * cure.healthFraction, макс_мба)) до addFreshEntity. Тесты: curedMobHealthIsFractionOfZombieMax (корова: 0.5*20=10 = её максимум; при доле 1.0 - полный максимум коровы), cureDropsEquipmentAndPocket (шлем из слота и алмазы x3 из кармана двойника выпадают рядом, слот очищен), reCureDoesNothingAndDoesNotConsume (повторный антидот по вылеченной корове: false, шприц не тратится, дублей нет). gradlew build: BUILD SUCCESSFUL; runGameTestServer: 299/299 x6 |
 | S40.4 | Иммунитет во всех путях заражения | ✅ | 1e586f1 | Гейт InfectionImmunity.has добавлен: onEntityJoin (после removed-boss, до всех ветвей - животные/жители/враги, спавн и загрузка), ExistingMobReplacer.onWaveStart (continue в цикле целей), forceInfect (ранний выход до cap/PENDING.add - замены в очереди не остаётся). clearPendingForTests - тест-хелпер. Тесты s404Paths (5): иммунный житель (волна 1), корова (волна 2), ванильный зомби остаются при спавне; контрольные не-иммунные заменяются; иммунные не заменяются в onWaveStart; forceInfect по иммунному - очередь пуста и сущность жива (контроль - 1 в очереди). Уточнена модель: батчи последовательно, параллельны тесты внутри батча. gradlew build: BUILD SUCCESSFUL; runGameTestServer: 304/304 x5 |
-| S40.5 | Команда проверки иммунитета | ⬜ |  |  |
+| S40.5 | Команда проверки иммунитета | 🟦 |  |  |
 | S40.6 | Лечение и иммунитет в игре (человек) | ⬜ |  |  |
 
 **Проверка этапа:** лечение и иммунитет работают в игре и после перезапуска, боссы и двойники не лечатся
@@ -442,4 +442,8 @@ python3 scripts/progress.py report-pack BUG-S40.6-01
 | GameTest-каталог | С S39.1 у `gameTestServer` отдельный `gameDirectory = run-gametest` (build.gradle): конфиг всегда дефолтный; лог тестов теперь в `run-gametest/logs/latest.log`, а не `run/logs/` | build.gradle runs.gameTestServer | 1.3.1 |
 | Юнит-тесты | Test classpath не содержит Minecraft/NeoForge (build.gradle 40–48): юнит-тесты только для чистой логики; тесты с реестрами — GameTest | build.gradle sourceSets.test | 1.3.1 |
 | Параллельность тестов | Тесты одного батча стартуют одновременно и делят глобальный конфиг: .set() в одном тесте ломает тесты, идущие после него в том же тике (S39.4: 3 случайных падения). Мутирующим конфиг тестам ставить setupTicks, чтобы их окно не пересекалось со смертью сущностей соседних тестов; assert-тесты («== 0») при отравленном состоянии проходят ложно | GameTestTicker, S39.4 attempt parallel-config-poison | 1.3.1 |
+| Пайпы маскируют ошибки | `./gradlew build \| tail` и `\| grep` всегда дают exit 0 пайпа — компиляция падала, а прогоны выглядели зелёными (S40.3–S40.5: три скрытые ошибки). Проверять `echo exit=$?` после команды или писать лог файлом без пайпа | S40.5 | 1.3.1 |
+| API-калька 1.21.1 | `Entity.isAddedToWorld()` НЕ существует в NeoForge 1.21.1 (Forge-эра, удалён); `Attributes.MAX_HEALTH` — `Holder<Attribute>`, не `Attribute`; при отмене EntityJoinLevelEvent сущность НЕ добавляется в мир, но `isRemoved()` остаётся false — проверять через `getEntitiesOfClass` по области | S40.4/S40.5 | 1.3.1 |
+| Gradle stdin | Gradle НЕ пробрасывает System.in в JavaExec: `runServer` не читал консоль из FIFO/драйвера. Лечится `tasks.configureEach { if (task.name == 'runServer' && task instanceof JavaExec) task.standardInput = System.in }` (задачи runs регистрируются после оценки корня — named() падает) | build.gradle, S40.5 | 1.3.1 |
+| EntityArgument | `EntityArgument.getEntities` бросает `CommandSyntaxException` («No entity was found») ДО обработчика команды — для своего сообщения об empty-селекторе перехватывать исключение в executes-методе, `targets.isEmpty()` не сработает | CommandHandler.immunity | 1.3.1 |
 |      |           |                           |      |

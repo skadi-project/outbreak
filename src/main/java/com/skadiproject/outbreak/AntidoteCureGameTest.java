@@ -196,7 +196,7 @@ public class AntidoteCureGameTest {
     // 1.3.1 (S40.3): здоровье, снаряжение, повторное лечение
     // ------------------------------------------------------------------
 
-    private static final net.minecraft.world.entity.ai.attributes.Attribute MAX_HEALTH =
+    private static final net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> MAX_HEALTH =
             net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH;
 
     /**
