@@ -722,6 +722,9 @@ public class InfectedZombie extends Zombie {
                 this.spawnAtLocation(new ItemStack(net.minecraft.world.item.Items.ENDER_PEARL, count));
             }
         }
+        // 1.3.1 (S39.2): дополнительный дроп материалов носителя (один бросок
+        // drops.extraChance на смерть; боссы и двойники не дают — PLAN 2.1)
+        com.skadiproject.outbreak.InfectedDrops.dropFor(this, level);
         for (ItemStack stack : this.carriedItems) {
             if (!stack.isEmpty()) {
                 this.spawnAtLocation(stack.copy());

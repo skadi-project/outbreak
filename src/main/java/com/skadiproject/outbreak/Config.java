@@ -121,6 +121,39 @@ public class Config {
             .comment("Chance (in percent) for infected to drop loot. Range: 0-100")
             .defineInRange("infectedLootChance", 20, 0, 100);
 
+    // ===== Infected drops (1.3.1, S39.2; PLAN.md 1.3.1 раздел 7) =====
+    public static final ModConfigSpec.BooleanValue DROPS_ENABLED = BUILDER
+            .comment("Enable extra drops from infected carriers (carrier materials and rotten flesh from infected animals).")
+            .define("drops.enabled", true);
+
+    public static final ModConfigSpec.IntValue DROPS_EXTRA_CHANCE = BUILDER
+            .comment("Chance (in percent) for a carrier material drop (cobweb, wool, leather) per kill. Range: 0-100")
+            .defineInRange("drops.extraChance", 35, 0, 100);
+
+    public static final ModConfigSpec.IntValue DROPS_ROTTEN_FLESH_CHANCE = BUILDER
+            .comment("Chance (in percent) for rotten flesh from infected animals. Range: 0-100")
+            .defineInRange("drops.rottenFleshChance", 75, 0, 100);
+
+    public static final ModConfigSpec.IntValue DROPS_ROTTEN_FLESH_MIN = BUILDER
+            .comment("Minimum rotten flesh count from infected animals.")
+            .defineInRange("drops.rottenFleshMin", 0, 0, 64);
+
+    public static final ModConfigSpec.IntValue DROPS_ROTTEN_FLESH_MAX = BUILDER
+            .comment("Maximum rotten flesh count from infected animals.")
+            .defineInRange("drops.rottenFleshMax", 2, 0, 64);
+
+    public static final ModConfigSpec.IntValue DROPS_COBWEB_COUNT = BUILDER
+            .comment("Cobweb count from infected spider and cave spider carriers.")
+            .defineInRange("drops.cobwebCount", 1, 0, 64);
+
+    public static final ModConfigSpec.IntValue DROPS_WOOL_COUNT = BUILDER
+            .comment("Base wool count from infected sheep (range: count..count+1, 1-2 by default).")
+            .defineInRange("drops.woolCount", 1, 0, 64);
+
+    public static final ModConfigSpec.IntValue DROPS_LEATHER_COUNT = BUILDER
+            .comment("Base leather count from infected cow and horse (range: count..count+1, 1-2 by default); rabbit gets exactly this count.")
+            .defineInRange("drops.leatherCount", 1, 0, 64);
+
     public static final ModConfigSpec.BooleanValue WEATHER_AFFECTED = BUILDER
             .comment("Should weather affect infection spread?")
             .define("weatherAffected", true);
