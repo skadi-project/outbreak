@@ -960,13 +960,21 @@ def cmd_apply(args):
                            f"{size[0]}×{size[1]} | `{digest}` | `{dest_sha}` | "
                            f"{edit} | {args.task} | 2026-12-08 |")
         text = OUT_MAPPING.read_text(encoding="utf-8")
-        marker = "| | | | | | | | |"
-        idx = text.find(marker)
-        if idx == -1:
-            print("ОШИБКА: в MAPPING.md нет строки журнала замены")
+        lines = text.rstrip("\n").split("\n")
+        # журнал замены: таблица с заголовком «| Источник | Назначение | ...» —
+        # новые строки дописываются после последней строки этой таблицы
+        header_idx = next((i for i, l in enumerate(lines)
+                           if l.startswith("| Источник | Назначение |")), None)
+        if header_idx is None:
+            print("ОШИБКА: в MAPPING.md нет таблицы журнала замены")
             return 2
-        text = text.replace(marker, "\n".join(journal), 1)
-        OUT_MAPPING.write_text(text, encoding="utf-8")
+        insert_at = len(lines)
+        for i in range(header_idx + 2, len(lines)):
+            if not lines[i].startswith("|"):
+                insert_at = i
+                break
+        lines[insert_at:insert_at] = journal
+        OUT_MAPPING.write_text("\n".join(lines) + "\n", encoding="utf-8")
     for src_rel, dest, size, digest, t, edit in done:
         print(f"  заменено: {src_rel} → {dest.relative_to(ROOT)} ({edit})")
     for s in skipped:
