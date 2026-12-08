@@ -61,5 +61,6 @@
   "entity.outbreak.infected_zombie.necromancer": "Некромант",
   "entity.outbreak.infected_zombie.patient_zero": "Нулевой пациент",
   "death.attack.outbreak.infection": "%1$s умер от заражения",
-  "death.attack.outbreak.infection.player": "%1$s погиб от заражения, которое распространил %2$s"
+  "death.attack.outbreak.infection.player": "%1$s погиб от заражения, которое распространил %2$s",
+  "item.outbreak.infected_zombie_egg.carrier_f": "Яйцо призыва: Заражённая %s"
 }
