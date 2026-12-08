@@ -16,11 +16,14 @@
                  записываются в INVENTORY.md (раздел «Проверка файлов»).
   preview      — предпросмотры в docs/textures/preview/: пиксельные увеличения
                  (1x, 4x, 8x) на тёмном и светлом фоне и сетка «как в инвентаре».
+  provenance   — сверка хэшей с ванильными PNG (клиентский jar), копия файлов
+                 в docs/textures/source/var-1/ и запись PROVENANCE.md.
 
 Использование:
     python3 scripts/texture_swap.py inventory
     python3 scripts/texture_swap.py check-files
     python3 scripts/texture_swap.py preview
+    python3 scripts/texture_swap.py provenance
 
 Остальные команды (apply, verify) добавляются задачами S35; папка checks/ им
 не требуется после подтверждения сопоставления.
@@ -616,12 +619,115 @@ def cmd_preview(_args):
     return 0
 
 
+# ----------------------------------------------------------------- права
+
+def vanilla_hashes(algo=hashlib.sha256):
+    """Хэши всех PNG ванили из клиентского jar ModDev (build/moddev/artifacts)."""
+    hashes = set()
+    jars = sorted(CLIENT_JARS.glob("*client-extra*.jar"))
+    if not jars:
+        return None
+    with zipfile.ZipFile(jars[0]) as archive:
+        for name in archive.namelist():
+            if name.endswith(".png"):
+                hashes.add(algo(archive.read(name)).hexdigest())
+    return hashes
+
+
+def copy_source_copy():
+    """Копия файлов человека в docs/textures/source/var-1/ с хэшами."""
+    dst = ROOT / "docs" / "textures" / "source" / "var-1"
+    copied = []
+    for path in sorted(SRC.rglob("*")):
+        if not path.is_file():
+            continue
+        rel = path.relative_to(SRC)
+        dest = dst / rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(path.read_bytes())
+        copied.append((rel.as_posix(), path.stat().st_size, sha256(path)))
+    return copied
+
+
+def cmd_provenance(_args):
+    if not SRC.is_dir():
+        print(f"ОШИБКА: папка {SRC} не найдена.")
+        return 2
+    vanilla_sha = vanilla_hashes(hashlib.sha256)
+    vanilla_md5 = vanilla_hashes(hashlib.md5)
+    if vanilla_sha is None:
+        print("ОШИБКА: ванильные ассеты не найдены в build/moddev/artifacts. "
+              "Выполните ./gradlew, чтобы ModDev скачал клиент Minecraft, "
+              "затем повторите provenance.")
+        return 2
+    matches = []
+    for path in sorted(SRC.rglob("*")):
+        if not path.is_file() or path.suffix.lower() != ".png":
+            continue
+        rel = path.relative_to(SRC).as_posix()
+        if sha256(path) in vanilla_sha:
+            matches.append(f"{rel}: sha256 совпадает с ванильным")
+        if hashlib.md5(path.read_bytes()).hexdigest() in vanilla_md5:
+            matches.append(f"{rel}: md5 совпадает с ванильным")
+    if matches:
+        print("Совпадения с ванильными PNG (блокер, правило 18):")
+        for m in matches:
+            print(f"  - {m}")
+        return 1
+    # копия файлов с хэшами
+    dst = ROOT / "docs" / "textures" / "source" / "var-1"
+    copied = []
+    for path in sorted(SRC.iterdir()):
+        if path.is_file():
+            dest = dst / path.name
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(path.read_bytes())
+            copied.append((path.name, path.stat().st_size, sha256(path)))
+    date = "2026-12-08"
+    lines = [
+        "# PROVENANCE.md: происхождение текстур релиза 1.3.0",
+        "",
+        "| Параметр | Значение |",
+        "| -------- | -------- |",
+        "| Источник | `checks/var-1`, переданы человеком |",
+        f"| Дата получения | {date} |",
+        "| Автор | человек (см. вопрос в «Блокерах и вопросах» PROGRESS.md) |",
+        "| Лицензия | лицензия проекта (MIT) — допущение PLAN 10.2.4 до подтверждения |",
+        "",
+        "Допущение по умолчанию (PLAN 10.2.4): файлы созданы человеком и "
+        "распространяются под лицензией проекта (MIT). Подтверждение автора и "
+        "лицензии запрошено в «Блокерах и вопросах» PROGRESS.md (не блокирует "
+        "работу, но должно быть подтверждено до релиза, задача S37.5).",
+        "",
+        "## Сверка с ванильными PNG",
+        "",
+        f"Сверка sha256 и md5 всех файлов с ванильными PNG клиента Minecraft "
+        f"(jar из `build/moddev/artifacts/*client-extra*.jar`): "
+        f"**{len(vanilla_sha)} ванильных PNG, совпадений: 0**.",
+        "",
+        "## Скопированные файлы (`docs/textures/source/var-1/`)",
+        "",
+        "| Файл | Байт | sha256 |",
+        "| ---- | ---- | ------ |",
+    ]
+    for name, size, digest in copied:
+        lines.append(f"| {name} | {size} | `{digest}` |")
+    out = ROOT / "docs" / "textures" / "PROVENANCE.md"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"Совпадений с ванильными PNG: 0 ({len(vanilla_sha)} ванильных PNG сверено).")
+    print(f"Копия файлов: {len(copied)} шт. в docs/textures/source/var-1/")
+    print(f"Записан {out.relative_to(ROOT)}")
+    return 0
+
+
 def main(argv):
     parser = argparse.ArgumentParser(description="Замена текстур Outbreak 1.3.0")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("inventory", help="пересобрать docs/textures/INVENTORY.md")
     sub.add_parser("check-files", help="проверить файлы источника (S34.1)")
     sub.add_parser("preview", help="предпросмотры в docs/textures/preview/")
+    sub.add_parser("provenance", help="сверка с ванилью, копия, PROVENANCE.md (S34.2)")
     # apply, verify добавляются задачами S35
     args = parser.parse_args(argv)
     if args.command == "inventory":
@@ -630,6 +736,8 @@ def main(argv):
         return cmd_check_files(args)
     if args.command == "preview":
         return cmd_preview(args)
+    if args.command == "provenance":
+        return cmd_provenance(args)
     return 1
 
 
