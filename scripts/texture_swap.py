@@ -1015,8 +1015,55 @@ def mapping_journal():
     return result
 
 
+def parse_mapping_rows():
+    """Строки таблицы сопоставления из MAPPING.md: ref → (файл, уверенность)."""
+    result = {}
+    if not OUT_MAPPING.exists():
+        return result
+    for line in OUT_MAPPING.read_text(encoding="utf-8").splitlines():
+        m = re.match(r"^\| \d+ \| `([^`]+)` \| [\w-]+ \| \w+ \| (?P<file>[^|]+) \| "
+                     r"(?P<conf>[^|]+) \|", line)
+        if m:
+            result[m.group(1)] = (m.group("file").strip(), m.group("conf").strip())
+    return result
+
+
+def referenced_textures():
+    """Все текстурные ссылки из моделей предметов и блоков (namespace:путь)."""
+    refs = set()
+    for model_path in sorted(ITEM_MODELS.glob("*.json")):
+        model = json.loads(model_path.read_text(encoding="utf-8"))
+        parent = model.get("parent", "")
+        textures = model.get("textures", {})
+        if not textures and parent.startswith("outbreak:block/"):
+            block_model = BLOCK_MODELS / (parent.split("/")[-1] + ".json")
+            if block_model.exists():
+                bm = json.loads(block_model.read_text(encoding="utf-8"))
+                refs.update(v for v in bm.get("textures", {}).values() if v)
+            continue
+        refs.update(v for v in textures.values() if v)
+    for bs_path in sorted(BLOCKSTATES.glob("*.json")):
+        bs = json.loads(bs_path.read_text(encoding="utf-8"))
+        model_refs = []
+        for variant in bs.get("variants", {}).values():
+            entries = variant if isinstance(variant, list) else [variant]
+            model_refs += [e.get("model") for e in entries if isinstance(e, dict)]
+        for part in bs.get("multipart", []):
+            apply = part.get("apply", {})
+            entries = apply if isinstance(apply, list) else [apply]
+            model_refs += [e.get("model") for e in entries if isinstance(e, dict)]
+        for ref in model_refs:
+            if ref and ref.startswith("outbreak:block/"):
+                block_model = BLOCK_MODELS / (ref.split("/")[-1] + ".json")
+                if block_model.exists():
+                    bm = json.loads(block_model.read_text(encoding="utf-8"))
+                    refs.update(v for v in bm.get("textures", {}).values() if v)
+    return refs
+
+
 def cmd_verify(args):
-    """Проверка ресурсов: модели и файлы, совпадение хэшей, заполнители."""
+    """Проверка ресурсов: модели и файлы, совпадение хэшей, заполнители,
+    файлы без записи, покрытие целей из MAPPING.md."""
     targets = load_targets()
     if args.group:
         if args.group not in APPLY_GROUPS:
@@ -1028,6 +1075,7 @@ def cmd_verify(args):
             print(f"Группа {args.group}: целей нет — нечего проверять.")
             return 0
     journal = mapping_journal()
+    mapping_rows = parse_mapping_rows()
     problems = []
     checked = 0
     for t in targets:
@@ -1076,6 +1124,14 @@ def cmd_verify(args):
                     if sha256(src_path) != dest_sha:
                         problems.append(f"{t['id']}: файл не совпадает с "
                                         f"checks/var-1/{_src}")
+            else:
+                # цель не в журнале: либо она ещё не заменялась в этой группе,
+                # либо запись «без изменений» — если её нет, это ошибка покрытия
+                if not args.group and t["ref"] in mapping_rows:
+                    file_name, conf = mapping_rows[t["ref"]]
+                    if conf.startswith(("точное", "псевдоним")):
+                        problems.append(f"{t['id']} ({t['slot']}): цель утверждена в "
+                                        f"MAPPING.md, но нет записи в журнале замены")
             checked += 1
             # 4. заполнитель в назначенном файле (только модовые текстуры)
             share = checkerboard_share(ROOT / dest_rel)
@@ -1083,6 +1139,24 @@ def cmd_verify(args):
                 problems.append(f"{t['id']}: в текстуре шахматка заполнителя ({share:.0%})")
         else:
             checked += 1  # ванильная текстура учтена, замен нет
+    if not args.group:
+        # 5. покрытие целей из MAPPING.md: каждая утверждённая цель заменена
+        #    или помечена «без изменений» (запись в журнале)
+        for ref, (file_name, conf) in mapping_rows.items():
+            if conf.startswith("ожидает"):
+                problems.append(f"{ref}: сопоставление не утверждено (S34.3)")
+            elif ref not in {t["ref"] for t in targets}:
+                problems.append(f"{ref}: цель из MAPPING.md не найдена в моде")
+        # 6. файлы текстур без записи: PNG предметов/блоков, не используемые
+        #    моделями и отсутствующие в журнале
+        referenced = referenced_textures()
+        for png_dir in (ASSETS / "textures" / "item", ASSETS / "textures" / "block"):
+            if not png_dir.is_dir():
+                continue
+            for png in sorted(png_dir.glob("*.png")):
+                rel_ref = f"outbreak:{png_dir.name}/{png.stem}"
+                if rel_ref not in referenced and str(png.relative_to(ROOT)) not in journal:
+                    problems.append(f"файл текстуры без записи: {png.relative_to(ROOT)}")
     if problems:
         print("ОШИБКИ verify:")
         for p in problems:
@@ -1090,7 +1164,8 @@ def cmd_verify(args):
         return 1
     print(f"verify: ок ({checked} целей"
           f"{f', группа {args.group}' if args.group else ''}; "
-          f"модели ссылаются на существующие файлы, хэши совпадают, заполнителей нет).")
+          f"модели ссылаются на существующие файлы, хэши совпадают, "
+          f"заполнителей нет, файлов без записи нет).")
     return 0
 
 

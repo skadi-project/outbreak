@@ -16,7 +16,7 @@ outbreak/
 ├── build.gradle            сборка (ModDevGradle), run-конфигурации
 ├── gradle.properties       версии: minecraft 1.21.1, neo 21.1.268, mod_version 1.2.1
 ├── scripts/creative_inventory.py  сверка кода, ресурсов и каталога вкладки
-├── scripts/textures/       генераторы PNG предметов (infected_meat, infected_egg)
+├── scripts/texture_swap.py        замена текстур 1.3.0 (inventory, apply, verify)
 ├── settings.gradle
 ├── gradlew, gradle/        Gradle wrapper
 ├── src/main/               исходники мода

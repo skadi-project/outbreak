@@ -38,7 +38,7 @@ commit: dd85e20
 |---|---|---|
 | `lang/ru_ru.json`, `lang/en_us.json` | 61 ключ перевода каждый: предметы, вкладка (`itemGroup.outbreak`), яйца призыва (`entity.outbreak.infected_zombie.<вид>`, шаблоны `item.outbreak.infected_zombie_egg[.carrier]`) | JSON |
 | `sounds.json` | 11 звуковых событий; все ссылаются на ванильные звуки, собственных .ogg нет | JSON |
-| `textures/item/*.png` | Текстуры 8 предметов + пара текстур яйца (`egg_base.png`, `egg_spots.png` 16×16 для тонирования; 10 PNG, сгенерированы `scripts/textures/`) | PNG |
+| `textures/item/*.png` | Текстуры 8 предметов + пара текстур яйца (`egg_base.png`, `egg_spots.png` 16×16 для тонирования; 10 PNG; с релиза 1.3.0 — файлы человека из `checks/var-1`, происхождение в `docs/textures/MAPPING.md`) | PNG |
 | `textures/entity/infected_zombie/*.png` | 39 текстур зомби (по одной на вид, носителя, босса, базу, зомби-жителя и двойника) | PNG 64×64 RGBA |
 | `textures/entity/infected_zombie/*_glow.png` | 17 слоёв свечения (глаза и вены, `RenderType.eyes`) | PNG |
 | `textures/entity/infected_zombie/*_empowered.png` | 5 слоёв усиленного облика боссов второго круга | PNG |
