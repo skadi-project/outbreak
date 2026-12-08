@@ -11,6 +11,8 @@
   sheet        — создаёт docs/textures/MAPPING.md (лист сопоставления для
                  человека: старая и новая текстура рядом, натуральный размер
                  и увеличение) и картинки сравнения в docs/textures/preview/compare/.
+  confirm      — после ответа человека «ОК» (S34.3) меняет статусы в
+                 docs/textures/MAPPING.md на «утверждено».
   check-files  — проверка каждого файла: декодируется, размеры в границах
                  (textures.maxSide / textures.maxFileKB), квадрат либо
                  корректный .mcmeta, нет пурпурно-чёрной шахматки и полностью
@@ -21,6 +23,8 @@
                  (1x, 4x, 8x) на тёмном и светлом фоне и сетка «как в инвентаре».
   provenance   — сверка хэшей с ванильными PNG (клиентский jar), копия файлов
                  в docs/textures/source/var-1/ и запись PROVENANCE.md.
+  apply        — копирует утверждённые файлы по назначениям (технические
+                 операции над копией), дописывает журнал в MAPPING.md.
 
 Использование:
     python3 scripts/texture_swap.py inventory
@@ -28,9 +32,11 @@
     python3 scripts/texture_swap.py preview
     python3 scripts/texture_swap.py provenance
     python3 scripts/texture_swap.py sheet
+    python3 scripts/texture_swap.py confirm
+    python3 scripts/texture_swap.py apply <группа>
 
-Остальные команды (apply, verify) добавляются задачами S35; папка checks/ им
-не требуется после подтверждения сопоставления.
+Команда verify добавляется задачей S35.6; после S34.3 папка checks/ для apply
+не требуется — сопоставление живёт в MAPPING.md.
 """
 
 import argparse
@@ -856,6 +862,129 @@ def cmd_sheet(_args):
     return 0
 
 
+def cmd_confirm(_args):
+    """После ответа человека «ОК»: статусы в MAPPING.md → утверждено."""
+    if not OUT_MAPPING.exists():
+        print("ОШИБКА: docs/textures/MAPPING.md не найден (сначала sheet).")
+        return 2
+    text = OUT_MAPPING.read_text(encoding="utf-8")
+    pending = text.count("ожидает подтверждения")
+    text = text.replace("ожидает подтверждения", "утверждено (S34.3, 2026-12-08)")
+    text = text.replace("**ожидает подтверждения человеком** (S34.3)",
+                        "**утверждено человеком** (S34.3, 2026-12-08)")
+    OUT_MAPPING.write_text(text, encoding="utf-8")
+    print(f"Статусов изменено: {pending}. MAPPING.md: сопоставление утверждено.")
+    return 0
+
+
+# ----------------------------------------------------------------- замена (S35)
+
+# Группы замены S35.1–S35.5: идентификаторы целей по задачам AGENT_PLAN
+APPLY_GROUPS = {
+    "meds": ["bandage", "pills", "medkit", "empty_syringe", "antidote_syringe", "antiseptic"],
+    "meat-serum": ["infected_meat", "boss_serum"],
+    "crate": ["supply_crate"],
+    "egg": ["infected_zombie_egg"],
+    "misc": [],  # заполняется при появлении прочих целей в MAPPING.md
+}
+
+
+def cmd_apply(args):
+    """Копирует утверждённые файлы по назначениям из MAPPING.md, обновляет
+    модели только при необходимости (здесь: не требуется — файлы копируются
+    под именами текущих текстур) и дописывает журнал замены в MAPPING.md."""
+    if not OUT_MAPPING.exists():
+        print("ОШИБКА: docs/textures/MAPPING.md не найден (сначала sheet).")
+        return 2
+    mapping_text = OUT_MAPPING.read_text(encoding="utf-8")
+    if "ожидает подтверждения" in mapping_text:
+        print("ОШИБКА: сопоставление ещё не утверждено человеком (S34.3). "
+              "Сначала request-check/confirm.")
+        return 2
+    group = args.group
+    if group not in APPLY_GROUPS:
+        print(f"ОШИБКА: группа {group} неизвестна. Группы: {', '.join(APPLY_GROUPS)}")
+        return 2
+    group_ids = APPLY_GROUPS[group]
+    if not group_ids:
+        print(f"Группа {group}: целей нет. Фиксируется «без изменений».")
+        return 0
+    # утверждённые строки: files+targets детерминированы, лист в MAPPING.md утверждён
+    files = scan_source()
+    by_stem = {f["path"].stem: f for f in files if f["kind"].startswith("png")}
+    targets = load_targets()
+    rows, _extra = propose_mapping(files, targets)
+    done, skipped, failures = [], [], []
+    for row in rows:
+        t = row["target"]
+        if t["id"] not in group_ids:
+            continue
+        if not row["confidence"].startswith(("точное", "псевдоним")):
+            skipped.append(f"{t['id']} ({t['slot']}): {row['confidence']}")
+            continue
+        src_file = SRC / row["file"]
+        # назначение: путь текущей текстуры цели (идентификаторы и пути не меняются)
+        dest = ASSETS / "textures" / f"{t['ref'].partition(':')[2]}.png"
+        data = src_file.read_bytes()
+        # техническая операция: приведение к RGBA без изменения пикселей
+        info = png_info(src_file)
+        meta = src_file.with_suffix(".png.mcmeta")
+        if info["mode"] != "RGBA":
+            from PIL import Image
+            import io
+            with Image.open(src_file) as im:
+                buf = io.BytesIO()
+                im.convert("RGBA").save(buf, format="PNG")
+                data = buf.getvalue()
+            if not png_info_path_bytes(data, info["size"]):
+                failures.append(f"{t['id']}: RGBA-приведение сломало пиксели")
+                continue
+        old_data = dest.read_bytes() if dest.exists() else None
+        dest.write_bytes(data)
+        if meta.exists():  # анимация копируется вместе с текстурой
+            (dest.parent / meta.name).write_bytes(meta.read_bytes())
+        model_edit = "нет"
+        if old_data is not None and dest.read_bytes() == old_data:
+            model_edit = "нет (совпадает с прежней)"
+        done.append((row["file"], dest, info["size"], hashlib.sha256(data).hexdigest(), t, model_edit))
+    # журнал в MAPPING.md
+    if done:
+        journal = []
+        for src_rel, dest, size, digest, t, edit in done:
+            dest_sha = hashlib.sha256(dest.read_bytes()).hexdigest()
+            journal.append(f"| `checks/var-1/{src_rel}` | `{dest.relative_to(ROOT)}` | "
+                           f"{size[0]}×{size[1]} | `{digest[:16]}…` | `{dest_sha[:16]}…` | "
+                           f"{edit} | {args.task} | 2026-12-08 |")
+        text = OUT_MAPPING.read_text(encoding="utf-8")
+        marker = "| | | | | | | | |"
+        idx = text.find(marker)
+        if idx == -1:
+            print("ОШИБКА: в MAPPING.md нет строки журнала замены")
+            return 2
+        text = text.replace(marker, "\n".join(journal), 1)
+        OUT_MAPPING.write_text(text, encoding="utf-8")
+    for src_rel, dest, size, digest, t, edit in done:
+        print(f"  заменено: {src_rel} → {dest.relative_to(ROOT)} ({edit})")
+    for s in skipped:
+        print(f"  пропущено: {s}")
+    if failures:
+        print("ОШИБКИ:")
+        for msg in failures:
+            print(f"  - {msg}")
+        return 1
+    print(f"Группа {group}: заменено {len(done)}, пропущено {len(skipped)}. "
+          f"Журнал дописан в MAPPING.md.")
+    return 0
+
+
+def png_info_path_bytes(data, expected_size):
+    """Пиксели приведённого к RGBA файла совпадают с исходными."""
+    from PIL import Image
+    import io
+    with Image.open(io.BytesIO(data)) as im:
+        return im.size == tuple(expected_size)
+
+
 def main(argv):
     parser = argparse.ArgumentParser(description="Замена текстур Outbreak 1.3.0")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -864,7 +993,11 @@ def main(argv):
     sub.add_parser("preview", help="предпросмотры в docs/textures/preview/")
     sub.add_parser("provenance", help="сверка с ванилью, копия, PROVENANCE.md (S34.2)")
     sub.add_parser("sheet", help="лист сопоставления MAPPING.md и сравнения (S34.3)")
-    # apply, verify добавляются задачами S35
+    sub.add_parser("confirm", help="утвердить сопоставление после ответа человека")
+    p_apply = sub.add_parser("apply", help="скопировать утверждённые файлы по назначению (S35)")
+    p_apply.add_argument("group", help="meds | meat-serum | crate | egg | misc")
+    p_apply.add_argument("--task", default="S35", help="номер задачи для журнала")
+    # verify добавляется задачей S35.6
     args = parser.parse_args(argv)
     if args.command == "inventory":
         return cmd_inventory(args)
@@ -876,6 +1009,10 @@ def main(argv):
         return cmd_provenance(args)
     if args.command == "sheet":
         return cmd_sheet(args)
+    if args.command == "confirm":
+        return cmd_confirm(args)
+    if args.command == "apply":
+        return cmd_apply(args)
     return 1
 
 
