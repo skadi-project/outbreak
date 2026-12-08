@@ -99,16 +99,16 @@ python3 scripts/progress.py report-pack BUG-S40.6-01
 
 | Параметр                  | Значение         |
 | ------------------------- | ---------------- |
-| Обновлено | 2026-12-08 21:36 |
+| Обновлено | 2026-12-08 21:41 |
 | Текущий этап | S38 |
-| Текущая задача | S38.2 |
-| Выполнено задач | 1 из 25 |
-| Последняя успешная сборка | 2026-12-08 21:36 |
-| Последний коммит | 9a2675c |
+| Текущая задача | S38.3 |
+| Выполнено задач | 2 из 25 |
+| Последняя успешная сборка | 2026-12-08 21:41 |
+| Последний коммит | d8d6d8d |
 | Версия мода               | 1.3.0 (в разработке 1.3.1-dev) |
 | Открытых блокеров | 0 |
 
-**Следующий шаг:** S38.2, Факты по коду.
+**Следующий шаг:** S38.3, Спецификация изменений.
 
 ---
 
@@ -135,12 +135,12 @@ python3 scripts/progress.py report-pack BUG-S40.6-01
 
 | Этап | Название | Выполнено | Статус | Версия |
 |:----:| ----- |:---------:|:------:|:------:|
-| S38 | Подготовка: база, факты, спецификация | 1 / 3 | 🟦 | 1.3.1-dev.1 |
+| S38 | Подготовка: база, факты, спецификация | 2 / 3 | 🟦 | 1.3.1-dev.1 |
 | S39 | Дроп заражённых | 0 / 5 | ⬜ | 1.3.1-dev.1 |
 | S40 | Лечение заражённого моба и иммунитет | 0 / 6 | ⬜ | 1.3.1-dev.2 |
 | S41 | Рецепт кожи и лут данжей | 0 / 5 | ⬜ | 1.3.1-dev.2 |
 | S42 | Регрессия, приёмка, релиз 1.3.1 | 0 / 6 | ⬜ | 1.3.1 |
-|  | **Итого** | **1 / 25** |  |  |
+|  | **Итого** | **2 / 25** |  |  |
 
 ---
 
@@ -153,7 +153,7 @@ python3 scripts/progress.py report-pack BUG-S40.6-01
 | Задача | Что сделать | Статус | Коммит | Заметки и результат проверки |
 |:------:| ----- |:------:|:------:| ----- |
 | S38.1 | Проверка базы 1.3.0 | ✅ | cba9831 | gradlew clean build: BUILD SUCCESSFUL; gradlew runGameTestServer: 280/280 GameTest зелёные; юнит-тесты 36/36. Тег v1.3.0 найден, ветка dev-1.3.1 создана, mod_version=1.3.1-dev. Первый прогон тестов падал из-за maxZombiesPerPlayer=1 в run/config/outbreak-common.toml (дефолт 100); на дефолтном конфиге 280/280, пользовательский конфиг восстановлен |
-| S38.2 | Факты по коду | 🟦 |  |  |
+| S38.2 | Факты по коду | ✅ | d8d6d8d | Собран docs/release131/FACTS.md по фактическому коду: точки изменения с файлами, классами, методами и строками для дропа (InfectedZombie.dropCustomDeathLoot 713-724, getDefaultLootTable 762-769, MobOrigins без обратного отображения), путей заражения (onEntityJoin 82-191, ExistingMobReplacer.onWaveStart 27-75, forceInfect 325-335, snapshot 283-317), лечения (MedicalItem.interactLivingEntity 90-113, AntidoteHandler.cureZombieVillager 92-108), боссов/двойников (BOSS_CYCLE 47-53, hasBossBar, getPlayerUuid), лута (medical_loot веса, 15 модификаторов, отсутствие подводных руин и бастиона) и мёртвый файл entities/infected_zombie.json. gradlew build: BUILD SUCCESSFUL |
 | S38.3 | Спецификация изменений | ⬜ |  |  |
 
 **Проверка этапа:** FACTS.md и SPEC.md согласованы с кодом и планом
@@ -283,6 +283,7 @@ python3 scripts/progress.py report-pack BUG-S40.6-01
 | №   | Дата             | Задача | Коммит  | Что сделано и как проверено |
 |:---:|:----------------:|:------:|:-------:| ----- |
 | 1 | 2026-12-08 21:36 | S38.1 | cba9831 | gradlew clean build: BUILD SUCCESSFUL; gradlew runGameTestServer: 280/280 GameTest зелёные; юнит-тесты 36/36. Тег v1.3.0 найден, ветка dev-1.3.1 создана, mod_version=1.3.1-dev. Первый прогон тестов падал из-за maxZombiesPerPlayer=1 в run/config/outbreak-common.toml (дефолт 100); на дефолтном конфиге 280/280, пользовательский конфиг восстановлен |
+| 2 | 2026-12-08 21:41 | S38.2 | d8d6d8d | Собран docs/release131/FACTS.md по фактическому коду: точки изменения с файлами, классами, методами и строками для дропа (InfectedZombie.dropCustomDeathLoot 713-724, getDefaultLootTable 762-769, MobOrigins без обратного отображения), путей заражения (onEntityJoin 82-191, ExistingMobReplacer.onWaveStart 27-75, forceInfect 325-335, snapshot 283-317), лечения (MedicalItem.interactLivingEntity 90-113, AntidoteHandler.cureZombieVillager 92-108), боссов/двойников (BOSS_CYCLE 47-53, hasBossBar, getPlayerUuid), лута (medical_loot веса, 15 модификаторов, отсутствие подводных руин и бастиона) и мёртвый файл entities/infected_zombie.json. gradlew build: BUILD SUCCESSFUL |
 
 ---
 
