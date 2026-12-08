@@ -45,6 +45,135 @@ commit: 6fb2ee1
 `assets/outbreak/textures/entity/infected_zombie/`, геометрия при этом
 ванильная. Силуэт не меняется — вид узнаётся по лицу, цвету и узору.
 
+<details>
+<summary><b>Показать все виды</b></summary>
+
+### Зомби мода
+
+#### Бегун
+
+![Бегун](images/zombies/runner.png)
+
+#### Тяжеловес
+
+![Тяжеловес](images/zombies/brute.png)
+
+#### Копатель
+
+![Копатель](images/zombies/digger.png)
+
+#### Плевун
+
+![Плевун](images/zombies/spitter.png)
+
+#### Крикун
+
+![Крикун](images/zombies/screamer.png)
+
+#### Бригадир
+
+![Бригадир](images/zombies/foreman.png)
+
+#### Лазатель
+
+![Лазатель](images/zombies/climber.png)
+
+#### Следопыт
+
+![Следопыт](images/zombies/tracker.png)
+
+#### Подрывник
+
+![Подрывник](images/zombies/bomber.png)
+
+#### Фантом
+
+*Днём*:
+![Фантом](images/zombies/phantom.png)
+
+*Ночью*:
+![Фантом](images/zombies/phantom-night.png)
+
+#### Токсик
+
+![Токсик](images/zombies/toxic.png)
+
+#### Броненосец
+
+![Броненосец](images/zombies/armadillo.png)
+
+#### Мутант
+
+![Мутант](images/zombies/mutant.png)
+
+#### Королева
+
+![Королева](images/zombies/queen.png)
+
+### Зараженные аналоги мобов
+
+#### Корова
+
+![Корова](images/zombies/infected-cow.png)
+
+#### Курица
+
+![Курица](images/zombies/infected-chicken.png)
+
+#### Овца
+
+![Овца](images/zombies/infected-sheep.png)
+
+#### Свинья
+
+![Свинья](images/zombies/infected-pig.png)
+
+#### Кролик
+
+![Кролик](images/zombies/infected-rabbit.png)
+
+#### Лошадь
+
+![Лошадь](images/zombies/infected-horse.png)
+
+#### Крипер
+
+![Крипер](images/zombies/infected-creeper.png)
+
+#### Скелет
+
+![Скелет](images/zombies/infected-skeleton.png)
+
+#### Паук
+
+![Паук](images/zombies/infected-spider.png)
+
+#### Пещерный паук
+
+![Пещерный паук](images/zombies/infected-cave-spider.png)
+
+#### Эндермен
+
+![Эндермен](images/zombies/infected-enderman.png)
+
+#### Утопленник
+
+![Утопленник](images/zombies/infected-drowned.png)
+
+#### Кадавр
+
+![Кадавр](images/zombies/infected-husk.png)
+
+#### Зиморог
+
+![Зиморог](images/zombies/infected-stray.png)
+
+#### Ведьма
+
+![Ведьма](images/zombies/infected-witch.png)
+
+</details></br>
+
 | Правило | Значение |
 |---|---|
 | Текстур всего | 39 (по одной на вид, носителя, босса, базу и двойника) |
@@ -70,9 +199,6 @@ commit: 6fb2ee1
 предупреждение в лог (`TextureFallback`). Отключить новые текстуры
 целиком можно клиентским ключом `customModels = false`.
 
-> **Не проверено в игре.** Как именно выглядят конкретные текстуры, решает
-> человек: галерея и замер — единственный способ это увидеть.
-
 ## Боссы (Безумие, волны кратные 10)
 
 | Босс | ID | Здоровье | Урон |
@@ -83,11 +209,34 @@ commit: 6fb2ee1
 | Палач | `executioner` | 350 | 25 |
 | Некромант | `necromancer` | 280 | 18 |
 
+<details>
+<summary><b>Показать все виды боссов</b></summary>
+
+### Нулевой пациент
+
+![Нулевой пациент](images/zombies/patient-zero.png)
+
+### Колосс
+
+![Колосс](images/zombies/colossus.png)
+
+### Матка улья
+
+![Матка улья](images/zombies/hive-queen.png)
+
+### Палач
+
+![Палач](images/zombies/executioner.png)
+
+### Некромант
+
+![Некромант](images/zombies/necromancer.png)
+
+</details></br>
+
 Боссы приходят ночью на волнах 10, 20, 30… по кругу: `patient_zero → colossus → hive_queen → executioner → necromancer`. После 50-й волны круг повторяется усиленным (×`bossEnhancedMultiplier`). У босса боссбар (радиус 48 блоков), звук `boss_appear`. Трофеи: **Редкая сыворотка** (гарантированное лечение) и **звезда Нижнего мира** (замена Иссушителя для маяка).
 
 Любого зомби этой страницы — базового, вид, босса или носителя — можно призвать яйцом призыва из вкладки «Outbreak» (35 яиц, только Креатив): яйцо босса создаёт босса с боссбаром и умениями текущей волны, но не меняет расписание волн. См. [Креатив и вкладка мода](About-Creative-Tab).
-
-> **Не проверено в игре.** Поведение и сложность боссов в бою проверяются человеком (см. `docs/_meta/REVIEW.md`).
 
 ## Умения по волнам
 
