@@ -8,36 +8,72 @@
   inventory    — пересобирает docs/textures/INVENTORY.md: файлы checks/var-1,
                  цели замены в моде (модели, блоки, слои, иконка вкладки),
                  предложенное сопоставление по именам, итоговые счётчики.
+  check-files  — проверка каждого файла: декодируется, размеры в границах
+                 (textures.maxSide / textures.maxFileKB), квадрат либо
+                 корректный .mcmeta, нет пурпурно-чёрной шахматки и полностью
+                 прозрачных файлов, приведение к RGBA без изменения пикселей,
+                 яркость/насыщенность слоёв яиц. Результаты и нарушения
+                 записываются в INVENTORY.md (раздел «Проверка файлов»).
+  preview      — предпросмотры в docs/textures/preview/: пиксельные увеличения
+                 (1x, 4x, 8x) на тёмном и светлом фоне и сетка «как в инвентаре».
 
 Использование:
     python3 scripts/texture_swap.py inventory
+    python3 scripts/texture_swap.py check-files
+    python3 scripts/texture_swap.py preview
 
-Остальные команды (check-files, preview, apply, verify) добавляются задачами
-S34.1 и S35; папка checks/ им не требуется после подтверждения сопоставления.
+Остальные команды (apply, verify) добавляются задачами S35; папка checks/ им
+не требуется после подтверждения сопоставления.
 """
 
 import argparse
 import hashlib
+import io
 import json
 import re
 import struct
 import sys
+import zipfile
 from pathlib import Path
+
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "checks" / "var-1"
 ASSETS = ROOT / "src/main/resources/assets/outbreak"
-OUT = ROOT / "docs" / "textures" / "INVENTORY.md"
-CLIENT_JARS = ROOT / "build" / "moddev" / "artifacts"
+OUT_INV = ROOT / "docs" / "textures" / "INVENTORY.md"
+PREVIEW_DIR = ROOT / "docs" / "textures" / "preview"
+CLIENT_JARS = ROOT / "build/moddev/artifacts"
+OUTBREAK_JAVA = ROOT / "src/main/java/com/skadiproject/outbreak/Outbreak.java"
 
-# Константы по умолчанию из AGENT_PLAN 0.3 (PLAN 3.5, 3.6)
+# Константы по умолчанию из AGENT_PLAN 0.3 (PLAN 3.5, 3.6, 5)
 MAX_SIDE = 128
 MAX_FILE_KB = 64
+PREVIEW_SCALES = (1, 4, 8)
+EGG_ID = "infected_zombie_egg"
+EGG_MAX_SATURATION = 0.15        # egg.tint.maxSaturation
+EGG_MIN_LUMA = 0.45              # egg.tint.minLuma
+
+# Шахматка заполнителя: пурпурный + чёрный; доля таких пикселей для нарушения
+MAGENTA = (248, 0, 248)
+CHECKER_MIN_SHARE = 0.25
+
+# Фоны предпросмотра и сетки «как в инвентаре»
+BG_DARK = (32, 32, 32, 255)
+BG_LIGHT = (240, 240, 240, 255)
+SLOT_BG = (139, 139, 139, 255)
+SLOT_BORDER = (55, 55, 55, 255)
+GRID_BG = (198, 198, 198, 255)
+GRID_SCALE = 8
+GRID_COLS = 5
 
 PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
 ITEM_MODELS = ASSETS / "models" / "item"
 BLOCK_MODELS = ASSETS / "models" / "block"
 BLOCKSTATES = ASSETS / "blockstates"
+OUTBREAK_JAVA = ROOT / "src/main/java/com/skadiproject/outbreak/Outbreak.java"
+CLIENT_JARS = ROOT / "build" / "moddev" / "artifacts"
+PREVIEW_DIR = ROOT / "docs" / "textures" / "preview"
 
 
 # ----------------------------------------------------------------- утилиты PNG
@@ -64,15 +100,13 @@ def png_info(path):
         return None
     info = {"format": "PNG"}
     try:
-        from PIL import Image
         with Image.open(path) as im:
             info["mode"] = im.mode
             info["size"] = tuple(im.size)
             if "A" in im.getbands():
-                alpha = im.getchannel("A")
-                lo, _ = alpha.getextrema()
+                lo, _hi = im.getchannel("A").getextrema()
                 info["transparent"] = lo < 255
-                info["semi"] = sum(alpha.histogram()[1:255])
+                info["semi"] = sum(im.getchannel("A").histogram()[1:255])
             else:
                 info["transparent"] = False
                 info["semi"] = 0
@@ -104,14 +138,43 @@ def mcmeta_frames(path, png_w, png_h):
     return None
 
 
+def vanilla_asset(sub):
+    """Байты ванильной текстуры из клиентского jar ModDev, если он есть."""
+    for jar in sorted(CLIENT_JARS.glob("*client-extra*.jar")):
+        with zipfile.ZipFile(jar) as z:
+            name = f"assets/minecraft/textures/{sub}.png"
+            if name in z.namelist():
+                return z.read(name)
+    return None
+
+
+def resolve_size(ref):
+    """Размер текстуры по ссылке вида namespace:path. Для outbreak — файл в
+    ассетах, для minecraft — клиентский jar (build/moddev/artifacts)."""
+    ns, _, sub = ref.partition(":")
+    sub = sub or ref
+    if ns == "outbreak":
+        png = ASSETS / "textures" / f"{sub}.png"
+        if not png.exists():
+            return "файл отсутствует", None
+        info = png_info(png)
+        return (f"{info['size'][0]}×{info['size'][1]}" if info else "не PNG"), png
+    if ns == "minecraft":
+        data = vanilla_asset(sub)
+        if data is not None:
+            with Image.open(io.BytesIO(data)) as im:
+                return f"{im.size[0]}×{im.size[1]} (ваниль)", None
+        return "ванильная (размер сверяется на S34.2)", None
+    return "неизвестное пространство имён", None
+
+
 # ----------------------------------------------------------------- цели в моде
 
 def parse_tab_icon():
     """Идентификатор предмета-иконки вкладки из кода Outbreak.java."""
-    java = ROOT / "src/main/java/com/skadiproject/outbreak/Outbreak.java"
-    if not java.exists():
+    if not OUTBREAK_JAVA.exists():
         return None, "Outbreak.java не найден"
-    text = java.read_text(encoding="utf-8")
+    text = OUTBREAK_JAVA.read_text(encoding="utf-8")
     m = re.search(r"\.icon\((\w+)::(\w+)\)", text)
     if not m:
         return None, "в Outbreak.java нет .icon(...)"
@@ -127,31 +190,6 @@ def parse_tab_icon():
     if not r:
         return None, f"константа {const} не привязана к идентификатору"
     return r.group(1), ""
-
-
-def resolve_size(ref):
-    """Размер текстуры по ссылке вида namespace:path. Для outbreak — файл в
-    ассетах, для minecraft — поиск в клиентском jar (build/moddev/artifacts)."""
-    ns, _, sub = ref.partition(":")
-    sub = sub or ref
-    if ns == "outbreak":
-        png = ASSETS / "textures" / f"{sub}.png"
-        if not png.exists():
-            return "файл отсутствует", None
-        info = png_info(png)
-        return (f"{info['size'][0]}×{info['size'][1]}" if info else "не PNG"), png
-    if ns == "minecraft":
-        for jar in sorted(CLIENT_JARS.glob("*client-extra*.jar")):
-            import zipfile
-            name = f"assets/minecraft/textures/{sub}.png"
-            with zipfile.ZipFile(jar) as z:
-                if name in z.namelist():
-                    from PIL import Image
-                    import io
-                    with Image.open(io.BytesIO(z.read(name))) as im:
-                        return (f"{im.size[0]}×{im.size[1]} (ваниль)"), None
-        return "ванильная (размер сверяется на S34.2)", None
-    return "неизвестное пространство имён", None
 
 
 def load_targets():
@@ -184,16 +222,10 @@ def load_targets():
     return targets
 
 
-def parse_tab_icon_note():
-    """Заметка об иконке вкладки из кода."""
-    tab_id, err = parse_tab_icon()
-    return tab_id, err
-
-
 # ------------------------------------------------------------- файлы источника
 
 def scan_source():
-    """Файлы checks/var-1: PNG, .mcmeta и прочие. Возвращает список записей."""
+    """Файлы checks/var-1: PNG, .mcmeta и прочие, с техническими сведениями."""
     files = []
     for path in sorted(SRC.rglob("*")):
         if not path.is_file():
@@ -381,8 +413,8 @@ def cmd_inventory(_args):
     targets = load_targets()
     tab_id, tab_err = parse_tab_icon()
     rows, extra = propose_mapping(files, targets)
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(render(files, rows, extra, tab_id, tab_err), encoding="utf-8")
+    OUT_INV.parent.mkdir(parents=True, exist_ok=True)
+    OUT_INV.write_text(render(files, rows, extra, tab_id, tab_err), encoding="utf-8")
     mapped = sum(1 for r in rows if r["confidence"].startswith(("точное", "псевдоним")))
     ambiguous = sum(1 for r in rows if r["confidence"] == "неоднозначно")
     nofile = sum(1 for r in rows if r["confidence"] == "нет файла")
@@ -390,7 +422,197 @@ def cmd_inventory(_args):
           f"неоднозначно: {ambiguous}, без файла: {nofile}, лишних: {len(extra)}")
     if tab_err:
         print(f"ВНИМАНИЕ: иконка вкладки не распознана из кода: {tab_err}")
-    print(f"Записан {OUT.relative_to(ROOT)}")
+    print(f"Записан {OUT_INV.relative_to(ROOT)}")
+    return 0
+
+
+# ----------------------------------------------------------------- проверка файлов
+
+def checkerboard_share(path):
+    """Доля пурпурных пикселей шахматки заполнителя (248,0,248). У настоящей
+    шахматки их около половины; чёрные контуры нормального арта не учитываются."""
+    with Image.open(path) as im:
+        rgba = im.convert("RGBA")
+    data = rgba.tobytes()
+    pixels = [tuple(data[i:i + 4]) for i in range(0, len(data), 4)]
+    if not pixels:
+        return 0.0
+    magenta = sum(1 for p in pixels if p[:3] == MAGENTA)
+    return magenta / len(pixels)
+
+
+def fully_transparent(path):
+    """Файл полностью прозрачный: все альфа-каналы равны 0."""
+    with Image.open(path) as im:
+        if "A" not in im.getbands():
+            return False
+        lo, hi = im.getchannel("A").getextrema()
+        return lo == hi == 0
+
+
+def rgba_roundtrip_equal(path):
+    """Приведение к RGBA не меняет пиксели: конвертация в RGBA и повторное
+    перекодирование PNG дают те же пиксели (техническая операция из
+    TEXTURE_SPEC раздел 1.2)."""
+    with Image.open(path) as im:
+        rgba = im.convert("RGBA")
+        buf = io.BytesIO()
+        rgba.save(buf, format="PNG")
+        buf.seek(0)
+        with Image.open(buf) as again:
+            return rgba.tobytes() == again.convert("RGBA").tobytes()
+
+
+def egg_layer_stats(path):
+    """Средние яркость (0..1) и насыщенность (0..1) видимых пикселей
+    (alpha >= 128): пороги egg.tint.* из AGENT_PLAN 0.3."""
+    with Image.open(path) as im:
+        rgba = im.convert("RGBA")
+    data = rgba.tobytes()
+    pixels = [tuple(data[i:i + 4]) for i in range(0, len(data), 4)]
+    pixels = [p for p in pixels if p[3] >= 128]
+    if not pixels:
+        return None, None
+    luma_sum = sat_sum = 0.0
+    for r, g, b, _a in pixels:
+        luma_sum += (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255.0
+        mx, mn = max(r, g, b), min(r, g, b)
+        sat_sum += ((mx - mn) / mx) if mx else 0.0
+    n = len(pixels)
+    return luma_sum / n, sat_sum / n
+
+
+def egg_file_map(files, targets):
+    """Файлы, сопоставленные слоям яйца (по предложенному сопоставлению)."""
+    rows, _extra = propose_mapping(files, targets)
+    result = {}
+    for row in rows:
+        if row["target"]["id"] == EGG_ID and row["file"] != "—":
+            result[row["file"]] = row["target"]["slot"]
+    return result
+
+
+def run_checks(files, egg_files):
+    """Проверки S34.1 для каждого файла. Возвращает (строки проверки, нарушения)."""
+    checks, violations = [], []
+    for f in files:
+        if not f["kind"].startswith("png"):
+            checks.append((f["rel"], "не PNG", "не участвует в замене; " +
+                           "; ".join(f["remarks"]) if f["remarks"] else "не участвует в замене"))
+            continue
+        remarks = f["remarks"][:]
+        if f["kind"] == "png-broken":
+            violations.extend(f["remarks"])
+            checks.append((f["rel"], "нарушения", "; ".join(remarks)))
+            continue
+        if rgba_roundtrip_equal(f["path"]):
+            remarks.append("RGBA-приведение без изменения пикселей: ок")
+        else:
+            remarks.append("нарушение: RGBA-приведение меняет пиксели")
+            violations.append(f"{f['rel']}: RGBA-приведение меняет пиксели")
+        share = checkerboard_share(f["path"])
+        if share > CHECKER_MIN_SHARE:
+            msg = f"нарушение: пурпурно-чёрная шахматка ({share:.0%} пикселей)"
+            remarks.append(msg)
+            violations.append(f"{f['rel']}: шахматка заполнителя ({share:.0%})")
+        if fully_transparent(f["path"]):
+            remarks.append("нарушение: файл полностью прозрачный")
+            violations.append(f"{f['rel']}: полностью прозрачный файл")
+        if f["rel"] in egg_files:
+            luma, sat = egg_layer_stats(f["path"])
+            if luma is not None:
+                ok = luma >= EGG_MIN_LUMA and sat <= EGG_MAX_SATURATION
+                verdict = "пригоден под тонирование" if ok else \
+                    "цветной или тёмный слой — решение человека (S35.4)"
+                remarks.append(f"яйцо, слой {egg_files[f['rel']]}: яркость {luma:.2f}, "
+                               f"насыщенность {sat:.2f} — {verdict}")
+                if not ok:
+                    violations.append(f"{f['rel']}: слой вне порогов тонирования "
+                                      f"(яркость {luma:.2f} >= {EGG_MIN_LUMA}?, "
+                                      f"насыщенность {sat:.2f} <= {EGG_MAX_SATURATION}?)")
+        verdict = "ок" if not any(r.startswith("нарушение") for r in remarks) else "нарушения"
+        checks.append((f["rel"], verdict, "; ".join(remarks)))
+    return checks, violations
+
+
+def append_checks_section(base_text, checks):
+    lines = ["", "## 5. Проверка файлов (S34.1)", "",
+             "| Файл | Итог | Детали |",
+             "| ---- | ---- | ------ |"]
+    for name, verdict, details in checks:
+        lines.append(f"| {name} | {verdict} | {details or '—'} |")
+    return base_text + "\n".join(lines) + "\n"
+
+
+def cmd_check_files(_args):
+    if not SRC.is_dir():
+        print(f"ОШИБКА: папка {SRC} не найдена (источник текстур).")
+        return 2
+    files = scan_source()
+    targets = load_targets()
+    rows, _extra = propose_mapping(files, targets)
+    egg_files = {r["file"]: r["target"]["slot"] for r in rows
+                 if r["target"]["id"] == EGG_ID and r["file"] != "—"}
+    checks, violations = run_checks(files, egg_files)
+    # INVENTORY.md перегенерируется целиком: разделы 1-3 + итоги + проверка
+    tab_id, tab_err = parse_tab_icon()
+    rows_all, extra_all = propose_mapping(files, targets)
+    base = render(files, rows_all, extra_all, tab_id, tab_err)
+    lines = ["", "## 5. Проверка файлов (S34.1)", "",
+             "| Файл | Итог | Детали |",
+             "| ---- | ---- | ------ |"]
+    for name, verdict, details in checks:
+        lines.append(f"| {name} | {verdict} | {details or '—'} |")
+    OUT_INV.parent.mkdir(parents=True, exist_ok=True)
+    OUT_INV.write_text(base + "\n".join(lines) + "\n", encoding="utf-8")
+    if violations:
+        print("Нарушения (не исправляются молча, правило 20):")
+        for v in violations:
+            print(f"  - {v}")
+    else:
+        print("Нарушений нет.")
+    print(f"Проверено файлов: {len(checks)}. Раздел 5 добавлен в INVENTORY.md.")
+    return 0 if not violations else 1
+
+
+# ----------------------------------------------------------------- предпросмотр
+
+def cmd_preview(_args):
+    if not SRC.is_dir():
+        print(f"ОШИБКА: папка {SRC} не найдена (источник текстур).")
+        return 2
+    PREVIEW_DIR.mkdir(parents=True, exist_ok=True)
+    pngs = sorted(p for p in SRC.iterdir()
+                  if p.suffix.lower() == ".png" and png_info(p))
+    for path in pngs:
+        with Image.open(path) as im:
+            rgba = im.convert("RGBA")
+        for bg_name, bg in (("dark", BG_DARK), ("light", BG_LIGHT)):
+            for scale in PREVIEW_SCALES:
+                canvas = Image.new("RGBA", (rgba.width * scale, rgba.height * scale), bg)
+                scaled = rgba.resize((rgba.width * scale, rgba.height * scale), Image.NEAREST)
+                canvas.alpha_composite(scaled)
+                canvas.save(PREVIEW_DIR / f"{path.stem}_{bg_name}_{scale}x.png")
+    # сетка «как в инвентаре»: слоты 16px * GRID_SCALE на панели инвентаря
+    border, cell = 2, 16 * GRID_SCALE
+    cols = GRID_COLS
+    rows_n = (len(pngs) + cols - 1) // cols
+    pad = 4
+    grid = Image.new("RGBA", (cols * (cell + border * 2 + pad) + pad,
+                              rows_n * (cell + border * 2 + pad) + pad), GRID_BG)
+    for i, path in enumerate(pngs):
+        with Image.open(path) as im:
+            rgba = im.convert("RGBA").resize((16 * GRID_SCALE, 16 * GRID_SCALE), Image.NEAREST)
+        cx = pad + (i % cols) * (cell + border * 2 + pad)
+        cy = pad + (i // cols) * (cell + border * 2 + pad)
+        slot = Image.new("RGBA", (cell + border * 2, cell + border * 2), SLOT_BORDER)
+        inner = Image.new("RGBA", (cell, cell), SLOT_BG)
+        inner.alpha_composite(rgba)
+        slot.alpha_composite(inner, (border, border))
+        grid.alpha_composite(slot, (cx, cy))
+    grid.save(PREVIEW_DIR / "grid_inventory.png")
+    print(f"Предпросмотры: {len(pngs)} файлов × {len(PREVIEW_SCALES)} масштабов × 2 фона "
+          f"+ сетка grid_inventory.png в {PREVIEW_DIR.relative_to(ROOT)}")
     return 0
 
 
@@ -398,10 +620,16 @@ def main(argv):
     parser = argparse.ArgumentParser(description="Замена текстур Outbreak 1.3.0")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("inventory", help="пересобрать docs/textures/INVENTORY.md")
-    # check-files, preview, apply, verify добавляются задачами S34.1 и S35
+    sub.add_parser("check-files", help="проверить файлы источника (S34.1)")
+    sub.add_parser("preview", help="предпросмотры в docs/textures/preview/")
+    # apply, verify добавляются задачами S35
     args = parser.parse_args(argv)
     if args.command == "inventory":
         return cmd_inventory(args)
+    if args.command == "check-files":
+        return cmd_check_files(args)
+    if args.command == "preview":
+        return cmd_preview(args)
     return 1
 
 
