@@ -3,13 +3,13 @@ title: Ключи локализации
 audience: developer
 status: draft
 source: [src/main/resources/assets/outbreak/lang/ru_ru.json, src/main/resources/assets/outbreak/lang/en_us.json]
-updated: 2026-12-08
-commit: dd85e20
+updated: 2026-12-10
+commit: 11f2fbe
 ---
 
 # Ключи локализации
 
-Собрано из `assets/outbreak/lang/ru_ru.json` и `en_us.json` (61 ключ каждый). `%s` — подстановки значений.
+Собрано из `assets/outbreak/lang/ru_ru.json` и `en_us.json` (64 ключа каждый; 19 из них — названия видов в шаблоне `<вид>` ниже). `%s` — подстановки значений.
 
 ## Таблица
 
@@ -62,7 +62,7 @@ commit: dd85e20
 Заметки 1.2:
 
 - `itemGroup.outbreak` — название вкладки Креатива «Outbreak» (шаблонный ключ MDK с этим же именем был заменён в S22.1); шаблонные `block.outbreak.example_block` и `item.outbreak.example_item` удалены вместе с предметами (решение 24).
-- Ключи `entity.outbreak.infected_zombie.<вид>` (19 шт.) введены в 1.2 для названий яиц призыва (решение 20); в `en_us`/`ru_ru` нет ключей для двойника игрока и носителя-жителя — их имена в UI яиц не используются.
+- Ключи `entity.outbreak.infected_zombie.<вид>` (19 шт.) введены в 1.2 для названий яиц призыва (решение 20); в `en_us`/`ru_ru` нет ключей для двойника игрока и носителя-жителя — их имена в UI яиц не используются. В 1.3.1 новых ключей не добавлялось: сообщения команд `/outbreak immunity` и логи пишутся строками в коде, не переводами.
 - Шаблоны яиц: обычный — `item.outbreak.infected_zombie_egg` (подставляется вид), носитель — `.carrier` (подставляется ванильное имя оригинала из `entity.minecraft.<originId>`; без перевода — читаемое имя из идентификатора через `Component.translatableWithFallback`).
 
 ## Ключи 1.2.1

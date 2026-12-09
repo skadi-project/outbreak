@@ -3,8 +3,8 @@ title: Справочник конфига
 audience: admin
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/Config.java, src/main/java/com/skadiproject/outbreak/ClientConfig.java]
-updated: 2026-12-08
-commit: d67e745
+updated: 2026-12-10
+commit: 11f2fbe
 ---
 
 # Справочник конфига

@@ -3,8 +3,8 @@ title: Файлы данных
 audience: developer
 status: draft
 source: [src/main/resources]
-updated: 2026-12-08
-commit: 2874a98
+updated: 2026-12-10
+commit: 11f2fbe
 ---
 
 # Файлы данных
@@ -23,13 +23,14 @@ commit: 2874a98
 | `recipe/antidote_syringe.json` | Антидот: пустой шприц + золотое яблоко + ферментированный паучий глаз | `crafting_shapeless` |
 | `recipe/antiseptic.json` | Антисептик: бутылка + сахар + уголь | `crafting_shapeless` |
 | `recipe/infected_meat_clean.json` | Очистка: заражённое мясо + антисептик → говядина (антисептик теряет прочность) | `crafting_shapeless` |
+| `recipe/leather_from_rotten_flesh.json` (1.3.1) | Кожа: 1 гнилая плоть + 1 антисептик → 1 кожа (антисептик возвращается с прочностью −1) | `crafting_shapeless` |
 | `loot_table/entities/infected_zombie.json` | Дроп заражённого зомби | ванильный loot table |
 | `loot_table/entities/infected_zombie_animal.json` | Дроп зомби-версий животных | ванильный loot table |
-| `loot_table/chests/medical_loot.json` | Подтабличка лекарств, вставляется модификаторами в сундуки структур | ванильный loot table |
-| `loot_modifiers/medical_*.json` (14 файлов) | Вставка `outbreak:medical_loot` в сундуки: dungeon, mineshaft, desert_pyramid, jungle_temple, igloo, strongholds, shipwrecks, ruined_portal, pillager_outpost, ancient_city, buried_treasure, woodland_mansion, trial_chambers, village | NeoForge global loot modifier: `{"type": "outbreak:medical_loot", "conditions": [...], "table": "outbreak:chests/medical_loot"}` |
+| `loot_table/chests/medical_loot.json` | Подтабличка лекарств (бинт 30, таблетки 30, антисептик 20, шприц 10, антидот 8, аптечка 2, заражённое мясо 12, сыворотка 1 — сумма 113), вставляется модификаторами в сундуки структур | ванильный loot table |
+| `loot_modifiers/medical_*.json` (16 файлов) | Вставка `outbreak:medical_loot` в сундуки (44 таблицы): dungeon, mineshaft, desert_pyramid, jungle_temple, igloo, strongholds, shipwrecks, ruined_portal, pillager_outpost, ancient_city (2), buried_treasure, woodland_mansion, trial_chambers (5), village (15), underwater_ruins (2), bastion (4) | NeoForge global loot modifier: `{"type": "outbreak:medical_loot", "conditions": [...], "table": "outbreak:chests/medical_loot"}` |
 | `loot_modifiers/nether_blaze_rods.json` | Стержни ифрита в сундуках крепостей Нижнего мира (`outbreak:nether_loot`) | NeoForge global loot modifier |
-| `data/neoforge/loot_modifiers/global_loot_modifiers.json` | Список всех модификаторов (15 записей) | `{"replace": false, "entries": [...]}` |
-| `advancement/recipes/misc/*.json` | 7 advancements-триггеров открытия рецептов | ванильный advancement |
+| `data/neoforge/loot_modifiers/global_loot_modifiers.json` | Список всех модификаторов (17 записей) | `{"replace": false, "entries": [...]}` |
+| `advancement/recipes/misc/*.json` | 8 advancements-триггеров открытия рецептов (включая `leather_from_rotten_flesh`, 1.3.1) | ванильный advancement |
 | `structure/empty_test.nbt` | Пустой шаблон для GameTest | NBT structure |
 
 ## Ресурсы (`assets/outbreak/`)

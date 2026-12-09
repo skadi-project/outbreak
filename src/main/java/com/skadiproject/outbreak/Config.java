@@ -127,7 +127,7 @@ public class Config {
             .define("drops.enabled", true);
 
     public static final ModConfigSpec.IntValue DROPS_EXTRA_CHANCE = BUILDER
-            .comment("Chance (in percent) for a carrier material drop (cobweb, wool, leather) per kill. Range: 0-100")
+            .comment("Chance (in percent) for a carrier material drop (string, wool, leather, rabbit foot, feather) per kill. Range: 0-100")
             .defineInRange("drops.extraChance", 35, 0, 100);
 
     public static final ModConfigSpec.IntValue DROPS_ROTTEN_FLESH_CHANCE = BUILDER

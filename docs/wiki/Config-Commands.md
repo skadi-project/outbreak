@@ -3,8 +3,8 @@ title: Админ-команды
 audience: admin
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/CommandHandler.java, src/main/java/com/skadiproject/outbreak/ModelGallery.java, src/main/java/com/skadiproject/outbreak/ClientPerfHandler.java]
-updated: 2026-12-08
-commit: dd85e20
+updated: 2026-12-10
+commit: 11f2fbe
 ---
 
 # Админ-команды
