@@ -23,9 +23,11 @@
 
 ## 2. Покрытие сундуков (17 модификаторов после 1.3.1)
 
+Фактические списки таблиц — из JSON модификаторов (сверяет тест S41.4; всего покрыто 45 таблиц).
+
 | Модификатор (`data/outbreak/loot_modifiers/`) | Целевые таблицы (`minecraft:chests/…`) |
 | --- | --- |
-| medical_village | village_plains, village_savanna, village_snowy, village_taiga, village_desert |
+| medical_village | 16 домов/профессий деревни (villages/village_*) |
 | medical_dungeon | simple_dungeon |
 | medical_mineshaft | abandoned_mineshaft |
 | medical_desert_pyramid | desert_pyramid |
@@ -35,10 +37,10 @@
 | medical_shipwrecks | shipwreck_map, shipwreck_supply, shipwreck_treasure |
 | medical_ruined_portal | ruined_portal |
 | medical_pillager_outpost | pillager_outpost |
-| medical_ancient_city | ancient_city |
+| medical_ancient_city | ancient_city, ancient_city_ice_box |
 | medical_buried_treasure | buried_treasure |
 | medical_woodland_mansion | woodland_mansion |
-| medical_trial_chambers | trial_chambers (связки) |
+| medical_trial_chambers | trial_chambers: corridor, entrance, intersection, intersection_barrel, supply |
 | **medical_underwater_ruins** (новый, 1.3.1) | **underwater_ruin_big, underwater_ruin_small** |
 | **medical_bastion** (новый, 1.3.1) | **bastion_treasure, bastion_other, bastion_bridge, bastion_hoglin_stable** |
 | nether_blaze_rods | (вне объёма 1.3.1: стержни ифрита в крепостях Нижнего мира, без изменений) |
