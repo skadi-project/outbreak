@@ -133,23 +133,50 @@ class ResourceTextureTest {
 
     @Test
     void everyItemTextureIsListedInMappingJournal() throws IOException {
-        assertTrue(Files.exists(MAPPING), "docs/textures/MAPPING.md должен существовать");
-        String mapping = Files.readString(MAPPING);
-        Set<String> known = new HashSet<>();
-        // журнал замены: источники checks/var-1/<name>.png и назначения
-        // .../textures/item|block/<name>.png
-        Matcher m = Pattern.compile("checks/var-1/([\\w-]+\\.png)").matcher(mapping);
-        while (m.find()) {
-            known.add(m.group(1));
+        // 1.3.1: рабочий журнал замены текстур docs/textures/MAPPING.md
+        // удалён после релиза (Clear, архив в agent/ и истории git) —
+        // сопоставление проверяется по правилу, которое журнал фиксировал:
+        // каждая текстура item/*.png соответствует зарегистрированному
+        // предмету (имя файла = item id). Если журнал снова появится
+        // (следующий обмен текстур), сверка с ним возобновится.
+        if (Files.exists(MAPPING)) {
+            String mapping = Files.readString(MAPPING);
+            Set<String> known = new HashSet<>();
+            Matcher m = Pattern.compile("checks/var-1/([\\w-]+\\.png)").matcher(mapping);
+            while (m.find()) {
+                known.add(m.group(1));
+            }
+            m = Pattern.compile("textures/(?:item|block)/([\\w-]+\\.png)").matcher(mapping);
+            while (m.find()) {
+                known.add(m.group(1));
+            }
+            for (Path png : pngFiles()) {
+                String name = png.getFileName().toString();
+                assertTrue(known.contains(name),
+                        name + " не отражён в docs/textures/MAPPING.md (журнал замены)");
+            }
+            return;
         }
-        m = Pattern.compile("textures/(?:item|block)/([\\w-]+\\.png)").matcher(mapping);
-        while (m.find()) {
-            known.add(m.group(1));
+        // Журнала нет: инвариант «текстура = зарегистрированный предмет
+        // или слой яйца призыва» (регистр предметов в Outbreak.java:
+        // ITEMS.register...("<id>", ...) — идентично имени текстуры;
+        // egg_base/egg_spots — слои яйца, S35.4)
+        Pattern itemRegister = Pattern.compile(
+                "ITEMS\\.register\\w*\\(\"([\\w-]+)\"");
+        String sources = Files.readString(
+                Path.of("src/main/java/com/skadiproject/outbreak/Outbreak.java"));
+        Set<String> registered = new HashSet<>();
+        Matcher r = itemRegister.matcher(sources);
+        while (r.find()) {
+            registered.add(r.group(1) + ".png");
         }
+        registered.add("egg_base.png");
+        registered.add("egg_spots.png");
         for (Path png : pngFiles()) {
             String name = png.getFileName().toString();
-            assertTrue(known.contains(name),
-                    name + " не отражён в docs/textures/MAPPING.md (журнал замены)");
+            assertTrue(registered.contains(name),
+                    name + " не соответствует зарегистрированному предмету/слою яйца "
+                            + "(журнал MAPPING.md удалён, сверка по реестру)");
         }
     }
 
