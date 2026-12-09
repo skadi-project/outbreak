@@ -42,6 +42,8 @@ commit: dd85e20
 | ID | Тип реестра | Где используется |
 |---|---|---|
 | `outbreak:infection_data` | AttachmentType (данные игрока) | Стадия, таймеры, дебаффы, счётчик Нижнего мира (`InfectionData`) |
+| `outbreak:infection_immunity` | AttachmentType (Boolean) | Признак иммунитета к заражению: выдаётся лечением антидотом, блокирует все пути заражения (`InfectionImmunity`) |
+| `outbreak:zombie_villager_cure` | AttachmentType (Integer) | Оставшиеся тики лечения зомби-жителя антидотом (`ZombieVillagerCure`) |
 | `outbreak:medical_loot` | сериализатор GlobalLootModifier | Лекарства в сундуках структур (`MedicalLootModifier`) |
 | `outbreak:nether_loot` | сериализатор GlobalLootModifier | Стержни ифрита в крепостях (`NetherLootModifier`) |
 | `outbreak:outbreak` | CreativeModeTab | Вкладка Креатива мода: все предметы и яйца призыва (`CreativeTabContent`) |

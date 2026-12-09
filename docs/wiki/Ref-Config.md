@@ -80,6 +80,23 @@ commit: d67e745
 | `medkitHealAmount` | Double | `6.0, 0.0, 20.0` | 0.0–20.0 | Health restored by medkit, in half-hearts (2.0 = one heart). |
 | `infectedMeatInfectionChance` | Double | `50.0, 0.0, 100.0` | 0.0–100.0 | Chance of infection when eating raw infected meat, percent. |
 | `chestMedicalLootChance` | Double | `40.0, 0.0, 100.0` | 0.0–100.0 | Chance for a structure chest to contain medical loot, percent. |
+| `drops.enabled` | Boolean | `true` | — | Enable extra drops from infected carriers (carrier materials and rotten flesh from infected animals). |
+| `drops.extraChance` | Int | `35, 0, 100` | 0–100 | Chance (in percent) for a carrier material drop (string, wool, leather, rabbit foot, feather) per kill. |
+| `drops.rottenFleshChance` | Int | `75, 0, 100` | 0–100 | Chance (in percent) for rotten flesh from infected animals. |
+| `drops.rottenFleshMin` | Int | `0, 0, 64` | 0–64 | Minimum rotten flesh count from infected animals. |
+| `drops.rottenFleshMax` | Int | `2, 0, 64` | 0–64 | Maximum rotten flesh count from infected animals. |
+| `drops.stringCount` | Int | `1, 0, 64` | 0–64 | String count from infected spider and cave spider carriers. |
+| `drops.woolCount` | Int | `1, 0, 64` | 0–64 | Base wool count from infected sheep (range: count..count+1, 1-2 by default). |
+| `drops.leatherCount` | Int | `1, 0, 64` | 0–64 | Base leather count from infected cow and horse (range: count..count+1); rabbit is not affected (drops rabbit foot). |
+| `drops.rabbitFootCount` | Int | `1, 0, 64` | 0–64 | Rabbit foot count from infected rabbit carriers. |
+| `drops.featherCount` | Int | `1, 0, 64` | 0–64 | Feather count from infected chicken carriers. |
+| `cure.infectedMobs` | Boolean | `true` | — | Allow curing infected mobs back to their original form with the antidote syringe. |
+| `cure.immunity` | Boolean | `true` | — | Grant infection immunity to a mob cured with the antidote (cured mob and cured zombie villager). |
+| `cure.healthFraction` | Double | `0.5, 0.0, 1.0` | 0.0–1.0 | Fraction of the infected zombie's max health transferred to the cured mob (capped by the mob's max health). |
+| `cure.minSeconds` | Int | `120, 0, 3600` | 0–3600 | Minimum cure duration in seconds (antidote conversion, random). |
+| `cure.maxSeconds` | Int | `300, 0, 3600` | 0–3600 | Maximum cure duration in seconds (random in min..max; max < min is clamped to min). |
+| `loot.infectedMeatWeight` | Int | `12, 0, 1000` | 0–1000 | Reference weight of infected_meat in the medical_loot sub-table (the loot table itself is static JSON; this value is verified by a test to match). |
+| `loot.bossSerumWeight` | Int | `1, 0, 1000` | 0–1000 | Reference weight of boss_serum in the medical_loot sub-table (rare, 1 by default; verified by a test to match). |
 | `variantHealthScale` | Double | `1.0, 0.1, 10.0` | 0.1–10.0 | Multiplier applied to every zombie variant's maxHealth. |
 | `variantSpeedScale` | Double | `1.0, 0.1, 10.0` | 0.1–10.0 | Multiplier applied to every zombie variant's speed. |
 | `variantDamageScale` | Double | `1.0, 0.0, 10.0` | 0.0–10.0 | Multiplier applied to every zombie variant's attackDamage. |

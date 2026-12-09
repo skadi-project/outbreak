@@ -22,6 +22,8 @@ commit: dd85e20
 | Включить Безумие | `/outbreak madness on` |
 | Заразить игрока на 2-ю стадию | `/outbreak infect Steve 2` |
 | Вылечить игрока | `/outbreak cure Steve` |
+| Проверить иммунитет сущностей (1.3.1) | `/outbreak immunity @e[type=cow,distance=..10]` |
+| Снять иммунитет сущностей (1.3.1) | `/outbreak immunity clear @e[type=cow,distance=..10]` |
 | Призвать Брута | `/outbreak summon brute` |
 | Стресс-тест 100 зомби | `/outbreak stress 100` |
 | Стенд всех моделей перед собой | `/outbreak gallery all` |
