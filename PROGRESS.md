@@ -99,16 +99,16 @@ python3 scripts/progress.py report-pack BUG-S40.6-01
 
 | Параметр                  | Значение         |
 | ------------------------- | ---------------- |
-| Обновлено | 2026-12-09 14:56 |
+| Обновлено | 2026-12-09 15:00 |
 | Текущий этап | S41 |
-| Текущая задача | S41.4 |
-| Выполнено задач | 17 из 25 |
-| Последняя успешная сборка | 2026-12-09 14:54 |
-| Последний коммит | f80d495 |
+| Текущая задача | S41.5 |
+| Выполнено задач | 18 из 25 |
+| Последняя успешная сборка | 2026-12-09 15:00 |
+| Последний коммит | 4ff3e33 |
 | Версия мода               | 1.3.0 (в разработке 1.3.1-dev) |
 | Открытых блокеров | 0 |
 
-**Следующий шаг:** S41.4, Тесты лута.
+**Следующий шаг:** S41.5, Сундуки в игре (человек).
 
 ---
 
@@ -138,9 +138,9 @@ python3 scripts/progress.py report-pack BUG-S40.6-01
 | S38 | Подготовка: база, факты, спецификация | 3 / 3 | ✅ | 1.3.1-dev.1 |
 | S39 | Дроп заражённых | 5 / 5 | ✅ | 1.3.1-dev.1 |
 | S40 | Лечение заражённого моба и иммунитет | 6 / 6 | ✅ | 1.3.1-dev.2 |
-| S41 | Рецепт кожи и лут данжей | 3 / 5 | 🟦 | 1.3.1-dev.2 |
+| S41 | Рецепт кожи и лут данжей | 4 / 5 | 🟦 | 1.3.1-dev.2 |
 | S42 | Регрессия, приёмка, релиз 1.3.1 | 0 / 6 | ⬜ | 1.3.1 |
-|  | **Итого** | **17 / 25** |  |  |
+|  | **Итого** | **18 / 25** |  |  |
 
 ---
 
@@ -232,7 +232,7 @@ python3 scripts/progress.py report-pack BUG-S40.6-01
 | S41.1 | Рецепт кожи | ✅ | 60fc211 | Рецепт data/outbreak/recipe/leather_from_rotten_flesh.json (shapeless: rotten_flesh + antiseptic -> leather, category misc) по образцу infected_meat_clean; ачивка recipes/misc/leather_from_rotten_flesh.json (критерии has_rotten_flesh/has_antiseptic/has_the_recipe). Тесты LeatherRecipeGameTest: rottenFleshCuresIntoLeather (RecipeManager собирает -> кожа; остаток антисептика damage+1; сломанный не возвращается; конфликт с очисткой мяса отсутствует - разные результаты), leatherRecipeAdvancementExists (ачивка зарегистрирована). gradlew build exit=0; runGameTestServer: 310/310 x3 |
 | S41.2 | Веса под-таблицы лута | ✅ | 71ea3b8 | Под-таблица chests/medical_loot.json: infected_meat вес 12 (1-2 шт), boss_serum вес 1; веса существующих записей не менялись (абсолютные веса прежние, частоты падают с ростом суммы 100->113 - рост частоты исключён по критерию). Ключи loot.infectedMeatWeight (12) и loot.bossSerumWeight (1) - эталонные (JSON статичен, ключи сверяются тестом S41.4). docs/release131/LOOT.md: итоговые веса, частоты (сыворотка ~0.9% в под-таблице, ~1 на 280 вскрытий с учётом 40% шанса сундука - ответ на вопрос PLAN 10.3.1), покрытие таблиц, план проверок. Попутно расширен существующий тест medicalLootInStructureChests: новые записи добалены в список допустимых (иначе тест латентно падал бы при выпадении meat/serum). gradlew build exit=0; runGameTestServer: 310/310 x3 |
 | S41.3 | Покрытие сундуков данжей | ✅ | d4753c8 | Новые loot_modifiers: medical_underwater_ruins.json (any_of: underwater_ruin_big, underwater_ruin_small) и medical_bastion.json (any_of: bastion_treasure/other/bridge/hoglin_stable) по образцу medical_shipwrecks; оба зарегистрированы в data/neoforge/loot_modifiers/global_loot_modifiers.json (итого 17 записей, было 15). Сервер GameTest стартует и завершает прогоны без ошибок загрузки модификаторов/лут-таблиц в логе (310/310 x3, grep ошибок пуст). Тесты дублей и покрытия - S41.4 |
-| S41.4 | Тесты лута | 🟦 |  |  |
+| S41.4 | Тесты лута | ✅ | 4ff3e33 | MedicalLootGameTest: medicalLootSubtableContents (10000 бросков: все 8 записей выпадают - включая infected_meat и boss_serum; выпадает только предметы мода, старые записи на месте), lootWeightsMatchConfigReferences (веса JSON 12/1 == эталонным ключам loot.infectedMeatWeight/bossSerumWeight, решение 22), modifierCoverageNoDuplicates (45 таблиц покрыты ровно один раз; new underwater_ruins/bastion зарегистрированы и покрыты; все таблицы существуют в реестре). eggsAbsentFromSurvivalSources зелёный в общем прогоне (правило 15). Существующий medicalLootInStructureChests расширен новыми записями (S41.2). gradlew build exit=0; runGameTestServer: 313/313 x4 |
 | S41.5 | Сундуки в игре (человек) | ⬜ |  |  |
 
 **Проверка этапа:** рецепт кожи работает, из сундуков падают все предметы мода по плану
@@ -299,6 +299,7 @@ python3 scripts/progress.py report-pack BUG-S40.6-01
 | 15 | 2026-12-09 14:45 | S41.1 | 60fc211 | Рецепт data/outbreak/recipe/leather_from_rotten_flesh.json (shapeless: rotten_flesh + antiseptic -> leather, category misc) по образцу infected_meat_clean; ачивка recipes/misc/leather_from_rotten_flesh.json (критерии has_rotten_flesh/has_antiseptic/has_the_recipe). Тесты LeatherRecipeGameTest: rottenFleshCuresIntoLeather (RecipeManager собирает -> кожа; остаток антисептика damage+1; сломанный не возвращается; конфликт с очисткой мяса отсутствует - разные результаты), leatherRecipeAdvancementExists (ачивка зарегистрирована). gradlew build exit=0; runGameTestServer: 310/310 x3 |
 | 16 | 2026-12-09 14:51 | S41.2 | 71ea3b8 | Под-таблица chests/medical_loot.json: infected_meat вес 12 (1-2 шт), boss_serum вес 1; веса существующих записей не менялись (абсолютные веса прежние, частоты падают с ростом суммы 100->113 - рост частоты исключён по критерию). Ключи loot.infectedMeatWeight (12) и loot.bossSerumWeight (1) - эталонные (JSON статичен, ключи сверяются тестом S41.4). docs/release131/LOOT.md: итоговые веса, частоты (сыворотка ~0.9% в под-таблице, ~1 на 280 вскрытий с учётом 40% шанса сундука - ответ на вопрос PLAN 10.3.1), покрытие таблиц, план проверок. Попутно расширен существующий тест medicalLootInStructureChests: новые записи добалены в список допустимых (иначе тест латентно падал бы при выпадении meat/serum). gradlew build exit=0; runGameTestServer: 310/310 x3 |
 | 17 | 2026-12-09 14:54 | S41.3 | d4753c8 | Новые loot_modifiers: medical_underwater_ruins.json (any_of: underwater_ruin_big, underwater_ruin_small) и medical_bastion.json (any_of: bastion_treasure/other/bridge/hoglin_stable) по образцу medical_shipwrecks; оба зарегистрированы в data/neoforge/loot_modifiers/global_loot_modifiers.json (итого 17 записей, было 15). Сервер GameTest стартует и завершает прогоны без ошибок загрузки модификаторов/лут-таблиц в логе (310/310 x3, grep ошибок пуст). Тесты дублей и покрытия - S41.4 |
+| 18 | 2026-12-09 15:00 | S41.4 | 4ff3e33 | MedicalLootGameTest: medicalLootSubtableContents (10000 бросков: все 8 записей выпадают - включая infected_meat и boss_serum; выпадает только предметы мода, старые записи на месте), lootWeightsMatchConfigReferences (веса JSON 12/1 == эталонным ключам loot.infectedMeatWeight/bossSerumWeight, решение 22), modifierCoverageNoDuplicates (45 таблиц покрыты ровно один раз; new underwater_ruins/bastion зарегистрированы и покрыты; все таблицы существуют в реестре). eggsAbsentFromSurvivalSources зелёный в общем прогоне (правило 15). Существующий medicalLootInStructureChests расширен новыми записями (S41.2). gradlew build exit=0; runGameTestServer: 313/313 x4 |
 
 ---
 
