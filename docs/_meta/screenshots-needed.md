@@ -16,6 +16,10 @@ commit: 8824161
 | `images/hud-wave.png` | HUD волны в левом верхнем углу днём (волна 0) | `Player-Installation.md`, `About-Waves.md` |
 | `images/hud-madness.png` | HUD в Безумии (титул «БЕЗУМИЕ» или статус) | `About-Waves.md` |
 | `images/hud-infection.png` | Бейдж стадии заражения на HUD | `About-Infection.md` |
+| `images/cure-mob.png` | Лечение: зомби-корова с эффектом силы (шприц применён) — и та же корова с частицами счастья после таймера | `About-Infection.md` (1.3.1) |
+| `images/cure-drops.png` | Дроп носителей: убитые паук/овца/кролик/курица с их материалами (нити, шерсть, лапка, перо) | `About-Items-And-Recipes.md` (1.3.1) |
+| `images/leather-recipe.png` | Книга рецептов: «Кожа из гнилой плоти» + крафт на верстаке с остатком антисептика | `About-Items-And-Recipes.md` (1.3.1) |
+| `images/dungeon-loot.png` | Открытый сундук данжа с предметами мода: бинт + заражённое мясо | `About-Items-And-Recipes.md` (1.3.1) |
 | `images/gallery-all.png` | `/outbreak gallery all` — полный ряд зомби мода | `About-Zombies.md`, `Dev-System-Render.md` |
 | `images/gallery-bosses.png` | `/outbreak gallery bosses` — пять боссов | `About-Zombies.md` |
 | `images/gallery-carriers.png` | `/outbreak gallery carriers` — 16 носителей | `About-Zombies.md` |
