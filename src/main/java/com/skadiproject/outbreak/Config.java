@@ -154,6 +154,17 @@ public class Config {
             .comment("Rabbit foot count from infected rabbit carriers.")
             .defineInRange("drops.rabbitFootCount", 1, 0, 64);
 
+    // ===== Loot weights (1.3.1, S41.2; PLAN.md 1.3.1 раздел 5) =====
+    // Эталонные веса записей под-таблицы medical_loot: JSON статичен,
+    // ключи сверяются юнит/гейм-тестом (рассинхрон = ошибка, SPEC 5.1)
+    public static final ModConfigSpec.IntValue LOOT_INFECTED_MEAT_WEIGHT = BUILDER
+            .comment("Reference weight of infected_meat in the medical_loot sub-table (the loot table itself is static JSON; this value is verified by a test to match).")
+            .defineInRange("loot.infectedMeatWeight", 12, 0, 1000);
+
+    public static final ModConfigSpec.IntValue LOOT_BOSS_SERUM_WEIGHT = BUILDER
+            .comment("Reference weight of boss_serum in the medical_loot sub-table (rare, 1 by default; verified by a test to match).")
+            .defineInRange("loot.bossSerumWeight", 1, 0, 1000);
+
     public static final ModConfigSpec.IntValue DROPS_WOOL_COUNT = BUILDER
             .comment("Base wool count from infected sheep (range: count..count+1, 1-2 by default).")
             .defineInRange("drops.woolCount", 1, 0, 64);

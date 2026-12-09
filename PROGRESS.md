@@ -99,12 +99,12 @@ python3 scripts/progress.py report-pack BUG-S40.6-01
 
 | Параметр                  | Значение         |
 | ------------------------- | ---------------- |
-| Обновлено | 2026-12-09 14:45 |
+| Обновлено | 2026-12-09 14:46 |
 | Текущий этап | S41 |
 | Текущая задача | S41.2 |
 | Выполнено задач | 15 из 25 |
 | Последняя успешная сборка | 2026-12-09 14:45 |
-| Последний коммит | 60fc211 |
+| Последний коммит | a75c704 |
 | Версия мода               | 1.3.0 (в разработке 1.3.1-dev) |
 | Открытых блокеров | 0 |
 
@@ -230,7 +230,7 @@ python3 scripts/progress.py report-pack BUG-S40.6-01
 | Задача | Что сделать | Статус | Коммит | Заметки и результат проверки |
 |:------:| ----- |:------:|:------:| ----- |
 | S41.1 | Рецепт кожи | ✅ | 60fc211 | Рецепт data/outbreak/recipe/leather_from_rotten_flesh.json (shapeless: rotten_flesh + antiseptic -> leather, category misc) по образцу infected_meat_clean; ачивка recipes/misc/leather_from_rotten_flesh.json (критерии has_rotten_flesh/has_antiseptic/has_the_recipe). Тесты LeatherRecipeGameTest: rottenFleshCuresIntoLeather (RecipeManager собирает -> кожа; остаток антисептика damage+1; сломанный не возвращается; конфликт с очисткой мяса отсутствует - разные результаты), leatherRecipeAdvancementExists (ачивка зарегистрирована). gradlew build exit=0; runGameTestServer: 310/310 x3 |
-| S41.2 | Веса под-таблицы лута | ⬜ |  |  |
+| S41.2 | Веса под-таблицы лута | 🟦 |  |  |
 | S41.3 | Покрытие сундуков данжей | ⬜ |  |  |
 | S41.4 | Тесты лута | ⬜ |  |  |
 | S41.5 | Сундуки в игре (человек) | ⬜ |  |  |
