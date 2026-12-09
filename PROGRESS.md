@@ -99,16 +99,16 @@ python3 scripts/progress.py report-pack BUG-S40.6-01
 
 | Параметр                  | Значение         |
 | ------------------------- | ---------------- |
-| Обновлено | 2026-12-09 14:46 |
+| Обновлено | 2026-12-09 14:51 |
 | Текущий этап | S41 |
-| Текущая задача | S41.2 |
-| Выполнено задач | 15 из 25 |
-| Последняя успешная сборка | 2026-12-09 14:45 |
-| Последний коммит | a75c704 |
+| Текущая задача | S41.3 |
+| Выполнено задач | 16 из 25 |
+| Последняя успешная сборка | 2026-12-09 14:51 |
+| Последний коммит | 71ea3b8 |
 | Версия мода               | 1.3.0 (в разработке 1.3.1-dev) |
 | Открытых блокеров | 0 |
 
-**Следующий шаг:** S41.2, Веса под-таблицы лута.
+**Следующий шаг:** S41.3, Покрытие сундуков данжей.
 
 ---
 
@@ -138,9 +138,9 @@ python3 scripts/progress.py report-pack BUG-S40.6-01
 | S38 | Подготовка: база, факты, спецификация | 3 / 3 | ✅ | 1.3.1-dev.1 |
 | S39 | Дроп заражённых | 5 / 5 | ✅ | 1.3.1-dev.1 |
 | S40 | Лечение заражённого моба и иммунитет | 6 / 6 | ✅ | 1.3.1-dev.2 |
-| S41 | Рецепт кожи и лут данжей | 1 / 5 | 🟦 | 1.3.1-dev.2 |
+| S41 | Рецепт кожи и лут данжей | 2 / 5 | 🟦 | 1.3.1-dev.2 |
 | S42 | Регрессия, приёмка, релиз 1.3.1 | 0 / 6 | ⬜ | 1.3.1 |
-|  | **Итого** | **15 / 25** |  |  |
+|  | **Итого** | **16 / 25** |  |  |
 
 ---
 
@@ -230,7 +230,7 @@ python3 scripts/progress.py report-pack BUG-S40.6-01
 | Задача | Что сделать | Статус | Коммит | Заметки и результат проверки |
 |:------:| ----- |:------:|:------:| ----- |
 | S41.1 | Рецепт кожи | ✅ | 60fc211 | Рецепт data/outbreak/recipe/leather_from_rotten_flesh.json (shapeless: rotten_flesh + antiseptic -> leather, category misc) по образцу infected_meat_clean; ачивка recipes/misc/leather_from_rotten_flesh.json (критерии has_rotten_flesh/has_antiseptic/has_the_recipe). Тесты LeatherRecipeGameTest: rottenFleshCuresIntoLeather (RecipeManager собирает -> кожа; остаток антисептика damage+1; сломанный не возвращается; конфликт с очисткой мяса отсутствует - разные результаты), leatherRecipeAdvancementExists (ачивка зарегистрирована). gradlew build exit=0; runGameTestServer: 310/310 x3 |
-| S41.2 | Веса под-таблицы лута | 🟦 |  |  |
+| S41.2 | Веса под-таблицы лута | ✅ | 71ea3b8 | Под-таблица chests/medical_loot.json: infected_meat вес 12 (1-2 шт), boss_serum вес 1; веса существующих записей не менялись (абсолютные веса прежние, частоты падают с ростом суммы 100->113 - рост частоты исключён по критерию). Ключи loot.infectedMeatWeight (12) и loot.bossSerumWeight (1) - эталонные (JSON статичен, ключи сверяются тестом S41.4). docs/release131/LOOT.md: итоговые веса, частоты (сыворотка ~0.9% в под-таблице, ~1 на 280 вскрытий с учётом 40% шанса сундука - ответ на вопрос PLAN 10.3.1), покрытие таблиц, план проверок. Попутно расширен существующий тест medicalLootInStructureChests: новые записи добалены в список допустимых (иначе тест латентно падал бы при выпадении meat/serum). gradlew build exit=0; runGameTestServer: 310/310 x3 |
 | S41.3 | Покрытие сундуков данжей | ⬜ |  |  |
 | S41.4 | Тесты лута | ⬜ |  |  |
 | S41.5 | Сундуки в игре (человек) | ⬜ |  |  |
@@ -297,6 +297,7 @@ python3 scripts/progress.py report-pack BUG-S40.6-01
 | 13 | 2026-12-09 02:07 | S40.5 | dd67ce6 | Команды /outbreak immunity <цели> и /outbreak immunity clear <цели>: сообщения «Иммунен/Не иммунен: тип (поз)» + сводка «Иммунных: N из M», «Иммунитет снят у N сущ.»; пустой селектор — перехват CommandSyntaxException с сообщением «Цели не найдены» (ваниль бросает «No entity was found» до обработчика). ImmunityCommandGameTest: команды через реальный диспетчер с источником-перехватчиком сообщений, проверены тексты и поведение (grant -> сводка 1 из 1 -> clear -> 0 из 1 -> пустой селектор). Выделенный сервер: runServer пробрасывает stdin (tasks.configureEach, gradle не пробрасывает System.in) — драйвер после Done подал команды, в логе подтверждены все сообщения (Не иммунен: zombie_villager; Иммунных: 0 из 1; снят; Цели не найдены). Попутно починены 3 скрытые ошибки компиляции, маскированные пайпом / tail (isAddedToWorld не существует в NeoForge 1.21.1; Holder<Attribute>; final в lambda) — с тех пор exit-коды проверяются честно; тесты иммунитета переписаны на getEntitiesOfClass по области. gradlew build exit=0; runGameTestServer: 305/305 (мои тесты зелёные во всех прогонах, единичные падения - известный flake screamercallszombiesinrange №5) |
 | 14 | 2026-12-09 14:39 | S40.6 | 4044f8a | Проверки человеком: CHECK-S40.6-01 ОК (мгновенное лечение и иммунитет), CHECK-S40.6-02 ОК (таймер 2-5 мин для мобов). Решение 27: таймер распространён на зомби-жителя - ZombieVillagerCure (attachment zombie_villager_cure, EntityTickEvent.Post), шприц запускает через MedicalItem. Fix, пойманный тестом zombieVillagerCureTimer: cureZombieVillager через convertTo съедался обработчиком замены на волне >= 1 - переделано на ручное создание жителя (copyPosition/villagerData/сделки/репутация/опыт из NBT, как ванильное finishConversion) с иммунитетом до addFreshEntity. Автопроверки: build exit=0, GameTest 308/308 x5 (новый zombieVillagerCureTimer: диапазон 2400-6000, NBT-цикл, завершение, иммунитет жителя) |
 | 15 | 2026-12-09 14:45 | S41.1 | 60fc211 | Рецепт data/outbreak/recipe/leather_from_rotten_flesh.json (shapeless: rotten_flesh + antiseptic -> leather, category misc) по образцу infected_meat_clean; ачивка recipes/misc/leather_from_rotten_flesh.json (критерии has_rotten_flesh/has_antiseptic/has_the_recipe). Тесты LeatherRecipeGameTest: rottenFleshCuresIntoLeather (RecipeManager собирает -> кожа; остаток антисептика damage+1; сломанный не возвращается; конфликт с очисткой мяса отсутствует - разные результаты), leatherRecipeAdvancementExists (ачивка зарегистрирована). gradlew build exit=0; runGameTestServer: 310/310 x3 |
+| 16 | 2026-12-09 14:51 | S41.2 | 71ea3b8 | Под-таблица chests/medical_loot.json: infected_meat вес 12 (1-2 шт), boss_serum вес 1; веса существующих записей не менялись (абсолютные веса прежние, частоты падают с ростом суммы 100->113 - рост частоты исключён по критерию). Ключи loot.infectedMeatWeight (12) и loot.bossSerumWeight (1) - эталонные (JSON статичен, ключи сверяются тестом S41.4). docs/release131/LOOT.md: итоговые веса, частоты (сыворотка ~0.9% в под-таблице, ~1 на 280 вскрытий с учётом 40% шанса сундука - ответ на вопрос PLAN 10.3.1), покрытие таблиц, план проверок. Попутно расширен существующий тест medicalLootInStructureChests: новые записи добалены в список допустимых (иначе тест латентно падал бы при выпадении meat/serum). gradlew build exit=0; runGameTestServer: 310/310 x3 |
 
 ---
 
