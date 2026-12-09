@@ -99,12 +99,12 @@ python3 scripts/progress.py report-pack BUG-S40.6-01
 
 | Параметр                  | Значение         |
 | ------------------------- | ---------------- |
-| Обновлено | 2026-12-09 14:51 |
+| Обновлено | 2026-12-09 14:52 |
 | Текущий этап | S41 |
 | Текущая задача | S41.3 |
 | Выполнено задач | 16 из 25 |
 | Последняя успешная сборка | 2026-12-09 14:51 |
-| Последний коммит | 71ea3b8 |
+| Последний коммит | 325d5a0 |
 | Версия мода               | 1.3.0 (в разработке 1.3.1-dev) |
 | Открытых блокеров | 0 |
 
@@ -231,7 +231,7 @@ python3 scripts/progress.py report-pack BUG-S40.6-01
 |:------:| ----- |:------:|:------:| ----- |
 | S41.1 | Рецепт кожи | ✅ | 60fc211 | Рецепт data/outbreak/recipe/leather_from_rotten_flesh.json (shapeless: rotten_flesh + antiseptic -> leather, category misc) по образцу infected_meat_clean; ачивка recipes/misc/leather_from_rotten_flesh.json (критерии has_rotten_flesh/has_antiseptic/has_the_recipe). Тесты LeatherRecipeGameTest: rottenFleshCuresIntoLeather (RecipeManager собирает -> кожа; остаток антисептика damage+1; сломанный не возвращается; конфликт с очисткой мяса отсутствует - разные результаты), leatherRecipeAdvancementExists (ачивка зарегистрирована). gradlew build exit=0; runGameTestServer: 310/310 x3 |
 | S41.2 | Веса под-таблицы лута | ✅ | 71ea3b8 | Под-таблица chests/medical_loot.json: infected_meat вес 12 (1-2 шт), boss_serum вес 1; веса существующих записей не менялись (абсолютные веса прежние, частоты падают с ростом суммы 100->113 - рост частоты исключён по критерию). Ключи loot.infectedMeatWeight (12) и loot.bossSerumWeight (1) - эталонные (JSON статичен, ключи сверяются тестом S41.4). docs/release131/LOOT.md: итоговые веса, частоты (сыворотка ~0.9% в под-таблице, ~1 на 280 вскрытий с учётом 40% шанса сундука - ответ на вопрос PLAN 10.3.1), покрытие таблиц, план проверок. Попутно расширен существующий тест medicalLootInStructureChests: новые записи добалены в список допустимых (иначе тест латентно падал бы при выпадении meat/serum). gradlew build exit=0; runGameTestServer: 310/310 x3 |
-| S41.3 | Покрытие сундуков данжей | ⬜ |  |  |
+| S41.3 | Покрытие сундуков данжей | 🟦 |  |  |
 | S41.4 | Тесты лута | ⬜ |  |  |
 | S41.5 | Сундуки в игре (человек) | ⬜ |  |  |
 
