@@ -88,6 +88,14 @@ public class Outbreak {
                             .serialize(com.mojang.serialization.Codec.BOOL)
                             .build());
 
+    // 1.3.1 (S40.6, решение 27): таймер лечения зомби-жителя (тики; 0 — не лечится).
+    // Зомби-житель — ванильный класс, состояние живёт во вложении и переживает перезапуск
+    public static final Supplier<AttachmentType<Integer>> ZOMBIE_VILLAGER_CURE =
+            ATTACHMENT_TYPES.register("zombie_villager_cure",
+                    () -> AttachmentType.<Integer>builder(() -> 0)
+                            .serialize(com.mojang.serialization.Codec.INT, ticks -> ticks > 0)
+                            .build());
+
     // S5.7: тип глобального модификатора лута (лекарства в сундуках структур)
     public static final DeferredRegister<MapCodec<? extends IGlobalLootModifier>> GLOBAL_LOOT_MODIFIER_SERIALIZERS =
             DeferredRegister.create(NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, MODID);    public static final DeferredHolder<MapCodec<? extends IGlobalLootModifier>, MapCodec<MedicalLootModifier>> MEDICAL_LOOT_MODIFIER_TYPE =

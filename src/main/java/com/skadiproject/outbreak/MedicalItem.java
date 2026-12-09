@@ -108,8 +108,10 @@ public class MedicalItem extends Item {
             return InteractionResult.SUCCESS;
         }
         if (target instanceof ZombieVillager zombieVillager) {
-            Villager villager = AntidoteHandler.cureZombieVillager(zombieVillager);
-            if (villager != null) {
+            // 1.3.1 (решение 26/27): лечение зомби-жителя тоже с таймером
+            // (2-5 минут, случайно); шприц расходуется при запуске,
+            // повторное применение по лечимому — без расхода
+            if (ZombieVillagerCure.start(zombieVillager)) {
                 stack.consume(1, player);
                 return InteractionResult.SUCCESS;
             }

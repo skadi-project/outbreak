@@ -85,9 +85,15 @@ public final class AntidoteHandler {
     }
 
     /**
-     * Лечение зомби-жителя антидотом: мгновенная конвертация в жителя
-     * с переносом профессии, возраста, здоровья и сделок (как ванильный
-     * {@code finishConversion}, без отсрочки и звука превращения).
+     * Лечение зомби-жителя антидотом: конвертация в жителя с переносом
+     * профессии, возраста, здоровья, сделок, репутации и опыта (образец —
+     * ванильный {@code finishConversion}). Завершение вызывается таймером
+     * {@link ZombieVillagerCure} (2-5 минут, решение 26/27) и тестами напрямую.
+     *
+     * <p>1.3.1 (S40.6, fix): житель создаётся вручную, а не через
+     * {@code convertTo}: иммунитет выдаётся ДО {@code addFreshEntity} —
+     * иначе обработчик замены съедает жителя на волне ≥ 1 (как cured-мобы
+     * до фикса), и добавление в мир идёт до discard зомби.
      *
      * @return новый житель или null, если конвертация не удалась
      */
@@ -95,21 +101,55 @@ public final class AntidoteHandler {
         if (!(zombieVillager.level() instanceof ServerLevel serverLevel) || zombieVillager.isRemoved()) {
             return null;
         }
-        Villager villager = zombieVillager.convertTo(net.minecraft.world.entity.EntityType.VILLAGER, false);
-        if (villager != null) {
-            villager.setVillagerData(zombieVillager.getVillagerData());
-            if (zombieVillager.isBaby()) {
-                villager.setBaby(true);
-            }
-            double maxHealth = villager.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).getValue();
-            villager.setHealth((float) Math.min(maxHealth, zombieVillager.getHealth()));
-            // 1.3.1 (S40.6, д8): иммунитет и вылеченному зомби-жителю —
-            // единая награда за оба пути лечения (гейт cure.immunity)
-            if (Config.CURE_IMMUNITY.get()) {
-                InfectionImmunity.grant(villager);
-            }
-            serverLevel.playSound(null, villager.getX(), villager.getY(), villager.getZ(),
-                    SoundEvents.ZOMBIE_VILLAGER_CURE, SoundSource.PLAYERS, 1.0F, 1.0F);
+        Villager villager = net.minecraft.world.entity.EntityType.VILLAGER.create(serverLevel);
+        if (villager == null) {
+            return null;
+        }
+        villager.copyPosition(zombieVillager);
+        villager.setBaby(zombieVillager.isBaby());
+        if (zombieVillager.hasCustomName()) {
+            villager.setCustomName(zombieVillager.getCustomName());
+            villager.setCustomNameVisible(zombieVillager.isCustomNameVisible());
+        }
+        if (zombieVillager.isPersistenceRequired()) {
+            villager.setPersistenceRequired();
+        }
+        villager.setVillagerData(zombieVillager.getVillagerData());
+        // Сделки/репутация/опыт — из NBT зомби-жителя (как ванильное finishConversion)
+        net.minecraft.nbt.CompoundTag zombieTag = new net.minecraft.nbt.CompoundTag();
+        zombieVillager.addAdditionalSaveData(zombieTag);
+        if (zombieTag.contains("Gossips", 9)) {
+            villager.setGossips(zombieTag.getList("Gossips", 10));
+        }
+        if (zombieTag.contains("Offers")) {
+            net.minecraft.world.item.trading.MerchantOffers.CODEC
+                    .parse(serverLevel.registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE),
+                            zombieTag.get("Offers"))
+                    .resultOrPartial(s -> Outbreak.LOGGER.warn("Failed to load cured villager offers: {}", s))
+                    .ifPresent(villager::setOffers);
+        }
+        if (zombieTag.contains("Xp", 3)) {
+            villager.setVillagerXp(zombieTag.getInt("Xp"));
+        }
+        double maxHealth = villager.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).getValue();
+        villager.setHealth((float) Math.min(maxHealth, zombieVillager.getHealth()));
+        // 1.3.1 (S40.6, д8): иммунитет ДО addFreshEntity (fix cured-mob-vanishes)
+        if (Config.CURE_IMMUNITY.get()) {
+            InfectionImmunity.grant(villager);
+        }
+        serverLevel.addFreshEntity(villager);
+        zombieVillager.discard();
+        // Как ваниль: лёгкая тошнота после конвертации; звук и частицы лечения
+        villager.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                net.minecraft.world.effect.MobEffects.CONFUSION, 200, 0));
+        serverLevel.playSound(null, villager.getX(), villager.getY(), villager.getZ(),
+                SoundEvents.ZOMBIE_VILLAGER_CURE, SoundSource.PLAYERS, 1.0F, 1.0F);
+        serverLevel.sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER,
+                villager.getX(), villager.getY() + 1.0, villager.getZ(), 8, 0.3, 0.5, 0.3, 1.0);
+        if (Config.DEBUG.get()) {
+            Outbreak.LOGGER.info("[Outbreak] Cured zombie villager into villager ({}) at ({}, {}, {})",
+                    villager.getVillagerData().getProfession(),
+                    villager.getX(), villager.getY(), villager.getZ());
         }
         return villager;
     }
