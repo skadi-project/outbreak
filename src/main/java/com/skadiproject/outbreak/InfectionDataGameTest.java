@@ -674,6 +674,59 @@ public class InfectionDataGameTest {
     }
 
     /**
+     * 1.3.1 (S40.6, решение 26/27): лечение зомби-жителя с таймером —
+     * шприц запускает конвертацию (расход при запуске), тик завершает её.
+     */
+    @GameTest(template = "empty_test", batch = "s41Data", timeoutTicks = 200)
+    public static void zombieVillagerCureTimer(GameTestHelper helper) {
+        var zombieVillager = helper.spawnWithNoFreeWill(EntityType.ZOMBIE_VILLAGER, new BlockPos(1, 1, 1));
+        int oldMin = Config.CURE_MIN_SECONDS.get();
+        int oldMax = Config.CURE_MAX_SECONDS.get();
+        Config.CURE_MIN_SECONDS.set(120);
+        Config.CURE_MAX_SECONDS.set(300);
+        try {
+            boolean started = com.skadiproject.outbreak.ZombieVillagerCure.start(zombieVillager);
+            helper.assertTrue(started, "Шприц запускает лечение зомби-жителя");
+            int ticks = com.skadiproject.outbreak.ZombieVillagerCure.ticks(zombieVillager);
+            helper.assertTrue(ticks >= 120 * 20 && ticks <= 300 * 20,
+                    "Длительность 2-5 минут (тиков: " + ticks + ")");
+            helper.assertTrue(!com.skadiproject.outbreak.ZombieVillagerCure.start(zombieVillager),
+                    "Повторный запуск игнорируется");
+
+            // NBT-цикл: таймер переживает сохранение/загрузку
+            var tag = new net.minecraft.nbt.CompoundTag();
+            zombieVillager.saveWithoutId(tag);
+            var loaded = EntityType.ZOMBIE_VILLAGER.create(helper.getLevel());
+            loaded.load(tag);
+            helper.assertTrue(com.skadiproject.outbreak.ZombieVillagerCure.ticks(loaded) == ticks,
+                    "Таймер лечения зомби-жителя пережил NBT ("
+                            + com.skadiproject.outbreak.ZombieVillagerCure.ticks(loaded) + " == " + ticks + ")");
+            loaded.discard();
+
+            // Завершение: прямой тик с нулевым остатком
+            zombieVillager.setData(Outbreak.ZOMBIE_VILLAGER_CURE.get(), 1);
+            com.skadiproject.outbreak.ZombieVillagerCure.onEntityTickPost(
+                    new net.neoforged.neoforge.event.tick.EntityTickEvent.Post(zombieVillager));
+            helper.assertTrue(zombieVillager.isRemoved(),
+                    "Зомби-житель удалён после завершения лечения");
+            var villagers = helper.getLevel().getEntitiesOfClass(Villager.class,
+                    new net.minecraft.world.phys.AABB(
+                            net.minecraft.world.phys.Vec3.atLowerCornerOf(helper.absolutePos(new BlockPos(0, 0, 0))),
+                            net.minecraft.world.phys.Vec3.atLowerCornerOf(helper.absolutePos(new BlockPos(3, 3, 3)))));
+            helper.assertTrue(villagers.size() >= 1, "Житель появился после таймера");
+            for (var v : villagers) {
+                helper.assertTrue(com.skadiproject.outbreak.InfectionImmunity.has(v),
+                        "Вылеченный зомби-житель (житель) иммунен");
+                v.discard();
+            }
+        } finally {
+            Config.CURE_MIN_SECONDS.set(oldMin);
+            Config.CURE_MAX_SECONDS.set(oldMax);
+        }
+        helper.succeed();
+    }
+
+    /**
      * S5.6: очистка заражённого мяса антисептиком — рецепт даёт обычную
      * сырую говядину (готовится как обычная — ванильная плавка), антисептик
      * остаётся с прочностью на 1 меньше (4 применения).
@@ -789,6 +842,7 @@ public class InfectionDataGameTest {
                 .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
 
         // Под-таблица существует и содержит только предметы мода
+        // 1.3.1 (S41.2): новые записи infected_meat и boss_serum (PLAN 5)
         var medicalTable = level.getServer().reloadableRegistries().getLootTable(
                 ResourceKey.create(Registries.LOOT_TABLE,
                         ResourceLocation.fromNamespaceAndPath(Outbreak.MODID, "chests/medical_loot")));
@@ -797,8 +851,9 @@ public class InfectionDataGameTest {
         for (ItemStack stack : medicalItems) {
             boolean modItem = stack.getItem() == Outbreak.BANDAGE.get() || stack.getItem() == Outbreak.PILLS.get()
                     || stack.getItem() == Outbreak.ANTISEPTIC.get() || stack.getItem() == Outbreak.MEDKIT.get()
-                    || stack.getItem() == Outbreak.EMPTY_SYRINGE.get() || stack.getItem() == Outbreak.ANTIDOTE_SYRINGE.get();
-            helper.assertTrue(modItem, "Под-таблица должна содержать только лекарства, а даёт " + stack.getItem());
+                    || stack.getItem() == Outbreak.EMPTY_SYRINGE.get() || stack.getItem() == Outbreak.ANTIDOTE_SYRINGE.get()
+                    || stack.getItem() == Outbreak.INFECTED_MEAT.get() || stack.getItem() == Outbreak.BOSS_SERUM.get();
+            helper.assertTrue(modItem, "Под-таблица должна содержать только предметы мода, а даёт " + stack.getItem());
         }
 
         // Список модификаторов обязан лежать в data/neoforge/loot_modifiers/

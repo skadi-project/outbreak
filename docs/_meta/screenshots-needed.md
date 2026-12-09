@@ -3,19 +3,23 @@ title: Нужные скриншоты
 audience: all
 status: draft
 source: [DOCS_AGENT.md]
-updated: 2026-12-05
-commit: 8824161
+updated: 2026-12-10
+commit: 11f2fbe
 ---
 
 # Нужные скриншоты
 
-Скриншоты делаются в игре человеком и кладутся в `docs/assets/` (имена ниже — готовые пути). Подпись и вставка в страницу добавляются документатором после получения.
+Скриншоты делаются в игре человеком и кладутся в `docs/wiki/images/` (имена ниже — готовые пути, подпапки-группы `items/`, `recipes/`, `ui/`, `zombies/` уже существуют). Подпись и вставка в страницу добавляются документатором после получения.
 
 | Файл | Что снять | Куда вставить |
 |---|---|---|
 | `images/hud-wave.png` | HUD волны в левом верхнем углу днём (волна 0) | `Player-Installation.md`, `About-Waves.md` |
 | `images/hud-madness.png` | HUD в Безумии (титул «БЕЗУМИЕ» или статус) | `About-Waves.md` |
 | `images/hud-infection.png` | Бейдж стадии заражения на HUD | `About-Infection.md` |
+| `images/cure-mob.png` | Лечение: зомби-корова с эффектом силы (шприц применён) — и та же корова с частицами счастья после таймера | `About-Infection.md` (1.3.1) |
+| `images/cure-drops.png` | Дроп носителей: убитые паук/овца/кролик/курица с их материалами (нити, шерсть, лапка, перо) | `About-Items-And-Recipes.md` (1.3.1) |
+| `images/leather-recipe.png` | Книга рецептов: «Кожа из гнилой плоти» + крафт на верстаке с остатком антисептика | `About-Items-And-Recipes.md` (1.3.1) |
+| `images/dungeon-loot.png` | Открытый сундук данжа с предметами мода: бинт + заражённое мясо | `About-Items-And-Recipes.md` (1.3.1) |
 | `images/gallery-all.png` | `/outbreak gallery all` — полный ряд зомби мода | `About-Zombies.md`, `Dev-System-Render.md` |
 | `images/gallery-bosses.png` | `/outbreak gallery bosses` — пять боссов | `About-Zombies.md` |
 | `images/gallery-carriers.png` | `/outbreak gallery carriers` — 16 носителей | `About-Zombies.md` |

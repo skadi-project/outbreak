@@ -3,8 +3,8 @@ title: Справочник команд
 audience: admin
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/CommandHandler.java, src/main/java/com/skadiproject/outbreak/ModelGallery.java, src/main/java/com/skadiproject/outbreak/ClientPerfHandler.java]
-updated: 2026-12-08
-commit: dd85e20
+updated: 2026-12-10
+commit: 11f2fbe
 ---
 
 # Справочник команд
@@ -24,6 +24,8 @@ commit: dd85e20
 | `/outbreak madness <on\|off>` | уровень 2 | Включить или выключить Безумие принудительно (значения: `on`, `off`, `true`, `false`). | `/outbreak madness on` |
 | `/outbreak infect <player> [stage]` | уровень 2 | Заразить игрока; `stage` 0–3 (по умолчанию 1). | `/outbreak infect Steve 2` |
 | `/outbreak cure <player>` | уровень 2 | Полностью вылечить игрока от заражения. | `/outbreak cure Steve` |
+| `/outbreak immunity <targets>` | уровень 2 | Показать состояние иммунитета каждой цели (иммунен/не иммунен, тип и координаты). Пустой селектор даёт сообщение «Цели не найдены…». Выдать иммунитет командой нельзя — только лечением антидотом. | `/outbreak immunity @e[type=cow,distance=..10]` |
+| `/outbreak immunity clear <targets>` | уровень 2 | Снять признак иммунитета у целей (применяется ко всем сущностям селектора, иммунным и нет). | `/outbreak immunity clear @e[type=cow,distance=..10]` |
 | `/outbreak summon <variant>` | уровень 2 | Призвать заражённого зомби указанного вида рядом с игроком. Виды: `base` + все ID из `data/outbreak/zombie_variants/`. | `/outbreak summon brute` |
 | `/outbreak stress <count>` | уровень 2 | Призвать 1–300 зомби (стресс-тест лимитов и производительности). Виды раздаются по кругу, чтобы в замер попали свечение и усиление. | `/outbreak stress 100` |
 | `/outbreak gallery [group]` | уровень 2 | Стенд моделей перед игроком. Группы: `variants`, `bosses`, `carriers`, `all` (по умолчанию `all`). | `/outbreak gallery all` |

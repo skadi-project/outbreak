@@ -121,6 +121,79 @@ public class Config {
             .comment("Chance (in percent) for infected to drop loot. Range: 0-100")
             .defineInRange("infectedLootChance", 20, 0, 100);
 
+    // ===== Infected drops (1.3.1, S39.2; PLAN.md 1.3.1 раздел 7) =====
+    public static final ModConfigSpec.BooleanValue DROPS_ENABLED = BUILDER
+            .comment("Enable extra drops from infected carriers (carrier materials and rotten flesh from infected animals).")
+            .define("drops.enabled", true);
+
+    public static final ModConfigSpec.IntValue DROPS_EXTRA_CHANCE = BUILDER
+            .comment("Chance (in percent) for a carrier material drop (string, wool, leather, rabbit foot, feather) per kill. Range: 0-100")
+            .defineInRange("drops.extraChance", 35, 0, 100);
+
+    public static final ModConfigSpec.IntValue DROPS_ROTTEN_FLESH_CHANCE = BUILDER
+            .comment("Chance (in percent) for rotten flesh from infected animals. Range: 0-100")
+            .defineInRange("drops.rottenFleshChance", 75, 0, 100);
+
+    public static final ModConfigSpec.IntValue DROPS_ROTTEN_FLESH_MIN = BUILDER
+            .comment("Minimum rotten flesh count from infected animals.")
+            .defineInRange("drops.rottenFleshMin", 0, 0, 64);
+
+    public static final ModConfigSpec.IntValue DROPS_ROTTEN_FLESH_MAX = BUILDER
+            .comment("Maximum rotten flesh count from infected animals.")
+            .defineInRange("drops.rottenFleshMax", 2, 0, 64);
+
+    public static final ModConfigSpec.IntValue DROPS_STRING_COUNT = BUILDER
+            .comment("String count from infected spider and cave spider carriers.")
+            .defineInRange("drops.stringCount", 1, 0, 64);
+
+    public static final ModConfigSpec.IntValue DROPS_FEATHER_COUNT = BUILDER
+            .comment("Feather count from infected chicken carriers.")
+            .defineInRange("drops.featherCount", 1, 0, 64);
+
+    public static final ModConfigSpec.IntValue DROPS_RABBIT_FOOT_COUNT = BUILDER
+            .comment("Rabbit foot count from infected rabbit carriers.")
+            .defineInRange("drops.rabbitFootCount", 1, 0, 64);
+
+    // ===== Loot weights (1.3.1, S41.2; PLAN.md 1.3.1 раздел 5) =====
+    // Эталонные веса записей под-таблицы medical_loot: JSON статичен,
+    // ключи сверяются юнит/гейм-тестом (рассинхрон = ошибка, SPEC 5.1)
+    public static final ModConfigSpec.IntValue LOOT_INFECTED_MEAT_WEIGHT = BUILDER
+            .comment("Reference weight of infected_meat in the medical_loot sub-table (the loot table itself is static JSON; this value is verified by a test to match).")
+            .defineInRange("loot.infectedMeatWeight", 12, 0, 1000);
+
+    public static final ModConfigSpec.IntValue LOOT_BOSS_SERUM_WEIGHT = BUILDER
+            .comment("Reference weight of boss_serum in the medical_loot sub-table (rare, 1 by default; verified by a test to match).")
+            .defineInRange("loot.bossSerumWeight", 1, 0, 1000);
+
+    public static final ModConfigSpec.IntValue DROPS_WOOL_COUNT = BUILDER
+            .comment("Base wool count from infected sheep (range: count..count+1, 1-2 by default).")
+            .defineInRange("drops.woolCount", 1, 0, 64);
+
+    public static final ModConfigSpec.IntValue DROPS_LEATHER_COUNT = BUILDER
+            .comment("Base leather count from infected cow and horse (range: count..count+1, 1-2 by default); rabbit gets exactly this count.")
+            .defineInRange("drops.leatherCount", 1, 0, 64);
+
+    // ===== Cure of infected mobs (1.3.1, S40.2; PLAN.md 1.3.1 раздел 7) =====
+    public static final ModConfigSpec.BooleanValue CURE_INFECTED_MOBS = BUILDER
+            .comment("Allow curing infected mobs back to their original form with the antidote syringe.")
+            .define("cure.infectedMobs", true);
+
+    public static final ModConfigSpec.BooleanValue CURE_IMMUNITY = BUILDER
+            .comment("Grant infection immunity to a mob cured with the antidote (cured mob and cured zombie villager).")
+            .define("cure.immunity", true);
+
+    public static final ModConfigSpec.DoubleValue CURE_HEALTH_FRACTION = BUILDER
+            .comment("Fraction of the infected zombie's max health transferred to the cured mob (capped by the mob's max health).")
+            .defineInRange("cure.healthFraction", 0.5, 0.0, 1.0);
+
+    public static final ModConfigSpec.IntValue CURE_MIN_SECONDS = BUILDER
+            .comment("Minimum cure duration in seconds (antidote conversion, human decision: 2-5 minutes, random).")
+            .defineInRange("cure.minSeconds", 120, 0, 3600);
+
+    public static final ModConfigSpec.IntValue CURE_MAX_SECONDS = BUILDER
+            .comment("Maximum cure duration in seconds (random in min..max; max < min is clamped to min).")
+            .defineInRange("cure.maxSeconds", 300, 0, 3600);
+
     public static final ModConfigSpec.BooleanValue WEATHER_AFFECTED = BUILDER
             .comment("Should weather affect infection spread?")
             .define("weatherAffected", true);

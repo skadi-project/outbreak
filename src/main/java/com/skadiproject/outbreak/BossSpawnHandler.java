@@ -48,6 +48,27 @@ public final class BossSpawnHandler {
             "patient_zero", "colossus", "hive_queen", "executioner", "necromancer"
     };
 
+    /**
+     * 1.3.1 (S39.2/S40.2, SPEC 3.2): босс ли зомби — вариант из цикла боссов,
+     * усиленный круг (BossRound >= 1) или живой боссбар. Боссбар не
+     * персистится, поэтому набор признаков, а не один.
+     */
+    public static boolean isBoss(InfectedZombie zombie) {
+        if (zombie.getBossRound() >= 1 || hasBossBar(zombie.getId())) {
+            return true;
+        }
+        String variantId = zombie.getVariantId();
+        if (variantId == null) {
+            return false;
+        }
+        for (String boss : BOSS_CYCLE) {
+            if (boss.equals(variantId)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static final net.minecraft.core.Holder.Reference<SoundEvent> HORN = SoundEvents.RAID_HORN;
 
     /** Проверка ночи не каждый тик (правило 6). */

@@ -45,3 +45,6 @@ repo/
 client-mods/*.jar
 scripts/__pycache__/
 debug.txt
+
+### GameTest run dir (runtime data, S39.1) ###
+run-gametest/

@@ -3,8 +3,8 @@ title: Серверный конфиг по разделам
 audience: admin
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/Config.java]
-updated: 2026-12-08
-commit: dd85e20
+updated: 2026-12-10
+commit: 11f2fbe
 ---
 
 # Серверный конфиг по разделам
@@ -52,6 +52,14 @@ commit: dd85e20
 ## Предметы лечения
 
 `useTimeBandageSeconds`, `useTimePillsSeconds`, `useTimeMedkitSeconds`, `useTimeAntidoteSeconds` — время применения; `interruptUseOnDamage`/`interruptUseOnMovement` — прерывание применения; `medkitHealAmount` — лечение аптечки (в полусердцах); `chestMedicalLootChance` — шанс лекарств в сундуках структур; `infectedMeatInfectionChance` — риск мяса.
+
+## Лечение мобов и иммунитет (1.3.1)
+
+`cure.infectedMobs` — разрешить лечение заражённых мобов антидотом; `cure.immunity` — выдача иммунитета вылеченным (и вылеченным зомби-жителям); `cure.minSeconds`/`cure.maxSeconds` — границы случайной длительности конвертации (120–300 с, `max < min` прижимается к `min`); `cure.healthFraction` — доля максимума здоровья зомби, переносимая вылеченному мобу. Команда `/outbreak immunity` показывает и снимает признак.
+
+## Дроп носителей и лут данжей (1.3.1)
+
+`drops.enabled` — общий выключатель дропа носителей; `drops.extraChance` — шанс материала оригинала (нити, шерсть, кожа, лапка, перо); `drops.rottenFleshChance/Min/Max` — гнилая плоть с заражённых животных; `drops.stringCount`, `drops.woolCount`, `drops.leatherCount`, `drops.rabbitFootCount`, `drops.featherCount` — числа (для шерсти и кожи диапазон `count..count+1`). `loot.infectedMeatWeight`/`loot.bossSerumWeight` — эталонные веса записей в статичной JSON-таблице `medical_loot` (сверяются тестом; сама таблица меняется только датапаком).
 
 ## Виды зомби (множители)
 

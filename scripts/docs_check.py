@@ -68,7 +68,10 @@ NO_FM = {"wiki/_Sidebar.md", "wiki/_Footer.md"}   # служебные стра�
 SPECIAL = {"_Sidebar.md", "_Footer.md"}
 # имя страницы: Раздел-Страница.md, латиница/цифры/дефис, слова с заглавной (DOCS_AGENT.md, раздел 2.1)
 PAGE_RE = re.compile(r"^[A-Z][A-Za-z0-9]*(?:-[A-Z0-9][A-Za-z0-9]*)*\.md$")
-IMG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*\.(?:png|jpg|gif)$")
+IMG_RE = re.compile(r"^[a-z0-9]+(?:[-_][a-z0-9]+)*\.(?:png|jpg|gif)$")
+# 1.3.1: картинки могут лежать в подпапках images/ (items/, recipes/, ui/,
+# zombies/) — не больше одного уровня вложенности: images/<группа>/<файл>
+IMG_SUBDIR_RE = re.compile(r"^images/[a-z0-9]+(?:-[a-z0-9]+)*/[A-Za-z0-9._-]+$")
 MAX_NAME = 60
 
 CFG_RE = re.compile(r"\.(?:define|defineInRange|defineEnum|defineList|defineListAllowEmpty|defineInList|"
@@ -131,9 +134,10 @@ def kind(name):
     """meta | wiki | wiki_nested | stray | textures (имя относительно docs/)."""
     if name.startswith("_meta/"):
         return "meta"
-    if name.startswith("textures/"):
-        # рабочие документы релиза 1.3.0 (PLAN 1.3.0, раздел 8.1):
-        # INVENTORY, TEXTURE_SPEC, MAPPING, PROVENANCE, source/, preview/
+    if name.startswith(("textures/", "release131/")):
+        # рабочие документы релизов вне wiki (проверяются своими этапами):
+        # 1.3.0 — docs/textures/ (INVENTORY, TEXTURE_SPEC, MAPPING, PROVENANCE);
+        # 1.3.1 — docs/release131/ (FACTS, SPEC, LOOT; PLAN 1.3.1, раздел 8.1)
         return "textures"
     if name.startswith("wiki/"):
         return "wiki" if name.count("/") == 1 else "wiki_nested"
@@ -147,7 +151,8 @@ def check_wiki_link(link):
     target = link.split("#")[0]
     if not target:
         return ("skip", None)
-    if target.startswith("images/") and target.count("/") == 1:
+    if target.startswith("images/") and (target.count("/") == 1
+                                          or IMG_SUBDIR_RE.match(target)):
         return ("image", target)
     if target.startswith(("/", "./", "../")) or "/" in target or "\\" in target:
         return ("bad", "в ссылках вики нужно просто имя страницы, без путей и ./ ../")
@@ -258,11 +263,18 @@ def cmd_check(a):
             errors.append(f"docs/wiki/{entry.name}/: подкаталоги в docs/wiki/ запрещены (допустим только images/)")
         elif entry.is_file() and entry.suffix != ".md":
             errors.append(f"docs/wiki/{entry.name}: в корне docs/wiki/ допустимы только .md, картинки лежат в images/")
+    # 1.3.1: images/ может содержать подпапки-группы (items/, recipes/, ui/,
+    # zombies/) — одна вложенность; имя файла: латиница в нижнем регистре,
+    # дефис или подчёркивание, png/jpg/gif
     imgs = WIKI / "images"
     if imgs.is_dir():
-        for f in sorted(imgs.iterdir()):
-            if f.is_dir() or not IMG_RE.match(f.name):
-                errors.append(f"docs/wiki/images/{f.name}: имя картинки: латиница в нижнем регистре через дефис, png/jpg/gif")
+        for f in sorted(imgs.rglob("*")):
+            if f.is_dir():
+                continue
+            rel = f.relative_to(imgs)
+            if len(rel.parts) > 2 or not IMG_RE.match(f.name):
+                errors.append(f"docs/wiki/images/{rel.as_posix()}: имя картинки: латиница в нижнем "
+                              f"регистре через дефис/подчёркивание, png/jpg/gif, не глубже одной подпапки")
 
     # --- содержимое страниц
     graph = {}

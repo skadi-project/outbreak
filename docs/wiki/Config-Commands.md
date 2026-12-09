@@ -3,8 +3,8 @@ title: Админ-команды
 audience: admin
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/CommandHandler.java, src/main/java/com/skadiproject/outbreak/ModelGallery.java, src/main/java/com/skadiproject/outbreak/ClientPerfHandler.java]
-updated: 2026-12-08
-commit: dd85e20
+updated: 2026-12-10
+commit: 11f2fbe
 ---
 
 # Админ-команды
@@ -22,6 +22,8 @@ commit: dd85e20
 | Включить Безумие | `/outbreak madness on` |
 | Заразить игрока на 2-ю стадию | `/outbreak infect Steve 2` |
 | Вылечить игрока | `/outbreak cure Steve` |
+| Проверить иммунитет сущностей (1.3.1) | `/outbreak immunity @e[type=cow,distance=..10]` |
+| Снять иммунитет сущностей (1.3.1) | `/outbreak immunity clear @e[type=cow,distance=..10]` |
 | Призвать Брута | `/outbreak summon brute` |
 | Стресс-тест 100 зомби | `/outbreak stress 100` |
 | Стенд всех моделей перед собой | `/outbreak gallery all` |

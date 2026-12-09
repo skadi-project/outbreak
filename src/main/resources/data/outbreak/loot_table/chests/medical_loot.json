@@ -7,6 +7,17 @@
       "entries": [
         {
           "type": "minecraft:item",
+          "name": "outbreak:infected_meat",
+          "weight": 12,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": { "type": "minecraft:uniform", "min": 1.0, "max": 2.0 }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
           "name": "outbreak:bandage",
           "weight": 30,
           "functions": [
@@ -52,6 +63,11 @@
           "type": "minecraft:item",
           "name": "outbreak:medkit",
           "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "outbreak:boss_serum",
+          "weight": 1
         }
       ]
     }

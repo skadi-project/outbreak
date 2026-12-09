@@ -3,8 +3,8 @@ title: Раздел для разработчиков
 audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak, build.gradle, src/main/java/com/skadiproject/outbreak/TextureRegistry.java]
-updated: 2026-12-08
-commit: 2874a98
+updated: 2026-12-10
+commit: 11f2fbe
 ---
 
 # Раздел для разработчиков
@@ -25,7 +25,7 @@ commit: 2874a98
 
 - Пакет кода один: `com.skadiproject.outbreak` (+ `entity`).
 - Minecraft 1.21.1, NeoForge 21.1.268, Java 21.
-- Тесты: 280 методов `@GameTest` в 41 классе `*GameTest`, 36 юнит-тестов JUnit в `src/test` плюс модульные тесты скриптов в `scripts/test_*.py`.
+- Тесты: 313 методов `@GameTest` в 48 классах `*GameTest`, 36 юнит-тестов JUnit в `src/test` плюс модульные тесты скриптов в `scripts/test_*.py`.
 - Версия 1.1.0: у каждого зомби своя текстура (39 PNG), геометрия ванильная.
 - Версия 1.2.0: вкладка Креатива «Outbreak» и 35 яиц призыва (`CreativeTabContent`, `ZombieEggCatalog`, `ZombieSpawn`).
 - Версия 1.2.1: защита Креатива и Наблюдателя (`PlayerProtection`, тип `outbreak:infection`), сброс статики по мирам (`OutbreakStateReset`), лимиты без границ и контроллер плотности (`ZombieLimits`, `ZombieDensityController`), перелив сыворотки, род названий яиц (`CarrierGrammar`).

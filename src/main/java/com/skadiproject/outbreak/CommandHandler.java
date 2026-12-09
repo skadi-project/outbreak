@@ -18,6 +18,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.fml.ModContainer;
@@ -109,6 +110,17 @@ public class CommandHandler {
             .then(Commands.literal("cure")
                 .then(Commands.argument("player", EntityArgument.player())
                     .executes(CommandHandler::cure)
+                )
+            )
+            // 1.3.1 (S40.5): состояние иммунитета целей и снятие (д14)
+            .then(Commands.literal("immunity")
+                .then(Commands.argument("targets", EntityArgument.entities())
+                    .executes(CommandHandler::immunity)
+                )
+                .then(Commands.literal("clear")
+                    .then(Commands.argument("targets", EntityArgument.entities())
+                        .executes(CommandHandler::immunityClear)
+                    )
                 )
             )
             // S6.3: призыв зомби конкретного вида рядом с игроком
@@ -592,6 +604,74 @@ public class CommandHandler {
         source.sendSuccess(() -> Component.literal("§a" + target.getName().getString() + " cured"), true);
 
         return 1;
+    }
+
+    /**
+     * 1.3.1 (S40.5): /outbreak immunity <цели> — показать состояние
+     * иммунитета каждой цели (иммунен/не иммунен). Пустой селектор —
+     * отчётливое сообщение (ваниль бросает «No entity was found»,
+     * перехватываем и пишем по-русски). Выдача иммунитета командой не
+     * предусмотрена (д14).
+     *
+     * @return число иммунных целей
+     */
+    private static int immunity(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        var targets = tryGetTargets(context, source);
+        if (targets == null) {
+            return 0;
+        }
+        int immune = 0;
+        for (Entity entity : targets) {
+            boolean has = InfectionImmunity.has(entity);
+            if (has) {
+                immune++;
+            }
+            source.sendSuccess(() -> Component.literal(
+                    (has ? "§aИммунен: " : "§7Не иммунен: ")
+                            + entity.getType().toShortString()
+                            + " (" + entity.blockPosition().toShortString() + ")"), false);
+        }
+        final int total = targets.size();
+        final int immuneCount = immune;
+        source.sendSuccess(() -> Component.literal(
+                "§eИммунных: " + immuneCount + " из " + total), false);
+        return immune;
+    }
+
+    /**
+     * 1.3.1 (S40.5): /outbreak immunity clear <цели> — снять иммунитет.
+     *
+     * @return число обработанных целей
+     */
+    private static int immunityClear(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        var targets = tryGetTargets(context, source);
+        if (targets == null) {
+            return 0;
+        }
+        for (Entity entity : targets) {
+            InfectionImmunity.revoke(entity);
+        }
+        final int total = targets.size();
+        source.sendSuccess(() -> Component.literal(
+                "§aИммунитет снят у " + total + " сущ."), true);
+        return total;
+    }
+
+    /**
+     * Цели селектора; при пустом селекторе — отчётливое сообщение
+     * «Цели не найдены» вместо ванильного «No entity was found».
+     */
+    private static java.util.Collection<? extends Entity> tryGetTargets(
+            CommandContext<CommandSourceStack> context, CommandSourceStack source) {
+        try {
+            return EntityArgument.getEntities(context, "targets");
+        } catch (CommandSyntaxException e) {
+            source.sendFailure(Component.literal(
+                    "§cЦели не найдены: селектор не выбрал ни одной сущности"));
+            return null;
+        }
     }
 
     /**

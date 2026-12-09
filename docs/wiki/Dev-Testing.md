@@ -3,8 +3,8 @@ title: Тестирование
 audience: developer
 status: draft
 source: [build.gradle, src/main/java/com/skadiproject/outbreak, src/test/java/com/skadiproject/outbreak, PROGRESS.md, src/main/java/com/skadiproject/outbreak/TextureRegistryGameTest.java, src/main/java/com/skadiproject/outbreak/ModelGalleryGameTest.java, src/main/java/com/skadiproject/outbreak/PerfVerdictGameTest.java]
-updated: 2026-12-08
-commit: 2874a98
+updated: 2026-12-10
+commit: 11f2fbe
 ---
 
 # Тестирование
@@ -19,13 +19,13 @@ commit: 2874a98
 | Только юнит-тесты (JUnit 5) | `./gradlew test` |
 | Все GameTest (сервер без экрана) | `./gradlew runGameTestServer` |
 
-Последний прогон (релиз 1.3.0): 280 методов `@GameTest` в 41 классе, 36 юнит-тестов
-JUnit 5 в `src/test` (включая новый `ResourceTextureTest`) и модульные тесты
+Последний прогон (релиз 1.3.1): 313 методов `@GameTest` в 48 классах, 36 юнит-тестов
+JUnit 5 в `src/test` (включая `ResourceTextureTest`) и модульные тесты
 скриптов `python3 -m unittest discover -s scripts -p "test_*.py"`.
 GameTest падает сборкой при провале (сервер крашится по умолчанию при
 отсутствии тестов — включено в run-конфигурации ModDevGradle).
 
-## Что покрыто GameTest (41 класс, 280 методов `@GameTest`)
+## Что покрыто GameTest (48 классов, 313 методов `@GameTest`)
 
 | Класс | Система |
 |---|---|
@@ -47,6 +47,11 @@ GameTest падает сборкой при провале (сервер кра�
 | `CreativeBehaviorGameTest` (1.2) | Креатив: ящик ставится/ломается/выбор блока, лекарства без расхода |
 | `ZombieEggGameTest` (1.2) | Каталог яиц vs данные, спавн всех типов, раздатчик, цвета, охрана выживания |
 | `EggErrorGameTest` (1.2) | Неизвестный вид/носитель, битый компонент, `WarnOnce`, запасные имена/цвета |
+| `InfectedDropsGameTest` (1.3.1) | Дроп материалов носителей и гнилой плоти с заражённых животных (границы из конфига) |
+| `AntidoteCureGameTest` (1.3.1) | Лечение мобов и зомби-жителей антидотом: таймер, конвертация, иммунитет |
+| `InfectionImmunityGameTest` (1.3.1) | Блокировка всех путей заражения иммунной сущностью |
+| `ImmunityCommandGameTest` (1.3.1) | Команды `/outbreak immunity` и `immunity clear` |
+| `LeatherRecipeGameTest` (1.3.1) | Рецепт кожи из гнилой плоти, остаток антисептика, ачивка книги рецептов |
 
 Шаблон всех тестов: `data/outbreak/structure/empty_test.nbt`, батчи по системам (например `s93BloodMoon`).
 

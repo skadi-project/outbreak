@@ -79,6 +79,11 @@ public class MobReplacementHandler {
         return PENDING.size();
     }
 
+    /** 1.3.1 (тесты S40.4): очистить очередь замен (изолировать тест батча). */
+    public static void clearPendingForTests() {
+        PENDING.clear();
+    }
+
     @SubscribeEvent
     public static void onEntityJoin(EntityJoinLevelEvent event) {
         if (event.getLevel().isClientSide() || !(event.getLevel() instanceof ServerLevel level)) {
@@ -98,6 +103,13 @@ public class MobReplacementHandler {
 
         // Ванильный зомби-житель остаётся как есть: он нужен для антидота (S5.5)
         if (entity instanceof ZombieVillager) {
+            return;
+        }
+
+        // 1.3.1 (S40.4, правило 14): иммунитет во всех путях заражения —
+        // иммунная сущность не заменяется ни при спавне, ни при загрузке
+        // чанка (один гейт до всех ветвей: животные, жители, враги)
+        if (entity instanceof LivingEntity living && InfectionImmunity.has(living)) {
             return;
         }
 
@@ -325,6 +337,9 @@ public class MobReplacementHandler {
     public static void forceInfect(LivingEntity entity, ServerLevel level) {
         if (level.isClientSide() || entity.isRemoved()) return;
         if (entity instanceof InfectedZombie || entity instanceof ZombieVillager) return;
+        // 1.3.1 (S40.4, правило 14): иммунная сущность не заражается
+        // принудительно и замены в очереди не оставляет
+        if (InfectionImmunity.has(entity)) return;
         if (ZombieCapHandler.capReached(level, entity.getX(), entity.getY(), entity.getZ())) return;
         PENDING.add(snapshot(entity, level));
         entity.discard();

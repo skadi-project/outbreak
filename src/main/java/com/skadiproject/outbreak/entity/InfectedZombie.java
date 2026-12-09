@@ -484,6 +484,19 @@ public class InfectedZombie extends Zombie {
             }
         }
         if (!this.level().isClientSide()) {
+            // 1.3.1 (S40.6, решение 26): лечение антидотом не мгновенное —
+            // случайные 2-5 минут (образец: ванильная конвертация зомби-жителя)
+            if (this.cureTicks > 0) {
+                this.cureTicks--;
+                if (this.cureTicks % 100 == 0 && !this.isSilent()) {
+                    //_feedback в процессе: лёгкий «отрывистый» звук зомби-жителя
+                    this.playSound(net.minecraft.sounds.SoundEvents.ZOMBIE_VILLAGER_AMBIENT,
+                            1.0F, 0.6F + this.random.nextFloat() * 0.4F);
+                }
+                if (this.cureTicks == 0) {
+                    com.skadiproject.outbreak.AntidoteHandler.cureInfectedZombie(this);
+                }
+            }
             // S7.1: умения применяются один раз после спавна (волна уже
             // известна — виды и умения выбираются в момент спавна)
             if (this.level() instanceof ServerLevel serverLevel && !this.skillsApplied) {
@@ -505,6 +518,55 @@ public class InfectedZombie extends Zombie {
                 this.stuckTicks = 0;
             }
         }
+    }
+
+    // --- 1.3.1 (S40.6, решение 26): конвертация при лечении ----------------
+
+    /** Тиков до окончания лечения (-1/0: не лечится). Переживает перезапуск. */
+    private int cureTicks = -1;
+
+    /**
+     * Начать лечение: случайная длительность из конфига
+     * {@code cure.minSeconds..cure.maxSeconds} (по умолчанию 2-5 минут).
+     * Шприц уже израсходован применяющим. Повторный вызов игнорируется.
+     *
+     * @return true, если лечение начато (первый вызов)
+     */
+    public boolean startCure() {
+        if (this.cureTicks > 0) {
+            return false;
+        }
+        int min = com.skadiproject.outbreak.Config.CURE_MIN_SECONDS.get() * 20;
+        int max = Math.max(min, com.skadiproject.outbreak.Config.CURE_MAX_SECONDS.get() * 20);
+        // минимум 1 тик: нулевая длительность означает «завершится в следующем тике»
+        this.cureTicks = Math.max(1, min >= max ? min : min + this.random.nextInt(max - min + 1));
+        // Как ванильная конвертация: лечимый моб не деспавнится
+        this.setPersistenceRequired();
+        // Старт: как ваниль (снятие слабости + сила + звук начала лечения)
+        this.removeEffect(net.minecraft.world.effect.MobEffects.WEAKNESS);
+        this.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                net.minecraft.world.effect.MobEffects.DAMAGE_BOOST, this.cureTicks, 0));
+        if (!this.isSilent() && this.level() instanceof ServerLevel serverLevel) {
+            serverLevel.playSound(null, getX(), getEyeY(), getZ(),
+                    net.minecraft.sounds.SoundEvents.ZOMBIE_VILLAGER_CURE,
+                    net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, 1.0F);
+        }
+        if (com.skadiproject.outbreak.Config.DEBUG.get()) {
+            com.skadiproject.outbreak.Outbreak.LOGGER.info(
+                    "[Outbreak] Cure started for zombie {} (origin {}): {} ticks",
+                    this.getId(), getOrigin(), this.cureTicks);
+        }
+        return true;
+    }
+
+    /** Идёт ли лечение (для тестов и повторного применения шприца). */
+    public boolean isCuring() {
+        return this.cureTicks > 0;
+    }
+
+    /** Оставшиеся тики лечения (для тестов). */
+    public int cureTicks() {
+        return this.cureTicks;
     }
 
     /**
@@ -616,6 +678,10 @@ public class InfectedZombie extends Zombie {
         tag.putString("VariantId", getVariantId());
         tag.putInt("Origin", getOrigin());
         tag.putInt("BossRound", getBossRound());
+        // 1.3.1 (решение 26): лечение переживает перезапуск
+        if (this.cureTicks > 0) {
+            tag.putInt("CureTicks", this.cureTicks);
+        }
         if (getPlayerUuid() != null) {
             tag.putUUID("SourcePlayer", getPlayerUuid());
             tag.putString("SourcePlayerName", getPlayerName());
@@ -635,6 +701,10 @@ public class InfectedZombie extends Zombie {
         // S18.6: усиленный облик переживает перезагрузку
         if (tag.contains("BossRound")) {
             setBossRound(tag.getInt("BossRound"));
+        }
+        // 1.3.1 (решение 26): лечение переживает перезапуск
+        if (tag.contains("CureTicks") && tag.getInt("CureTicks") > 0) {
+            this.cureTicks = tag.getInt("CureTicks");
         }
         if (tag.contains("Variant")) {
             this.entityData.set(DATA_ID_VARIANT, tag.getInt("Variant"));
@@ -722,6 +792,9 @@ public class InfectedZombie extends Zombie {
                 this.spawnAtLocation(new ItemStack(net.minecraft.world.item.Items.ENDER_PEARL, count));
             }
         }
+        // 1.3.1 (S39.2): дополнительный дроп материалов носителя (один бросок
+        // drops.extraChance на смерть; боссы и двойники не дают — PLAN 2.1)
+        com.skadiproject.outbreak.InfectedDrops.dropFor(this, level);
         for (ItemStack stack : this.carriedItems) {
             if (!stack.isEmpty()) {
                 this.spawnAtLocation(stack.copy());
@@ -745,6 +818,27 @@ public class InfectedZombie extends Zombie {
             result.add(entity);
         }
         return result;
+    }
+
+    /**
+     * 1.3.1 (S40.2): выпадение снаряжения и «кармана» рядом (д7) — то же
+     * правило, что при смерти двойника, но для лечения антидотом (без
+     * жемчуга и лут-таблицы). Очищает слоты и карман.
+     */
+    public void dropCarriedItems() {
+        for (ItemStack stack : this.carriedItems) {
+            if (!stack.isEmpty()) {
+                this.spawnAtLocation(stack.copy());
+            }
+        }
+        this.carriedItems.clear();
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            ItemStack equipped = this.getItemBySlot(slot);
+            if (!equipped.isEmpty()) {
+                this.spawnAtLocation(equipped.copy());
+                this.setItemSlot(slot, ItemStack.EMPTY);
+            }
+        }
     }
 
     /**

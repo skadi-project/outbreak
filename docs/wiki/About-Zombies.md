@@ -3,8 +3,8 @@ title: Заражённые зомби и виды
 audience: all
 status: draft
 source: [src/main/resources/data/outbreak/zombie_variants, src/main/java/com/skadiproject/outbreak/ZombieSkill.java, src/main/java/com/skadiproject/outbreak/BossSpawnHandler.java, src/main/java/com/skadiproject/outbreak/TextureRegistry.java, src/main/java/com/skadiproject/outbreak/ZombieDimensions.java]
-updated: 2026-12-07
-commit: 6fb2ee1
+updated: 2026-12-10
+commit: 11f2fbe
 ---
 
 # Заражённые зомби и виды
@@ -14,11 +14,11 @@ commit: 6fb2ee1
 ## Кто заражается
 
 - **Враждебные мобы** — с 1-й волны заменяются заражёнными зомби (`replaceHostileMobs`)
-- **Жители** — с 1-й волны становятся зомби-жителями (`infectVillagers`); игрок в радиусе 24 блоков защищает деревню
-- **Животные** — со 2-й волны становятся зомби-версиями (`infectAnimals`), кроме приручённых питомцев; дроп — заражённое мясо
+- **Жители** — с 1-й волны становятся зомби-жителями (`infectVillagers`); игрок в радиусе 24 блоков защищает деревню; с 1.3.1 зомби-житель лечится антидотом (2–5 мин, [заражение](About-Infection))
+- **Животные** — со 2-й волны становятся зомби-версиями (`infectAnimals`), кроме приручённых питомцев; дроп — заражённое мясо, с 1.3.1 также гнилая плоть и материалы оригинала ([предметы и рецепты](About-Items-And-Recipes)); лечатся антидотом
 - **Эндермены** — зомби-версия дропает жемчуг (`endermanPearlCount`)
 
-Уже существующие мобы заменяются при старте волны (`ExistingMobReplacer`).
+Уже существующие мобы заменяются при старте волны (`ExistingMobReplacer`); вылеченные антидотом мобы иммунны к повторному заражению (все пути).
 
 ## Обычные виды
 
