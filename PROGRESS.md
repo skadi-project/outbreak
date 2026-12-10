@@ -99,16 +99,16 @@ python3 scripts/progress.py report-pack BUG-S44.6-01
 
 | Параметр                  | Значение         |
 | ------------------------- | ---------------- |
-| Обновлено | 2026-12-10 23:28 |
+| Обновлено | 2026-12-10 23:37 |
 | Текущий этап | S44 |
-| Текущая задача | S44.2 |
-| Выполнено задач | 4 из 32 |
-| Последняя успешная сборка | 2026-12-10 23:28 |
-| Последний коммит | 9ddea3f |
+| Текущая задача | S44.3 |
+| Выполнено задач | 5 из 32 |
+| Последняя успешная сборка | 2026-12-10 23:37 |
+| Последний коммит | 4028aba |
 | Версия мода               | 1.4.0-dev |
 | Открытых блокеров | 0 |
 
-**Следующий шаг:** S44.2, Распределение урона от ударов по направлению.
+**Следующий шаг:** S44.3, Урон от падения по ногам.
 
 ### Сессия 1 (2026-12-10 22:57)
 
@@ -143,12 +143,12 @@ python3 scripts/progress.py report-pack BUG-S44.6-01
 | Этап | Название | Выполнено | Статус | Версия |
 |:----:| ----- |:---------:|:------:|:------:|
 | S43 | Подготовка: база, факты, спецификация | 3 / 3 | ✅ | 1.4.0-dev.1 |
-| S44 | Части тела, урон, хранение, команда | 1 / 6 | 🟦 | 1.4.0-dev.1 |
+| S44 | Части тела, урон, хранение, команда | 2 / 6 | 🟦 | 1.4.0-dev.1 |
 | S45 | Дебаффы и ограничения | 0 / 6 | ⬜ | 1.4.0-dev.2 |
 | S46 | Лечение конечностей | 0 / 6 | ⬜ | 1.4.0-dev.3 |
 | S47 | Визуальные индикаторы | 0 / 5 | ⬜ | 1.4.0-dev.4 |
 | S48 | Регрессия, приёмка, релиз 1.4.0 | 0 / 6 | ⬜ | 1.4.0 |
-|  | **Итого** | **4 / 32** |  |  |
+|  | **Итого** | **5 / 32** |  |  |
 
 ---
 
@@ -185,7 +185,7 @@ python3 scripts/progress.py report-pack BUG-S44.6-01
 | Задача | Что сделать | Статус | Коммит | Заметки и результат проверки |
 |:------:| ----- |:------:|:------:| ----- |
 | S44.1 | Limb и LimbData: части, прочность, хранение | ✅ | 11a8ece | Limb.java (enum 6 частей, id() для атрибут-модификаторов, bySerialName для команд), LimbData.java (int[6] hp, bleeding, headWarned, damage/heal с капами, перелив оставлен обработчику, NBT: Hp/Bleeding/HeadWarned, -1/выше max = здоров для переноса конфигов), Config: секция [limb] 19 ключей, Outbreak.LIMB_DATA attachment; исправлены 2 ошибки: импорты GameTestHolder из neoforge.gametest (не minecraft), тест кровотечения - флаг валиден только при сломанном торсе; gradlew build + runGameTestServer: 320/320 (313+7 новых) |
-| S44.2 | Распределение урона от ударов по направлению | 🟦 |  |  |
+| S44.2 | Распределение урона от ударов по направлению | ✅ | 4028aba | LimbDamageHandler на LivingDamageEvent.Post: гейты (ServerPlayer, limb.enabled, canModHurt, урон>0, не голод//kill); классификация: направленный (getEntity/getDirectEntity + угол -180..180: фронт<=60, тыл>120, бока) с весами FRONT/BACK/LEFT/RIGHT/SCATTERED, рассеянный (45/14/14/12/12/3), падение обрабатывается отдельно (весы в applyDamage, S44.3 подключит событие); крипер(3)/паук(4)/пещерный(10) origin: ноги x2 руки x0.5; перелив сломанной части в торс (кроме головы); afterDamage: смерть от головы через outbreak:head_trauma (Float.MAX_VALUE) + титр WaveStartAnnouncer-образцом (радиус 64) + предупреждение sendSystemMessage + NOTE_BLOCK_BASS; damage_type/head_trauma.json + 6 ключей локализации en/ru; фикс тестов: импорты neoforged.gametest, статистика с диапазонами (не строгое равенство); build зелёный, GameTest 327/327 (320+7) |
 | S44.3 | Урон от падения по ногам | ⬜ |  |  |
 | S44.4 | Команда /outbreak limbs | ⬜ |  |  |
 | S44.5 | Тесты ядра | ⬜ |  |  |
@@ -322,6 +322,7 @@ python3 scripts/progress.py report-pack BUG-S44.6-01
 | 2 | 2026-12-10 23:13 | S43.2 | 14bb02a | создан docs/release140/FACTS.md (10 разделов): attachment-образцы (Outbreak.java 86-125), LivingDamageEvent.Post (PlayerDebuffHandler 62-103), LivingFallEvent отменяемый (CommonHooks 371-374), падение = fall-источник в том же событии, AttributeModifier record с ResourceLocation + addTransientModifier/removeModifier(id) (AttributeInstance 68-130), JUMP_STRENGTH есть у игрока (LivingEntity 334, getJumpPower 2168-2176), LivingJumpEvent не отменяемый - запрет прыжка через атрибут, тип урона по образцу PlayerProtection.INFECTION_DAMAGE + infection.json + death.attack ключи, титры по образцу WaveStartAnnouncer 30-46, лечение MedicalItemEffects 45-96, пакеты InfectionSyncPacket 20-66, HUD WaveHUD 18-36, команды CommandHandler 66-119; API сверено по исходникам NeoForge 21.1.268 в кэше Gradle |
 | 3 | 2026-12-10 23:17 | S43.3 | 6cd4f66 | создан docs/release140/SPEC.md (7 разделов): формат LimbData (int[] hp, bleeding, headWarned, NBT-ключи), классификация источников урона (направленный/рассеянный/падение/игнор), веса по углу, смерть от головы (outbreak:head_trauma + титр + предупреждение <25%), кровотечение через outbreak:bleeding, тик-обработчик с перечнем действий, шина (сетка кожа+палка+кожа), расширения бинта/аптечки, пакет LimbSyncPacket (ручной StreamCodec), HUD (fill, цвета ARGB), команды limbs, 20 тестов; сборка зелёная |
 | 4 | 2026-12-10 23:28 | S44.1 | 11a8ece | Limb.java (enum 6 частей, id() для атрибут-модификаторов, bySerialName для команд), LimbData.java (int[6] hp, bleeding, headWarned, damage/heal с капами, перелив оставлен обработчику, NBT: Hp/Bleeding/HeadWarned, -1/выше max = здоров для переноса конфигов), Config: секция [limb] 19 ключей, Outbreak.LIMB_DATA attachment; исправлены 2 ошибки: импорты GameTestHolder из neoforge.gametest (не minecraft), тест кровотечения - флаг валиден только при сломанном торсе; gradlew build + runGameTestServer: 320/320 (313+7 новых) |
+| 5 | 2026-12-10 23:37 | S44.2 | 4028aba | LimbDamageHandler на LivingDamageEvent.Post: гейты (ServerPlayer, limb.enabled, canModHurt, урон>0, не голод//kill); классификация: направленный (getEntity/getDirectEntity + угол -180..180: фронт<=60, тыл>120, бока) с весами FRONT/BACK/LEFT/RIGHT/SCATTERED, рассеянный (45/14/14/12/12/3), падение обрабатывается отдельно (весы в applyDamage, S44.3 подключит событие); крипер(3)/паук(4)/пещерный(10) origin: ноги x2 руки x0.5; перелив сломанной части в торс (кроме головы); afterDamage: смерть от головы через outbreak:head_trauma (Float.MAX_VALUE) + титр WaveStartAnnouncer-образцом (радиус 64) + предупреждение sendSystemMessage + NOTE_BLOCK_BASS; damage_type/head_trauma.json + 6 ключей локализации en/ru; фикс тестов: импорты neoforged.gametest, статистика с диапазонами (не строгое равенство); build зелёный, GameTest 327/327 (320+7) |
 
 ---
 
