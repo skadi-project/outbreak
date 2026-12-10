@@ -99,16 +99,16 @@ python3 scripts/progress.py report-pack BUG-S44.6-01
 
 | Параметр                  | Значение         |
 | ------------------------- | ---------------- |
-| Обновлено | 2026-12-10 23:18 |
+| Обновлено | 2026-12-10 23:28 |
 | Текущий этап | S44 |
-| Текущая задача | S44.1 |
-| Выполнено задач | 3 из 32 |
-| Последняя успешная сборка | 2026-12-10 23:17 |
-| Последний коммит | 6d19421 |
+| Текущая задача | S44.2 |
+| Выполнено задач | 4 из 32 |
+| Последняя успешная сборка | 2026-12-10 23:28 |
+| Последний коммит | 11a8ece |
 | Версия мода               | 1.4.0-dev |
 | Открытых блокеров | 0 |
 
-**Следующий шаг:** S44.1, Limb и LimbData: части, прочность, хранение.
+**Следующий шаг:** S44.2, Распределение урона от ударов по направлению.
 
 ### Сессия 1 (2026-12-10 22:57)
 
@@ -143,12 +143,12 @@ python3 scripts/progress.py report-pack BUG-S44.6-01
 | Этап | Название | Выполнено | Статус | Версия |
 |:----:| ----- |:---------:|:------:|:------:|
 | S43 | Подготовка: база, факты, спецификация | 3 / 3 | ✅ | 1.4.0-dev.1 |
-| S44 | Части тела, урон, хранение, команда | 0 / 6 | 🟦 | 1.4.0-dev.1 |
+| S44 | Части тела, урон, хранение, команда | 1 / 6 | 🟦 | 1.4.0-dev.1 |
 | S45 | Дебаффы и ограничения | 0 / 6 | ⬜ | 1.4.0-dev.2 |
 | S46 | Лечение конечностей | 0 / 6 | ⬜ | 1.4.0-dev.3 |
 | S47 | Визуальные индикаторы | 0 / 5 | ⬜ | 1.4.0-dev.4 |
 | S48 | Регрессия, приёмка, релиз 1.4.0 | 0 / 6 | ⬜ | 1.4.0 |
-|  | **Итого** | **3 / 32** |  |  |
+|  | **Итого** | **4 / 32** |  |  |
 
 ---
 
@@ -184,7 +184,7 @@ python3 scripts/progress.py report-pack BUG-S44.6-01
 
 | Задача | Что сделать | Статус | Коммит | Заметки и результат проверки |
 |:------:| ----- |:------:|:------:| ----- |
-| S44.1 | Limb и LimbData: части, прочность, хранение | 🟦 |  |  |
+| S44.1 | Limb и LimbData: части, прочность, хранение | ✅ | 11a8ece | Limb.java (enum 6 частей, id() для атрибут-модификаторов, bySerialName для команд), LimbData.java (int[6] hp, bleeding, headWarned, damage/heal с капами, перелив оставлен обработчику, NBT: Hp/Bleeding/HeadWarned, -1/выше max = здоров для переноса конфигов), Config: секция [limb] 19 ключей, Outbreak.LIMB_DATA attachment; исправлены 2 ошибки: импорты GameTestHolder из neoforge.gametest (не minecraft), тест кровотечения - флаг валиден только при сломанном торсе; gradlew build + runGameTestServer: 320/320 (313+7 новых) |
 | S44.2 | Распределение урона от ударов по направлению | ⬜ |  |  |
 | S44.3 | Урон от падения по ногам | ⬜ |  |  |
 | S44.4 | Команда /outbreak limbs | ⬜ |  |  |
@@ -321,6 +321,7 @@ python3 scripts/progress.py report-pack BUG-S44.6-01
 | 1 | 2026-12-10 23:02 | S43.1 | 9f9e86c | gradlew clean build: BUILD SUCCESSFUL (10с); runGameTestServer: 313/313 GameTest за 6.3с; юнит-тесты: 36/36 без падений (15 skipped - рефлексивные тесты конфига как в 1.3.1); тег v1.3.1 найден; gradle.properties mod_version=1.4.0-dev; окружение: Arch Linux, OpenJDK 21.0.13.1, Gradle 9.2.1, NeoForge 21.1.268, Python 3.14.10 |
 | 2 | 2026-12-10 23:13 | S43.2 | 14bb02a | создан docs/release140/FACTS.md (10 разделов): attachment-образцы (Outbreak.java 86-125), LivingDamageEvent.Post (PlayerDebuffHandler 62-103), LivingFallEvent отменяемый (CommonHooks 371-374), падение = fall-источник в том же событии, AttributeModifier record с ResourceLocation + addTransientModifier/removeModifier(id) (AttributeInstance 68-130), JUMP_STRENGTH есть у игрока (LivingEntity 334, getJumpPower 2168-2176), LivingJumpEvent не отменяемый - запрет прыжка через атрибут, тип урона по образцу PlayerProtection.INFECTION_DAMAGE + infection.json + death.attack ключи, титры по образцу WaveStartAnnouncer 30-46, лечение MedicalItemEffects 45-96, пакеты InfectionSyncPacket 20-66, HUD WaveHUD 18-36, команды CommandHandler 66-119; API сверено по исходникам NeoForge 21.1.268 в кэше Gradle |
 | 3 | 2026-12-10 23:17 | S43.3 | 6cd4f66 | создан docs/release140/SPEC.md (7 разделов): формат LimbData (int[] hp, bleeding, headWarned, NBT-ключи), классификация источников урона (направленный/рассеянный/падение/игнор), веса по углу, смерть от головы (outbreak:head_trauma + титр + предупреждение <25%), кровотечение через outbreak:bleeding, тик-обработчик с перечнем действий, шина (сетка кожа+палка+кожа), расширения бинта/аптечки, пакет LimbSyncPacket (ручной StreamCodec), HUD (fill, цвета ARGB), команды limbs, 20 тестов; сборка зелёная |
+| 4 | 2026-12-10 23:28 | S44.1 | 11a8ece | Limb.java (enum 6 частей, id() для атрибут-модификаторов, bySerialName для команд), LimbData.java (int[6] hp, bleeding, headWarned, damage/heal с капами, перелив оставлен обработчику, NBT: Hp/Bleeding/HeadWarned, -1/выше max = здоров для переноса конфигов), Config: секция [limb] 19 ключей, Outbreak.LIMB_DATA attachment; исправлены 2 ошибки: импорты GameTestHolder из neoforge.gametest (не minecraft), тест кровотечения - флаг валиден только при сломанном торсе; gradlew build + runGameTestServer: 320/320 (313+7 новых) |
 
 ---
 
