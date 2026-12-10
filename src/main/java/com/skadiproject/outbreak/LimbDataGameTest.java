@@ -160,6 +160,58 @@ public class LimbDataGameTest {
         helper.succeed();
     }
 
+    @GameTest(template = "empty_test", batch = "s445Core")
+    public static void deathResetContract(GameTestHelper helper) {
+        // СБРОС ПРИ СМЕРТИ (S44.5): PlayerInfectionHandler.onLivingDeath вызывает
+        // restoreFull() при любой смерти (limb.resetOnDeath). Контракт restoreFull:
+        LimbData data = new LimbData();
+        data.setHp(Limb.HEAD, 10);
+        data.setHp(Limb.TORSO, 0);
+        data.setHp(Limb.ARM_LEFT, 0);
+        data.setHp(Limb.LEG_RIGHT, 3);
+        data.setBleeding(true);
+        data.setHeadWarned(true);
+
+        data.restoreFull();
+        for (Limb limb : Limb.values()) {
+            helper.assertTrue(data.hp(limb) == limb.maxHp(),
+                    "После смерти часть " + limb + " здорова: " + data.hp(limb));
+        }
+        helper.assertTrue(!data.isBleeding() && !data.isHeadWarned(),
+                "Кровотечение и предупреждение сняты смертью");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test", batch = "s445Core")
+    public static void creativePlayerIsProtected(GameTestHelper helper) {
+        // Творческий не получает урон по частям: гейт canModHurt
+        // (LivingDamageEvent.Post обработчик выходит до записи в LimbData)
+        var creative = helper.makeMockPlayer(net.minecraft.world.level.GameType.CREATIVE);
+        var survival = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        net.minecraft.world.level.GameType.CREATIVE.updatePlayerAbilities(creative.getAbilities());
+        net.minecraft.world.level.GameType.SURVIVAL.updatePlayerAbilities(survival.getAbilities());
+        helper.assertFalse(PlayerProtection.canModHurt(creative), "Творческий защищён");
+        helper.assertTrue(PlayerProtection.canModHurt(survival), "Выживание не защищено");
+        // Наблюдатель — тоже
+        var spectator = helper.makeMockPlayer(net.minecraft.world.level.GameType.SPECTATOR);
+        net.minecraft.world.level.GameType.SPECTATOR.updatePlayerAbilities(spectator.getAbilities());
+        helper.assertFalse(PlayerProtection.canModHurt(spectator), "Наблюдатель защищён");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test", batch = "s445Core")
+    public static void configDefaultsAreSet(GameTestHelper helper) {
+        // Ключи 0.3 читаются и имеют заявленные дефолты (гарантия регистрации)
+        helper.assertTrue(Config.LIMB_ENABLED.get(), "limb.enabled = true");
+        helper.assertTrue(Config.LIMB_HEAD_BREAK_FATAL.get(), "limb.headBreakFatal = true");
+        helper.assertTrue(Config.LIMB_RESET_ON_DEATH.get(), "limb.resetOnDeath = true");
+        helper.assertTrue(Config.LIMB_TRANSFER_FACTOR.get() == 1.0, "limb.transferFactor = 1.0");
+        helper.assertTrue(Config.LIMB_INJURED_THRESHOLD.get() == 0.5, "limb.injuredThreshold = 0.5");
+        helper.assertTrue(Config.LIMB_FALL_MIN_DAMAGE.get() == 3.0, "limb.fallMinDamage = 3.0");
+        helper.assertTrue(Config.LIMB_TICK_INTERVAL.get() == 10, "limb.tickInterval = 10");
+        helper.succeed();
+    }
+
     @GameTest(template = "empty_test", batch = "s441LimbData")
     public static void limbEnumContract(GameTestHelper helper) {
         // Порядок values() — канонический порядок массива (не менять)

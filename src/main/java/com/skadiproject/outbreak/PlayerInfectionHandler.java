@@ -279,6 +279,11 @@ public class PlayerInfectionHandler {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
+        // 1.4.0 (S44.5): сброс частей при любой смерти (limb.resetOnDeath,
+        // PLAN 1.4.0 раздел 4.5) — до ветки заражения, возрождение здоровым
+        if (Config.LIMB_ENABLED.get() && Config.LIMB_RESET_ON_DEATH.get()) {
+            LimbData.get(player).restoreFull();
+        }
         InfectionData data = InfectionData.get(player);
         if (!data.isInfected()) {
             return;
