@@ -104,7 +104,7 @@ python3 scripts/progress.py report-pack BUG-S44.6-01
 | Текущая задача | S44.3 |
 | Выполнено задач | 5 из 32 |
 | Последняя успешная сборка | 2026-12-10 23:37 |
-| Последний коммит | 4028aba |
+| Последний коммит | 1e1112f |
 | Версия мода               | 1.4.0-dev |
 | Открытых блокеров | 0 |
 
@@ -186,7 +186,7 @@ python3 scripts/progress.py report-pack BUG-S44.6-01
 |:------:| ----- |:------:|:------:| ----- |
 | S44.1 | Limb и LimbData: части, прочность, хранение | ✅ | 11a8ece | Limb.java (enum 6 частей, id() для атрибут-модификаторов, bySerialName для команд), LimbData.java (int[6] hp, bleeding, headWarned, damage/heal с капами, перелив оставлен обработчику, NBT: Hp/Bleeding/HeadWarned, -1/выше max = здоров для переноса конфигов), Config: секция [limb] 19 ключей, Outbreak.LIMB_DATA attachment; исправлены 2 ошибки: импорты GameTestHolder из neoforge.gametest (не minecraft), тест кровотечения - флаг валиден только при сломанном торсе; gradlew build + runGameTestServer: 320/320 (313+7 новых) |
 | S44.2 | Распределение урона от ударов по направлению | ✅ | 4028aba | LimbDamageHandler на LivingDamageEvent.Post: гейты (ServerPlayer, limb.enabled, canModHurt, урон>0, не голод//kill); классификация: направленный (getEntity/getDirectEntity + угол -180..180: фронт<=60, тыл>120, бока) с весами FRONT/BACK/LEFT/RIGHT/SCATTERED, рассеянный (45/14/14/12/12/3), падение обрабатывается отдельно (весы в applyDamage, S44.3 подключит событие); крипер(3)/паук(4)/пещерный(10) origin: ноги x2 руки x0.5; перелив сломанной части в торс (кроме головы); afterDamage: смерть от головы через outbreak:head_trauma (Float.MAX_VALUE) + титр WaveStartAnnouncer-образцом (радиус 64) + предупреждение sendSystemMessage + NOTE_BLOCK_BASS; damage_type/head_trauma.json + 6 ключей локализации en/ru; фикс тестов: импорты neoforged.gametest, статистика с диапазонами (не строгое равенство); build зелёный, GameTest 327/327 (320+7) |
-| S44.3 | Урон от падения по ногам | ⬜ |  |  |
+| S44.3 | Урон от падения по ногам | 🟦 |  |  |
 | S44.4 | Команда /outbreak limbs | ⬜ |  |  |
 | S44.5 | Тесты ядра | ⬜ |  |  |
 | S44.6 | Части в игре (человек) | ⬜ |  |  |

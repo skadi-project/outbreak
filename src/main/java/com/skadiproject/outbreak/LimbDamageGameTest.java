@@ -139,6 +139,84 @@ public class LimbDamageGameTest {
         helper.succeed();
     }
 
+    @GameTest(template = "empty_test", batch = "s443Fall")
+    public static void smallFallDoesNotDamageLimbs(GameTestHelper helper) {
+        LimbData data = new LimbData();
+        LimbDamageHandler.applyFallDamage(data, 2.0F, 2.0F, RandomSource.create(1L));
+        // 2 < fallMinDamage (3): части целы
+        helper.assertTrue(data.hp(Limb.LEG_LEFT) == Limb.LEG_LEFT.maxHp()
+                && data.hp(Limb.LEG_RIGHT) == Limb.LEG_RIGHT.maxHp(), "Малое падение не бьёт по ногам");
+        helper.assertTrue(data.hp(Limb.ARM_LEFT) == Limb.ARM_LEFT.maxHp(), "Руки не тронуты");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test", batch = "s443Fall")
+    public static void mediumFallDamagesOneLeg(GameTestHelper helper) {
+        // 100 проб с разными зернами: ровно одна нога повреждена, руки целы
+        int both = 0;
+        for (long seed = 0; seed < 100; seed++) {
+            LimbData data = new LimbData();
+            LimbDamageHandler.applyFallDamage(data, 5.0F, 5.0F, RandomSource.create(seed));
+            boolean left = data.hp(Limb.LEG_LEFT) < Limb.LEG_LEFT.maxHp();
+            boolean right = data.hp(Limb.LEG_RIGHT) < Limb.LEG_RIGHT.maxHp();
+            if (left && right) {
+                both++;
+            }
+            if (left != right && data.hp(Limb.LEG_LEFT) == 25 && data.hp(Limb.LEG_RIGHT) == 25) {
+                helper.fail("Среднее падение не должно бить по обеим ногам");
+            }
+            if (data.hp(Limb.ARM_LEFT) != Limb.ARM_LEFT.maxHp()
+                    || data.hp(Limb.HEAD) != Limb.HEAD.maxHp()
+                    || data.hp(Limb.TORSO) != Limb.TORSO.maxHp()) {
+                helper.fail("Среднее падение задело не-ногу");
+            }
+        }
+        helper.assertTrue(both == 0, "Среднее падение — всегда одна нога: " + both);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test", batch = "s443Fall")
+    public static void severeFallDamagesBothLegs(GameTestHelper helper) {
+        LimbData data = new LimbData();
+        // 10 >= 2 × fallMinDamage (6): обе ноги поровну
+        LimbDamageHandler.applyFallDamage(data, 10.0F, 10.0F, RandomSource.create(7L));
+        helper.assertTrue(data.hp(Limb.LEG_LEFT) == 25 && data.hp(Limb.LEG_RIGHT) == 25,
+                "Обе ноги по 25 (10/2): " + data.hp(Limb.LEG_LEFT) + "/" + data.hp(Limb.LEG_RIGHT));
+        helper.assertTrue(data.hp(Limb.ARM_LEFT) == Limb.ARM_LEFT.maxHp(), "Руки не тронуты");
+        helper.assertTrue(data.hp(Limb.HEAD) == Limb.HEAD.maxHp(), "Голова не тронута");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test", batch = "s443Fall")
+    public static void headTraumaDamageIsIgnored(GameTestHelper helper) {
+        // Рекурсия: собственный урон head_trauma не распределяется по частям
+        DamageSource headTrauma = helper.getLevel().damageSources()
+                .source(LimbDamageHandler.HEAD_TRAUMA);
+        helper.assertTrue(LimbDamageHandler.isIgnored(headTrauma), "head_trauma должен игнорироваться");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test", batch = "s443Fall")
+    public static void headDeathConditions(GameTestHelper helper) {
+        // Решение о смерти: сломанная голова + headBreakFatal (дефолт true)
+        helper.assertTrue(Config.LIMB_HEAD_BREAK_FATAL.get(), "headBreakFatal по умолчанию true");
+        // Голова 0 → после урона afterDamage обязан убить: проверка чистых условий
+        // (сам hurt требует ServerPlayer — интеграционно в S44.6 человеком)
+        LimbData data = new LimbData();
+        data.setHp(Limb.HEAD, 0);
+        helper.assertTrue(data.isBroken(Limb.HEAD), "Голова сломана при 0");
+        data.setHp(Limb.HEAD, 5);
+        helper.assertTrue(!data.isBroken(Limb.HEAD) && data.isCriticallyInjured(Limb.HEAD),
+                "5/60 = тяжело ранена, не сломана");
+
+        // Warning-условие: критична, но предупреждения ещё не было
+        helper.assertTrue(data.isCriticallyInjured(Limb.HEAD) && !data.isHeadWarned(),
+                "Условие предупреждения выполнено");
+        data.setHeadWarned(true);
+        helper.assertTrue(data.isHeadWarned(), "Повторное предупреждение подавляется флагом");
+        helper.succeed();
+    }
+
     // --- Хелперы -----------------------------------------------------------
 
     private static Map<Limb, Integer> roll(List<LimbDamageHandler.Weight> weights, int count) {

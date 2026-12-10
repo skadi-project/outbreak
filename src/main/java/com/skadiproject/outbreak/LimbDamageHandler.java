@@ -118,51 +118,49 @@ public class LimbDamageHandler {
      */
     public static void applyDamage(ServerPlayer player, LimbData data, DamageSource source,
             float damage, net.minecraft.util.RandomSource random) {
-        List<Weight> weights;
-        if (source.is(DamageTypes.FALL)) {
-            weights = null; // падение обрабатывается отдельно (S44.3)
-        } else if (source.getEntity() != null) {
-            weights = directionalWeights(player, source.getEntity(), source);
-        } else if (source.getDirectEntity() != null) {
-            weights = directionalWeights(player, source.getDirectEntity(), source);
-        } else {
-            weights = SCATTERED;
-        }
-
         float transferred = damage * Config.LIMB_TRANSFER_FACTOR.get().floatValue();
         if (source.is(DamageTypes.FALL)) {
-            // Падение по ногам: урон < fallMinDamage не повреждает части вовсе
-            double min = Config.LIMB_FALL_MIN_DAMAGE.get();
-            if (damage < min) {
-                debug(player, "fall below threshold, no limb damage");
-                return;
-            }
-            boolean severe = damage >= min * 2.0;
-            if (severe) {
-                int left = data.damage(Limb.LEG_LEFT, transferred / 2.0F);
-                int right = data.damage(Limb.LEG_RIGHT, transferred / 2.0F);
-                debug(player, "fall severe: legs " + left + "/" + right);
-            } else {
-                Limb leg = random.nextBoolean() ? Limb.LEG_LEFT : Limb.LEG_RIGHT;
-                int applied = data.damage(leg, transferred);
-                debug(player, "fall: " + leg.serialName() + " " + applied);
-            }
+            applyFallDamage(data, damage, transferred, random);
         } else {
-            Limb limb = pick(weights, random);
-            applyToLimb(player, data, limb, transferred);
+            List<Weight> weights;
+            if (source.getEntity() != null) {
+                weights = directionalWeights(player, source.getEntity(), source);
+            } else if (source.getDirectEntity() != null) {
+                weights = directionalWeights(player, source.getDirectEntity(), source);
+            } else {
+                weights = SCATTERED;
+            }
+            applyToLimb(data, pick(weights, random), transferred);
         }
         afterDamage(player, data);
     }
 
+    /**
+     * Падение по ногам (SPEC 1.3): урон < {@code limb.fallMinDamage} не
+     * повреждает части вовсе; средний — одна случайная нога; большой
+     * (>= 2×) — обе поровну. Чистая функция — для тестов.
+     */
+    static void applyFallDamage(LimbData data, float damage, float transferred,
+            net.minecraft.util.RandomSource random) {
+        double min = Config.LIMB_FALL_MIN_DAMAGE.get();
+        if (damage < min) {
+            return;
+        }
+        if (damage >= min * 2.0) {
+            data.damage(Limb.LEG_LEFT, transferred / 2.0F);
+            data.damage(Limb.LEG_RIGHT, transferred / 2.0F);
+        } else {
+            Limb leg = random.nextBoolean() ? Limb.LEG_LEFT : Limb.LEG_RIGHT;
+            data.damage(leg, transferred);
+        }
+    }
+
     /** Урон в одну часть с переливом сломанной части в торс (голова не переливается — там смерть). */
-    private static void applyToLimb(ServerPlayer player, LimbData data, Limb limb, float amount) {
+    private static void applyToLimb(LimbData data, Limb limb, float amount) {
         int applied = data.damage(limb, amount);
         if (applied <= 0 && data.isBroken(limb) && limb != Limb.HEAD) {
             // Сломанная часть приняла удар за тело (д6): остаток в торс
-            int overflow = data.damage(Limb.TORSO, amount);
-            debug(player, "overflow " + limb.serialName() + " -> torso " + overflow);
-        } else {
-            debug(player, limb.serialName() + " " + applied);
+            data.damage(Limb.TORSO, amount);
         }
     }
 
@@ -171,18 +169,41 @@ public class LimbDamageHandler {
      * ранении головы (PLAN 2.6). Вызывается и из команды {@code limbs hurt}.
      */
     public static void afterDamage(ServerPlayer player, LimbData data) {
-        // Смерть от головы — сразу в момент обнуления
-        if (data.isBroken(Limb.HEAD) && Config.LIMB_HEAD_BREAK_FATAL.get() && !player.isDeadOrDying()) {
-            if (Config.DEBUG.get()) {
-                Outbreak.LOGGER.info("[Outbreak] Limb death: head trauma for {}",
-                        player.getName().getString());
+        if (data.isBroken(Limb.HEAD)) {
+            if (tryHeadDeath(player, data)) {
+                return;
             }
-            showHeadTraumaTitle(player);
-            player.hurt(player.serverLevel().damageSources().source(HEAD_TRAUMA), Float.MAX_VALUE);
+        }
+        warnCriticalHead(player, data);
+    }
+
+    /**
+     * Смерть от сломанной головы. Возвращает true, если смерть выполнена.
+     * Отделено для тестов (проверка факта и флага, смерть — через мок
+     * невозможна: hurt требует живого контекста).
+     */
+    static boolean tryHeadDeath(ServerPlayer player, LimbData data) {
+        if (!Config.LIMB_HEAD_BREAK_FATAL.get()) {
+            return false;
+        }
+        if (player.isDeadOrDying()) {
+            return false;
+        }
+        if (Config.DEBUG.get()) {
+            Outbreak.LOGGER.info("[Outbreak] Limb death: head trauma for {}",
+                    player.getName().getString());
+        }
+        showHeadTraumaTitle(player);
+        player.hurt(player.serverLevel().damageSources().source(HEAD_TRAUMA), Float.MAX_VALUE);
+        return true;
+    }
+
+    /** Предупреждение при тяжёлом ранении головы — однократно (п13). */
+    static void warnCriticalHead(ServerPlayer player, LimbData data) {
+        if (!Config.LIMB_HEAD_BREAK_FATAL.get()) {
             return;
         }
-        // Предупреждение при тяжёлом ранении головы — однократно
-        if (Config.LIMB_HEAD_BREAK_FATAL.get() && data.isCriticallyInjured(Limb.HEAD) && !data.isHeadWarned()) {
+        if (data.isCriticallyInjured(Limb.HEAD) && !data.isHeadWarned()) {
             data.setHeadWarned(true);
             player.sendSystemMessage(Component.translatable("outbreak.limb.head_warning"));
             player.level().playSound(null, player.blockPosition(),
@@ -280,14 +301,14 @@ public class LimbDamageHandler {
         return weights.get(weights.size() - 1).limb();
     }
 
-    /** Голод и /kill (самоповреждение без источника) части не повреждают (д13). */
+    /**
+     * Голод, /kill и собственный урон мода (head_trauma; позже — bleeding)
+     * части не повреждают (д13; защита от рекурсии: смерть от головы
+     * не должна распределяться по частям снова).
+     */
     static boolean isIgnored(DamageSource source) {
-        return source.is(DamageTypes.STARVE) || source.is(DamageTypes.GENERIC_KILL);
+        return source.is(DamageTypes.STARVE) || source.is(DamageTypes.GENERIC_KILL)
+                || source.is(HEAD_TRAUMA);
     }
 
-    private static void debug(ServerPlayer player, String message) {
-        if (Config.DEBUG.get()) {
-            Outbreak.LOGGER.info("[Outbreak] Limb damage: {} — {}", player.getName().getString(), message);
-        }
-    }
 }
