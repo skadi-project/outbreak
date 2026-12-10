@@ -99,16 +99,16 @@ python3 scripts/progress.py report-pack BUG-S44.6-01
 
 | Параметр                  | Значение         |
 | ------------------------- | ---------------- |
-| Обновлено | 2026-12-10 23:02 |
+| Обновлено | 2026-12-10 23:13 |
 | Текущий этап | S43 |
-| Текущая задача | S43.2 |
-| Выполнено задач | 1 из 32 |
-| Последняя успешная сборка | 2026-12-10 23:02 |
-| Последний коммит | 156ffb0 |
+| Текущая задача | S43.3 |
+| Выполнено задач | 2 из 32 |
+| Последняя успешная сборка | 2026-12-10 23:13 |
+| Последний коммит | 14bb02a |
 | Версия мода               | 1.4.0-dev |
 | Открытых блокеров | 0 |
 
-**Следующий шаг:** S43.2, Факты по коду.
+**Следующий шаг:** S43.3, Спецификация изменений.
 
 ### Сессия 1 (2026-12-10 22:57)
 
@@ -142,13 +142,13 @@ python3 scripts/progress.py report-pack BUG-S44.6-01
 
 | Этап | Название | Выполнено | Статус | Версия |
 |:----:| ----- |:---------:|:------:|:------:|
-| S43 | Подготовка: база, факты, спецификация | 1 / 3 | 🟦 | 1.4.0-dev.1 |
+| S43 | Подготовка: база, факты, спецификация | 2 / 3 | 🟦 | 1.4.0-dev.1 |
 | S44 | Части тела, урон, хранение, команда | 0 / 6 | ⬜ | 1.4.0-dev.1 |
 | S45 | Дебаффы и ограничения | 0 / 6 | ⬜ | 1.4.0-dev.2 |
 | S46 | Лечение конечностей | 0 / 6 | ⬜ | 1.4.0-dev.3 |
 | S47 | Визуальные индикаторы | 0 / 5 | ⬜ | 1.4.0-dev.4 |
 | S48 | Регрессия, приёмка, релиз 1.4.0 | 0 / 6 | ⬜ | 1.4.0 |
-|  | **Итого** | **1 / 32** |  |  |
+|  | **Итого** | **2 / 32** |  |  |
 
 ---
 
@@ -161,7 +161,7 @@ python3 scripts/progress.py report-pack BUG-S44.6-01
 | Задача | Что сделать | Статус | Коммит | Заметки и результат проверки |
 |:------:| ----- |:------:|:------:| ----- |
 | S43.1 | Проверка базы 1.3.1 | ✅ | 9f9e86c | gradlew clean build: BUILD SUCCESSFUL (10с); runGameTestServer: 313/313 GameTest за 6.3с; юнит-тесты: 36/36 без падений (15 skipped - рефлексивные тесты конфига как в 1.3.1); тег v1.3.1 найден; gradle.properties mod_version=1.4.0-dev; окружение: Arch Linux, OpenJDK 21.0.13.1, Gradle 9.2.1, NeoForge 21.1.268, Python 3.14.10 |
-| S43.2 | Факты по коду | 🟦 |  |  |
+| S43.2 | Факты по коду | ✅ | 14bb02a | создан docs/release140/FACTS.md (10 разделов): attachment-образцы (Outbreak.java 86-125), LivingDamageEvent.Post (PlayerDebuffHandler 62-103), LivingFallEvent отменяемый (CommonHooks 371-374), падение = fall-источник в том же событии, AttributeModifier record с ResourceLocation + addTransientModifier/removeModifier(id) (AttributeInstance 68-130), JUMP_STRENGTH есть у игрока (LivingEntity 334, getJumpPower 2168-2176), LivingJumpEvent не отменяемый - запрет прыжка через атрибут, тип урона по образцу PlayerProtection.INFECTION_DAMAGE + infection.json + death.attack ключи, титры по образцу WaveStartAnnouncer 30-46, лечение MedicalItemEffects 45-96, пакеты InfectionSyncPacket 20-66, HUD WaveHUD 18-36, команды CommandHandler 66-119; API сверено по исходникам NeoForge 21.1.268 в кэше Gradle |
 | S43.3 | Спецификация изменений | ⬜ |  |  |
 
 **Проверка этапа:** FACTS.md и SPEC.md согласованы с кодом и планом
@@ -319,6 +319,7 @@ python3 scripts/progress.py report-pack BUG-S44.6-01
 | №   | Дата             | Задача | Коммит  | Что сделано и как проверено |
 |:---:|:----------------:|:------:|:-------:| ----- |
 | 1 | 2026-12-10 23:02 | S43.1 | 9f9e86c | gradlew clean build: BUILD SUCCESSFUL (10с); runGameTestServer: 313/313 GameTest за 6.3с; юнит-тесты: 36/36 без падений (15 skipped - рефлексивные тесты конфига как в 1.3.1); тег v1.3.1 найден; gradle.properties mod_version=1.4.0-dev; окружение: Arch Linux, OpenJDK 21.0.13.1, Gradle 9.2.1, NeoForge 21.1.268, Python 3.14.10 |
+| 2 | 2026-12-10 23:13 | S43.2 | 14bb02a | создан docs/release140/FACTS.md (10 разделов): attachment-образцы (Outbreak.java 86-125), LivingDamageEvent.Post (PlayerDebuffHandler 62-103), LivingFallEvent отменяемый (CommonHooks 371-374), падение = fall-источник в том же событии, AttributeModifier record с ResourceLocation + addTransientModifier/removeModifier(id) (AttributeInstance 68-130), JUMP_STRENGTH есть у игрока (LivingEntity 334, getJumpPower 2168-2176), LivingJumpEvent не отменяемый - запрет прыжка через атрибут, тип урона по образцу PlayerProtection.INFECTION_DAMAGE + infection.json + death.attack ключи, титры по образцу WaveStartAnnouncer 30-46, лечение MedicalItemEffects 45-96, пакеты InfectionSyncPacket 20-66, HUD WaveHUD 18-36, команды CommandHandler 66-119; API сверено по исходникам NeoForge 21.1.268 в кэше Gradle |
 
 ---
 
