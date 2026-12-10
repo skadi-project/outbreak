@@ -123,6 +123,43 @@ public class CommandHandler {
                     )
                 )
             )
+            // 1.4.0 (S44.4): прочность частей тела
+            .then(Commands.literal("limbs")
+                .then(Commands.argument("targets", EntityArgument.entities())
+                    .executes(CommandHandler::limbs)
+                )
+                .then(Commands.literal("clear")
+                    .then(Commands.argument("targets", EntityArgument.entities())
+                        .executes(CommandHandler::limbsClear)
+                    )
+                )
+                .then(Commands.literal("hurt")
+                    .then(Commands.argument("part", StringArgumentType.word())
+                        .suggests((context, builder) -> SharedSuggestionProvider.suggest(
+                                java.util.Arrays.stream(Limb.values()).map(Limb::serialName).toList(),
+                                builder))
+                        .then(Commands.argument("amount", IntegerArgumentType.integer(1, 1000))
+                            .executes(ctx -> limbsAdjust(ctx, false))
+                            .then(Commands.argument("targets", EntityArgument.players())
+                                .executes(ctx -> limbsAdjust(ctx, false))
+                            )
+                        )
+                    )
+                )
+                .then(Commands.literal("heal")
+                    .then(Commands.argument("part", StringArgumentType.word())
+                        .suggests((context, builder) -> SharedSuggestionProvider.suggest(
+                                java.util.Arrays.stream(Limb.values()).map(Limb::serialName).toList(),
+                                builder))
+                        .then(Commands.argument("amount", IntegerArgumentType.integer(1, 1000))
+                            .executes(ctx -> limbsAdjust(ctx, true))
+                            .then(Commands.argument("targets", EntityArgument.players())
+                                .executes(ctx -> limbsAdjust(ctx, true))
+                            )
+                        )
+                    )
+                )
+            )
             // S6.3: призыв зомби конкретного вида рядом с игроком
             .then(Commands.literal("summon")
                 .then(Commands.argument("variant", StringArgumentType.word())
@@ -657,6 +694,141 @@ public class CommandHandler {
         source.sendSuccess(() -> Component.literal(
                 "§aИммунитет снят у " + total + " сущ."), true);
         return total;
+    }
+
+    /**
+     * 1.4.0 (S44.4): /outbreak limbs <цели> — показать прочность частей.
+     *
+     * @return число игроков с повреждёнными частями
+     */
+    private static int limbs(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        var targets = tryGetTargets(context, source);
+        if (targets == null) {
+            return 0;
+        }
+        int damaged = 0;
+        for (Entity entity : targets) {
+            if (!(entity instanceof ServerPlayer player)) {
+                continue;
+            }
+            LimbData data = LimbData.get(player);
+            source.sendSuccess(() -> Component.literal(
+                    "§e" + player.getName().getString()
+                            + (data.isBleeding() ? " §c(кровотечение!)" : "")
+                            + " §7(" + player.blockPosition().toShortString() + ")"), false);
+            for (Limb limb : Limb.values()) {
+                int hp = data.hp(limb);
+                String color = data.isBroken(limb) ? "§c"
+                        : data.isCriticallyInjured(limb) ? "§6"
+                        : data.isInjured(limb) ? "§e" : "§a";
+                String state = data.isBroken(limb) ? " СЛОМАНА"
+                        : data.isCriticallyInjured(limb) ? " тяжело"
+                        : data.isInjured(limb) ? " ранена" : "";
+                final String line = color + "  " + limb.serialName() + ": " + hp + "/" + limb.maxHp() + state;
+                source.sendSuccess(() -> Component.literal(line), false);
+            }
+            if (data.hasAnyDamage() || data.isBleeding()) {
+                damaged++;
+            }
+        }
+        final int damagedCount = damaged;
+        source.sendSuccess(() -> Component.literal(
+                "§eПовреждённых: " + damagedCount + " из " + countPlayers(targets)), false);
+        return damaged;
+    }
+
+    /**
+     * 1.4.0 (S44.4): /outbreak limbs clear <цели> — сбросить все части.
+     *
+     * @return число обработанных игроков
+     */
+    private static int limbsClear(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        var targets = tryGetTargets(context, source);
+        if (targets == null) {
+            return 0;
+        }
+        int players = 0;
+        for (Entity entity : targets) {
+            if (entity instanceof ServerPlayer player) {
+                LimbData.get(player).restoreFull();
+                players++;
+            }
+        }
+        final int total = players;
+        source.sendSuccess(() -> Component.literal(
+                "§aЧасти сброшены у " + total + " игр."), true);
+        return total;
+    }
+
+    /**
+     * 1.4.0 (S44.4): /outbreak limbs hurt|heal <часть> <hp> [цели] —
+     * урон/лечение части напрямую (для тестов и карт). Без селектора —
+     * сам источник команды.
+     *
+     * @return число обработанных игроков
+     */
+    private static int limbsAdjust(CommandContext<CommandSourceStack> context, boolean heal)
+            throws CommandSyntaxException {
+        CommandSourceStack source = context.getSource();
+        String partName = StringArgumentType.getString(context, "part");
+        Limb limb = Limb.bySerialName(partName);
+        if (limb == null) {
+            source.sendFailure(Component.literal(
+                    "§cНеизвестная часть: " + partName
+                            + " (head, torso, arm_left, arm_right, leg_left, leg_right)"));
+            return 0;
+        }
+        int amount = IntegerArgumentType.getInteger(context, "amount");
+
+        java.util.List<ServerPlayer> players = new java.util.ArrayList<>();
+        try {
+            for (Entity entity : EntityArgument.getOptionalEntities(context, "targets")) {
+                if (entity instanceof ServerPlayer player) {
+                    players.add(player);
+                }
+            }
+        } catch (CommandSyntaxException e) {
+            // Селектора нет — выполняем на источнике команды
+        }
+        if (players.isEmpty()) {
+            ServerPlayer self = source.getPlayer();
+            if (self == null) {
+                source.sendFailure(Component.literal("§cЦель не игрок и источник не игрок"));
+                return 0;
+            }
+            players.add(self);
+        }
+
+        int processed = 0;
+        for (ServerPlayer player : players) {
+            LimbData data = LimbData.get(player);
+            if (heal) {
+                data.heal(limb, amount);
+            } else {
+                data.damage(limb, amount);
+                // Смерть от головы и предупреждение — та же логика, что при ударе
+                LimbDamageHandler.afterDamage(player, data);
+            }
+            final String name = player.getName().getString();
+            final int hp = data.hp(limb);
+            source.sendSuccess(() -> Component.literal((heal ? "§a" : "§c")
+                    + name + ": " + limb.serialName() + " = " + hp + "/" + limb.maxHp()), true);
+            processed++;
+        }
+        return processed;
+    }
+
+    /** Число игроков в наборе целей (для сводки). */
+    private static int countPlayers(java.util.Collection<? extends Entity> targets) {
+        int count = 0;
+        for (Entity entity : targets) {
+            if (entity instanceof ServerPlayer) {
+                count++;
+            }
+        }
+        return count;
     }
 
     /**
