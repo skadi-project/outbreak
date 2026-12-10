@@ -99,12 +99,12 @@ python3 scripts/progress.py report-pack BUG-S44.6-01
 
 | Параметр                  | Значение         |
 | ------------------------- | ---------------- |
-| Обновлено | 2026-12-10 23:13 |
+| Обновлено | 2026-12-10 23:15 |
 | Текущий этап | S43 |
 | Текущая задача | S43.3 |
 | Выполнено задач | 2 из 32 |
 | Последняя успешная сборка | 2026-12-10 23:13 |
-| Последний коммит | 14bb02a |
+| Последний коммит | ac614e2 |
 | Версия мода               | 1.4.0-dev |
 | Открытых блокеров | 0 |
 
@@ -162,7 +162,7 @@ python3 scripts/progress.py report-pack BUG-S44.6-01
 |:------:| ----- |:------:|:------:| ----- |
 | S43.1 | Проверка базы 1.3.1 | ✅ | 9f9e86c | gradlew clean build: BUILD SUCCESSFUL (10с); runGameTestServer: 313/313 GameTest за 6.3с; юнит-тесты: 36/36 без падений (15 skipped - рефлексивные тесты конфига как в 1.3.1); тег v1.3.1 найден; gradle.properties mod_version=1.4.0-dev; окружение: Arch Linux, OpenJDK 21.0.13.1, Gradle 9.2.1, NeoForge 21.1.268, Python 3.14.10 |
 | S43.2 | Факты по коду | ✅ | 14bb02a | создан docs/release140/FACTS.md (10 разделов): attachment-образцы (Outbreak.java 86-125), LivingDamageEvent.Post (PlayerDebuffHandler 62-103), LivingFallEvent отменяемый (CommonHooks 371-374), падение = fall-источник в том же событии, AttributeModifier record с ResourceLocation + addTransientModifier/removeModifier(id) (AttributeInstance 68-130), JUMP_STRENGTH есть у игрока (LivingEntity 334, getJumpPower 2168-2176), LivingJumpEvent не отменяемый - запрет прыжка через атрибут, тип урона по образцу PlayerProtection.INFECTION_DAMAGE + infection.json + death.attack ключи, титры по образцу WaveStartAnnouncer 30-46, лечение MedicalItemEffects 45-96, пакеты InfectionSyncPacket 20-66, HUD WaveHUD 18-36, команды CommandHandler 66-119; API сверено по исходникам NeoForge 21.1.268 в кэше Gradle |
-| S43.3 | Спецификация изменений | ⬜ |  |  |
+| S43.3 | Спецификация изменений | 🟦 |  |  |
 
 **Проверка этапа:** FACTS.md и SPEC.md согласованы с кодом и планом
 
