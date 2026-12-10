@@ -24,6 +24,9 @@
   "outbreak.wave_start": "ВОЛНА %s",
   "outbreak.wave_start.madness": "БЕЗУМИЕ",
   "outbreak.wave_start.subtitle": "Эпидемия усиливается…",
+  "outbreak.limb.head_warning": "Голова тяжело ранена — следующий удар в голову может стать смертельным!",
+  "outbreak.limb.head_trauma.title": "ЧЕРЕПНО-МОЗГОВАЯ ТРАВМА",
+  "outbreak.limb.head_trauma.subtitle": "%1$s получил смертельный удар в голову",
   "outbreak.configuration.title": "Outbreak Configs",
   "outbreak.configuration.section.outbreak.common.toml": "Outbreak Configs",
   "outbreak.configuration.section.outbreak.common.toml.title": "Outbreak Configs",
@@ -62,5 +65,7 @@
   "entity.outbreak.infected_zombie.patient_zero": "Нулевой пациент",
   "death.attack.outbreak.infection": "%1$s умер от заражения",
   "death.attack.outbreak.infection.player": "%1$s погиб от заражения, которое распространил %2$s",
+  "death.attack.outbreak.head_trauma": "%1$s погиб от черепно-мозговой травмы",
+  "death.attack.outbreak.head_trauma.player": "%1$s получил смертельную черепно-мозговую травму по вине %2$s",
   "item.outbreak.infected_zombie_egg.carrier_f": "Яйцо призыва: Заражённая %s"
 }

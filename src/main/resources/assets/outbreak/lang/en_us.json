@@ -24,6 +24,9 @@
   "outbreak.wave_start": "WAVE %s",
   "outbreak.wave_start.madness": "MADNESS",
   "outbreak.wave_start.subtitle": "The outbreak intensifies…",
+  "outbreak.limb.head_warning": "Your head is badly injured — the next hit to the head can be fatal!",
+  "outbreak.limb.head_trauma.title": "FATAL HEAD TRAUMA",
+  "outbreak.limb.head_trauma.subtitle": "%1$s suffered a lethal blow to the head",
   "outbreak.configuration.title": "Outbreak Configs",
   "outbreak.configuration.section.outbreak.common.toml": "Outbreak Configs",
   "outbreak.configuration.section.outbreak.common.toml.title": "Outbreak Configs",
@@ -62,5 +65,7 @@
   "entity.outbreak.infected_zombie.patient_zero": "Patient Zero",
   "death.attack.outbreak.infection": "%1$s died of infection",
   "death.attack.outbreak.infection.player": "%1$s was killed by infection spread by %2$s",
+  "death.attack.outbreak.head_trauma": "%1$s died of a fatal head trauma",
+  "death.attack.outbreak.head_trauma.player": "%1$s suffered a lethal head trauma because of %2$s",
   "item.outbreak.infected_zombie_egg.carrier_f": "Spawn Egg: Infected %s"
 }
