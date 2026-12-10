@@ -286,6 +286,66 @@ public class Config {
             .comment("Health restored by medkit, in half-hearts (2.0 = one heart).")
             .defineInRange("medkitHealAmount", 6.0, 0.0, 20.0);
 
+    // 1.4.0 (S44.1): части тела (таблица 0.3 AGENT_PLAN 1.4.0: секция [limb])
+    public static final ModConfigSpec.BooleanValue LIMB_ENABLED = BUILDER
+            .comment("Master switch for the limb damage system.")
+            .define("limb.enabled", true);
+    public static final ModConfigSpec.IntValue LIMB_MAX_HP_HEAD = BUILDER
+            .comment("Max HP of the head limb. Reaching 0 is fatal when limb.headBreakFatal (default 60, confirmed).")
+            .defineInRange("limb.maxHpHead", 60, 1, 1000);
+    public static final ModConfigSpec.IntValue LIMB_MAX_HP_TORSO = BUILDER
+            .comment("Max HP of the torso limb. Broken torso causes bleeding.")
+            .defineInRange("limb.maxHpTorso", 60, 1, 1000);
+    public static final ModConfigSpec.IntValue LIMB_MAX_HP_ARM = BUILDER
+            .comment("Max HP of each arm limb.")
+            .defineInRange("limb.maxHpArm", 30, 1, 1000);
+    public static final ModConfigSpec.IntValue LIMB_MAX_HP_LEG = BUILDER
+            .comment("Max HP of each leg limb.")
+            .defineInRange("limb.maxHpLeg", 30, 1, 1000);
+    public static final ModConfigSpec.DoubleValue LIMB_INJURED_THRESHOLD = BUILDER
+            .comment("Fraction of max HP below which a limb counts as injured (debuffs apply).")
+            .defineInRange("limb.injuredThreshold", 0.5, 0.05, 1.0);
+    public static final ModConfigSpec.DoubleValue LIMB_TRANSFER_FACTOR = BUILDER
+            .comment("Multiplier applied to incoming damage when transferred to a limb.")
+            .defineInRange("limb.transferFactor", 1.0, 0.0, 10.0);
+    public static final ModConfigSpec.DoubleValue LIMB_FALL_MIN_DAMAGE = BUILDER
+            .comment("Minimum fall damage (in HP) that starts damaging legs.")
+            .defineInRange("limb.fallMinDamage", 3.0, 0.0, 100.0);
+    public static final ModConfigSpec.BooleanValue LIMB_HEAD_BREAK_FATAL = BUILDER
+            .comment("If true, head limb reaching 0 HP kills the player instantly (confirmed 2026-12-10).")
+            .define("limb.headBreakFatal", true);
+    public static final ModConfigSpec.IntValue LIMB_BLEED_INTERVAL_SECONDS = BUILDER
+            .comment("Interval between bleeding ticks when the torso is broken, seconds.")
+            .defineInRange("limb.bleedIntervalSeconds", 30, 1, 600);
+    public static final ModConfigSpec.DoubleValue LIMB_BLEED_DAMAGE = BUILDER
+            .comment("HP lost per bleeding tick when the torso is broken.")
+            .defineInRange("limb.bleedDamage", 1.0, 0.0, 20.0);
+    public static final ModConfigSpec.IntValue LIMB_HEAD_NAUSEA_SECONDS = BUILDER
+            .comment("Nausea episode duration when the head is injured, seconds.")
+            .defineInRange("limb.headNauseaSeconds", 10, 1, 120);
+    public static final ModConfigSpec.IntValue LIMB_BLIND_FLASH_SECONDS = BUILDER
+            .comment("Blindness flash duration when the head is broken, seconds.")
+            .defineInRange("limb.blindFlashSeconds", 3, 1, 60);
+    public static final ModConfigSpec.DoubleValue LIMB_SPLINT_RESTORE = BUILDER
+            .comment("Fraction of max HP a splint restores a broken arm/leg to.")
+            .defineInRange("limb.splintRestore", 0.5, 0.05, 1.0);
+    public static final ModConfigSpec.IntValue LIMB_SPLINT_USE_SECONDS = BUILDER
+            .comment("Splint use duration, seconds.")
+            .defineInRange("limb.splintUseSeconds", 5, 1, 60);
+    public static final ModConfigSpec.DoubleValue LIMB_MEDKIT_HEAL = BUILDER
+            .comment("Fraction of max HP the medkit restores each limb to (0 disables).")
+            .defineInRange("limb.medkitHeal", 0.5, 0.0, 1.0);
+    public static final ModConfigSpec.DoubleValue LIMB_NATURAL_REGEN_PER_MINUTE = BUILDER
+            .comment("Natural regeneration of injured (not broken) limbs per minute, HP (0 disables; full HP and food 18+ required).")
+            .defineInRange("limb.naturalRegenPerMinute", 2.0, 0.0, 100.0);
+    public static final ModConfigSpec.BooleanValue LIMB_RESET_ON_DEATH = BUILDER
+            .comment("Reset limb HP on player death (respawn healthy, like infection).")
+            .define("limb.resetOnDeath", true);
+    public static final ModConfigSpec.IntValue LIMB_TICK_INTERVAL = BUILDER
+            .comment("Server tick interval of the limb effect recalculation, ticks.")
+            .defineInRange("limb.tickInterval", 10, 2, 100);
+
+
     // S5.5: шансы антидота по стадиям (таблица 0.3: infection.cureChance = [1.00, 0.75, 0.50])
     public static final ModConfigSpec.DoubleValue CURE_CHANCE_STAGE1 = BUILDER
             .comment("Antidote cure chance at infection stage 1, percent.")

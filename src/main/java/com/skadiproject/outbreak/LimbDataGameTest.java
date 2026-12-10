@@ -1,0 +1,189 @@
+package com.skadiproject.outbreak;
+
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/**
+ * 1.4.0 (S44.1): тесты ядра частей тела — {@link Limb} и {@link LimbData}.
+ *
+ * <p>NBT-цикл (поведение старых миров), состояния частей, капы урона и
+ * лечения, сброс флагов. Распределение урона и эффекты — отдельные
+ * тесты (S44.5, S45.5).
+ *
+ * <p>Запуск: {@code ./gradlew runGameTestServer}.
+ */
+@GameTestHolder(Outbreak.MODID)
+@PrefixGameTestTemplate(false)
+public class LimbDataGameTest {
+
+    @GameTest(template = "empty_test", batch = "s441LimbData")
+    public static void limbDataSurvivesNbtRoundtrip(GameTestHelper helper) {
+        LimbData original = new LimbData();
+        original.setHp(Limb.HEAD, 42);
+        original.setHp(Limb.TORSO, 0);
+        original.setHp(Limb.ARM_LEFT, 7);
+        original.setHp(Limb.ARM_RIGHT, 0);
+        original.setHp(Limb.LEG_LEFT, 0);
+        original.setHp(Limb.LEG_RIGHT, 25);
+        original.setBleeding(true);
+        original.setHeadWarned(true);
+
+        CompoundTag saved = original.serializeNBT(helper.getLevel().registryAccess());
+
+        LimbData restored = new LimbData();
+        restored.deserializeNBT(helper.getLevel().registryAccess(), saved);
+
+        helper.assertTrue(restored.hp(Limb.HEAD) == 42, "Голова не сохранилась: " + restored.hp(Limb.HEAD));
+        helper.assertTrue(restored.hp(Limb.HEAD) == 42, "Голова не сохранилась: " + restored.hp(Limb.HEAD));
+        helper.assertTrue(restored.isBroken(Limb.TORSO), "Торс должен быть сломан (0)");
+        helper.assertTrue(restored.hp(Limb.ARM_LEFT) == 7, "Левая рука не сохранилась: " + restored.hp(Limb.ARM_LEFT));
+        helper.assertTrue(restored.isBroken(Limb.ARM_RIGHT), "Правая рука должна быть сломана");
+        helper.assertTrue(restored.isBroken(Limb.LEG_LEFT), "Левая нога должна быть сломана");
+        helper.assertTrue(restored.hp(Limb.LEG_RIGHT) == 25, "Правая нога не сохранилась: " + restored.hp(Limb.LEG_RIGHT));
+        helper.assertTrue(restored.isBleeding(), "Флаг кровотечения не сохранился");
+        helper.assertTrue(restored.isHeadWarned(), "Флаг предупреждения не сохранился");
+        // restoreFull сбрасывает и кровотечение, и предупреждение
+        restored.restoreFull();
+        helper.assertTrue(!restored.isBleeding() && !restored.isHeadWarned(), "restoreFull должен снимать оба флага");
+
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test", batch = "s441LimbData")
+    public static void emptyTagMeansHealthy(GameTestHelper helper) {
+        LimbData data = new LimbData();
+        // Пустой/битый тег = здоров: старый мир, игрок без данных
+        data.deserializeNBT(helper.getLevel().registryAccess(), new CompoundTag());
+
+        for (Limb limb : Limb.values()) {
+            helper.assertTrue(data.hp(limb) == limb.maxHp(),
+                    "Часть " + limb + " должна быть здорова: " + data.hp(limb) + "/" + limb.maxHp());
+            helper.assertTrue(!data.isInjured(limb) && !data.isBroken(limb), "Часть " + limb + " не должна быть ранена");
+        }
+        helper.assertTrue(!data.isBleeding() && !data.hasAnyDamage(), "Флаги должны быть сброшены");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test", batch = "s441LimbData")
+    public static void valuesAboveMaxClampToMax(GameTestHelper helper) {
+        LimbData data = new LimbData();
+        CompoundTag tag = new CompoundTag();
+        // Мир переносится между конфигами: значения выше максимума = здоров
+        tag.putIntArray("Hp", new int[] {999, -1, 999, -5, 0, 100});
+        data.deserializeNBT(helper.getLevel().registryAccess(), tag);
+
+        helper.assertTrue(data.hp(Limb.HEAD) == Limb.HEAD.maxHp(), "999 должен стать максимумом");
+        helper.assertTrue(data.hp(Limb.TORSO) == Limb.TORSO.maxHp(), "-1 должен стать максимумом");
+        helper.assertTrue(data.hp(Limb.ARM_LEFT) == Limb.ARM_LEFT.maxHp(), "999 руки");
+        helper.assertTrue(data.hp(Limb.ARM_RIGHT) == Limb.ARM_RIGHT.maxHp(), "-5 должен стать максимумом");
+        helper.assertTrue(data.isBroken(Limb.LEG_LEFT), "0 = сломана");
+        helper.assertTrue(data.hp(Limb.LEG_RIGHT) == Limb.LEG_RIGHT.maxHp(), "100 (выше max 30) = здоров");
+        // Кровотечение при целом торсе игнорируется (битые данные)
+        tag.putBoolean("Bleeding", true);
+        data.deserializeNBT(helper.getLevel().registryAccess(), tag);
+        helper.assertTrue(!data.isBleeding(), "Кровотечение при целом торсе недопустимо");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test", batch = "s441LimbData")
+    public static void damageCapsAtZeroAndHealCapsAtMax(GameTestHelper helper) {
+        LimbData data = new LimbData();
+
+        int applied = data.damage(Limb.ARM_LEFT, 10.0F);
+        helper.assertTrue(applied == 10 && data.hp(Limb.ARM_LEFT) == 20,
+                "Урон 10 должен оставить 20: " + data.hp(Limb.ARM_LEFT));
+
+        // Кап на 0: урон больше остатка
+        applied = data.damage(Limb.ARM_LEFT, 100.0F);
+        helper.assertTrue(applied == 20 && data.isBroken(Limb.ARM_LEFT),
+                "Урон должен capped на 0 (applied=" + applied + ")");
+
+        // Урон по сломанной части не проходит
+        applied = data.damage(Limb.ARM_LEFT, 5.0F);
+        helper.assertTrue(applied == 0, "Сломанная часть не принимает урон");
+
+        // Лечение с капом на максимум
+        int restored = data.heal(Limb.ARM_LEFT, 25.0F);
+        helper.assertTrue(restored == 25 && data.hp(Limb.ARM_LEFT) == 25, "Лечение 25");
+        restored = data.heal(Limb.ARM_LEFT, 100.0F);
+        helper.assertTrue(restored == 5 && data.hp(Limb.ARM_LEFT) == Limb.ARM_LEFT.maxHp(),
+                "Лечение capped на максимум: " + data.hp(Limb.ARM_LEFT));
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test", batch = "s441LimbData")
+    public static void fractionsAndStates(GameTestHelper helper) {
+        LimbData data = new LimbData();
+        // Голова 60: 30 = 50% (не ранена, порог < 0.5), 14 = критически
+        data.setHp(Limb.HEAD, 30);
+        helper.assertTrue(!data.isInjured(Limb.HEAD), "50% не ранена (порог строгий <)");
+        data.setHp(Limb.HEAD, 29);
+        helper.assertTrue(data.isInjured(Limb.HEAD), "29/60 < 50% = ранена");
+        helper.assertTrue(!data.isCriticallyInjured(Limb.HEAD), "29/60 > 25% = не критична");
+        data.setHp(Limb.HEAD, 14);
+        helper.assertTrue(data.isCriticallyInjured(Limb.HEAD), "14/60 < 25% = критична");
+        helper.assertTrue(data.isInjured(Limb.HEAD), "Критичная также ранена");
+
+        // hasAnyDamage
+        helper.assertTrue(data.hasAnyDamage(), "Должна быть повреждённая часть");
+        data.restoreFull();
+        helper.assertTrue(!data.hasAnyDamage(), "После restoreFull повреждений нет");
+        helper.assertTrue(!data.isBleeding() && !data.isHeadWarned(), "Флаги сброшены");
+
+        // Состояния вычисляются из hp, а не хранятся
+        data.setHp(Limb.LEG_LEFT, 0);
+        helper.assertTrue(data.isBroken(Limb.LEG_LEFT) && data.isInjured(Limb.LEG_LEFT),
+                "Сломанная нога также ранена");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test", batch = "s441LimbData")
+    public static void healResetsHeadWarningAboveCritical(GameTestHelper helper) {
+        LimbData data = new LimbData();
+        data.setHp(Limb.HEAD, 10);
+        data.setHeadWarned(true);
+        helper.assertTrue(data.isHeadWarned(), "Флаг установлен");
+
+        // Восстановление выше 25% снимает флаг (PLAN 2.6, п13)
+        data.heal(Limb.HEAD, 20.0F); // 10 -> 30
+        helper.assertTrue(data.hp(Limb.HEAD) == 30, "Голова 30");
+        helper.assertTrue(!data.isHeadWarned(), "Флаг предупреждения должен сброситься");
+
+        // Лечение ниже 25% не снимает
+        data.setHp(Limb.HEAD, 5);
+        data.setHeadWarned(true);
+        data.heal(Limb.HEAD, 3.0F); // 5 -> 8, всё ещё < 25%
+        helper.assertTrue(data.isHeadWarned(), "Флаг не должен сниматься ниже 25%");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test", batch = "s441LimbData")
+    public static void limbEnumContract(GameTestHelper helper) {
+        // Порядок values() — канонический порядок массива (не менять)
+        Limb[] values = Limb.values();
+        helper.assertTrue(values.length == 6, "Должно быть 6 частей: " + values.length);
+        helper.assertTrue(values[0] == Limb.HEAD && values[1] == Limb.TORSO
+                && values[2] == Limb.ARM_LEFT && values[3] == Limb.ARM_RIGHT
+                && values[4] == Limb.LEG_LEFT && values[5] == Limb.LEG_RIGHT,
+                "Порядок частей изменился — сломает NBT и пакет");
+
+        // Серийные имена и разбор
+        helper.assertTrue(Limb.HEAD.serialName().equals("head"), "serialName головы");
+        helper.assertTrue(Limb.bySerialName("arm_left") == Limb.ARM_LEFT, "Разбор arm_left");
+        helper.assertTrue(Limb.bySerialName("leg_right") == Limb.LEG_RIGHT, "Разбор leg_right");
+        helper.assertTrue(Limb.bySerialName("nope") == null, "Неизвестное имя = null");
+
+        // ID модификаторов
+        helper.assertTrue(Limb.LEG_LEFT.id().getPath().equals("limb_leg_left"), "ID ноги");
+        helper.assertTrue(Limb.jumpModifierId().getPath().equals("limb_jump"), "ID прыжка");
+
+        // Максимумы из конфига (дефолты 0.3)
+        helper.assertTrue(Limb.HEAD.maxHp() == 60, "Голова 60: " + Limb.HEAD.maxHp());
+        helper.assertTrue(Limb.TORSO.maxHp() == 60, "Торс 60");
+        helper.assertTrue(Limb.ARM_LEFT.maxHp() == 30 && Limb.LEG_RIGHT.maxHp() == 30, "Руки/ноги 30");
+        helper.succeed();
+    }
+}

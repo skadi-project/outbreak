@@ -122,6 +122,14 @@ public class Outbreak {
     public static final Supplier<AttachmentType<InfectionData>> INFECTION_DATA =
             ATTACHMENT_TYPES.register("infection_data",
                     () -> AttachmentType.serializable(InfectionData::new).build());
+
+    // 1.4.0 (S44.1): прочность частей тела игрока (PLAN.md 1.4.0 раздел 2).
+    // Сериализуется автоматически, переживает перезапуск; отсутствие данных
+    // у старых игроков = все части здоровы. Без copyOnDeath: при смерти
+    // LimbData.restoreFull() вызывается обработчиком (limb.resetOnDeath)
+    public static final Supplier<AttachmentType<LimbData>> LIMB_DATA =
+            ATTACHMENT_TYPES.register("limb_data",
+                    () -> AttachmentType.serializable(LimbData::new).build());
     
     // Register the InfectedZombie entity
     public static final DeferredHolder<EntityType<?>, EntityType<InfectedZombie>> INFECTED_ZOMBIE = ENTITY_TYPES.register("infected_zombie", 

@@ -1,0 +1,200 @@
+package com.skadiproject.outbreak;
+
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.player.Player;
+import net.neoforged.neoforge.common.util.INBTSerializable;
+
+/**
+ * 1.4.0 (S44.1): прочность частей тела игрока.
+ *
+ * <p>Хранится как Data Attachment на игроке ({@link Outbreak#LIMB_DATA}),
+ * автоматически сериализуется и переживает перезапуск мира. Отсутствие
+ * вложения у старых игроков (миры 1.0–1.3.1) = все части здоровы —
+ * конструктор читает максимумы из конфига.
+ *
+ * <ul>
+ *   <li>{@code hp} — прочности в порядке {@link Limb#values()};</li>
+ *   <li>{@code bleeding} — кровотечение сломанного торса (S45.4);</li>
+ *   <li>{@code headWarned} — флаг однократного предупреждения о
+ *       тяжело раненой голове (PLAN.md 1.4.0 раздел 2.6).</li>
+ * </ul>
+ *
+ * <p>Урон пишет {@link #damage(Limb, float)} с капом на 0 и переливом
+ * сломанной части в торс (SPEC 1.3); смерть от сломанной головы —
+ * ответственность обработчика урона ({@code LimbDamageHandler}, S44.3),
+ * этот класс только возвращает факт обнуления.
+ */
+public class LimbData implements INBTSerializable<CompoundTag> {
+
+    /** Порог «тяжело ранена» (доля от максимума) — предупреждение головы и красный HUD. */
+    public static final double CRITICAL_FRACTION = 0.25;
+
+    private final int[] hp = new int[Limb.COUNT];
+    /** Кровотечение сломанного торса. */
+    private boolean bleeding;
+    /** Предупреждение о тяжело раненой голове уже отправлено (однократность). */
+    private boolean headWarned;
+
+    public LimbData() {
+        restoreFull();
+    }
+
+    /** Заполняет все части до максимума из конфига и сбрасывает флаги. */
+    public void restoreFull() {
+        for (Limb limb : Limb.values()) {
+            hp[limb.ordinal()] = limb.maxHp();
+        }
+        bleeding = false;
+        headWarned = false;
+    }
+
+    /** Прочность части. */
+    public int hp(Limb limb) {
+        return hp[limb.ordinal()];
+    }
+
+    /** Доля прочности части (0..1) — для HUD и порогов. */
+    public double fraction(Limb limb) {
+        int max = limb.maxHp();
+        return max <= 0 ? 1.0 : (double) hp[limb.ordinal()] / max;
+    }
+
+    /** Ранена: прочность ниже порога {@code limb.injuredThreshold}. */
+    public boolean isInjured(Limb limb) {
+        return fraction(limb) < Config.LIMB_INJURED_THRESHOLD.get();
+    }
+
+    /** Тяжело ранена: ниже 25 % (HUD-красный, предупреждение головы). */
+    public boolean isCriticallyInjured(Limb limb) {
+        return fraction(limb) < CRITICAL_FRACTION;
+    }
+
+    /** Сломана: прочность 0. */
+    public boolean isBroken(Limb limb) {
+        return hp[limb.ordinal()] <= 0;
+    }
+
+    /** Есть повреждение хоть одной части — фильтр тик-обработчика (S45.1). */
+    public boolean hasAnyDamage() {
+        for (Limb limb : Limb.values()) {
+            if (hp[limb.ordinal()] < limb.maxHp()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Кровотечение сломанного торса. */
+    public boolean isBleeding() {
+        return bleeding;
+    }
+
+    /** Включить кровотечение (тик-обработчик при сломанном торсе). */
+    public void setBleeding(boolean value) {
+        bleeding = value;
+    }
+
+    /** Остановить кровотечение (бинт, аптечка, сброс). */
+    public void stopBleeding() {
+        bleeding = false;
+    }
+
+    /** Предупреждение о голове уже отправлено. */
+    public boolean isHeadWarned() {
+        return headWarned;
+    }
+
+    /** Отметить предупреждение как отправленное (S44.3). */
+    public void setHeadWarned(boolean value) {
+        headWarned = value;
+    }
+
+    /**
+     * Нанести части урон с капом на 0. Перелив не выполняется — его делает
+     * вызывающий обработчик (ему нужно решить судьбу головы).
+     *
+     * @return фактический урон, вошедший в часть (0, если часть уже сломана)
+     */
+    public int damage(Limb limb, float amount) {
+        if (amount <= 0 || isBroken(limb)) {
+            return 0;
+        }
+        int applied = Math.min(Math.round(amount), hp[limb.ordinal()]);
+        hp[limb.ordinal()] -= applied;
+        return applied;
+    }
+
+    /**
+     * Восстановить часть (шину, аптечка, регенерация) с капом на максимум.
+     *
+     * @return фактическое восстановление
+     */
+    public int heal(Limb limb, float amount) {
+        if (amount <= 0) {
+            return 0;
+        }
+        int max = limb.maxHp();
+        int restored = Math.min(Math.round(amount), max - hp[limb.ordinal()]);
+        hp[limb.ordinal()] += restored;
+        // Голова восстановилась выше 25 % — предупреждение можно показать снова
+        if (limb == Limb.HEAD && hp[Limb.HEAD.ordinal()] > max * CRITICAL_FRACTION) {
+            headWarned = false;
+        }
+        // Торс не сломан — кровотечения нет
+        if (limb == Limb.TORSO && hp[Limb.TORSO.ordinal()] > 0) {
+            bleeding = false;
+        }
+        return restored;
+    }
+
+    /** Установить точное значение прочности (команда {@code limbs hurt/heal}, тесты). */
+    public void setHp(Limb limb, int value) {
+        hp[limb.ordinal()] = Math.max(0, Math.min(value, limb.maxHp()));
+    }
+
+    /** Данные вложения игрока (создаётся при первом обращении, дефолт — здоров). */
+    public static LimbData get(Player player) {
+        return player.getData(Outbreak.LIMB_DATA);
+    }
+
+    @Override
+    public CompoundTag serializeNBT(HolderLookup.Provider provider) {
+        CompoundTag tag = new CompoundTag();
+        int[] copy = new int[Limb.COUNT];
+        for (Limb limb : Limb.values()) {
+            int max = limb.maxHp();
+            // Полная часть пишется как max (не -1): мир открыли с изменённым конфигом —
+            // прочность читается тем же числом, «здоров» определяется сравнением с max
+            copy[limb.ordinal()] = hp[limb.ordinal()] < max ? hp[limb.ordinal()] : -1;
+        }
+        tag.putIntArray("Hp", copy);
+        if (bleeding) {
+            tag.putBoolean("Bleeding", true);
+        }
+        if (headWarned) {
+            tag.putBoolean("HeadWarned", true);
+        }
+        return tag;
+    }
+
+    @Override
+    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag tag) {
+        if (tag == null) {
+            restoreFull();
+            return;
+        }
+        int[] saved = tag.getIntArray("Hp");
+        for (Limb limb : Limb.values()) {
+            int i = limb.ordinal();
+            int value = i < saved.length ? saved[i] : -1;
+            // -1 и значения выше максимума конфига = «здоров» (мир переносится между конфигами)
+            hp[i] = (value < 0 || value > limb.maxHp()) ? limb.maxHp() : value;
+        }
+        bleeding = tag.getBoolean("Bleeding");
+        headWarned = tag.getBoolean("HeadWarned");
+        if (!isBroken(Limb.TORSO)) {
+            bleeding = false;
+        }
+    }
+}
