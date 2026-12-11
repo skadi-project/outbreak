@@ -99,16 +99,16 @@ python3 scripts/progress.py report-pack BUG-S44.6-01
 
 | Параметр                  | Значение         |
 | ------------------------- | ---------------- |
-| Обновлено | 2026-12-11 14:03 |
+| Обновлено | 2026-12-11 14:15 |
 | Текущий этап | S45 |
-| Текущая задача | S45.4 |
-| Выполнено задач | 12 из 32 |
-| Последняя успешная сборка | 2026-12-11 14:03 |
-| Последний коммит | a40208d |
+| Текущая задача | S45.5 |
+| Выполнено задач | 13 из 32 |
+| Последняя успешная сборка | 2026-12-11 14:15 |
+| Последний коммит | 19d9d16 |
 | Версия мода               | 1.4.0-dev |
 | Открытых блокеров | 0 |
 
-**Следующий шаг:** S45.4, Голова, торс и кровотечение.
+**Следующий шаг:** S45.5, Тесты дебаффов.
 
 ### Сессия 1 (2026-12-10 22:57)
 
@@ -144,11 +144,11 @@ python3 scripts/progress.py report-pack BUG-S44.6-01
 |:----:| ----- |:---------:|:------:|:------:|
 | S43 | Подготовка: база, факты, спецификация | 3 / 3 | ✅ | 1.4.0-dev.1 |
 | S44 | Части тела, урон, хранение, команда | 6 / 6 | ✅ | 1.4.0-dev.1 |
-| S45 | Дебаффы и ограничения | 3 / 6 | 🟦 | 1.4.0-dev.2 |
+| S45 | Дебаффы и ограничения | 4 / 6 | 🟦 | 1.4.0-dev.2 |
 | S46 | Лечение конечностей | 0 / 6 | ⬜ | 1.4.0-dev.3 |
 | S47 | Визуальные индикаторы | 0 / 5 | ⬜ | 1.4.0-dev.4 |
 | S48 | Регрессия, приёмка, релиз 1.4.0 | 0 / 6 | ⬜ | 1.4.0 |
-|  | **Итого** | **12 / 32** |  |  |
+|  | **Итого** | **13 / 32** |  |  |
 
 ---
 
@@ -214,7 +214,7 @@ python3 scripts/progress.py report-pack BUG-S44.6-01
 | S45.1 | Тик-обработчик и замедление ног атрибутом | ✅ | f29d9a5 | LimbEffectHandler: EntityTickEvent.Post по ServerPlayer, интервал gameTime%tickInterval==player.getId()%tickInterval (размазка фаз), ранний выход для здоровых; ноги: removeModifier(limb.id()) + addTransientModifier ADD_MULTIPLIED_TOTAL -0.15/-0.45 (id outbreak:limb_leg_left/right); clearModifiers вызывается из limbs clear (CommandHandler) и onLivingDeath (правило 14 - без залипания); фикс: Operation.ADD_MULTIPLIED_TOTAL (не MULTIPLY_TOTAL, сверено по исходникам 1.21.1); тесты 4: ранена -15%, сломана -45%, обе - перемножение 0.55*0.55, восстановление/сброс снимают, атака не меняется; build зелёный, GameTest 343/343 (339+4) |
 | S45.2 | Запрет спринта и прыжка сломанной ногой | ✅ | c54f79b | applyJumpAndSprintRestrictions: сломанная любая нога -> removeModifier + addTransientModifier(ADD_VALUE -1.0) на JUMP_STRENGTH (LivingJumpEvent в 1.21.1 не отменяемый - FACTS 3; base 0.42 -> getJumpPower <= 1e-5 -> jumpFromGround не прыгает); спринт: setSprinting(false) при сломанной (раненая не трогает); clearModifiers расширен limb_jump; тесты 3: сломанная блокирует прыжок и восстановление снимает, раненая не блокирует, спринт сбрасывается/разрешается; фикс: допуск 1e-6 (getAttributeValue float-точность 0.41999998...); build зелёный, GameTest 346/346 (343+3) |
 | S45.3 | Руки: Слабость и Усталость | ✅ | 5fb94b9 | applyArmEffects: WEAKNESS amplifier 0/1 по худшей руке (обе не складываются), DIG_SLOWDOWN при сломанной; длительность effectDurationTicks = tickInterval*2+20 (освежается пересчётом, истекает сама без форс-снятия - SPEC 2.3, не убивает чужую Слабость ведьмы); тесты 4: ранена I без усталости, сломана II + усталость, худшая рука (не III), длительность конечная, эффекты НЕ пишутся в InfectionData.getDebuffs() (правило 13); build зелёный, GameTest 350/350 (346+4); фикс: isInfinite() нет в 1.21.1 -> getDuration() > 0, случайно удалённый тест brokenLegResetsSprint восстановлен |
-| S45.4 | Голова, торс и кровотечение | 🟦 |  |  |
+| S45.4 | Голова, торс и кровотечение | ✅ | 19d9d16 | applyHeadEffects: сломанная - CONFUSION каждый пересчёт + BLINDNESS раз в 200 тиков (blindFlashSeconds), раненая - CONfUSION раз в 600 тиков (headNauseaSeconds), фаза player.getId() (размазка); applyTorsoEffects: раненый - DIG_SLOWDOWN I, setBleeding(isBroken(TORSO)); tickBleeding: раз в bleedIntervalSeconds*20 урон bleedDamage источником LimbDamageHandler.BLEEDING (level().damageSources() - serverLevel() только у ServerPlayer), гейт canModHurt; BLEEDING ResourceKey + bleeding.json + death.attack ключи en/ru; isIgnored расширен bleeding (рекурсия); тесты 6: торс I/кровотечение флаг/восстановление, тик в фазу бьёт выживание, Творческий не теряет, bleeding игнорируется, сломанная голова тошнота+слепота; build зелёный, GameTest 356/356 (350+6) |
 | S45.5 | Тесты дебаффов | ⬜ |  |  |
 | S45.6 | Дебаффы в игре (человек) | ⬜ |  |  |
 
@@ -330,6 +330,7 @@ python3 scripts/progress.py report-pack BUG-S44.6-01
 | 10 | 2026-12-11 12:58 | S45.1 | f29d9a5 | LimbEffectHandler: EntityTickEvent.Post по ServerPlayer, интервал gameTime%tickInterval==player.getId()%tickInterval (размазка фаз), ранний выход для здоровых; ноги: removeModifier(limb.id()) + addTransientModifier ADD_MULTIPLIED_TOTAL -0.15/-0.45 (id outbreak:limb_leg_left/right); clearModifiers вызывается из limbs clear (CommandHandler) и onLivingDeath (правило 14 - без залипания); фикс: Operation.ADD_MULTIPLIED_TOTAL (не MULTIPLY_TOTAL, сверено по исходникам 1.21.1); тесты 4: ранена -15%, сломана -45%, обе - перемножение 0.55*0.55, восстановление/сброс снимают, атака не меняется; build зелёный, GameTest 343/343 (339+4) |
 | 11 | 2026-12-11 13:17 | S45.2 | c54f79b | applyJumpAndSprintRestrictions: сломанная любая нога -> removeModifier + addTransientModifier(ADD_VALUE -1.0) на JUMP_STRENGTH (LivingJumpEvent в 1.21.1 не отменяемый - FACTS 3; base 0.42 -> getJumpPower <= 1e-5 -> jumpFromGround не прыгает); спринт: setSprinting(false) при сломанной (раненая не трогает); clearModifiers расширен limb_jump; тесты 3: сломанная блокирует прыжок и восстановление снимает, раненая не блокирует, спринт сбрасывается/разрешается; фикс: допуск 1e-6 (getAttributeValue float-точность 0.41999998...); build зелёный, GameTest 346/346 (343+3) |
 | 12 | 2026-12-11 14:03 | S45.3 | 5fb94b9 | applyArmEffects: WEAKNESS amplifier 0/1 по худшей руке (обе не складываются), DIG_SLOWDOWN при сломанной; длительность effectDurationTicks = tickInterval*2+20 (освежается пересчётом, истекает сама без форс-снятия - SPEC 2.3, не убивает чужую Слабость ведьмы); тесты 4: ранена I без усталости, сломана II + усталость, худшая рука (не III), длительность конечная, эффекты НЕ пишутся в InfectionData.getDebuffs() (правило 13); build зелёный, GameTest 350/350 (346+4); фикс: isInfinite() нет в 1.21.1 -> getDuration() > 0, случайно удалённый тест brokenLegResetsSprint восстановлен |
+| 13 | 2026-12-11 14:15 | S45.4 | 19d9d16 | applyHeadEffects: сломанная - CONFUSION каждый пересчёт + BLINDNESS раз в 200 тиков (blindFlashSeconds), раненая - CONfUSION раз в 600 тиков (headNauseaSeconds), фаза player.getId() (размазка); applyTorsoEffects: раненый - DIG_SLOWDOWN I, setBleeding(isBroken(TORSO)); tickBleeding: раз в bleedIntervalSeconds*20 урон bleedDamage источником LimbDamageHandler.BLEEDING (level().damageSources() - serverLevel() только у ServerPlayer), гейт canModHurt; BLEEDING ResourceKey + bleeding.json + death.attack ключи en/ru; isIgnored расширен bleeding (рекурсия); тесты 6: торс I/кровотечение флаг/восстановление, тик в фазу бьёт выживание, Творческий не теряет, bleeding игнорируется, сломанная голова тошнота+слепота; build зелёный, GameTest 356/356 (350+6) |
 
 ---
 
