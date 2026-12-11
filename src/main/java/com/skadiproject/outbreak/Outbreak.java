@@ -339,6 +339,8 @@ public class Outbreak {
             PacketDistributor.sendToPlayer(player, zombiePacket);
             // S4.6: текущая стадия заражения для клиентских симптомов
             InfectionSyncPacket.sendCurrent(player);
+            // 1.4.0 (S47.1): состояние частей для HUD (принудительно, без фильтра)
+            LimbSyncPacket.sendCurrent(player);
             // S9.3: активные события (визуальные эффекты кровавой/голубой луны)
             EventSyncPacket.sendToPlayer(player, player.serverLevel().getServer().overworld());
         }

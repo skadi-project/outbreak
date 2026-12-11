@@ -1,5 +1,6 @@
 package com.skadiproject.outbreak;
 
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
@@ -35,6 +36,13 @@ public final class LimbsMedicalEffects {
                 || data.isBroken(Limb.LEG_LEFT) || data.isBroken(Limb.LEG_RIGHT);
     }
 
+    private static void syncHud(Player player) {
+        // S47.1: мгновенное обновление HUD после лечения (мок-игрок в тестах — не ServerPlayer)
+        if (player instanceof ServerPlayer serverPlayer) {
+            LimbSyncPacket.sendIfChanged(serverPlayer);
+        }
+    }
+
     /**
      * Шина: сломанная рука или нога восстанавливается до
      * {@code limb.splintRestore} от максимума. Если сломанных
@@ -64,6 +72,7 @@ public final class LimbsMedicalEffects {
         if (restored > 0) {
             // Пересчёт эффектов сразу (снятие замедления/запретов без тика)
             LimbEffectHandler.recalc(player, data);
+            syncHud(player);
             if (Config.DEBUG.get()) {
                 Outbreak.LOGGER.info("[Outbreak] Splint applied: {} -> {} = {}/{}",
                         player.getName().getString(), worst.serialName(),
@@ -85,6 +94,7 @@ public final class LimbsMedicalEffects {
         LimbData data = LimbData.get(player);
         if (data.isBleeding()) {
             data.stopBleeding();
+            syncHud(player);
             if (Config.DEBUG.get()) {
                 Outbreak.LOGGER.info("[Outbreak] Bandage stopped bleeding for {}",
                         player.getName().getString());
@@ -117,6 +127,7 @@ public final class LimbsMedicalEffects {
         data.stopBleeding();
         // Пересчёт эффектов сразу
         LimbEffectHandler.recalc(player, data);
+        syncHud(player);
         if (Config.DEBUG.get()) {
             Outbreak.LOGGER.info("[Outbreak] Medkit healed limbs of {}",
                     player.getName().getString());

@@ -58,10 +58,12 @@ public class LimbEffectHandler {
         LimbData data = LimbData.get(player);
         if (!data.hasAnyDamage()) {
             clearModifiers(player);
+            LimbSyncPacket.sendIfChanged(player);
             return;
         }
         recalc(player, data);
         naturalRegen(player, data);
+        LimbSyncPacket.sendIfChanged(player);
     }
 
     /**

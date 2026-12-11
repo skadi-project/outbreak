@@ -755,6 +755,8 @@ public class CommandHandler {
                 LimbData.get(player).restoreFull();
                 // Правило 14: снятие модификаторов в явной точке, без тика
                 LimbEffectHandler.clearModifiers(player);
+                // S47.1: HUD сбрасывается сразу
+                LimbSyncPacket.sendIfChanged(player);
                 players++;
             }
         }
@@ -813,6 +815,8 @@ public class CommandHandler {
                 // Смерть от головы и предупреждение — та же логика, что при ударе
                 LimbDamageHandler.afterDamage(player, data);
             }
+            // S47.1: HUD обновляется сразу, не ждём тика
+            LimbSyncPacket.sendIfChanged(player);
             final String name = player.getName().getString();
             final int hp = data.hp(limb);
             source.sendSuccess(() -> Component.literal((heal ? "§a" : "§c")
