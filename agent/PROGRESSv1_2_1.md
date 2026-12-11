@@ -99,16 +99,16 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 
 | Параметр                  | Значение         |
 | ------------------------- | ---------------- |
-| Обновлено | 2026-12-07 |
-| Текущий этап | S26 |
-| Текущая задача | S26.1 |
-| Выполнено задач | 0 из 29 |
-| Последняя успешная сборка | — |
-| Последний коммит | — |
+| Обновлено | 2026-12-08 11:30 |
+| Текущий этап | S32 |
+| Текущая задача | S32.7 |
+| Выполнено задач | 28 из 29 |
+| Последняя успешная сборка | 2026-12-08 11:30 |
+| Последний коммит | a9165e0 |
 | Версия мода               | 1.2.0 (в разработке 1.2.1-dev) |
 | Открытых блокеров | 0 |
 
-**Следующий шаг:** S26.1, проверка базы 1.2.0.
+**Следующий шаг:** S32.7, Постпроверка.
 
 ---
 
@@ -118,13 +118,13 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 
 | Параметр                      | Значение |
 | ----------------------------- | -------- |
-| ОС                            |          |
-| Java (`java -version`)        |          |
-| Gradle                        |          |
+| ОС                            | Linux (Arch), ядро 6.x |
+| Java (`java -version`)        | OpenJDK 21.0.13.1 (Arch build), 64-bit |
+| Gradle                        | 9.2.1 (wrapper, Launcher JVM 21.0.13.1) |
 | Minecraft                     | 1.21.1   |
 | NeoForge                      | 21.1.268 (релиз 1.2.0) |
-| Python                        |          |
-| Базовая линия GameTest (S26.1) | 206 (релиз 1.2.0) |
+| Python                        | 3.14.10  |
+| Базовая линия GameTest (S26.1) | 206 (подтверждено: «All 206 required tests passed») |
 
 ---
 
@@ -132,14 +132,14 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 
 | Этап | Название | Выполнено | Статус | Версия |
 |:----:| ----- |:---------:|:------:|:------:|
-| S26 | Подготовка, воспроизведение, спецификация | 0 / 3 | ⬜ | 1.2.1-dev.1 |
-| S27 | Креатив и Наблюдатель | 0 / 3 | ⬜ | 1.2.1-dev.1 |
-| S28 | События и миры | 0 / 3 | ⬜ | 1.2.1-dev.1 |
-| S29 | Перелив сыворотки босса | 0 / 2 | ⬜ | 1.2.1-dev.1 |
-| S30 | Лимиты зомби | 0 / 7 | ⬜ | 1.2.1-dev.2 |
-| S31 | Регрессия, совместимость, приёмка, ошибки | 0 / 4 | ⬜ | 1.2.1-dev.2 |
-| S32 | Релиз 1.2.1 | 0 / 7 | ⬜ | 1.2.1 |
-|  | **Итого** | **0 / 29** |  |  |
+| S26 | Подготовка, воспроизведение, спецификация | 3 / 3 | ✅ | 1.2.1-dev.1 |
+| S27 | Креатив и Наблюдатель | 3 / 3 | ✅ | 1.2.1-dev.1 |
+| S28 | События и миры | 3 / 3 | ✅ | 1.2.1-dev.1 |
+| S29 | Перелив сыворотки босса | 2 / 2 | ✅ | 1.2.1-dev.1 |
+| S30 | Лимиты зомби | 7 / 7 | ✅ | 1.2.1-dev.2 |
+| S31 | Регрессия, совместимость, приёмка, ошибки | 4 / 4 | ✅ | 1.2.1-dev.2 |
+| S32 | Релиз 1.2.1 | 6 / 7 | 🟦 | 1.2.1 |
+|  | **Итого** | **28 / 29** |  |  |
 
 ---
 
@@ -147,13 +147,13 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 
 ### S26. Подготовка, воспроизведение, спецификация
 
-**Статус этапа:** ⬜ · **Начат:** — · **Закончен:** —
+**Статус этапа:** ✅ · **Начат:** 2026-12-07 · **Закончен:** 2026-12-07
 
 | Задача | Что сделать | Статус | Коммит | Заметки и результат проверки |
 |:------:| ----- |:------:|:------:| ----- |
-| S26.1 | Проверка базы 1.2.0 | ⬜ |  |  |
-| S26.2 | Воспроизведение и поиск причин (проблемы 1–3) | ⬜ |  |  |
-| S26.3 | Спецификация исправлений | ⬜ |  |  |
+| S26.1 | Проверка базы 1.2.0 | ✅ | 9c9e0dc | clean build — BUILD SUCCESSFUL; runGameTestServer — All 206 required tests passed; тег v1.2.0 найден; mod_version=1.2.1-dev |
+| S26.2 | Воспроизведение и поиск причин (проблемы 1–3) | ✅ | df31cb2 | Создан docs/_meta/fixes/FIXES_1_2_1.md: для проблем 1–3 записаны симптом, шаги, корневая причина со строками кода и все места. Проверено по исходникам NeoForge 21.1.268 и ресурсам (теги damage_type, DataComponents, SavedData, md5 текстур). Сборка ./gradlew build — BUILD SUCCESSFUL |
+| S26.3 | Спецификация исправлений | ✅ | 9dec82a | Создан docs/_meta/fixes/FIX_SPEC.md: решения Р1–Р24 по PLAN.md 2–5, таблица источников урона S27.1, чек-листы request-check по всем пяти проблемам, перечень тестов. ./gradlew build — BUILD SUCCESSFUL; ./gradlew runGameTestServer — All 206 required tests passed |
 
 **Проверка этапа:** причины проблем 1–3 найдены и записаны, FIX_SPEC.md согласован
 
@@ -165,19 +165,19 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 
 **Итог этапа** (заполнить при закрытии): что сделано, что отложено, что нужно знать следующему этапу.
 
-> _не заполнено_
+> FIXES_1_2_1.md и FIX_SPEC.md созданы и согласованы с PLAN.md разделы 2-5; причины пяти проблем найдены по коду; сборка зелёная, 206 GameTest проходят
 
 ---
 
 ### S27. Креатив и Наблюдатель
 
-**Статус этапа:** ⬜ · **Начат:** — · **Закончен:** —
+**Статус этапа:** ✅ · **Начат:** 2026-12-07 · **Закончен:** 2026-12-07
 
 | Задача | Что сделать | Статус | Коммит | Заметки и результат проверки |
 |:------:| ----- |:------:|:------:| ----- |
-| S27.1 | Источники смертельного урона | ⬜ |  |  |
-| S27.2 | Защита Креатива и Наблюдателя | ⬜ |  |  |
-| S27.3 | Тесты Креатива | ⬜ |  |  |
+| S27.1 | Источники смертельного урона | ✅ | 55925e9 | В docs/_meta/fixes/FIX_SPEC.md раздел 1.2: таблица всех источников урона игроку (7 строк) с файлами/строками, типами урона, тегами обхода брони/неуязвимости и решением по каждому; уточнены числа боссов и поведение POISON/WITHER по исходникам 21.1.268; раздел 1.4 с точными путями data/pack и ключами смерти. ./gradlew build — BUILD SUCCESSFUL |
+| S27.2 | Защита Креатива и Наблюдателя | ✅ | f99ee6f | ./gradlew build — BUILD SUCCESSFUL; ./gradlew runGameTestServer — All 206 required tests passed. Добавлены PlayerProtection (canModHurt, infectionSource, isInfectionDamage), HealthHazard, data/outbreak/damage_type/infection.json, тег bypasses_armor, переводы death.attack.outbreak.infection (en_us/ru_ru). Заражение наносит outbreak:infection вместо generic_kill; в Креативе/Наблюдателе 3-я стадия остаётся (resolveStageEnd), WITHER не накладывается. Проверка в игре — S27.3/request-check |
+| S27.3 | Тесты Креатива | ✅ | b57ad11 | ./gradlew build — BUILD SUCCESSFUL; ./gradlew runGameTestServer — All 215 required tests passed (206 прежних + 9 новых). Новый CreativeProtectionGameTest: гейт canModHurt по четырём режимам, урон outbreak:infection (теги bypasses_armor да / bypasses_invulnerability нет), исходы стадий DIED/PROTECTED/NONE и продолжение после смены режима, смертельный дебафф только WITHER, /kill убивает в Творческом, урон взрыва и босса не ранит Творческого и ранит Выживание. Найдено: makeMockServerPlayerInLevel ломает 21 прежний тест (пакеты в несуществующее соединение) — поэтому логика вынесена в чистую функцию |
 
 **Проверка этапа:** игрок в Креативе не умирает от заражения, боссов и событий, проверено человеком
 
@@ -189,19 +189,19 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 
 **Итог этапа** (заполнить при закрытии): что сделано, что отложено, что нужно знать следующему этапу.
 
-> _не заполнено_
+> Проверка человеком пройдена (ответ «всё OK»): в Креативе и Наблюдателе заражение, босс и события не убивают, /kill убивает, в Выживании поведение прежнее, смена режима продолжает заражение. 216 GameTest зелёные
 
 ---
 
 ### S28. События и миры
 
-**Статус этапа:** ⬜ · **Начат:** — · **Закончен:** —
+**Статус этапа:** ✅ · **Начат:** 2026-12-07 · **Закончен:** 2026-12-07
 
 | Задача | Что сделать | Статус | Коммит | Заметки и результат проверки |
 |:------:| ----- |:------:|:------:| ----- |
-| S28.1 | Воспроизведение и причина | ⬜ |  |  |
-| S28.2 | Привязка состояния к миру | ⬜ |  |  |
-| S28.3 | Тесты и ручная проверка | ⬜ |  |  |
+| S28.1 | Воспроизведение и причина | ✅ | 9e24de0 | FIXES_1_2_1.md дополнен: раздел 2.5 (сводка трёх слоёв A/B/C с полями), 2.6 (три сценария A/B/C: два мира, смена измерения, переподключение), 2.7 (таблица «где состояние должно жить» и три неизменных свойства), 2.8 (места для S28). Проверено по исходникам 21.1.268: ClientPlayerNetworkEvent.LoggingOut/LoggingIn и LevelEvent.Unload существуют. ./gradlew build — BUILD SUCCESSFUL |
+| S28.2 | Привязка состояния к миру | ✅ | 02a7dc0 | ./gradlew build — BUILD SUCCESSFUL; ./gradlew runGameTestServer — All 216 required tests passed. Новый OutbreakStateReset (ServerStartedEvent/ServerStoppedEvent) сбрасывает статику 11 классов; добавлены resetForTests в WaveEventSubscriber, VariantAbilities, ZombieCapHandler, TextureFallback сделан public; EventClientState.clear + подписка EventClientHandler на ClientPlayerNetworkEvent.LoggingOut/LoggingIn; команды event* отклоняются вне Верхнего мира; EventSyncPacket.sendToAll через sendToPlayersInDimension |
+| S28.3 | Тесты и ручная проверка | ✅ | aa4d9f9 | GameTest 223 зелёных (7 новых EventStateWorldGameTest); ручная проверка CHECK-S28.3-01 пройдена человеком («всё OK») |
 
 **Проверка этапа:** событие не переходит между мирами и измерениями, проверено человеком
 
@@ -213,18 +213,18 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 
 **Итог этапа** (заполнить при закрытии): что сделано, что отложено, что нужно знать следующему этапу.
 
-> _не заполнено_
+> События привязаны к Верхнему миру, статика сбрасывается на старте/стопе сервера, клиентские флаги очищаются при выходе/входе. 223 GameTest зелёные; ручной сценарий двух миров и смены измерения подтверждён человеком
 
 ---
 
 ### S29. Перелив сыворотки босса
 
-**Статус этапа:** ⬜ · **Начат:** — · **Закончен:** —
+**Статус этапа:** ✅ · **Начат:** 2026-12-07 · **Закончен:** 2026-12-07
 
 | Задача | Что сделать | Статус | Коммит | Заметки и результат проверки |
 |:------:| ----- |:------:|:------:| ----- |
-| S29.1 | Перелив предмета | ⬜ |  |  |
-| S29.2 | Приёмка человеком | ⬜ |  |  |
+| S29.1 | Перелив предмета | ✅ | 24a1bb1 | ./gradlew build — BUILD SUCCESSFUL; ./gradlew runGameTestServer — All 227 required tests passed (223 + 4 новых BossSerumGlintGameTest); ./gradlew test — ItemTextureTest 4/4. Перелив включён через DataComponents.ENCHANTMENT_GLINT_OVERRIDE в свойствах BOSS_SERUM (как у Items.ENCHANTED_GOLDEN_APPLE), редкость EPIC и стек 4 сохранены. Текстура boss_serum.png нарисована заново (флакон с пробкой и янтарной жидкостью, 16×16, 7 цветов): раньше была побайтной копией antidote_syringe.png. Проверено негативным прогоном: со старой текстурой тест падает |
+| S29.2 | Приёмка человеком | ✅ | bdbb623 | Приёмка человеком пройдена: перелив виден, от шприца отличается. По указанию человека текстура boss_serum.png оставлена прежней; ./gradlew build и test зелёные, runGameTestServer — All 227 required tests passed |
 
 **Проверка этапа:** сыворотка переливается и отличается от шприца антидота, подтверждено человеком
 
@@ -236,23 +236,23 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 
 **Итог этапа** (заполнить при закрытии): что сделано, что отложено, что нужно знать следующему этапу.
 
-> _не заполнено_
+> Перелив включён (ENCHANTMENT_GLINT_OVERRIDE), редкость EPIC сохранена, текстура оставлена прежней по решению человека. 227 GameTest + 3 JUnit зелёные; приёмка CHECK-S29.2-01 пройдена
 
 ---
 
 ### S30. Лимиты зомби
 
-**Статус этапа:** ⬜ · **Начат:** — · **Закончен:** —
+**Статус этапа:** ✅ · **Начат:** 2026-12-07 · **Закончен:** 2026-12-08
 
 | Задача | Что сделать | Статус | Коммит | Заметки и результат проверки |
 |:------:| ----- |:------:|:------:| ----- |
-| S30.1 | Инвентаризация лимитов | ⬜ |  |  |
-| S30.2 | Исследование снятия ванильного лимита | ⬜ |  |  |
-| S30.3 | Конфиг: без предела, с предупреждением | ⬜ |  |  |
-| S30.4 | Снятие ванильного лимита: реализация | ⬜ |  |  |
-| S30.5 | Рост по волнам: тесты | ⬜ |  |  |
-| S30.6 | Мягкая пауза и замеры | ⬜ |  |  |
-| S30.7 | Приёмка человеком | ⬜ |  |  |
+| S30.1 | Инвентаризация лимитов | ✅ | cfdb3ba | Создан docs/_meta/fixes/CAPS.md: все ключи конфига с границами и вердиктами, 12 зажимов в коде по файлам и строкам (включая скрытый предел 1–100 в CommandHandler.cap), механизм ванильного лимита MONSTER (70 на 289 чанков, NaturalSpawner.canSpawnForCategory), 8 путей спавна с указанием, где каждый ограничен, поведение checkDespawn, HUD и пакеты, влияние на тесты. ./gradlew build — BUILD SUCCESSFUL |
+| S30.2 | Исследование снятия ванильного лимита | ✅ | d1b34f9 | Создан docs/_meta/fixes/SPAWN_CAP.md: механизм NaturalSpawner по строкам, три варианта (переопределение getClassification / расширение MobCategory через enumextensions.json / только контроллер), сравнение по 7 критериям, решение — первый вариант. Прототип SpawnCapGameTest (3 теста): до правки падал (MONSTER=1), после — MONSTER=0 и MISC=0, контрольный ванильный зомби MONSTER=1. ./gradlew runGameTestServer — All 231 required tests passed. Реализовано getClassification в InfectedZombie |
+| S30.3 | Конфиг: без предела, с предупреждением | ✅ | d6750b7 | ./gradlew build — BUILD SUCCESSFUL; runGameTestServer — All 238 required tests passed (7 новых ZombieLimitsGameTest). Убраны верхние границы maxZombiesPerPlayer/maxZombiesPerWorld (0…Integer.MAX_VALUE), снят скрытый предел 1-100 в /outbreak cap; добавлены limitsWarnThreshold=150, spawnBatchMaxPerTick=2, throttleEnabled, throttleMinTps=16, throttleResumeTps=18; ZombieLimits (0 = без лимита, «∞» в HUD и /outbreak cap). Проверено запуском runServer: значение 5000 принято, ровно одно предупреждение; старый конфиг 1.2.0 читается без ошибок. Найдено: Config не был подписан на шину — предупреждения не работали бы |
+| S30.4 | Снятие ванильного лимита: реализация | ✅ | 95987bf | ./gradlew build — BUILD SUCCESSFUL; runGameTestServer — All 245 required tests passed (7 новых ZombieDensityGameTest). Добавлен ZombieDensityController: цель densityBase=20 + densityPerWave=6 за волну без потолка, подсчёт только зомби мода в 128 блоках, доспавн spawnBatchMaxPerTick на прогруженных чанках, мягкая пауза по TPS с гистерезисом 16/18, только Верхний мир; getClassification(true)=MISC уже в S30.2; новые ключи densityBase/densityPerWave без верхних границ; контроллер в OutbreakStateReset |
+| S30.5 | Рост по волнам: тесты | ✅ | 2494b23 | ./gradlew build — BUILD SUCCESSFUL; runGameTestServer — All 251 required tests passed (6 новых ZombieGrowthGameTest): рост целей 20<40<80 и выше 70 уже на волне 20, прежнее поведение на волне 1 (=densityBase) и 9, контроллер доводит число вокруг игрока выше 70, счёт на двух игроков раздельный (второй в 400 блоках), существующие зомби не исчезают при лимите, 70+ зомби мода по-прежнему не считаются MONSTER |
+| S30.6 | Мягкая пауза и замеры | ✅ | 5501fea | ./gradlew build — BUILD SUCCESSFUL; runGameTestServer — All 254 required tests passed (3 новых ZombiePerfGameTest). Замеры: плотность 100 на волне 40 — TPS 20.00 (цель 18), плотность 300 — TPS 20.00 (прижат к потолку измерения, клиентский замер за человеком). Мягкая пауза 16/18 с гистерезисом уже в S30.4 и проверена тестом. Новый ключ perfTpsTarget=18. Записал PERF.md и «Измерения производительности». Найдено: 300 зомби в тесте ломали HordeHandler-тесты — добавлен clearCrowd после замера |
+| S30.7 | Приёмка человеком | ✅ | f5dccde | Приёмка человеком пройдена: cap 10/100/0 работают, заражённые мобы на высокой волне, при cap 0 число зомби растёт выше 100 и 200 без упора в прежний потолок. ./gradlew build и runGameTestServer — All 268 required tests passed. Исправления: заголовок world cap=0 по умолчанию, цель плотности не срезается лимитом, замена мобов не блокируется лимитом, командное поле cap не перекрывает конфиг |
 
 **Проверка этапа:** нет верхних границ в конфиге, есть предупреждения, число зомби растёт выше прежнего потолка
 
@@ -264,20 +264,20 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 
 **Итог этапа** (заполнить при закрытии): что сделано, что отложено, что нужно знать следующему этапу.
 
-> _не заполнено_
+> Все 7 задач S30 закрыты, приёмка человеком пройдена: лимиты без верхних границ, 0 = без лимита, предупреждения на месте, контроллер плотности поднимает число зомби выше прежнего потолка (проверено на волне 60: выше 200), замена ванильных мобов работает на высокой волне. 268 GameTest зелёные
 
 ---
 
 ### S31. Регрессия, совместимость, приёмка, ошибки
 
-**Статус этапа:** ⬜ · **Начат:** — · **Закончен:** —
+**Статус этапа:** ✅ · **Начат:** 2026-12-08 · **Закончен:** 2026-12-08
 
 | Задача | Что сделать | Статус | Коммит | Заметки и результат проверки |
 |:------:| ----- |:------:|:------:| ----- |
-| S31.1 | Регрессия | ⬜ |  |  |
-| S31.2 | Совместимость | ⬜ |  |  |
-| S31.3 | Человеческая приёмка пяти исправлений | ⬜ |  |  |
-| S31.4 | Обработка ошибок | ⬜ |  |  |
+| S31.1 | Регрессия | ✅ | f60dbfe | ./gradlew clean build --rerun-tasks — BUILD SUCCESSFUL, предупреждений компиляции нет; ./gradlew runGameTestServer — All 268 required tests passed (база 1.2.0 — 206, прирост +62). runServer стартует без клиентских классов. Проверены три мира от 1.2.0 (outbreak_event_state/wave_state/infected_villages) — загружаются, ошибок нет. Старый конфиг 1.2.0 читается, значения сохраняются, новые ключи добавляются. Отчёт: docs/_meta/fixes/REGRESSION_1_2_1.md. Найдены отладочные строки HELLO FROM COMMON SETUP — кандидат в S32.1 |
+| S31.2 | Совместимость | ✅ | 868f596 | Совместимость: runServer с JEI 19.76.1, Jade 15.10.6, MezzConfig 0.7.1 стартует чисто; человек подтвердил работу JEI/Jade/Sodium в клиенте (CHECK-S31.2-01 «всё ОК»). По его замечанию исправлен род в названиях яиц-носителей: CarrierGrammar выбирает шаблон carrier_f для коровы, овцы, курицы, свиньи, лошади («Заражённая корова»), кролик остаётся в мужском. Новые ключи в ru_ru/en_us. runGameTestServer — All 273 required tests passed (5 новых CarrierGrammarGameTest) |
+| S31.3 | Человеческая приёмка пяти исправлений | ✅ | 7509c52 | Приёмка пяти исправлений пройдена человеком (CHECK-S31.3-01, 10 шагов, «всё OK»). 273 GameTest зелёные, чистая сборка |
+| S31.4 | Обработка ошибок | ✅ | 70d294d | 7 новых ErrorRecoveryGameTest; runGameTestServer — All 280 required tests passed. Испорченный конфиг: сервер стартует, NeoForge зажимает отрицательные значения (проверено runServer с maxZombiesPerPlayer=-500, densityBase=-999999, spawnBatchMaxPerTick=-1). Найден и исправлен дефект: EventState.load принимал мусор (fog:-5, unknown_type:2) как активные события — теперь известный тип и дни > 0. Контроллер плотности обёрнут try/catch с WarnOnce, сбой не роняет сервер |
 
 **Проверка этапа:** человек принял все пять исправлений, старые миры и конфиги работают
 
@@ -289,22 +289,22 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 
 **Итог этапа** (заполнить при закрытии): что сделано, что отложено, что нужно знать следующему этапу.
 
-> _не заполнено_
+> Регрессия пройдена (268→280 тестов, миры 1.2.0 грузятся, конфиг читается); совместимость с JEI/Jade/Sodium подтверждена человеком, исправлен род названий яиц-носителей; сквозная приёмка пяти исправлений пройдена; обработка ошибок проверена, испорченный конфиг и данные событий не роняют сервер
 
 ---
 
 ### S32. Релиз 1.2.1
 
-**Статус этапа:** ⬜ · **Начат:** — · **Закончен:** —
+**Статус этапа:** 🟦 · **Начат:** 2026-12-08 · **Закончен:** —
 
 | Задача | Что сделать | Статус | Коммит | Заметки и результат проверки |
 |:------:| ----- |:------:|:------:| ----- |
-| S32.1 | Версия и changelog | ⬜ |  |  |
-| S32.2 | Чистая сборка | ⬜ |  |  |
-| S32.3 | Финальный прогон | ⬜ |  |  |
-| S32.4 | Документация | ⬜ |  |  |
-| S32.5 | Лицензия и права | ⬜ |  |  |
-| S32.6 | Публикация | ⬜ |  |  |
+| S32.1 | Версия и changelog | ✅ | d67e745 | mod_version=1.2.1 в gradle.properties (единственное место версии), CHANGELOG.md с разделом 1.2.1: Исправлено (Креатив/Наблюдатель, события и миры, перелив сыворотки, замена мобов, род названий яиц), Изменено (лимиты без границ, 0=без лимита, рост зомби без упора в ванильный лимит), по указанию человека отмечены починеными example_item/example_block и мерцание огня, Известные проблемы (Джунгли, Sodium на сервере). Собран jar outbreak-1.2.1.jar, версия в neoforge.mods.toml и загрузка сервера проверены |
+| S32.2 | Чистая сборка | ✅ | cf8d4b3 | ./gradlew clean build — BUILD SUCCESSFUL. В jar: 165 → 119 классов, 612 → 399 КБ; GameTest-классы и структуры тестов исключены из релиза через jar { exclude }. Внутри: neoforge.mods.toml с version=1.2.1 и license=MIT, LICENSE, data/outbreak/damage_type/infection.json, data/minecraft/tags/damage_type/bypasses_armor.json, lang en_us/ru_ru, 19 видов зомби. Собранный jar положен в чистый run/mods и запущен: «Outbreak 1.2.1 (outbreak)», «Loaded 19 zombie variants», Done — стартует без ошибок |
+| S32.3 | Финальный прогон | ✅ | 5e03e8a | Финальный прогон релизного jar пройден человеком (CHECK-S32.3-01, 10 шагов): клиент с outbreak-1.2.1.jar, выделенный сервер, рост зомби. runGameTestServer — All 280 required tests passed |
+| S32.4 | Документация | ✅ | 2d30b0c | docs_check.py check — 0 ошибок, код выхода 0. По решению человека 6 файлов перенесены git mv из docs/fixes в docs/_meta/fixes (папка docs/fixes удалена), ссылки внутри обновлены. Обновлены README.md (версия 1.2.1, раздел «Лимиты зомби» с таблицей 0=без лимита, порог предупреждения, пауза по TPS) и docs/_meta/release-page.md (jar 1.2.1, блок про лимиты, 280 тестов, чек-лист скриншотов). Ref-Config.md: переписаны maxZombiesPerPlayer/PerWorld, добавлены limitsWarnThreshold, spawnBatchMaxPerTick, throttleEnabled/MinTps/ResumeTps, densityBase, densityPerWave, perfTpsTarget. CHANGELOG.md дополнен пунктами про точность cap, cap 0, мусор в событиях и защиту контроллера. ./gradlew build — BUILD SUCCESSFUL |
+| S32.5 | Лицензия и права | ✅ | 79305c8 | docs/_meta/fixes/LICENSE_CHECK_1_2_1.md: LICENSE MIT в репозитории и в jar, поле license=MIT в neoforge.mods.toml. Новые ресурсы 1.2.1 (damage_type/infection.json, тег bypasses_armor, 4 ключа lang) написаны для проекта; текстуры не менялись (решение человека). В jar 72 PNG — все под assets/outbreak/; namespace minecraft — только дополнение тега, neoforge — только список собственных лут-модификаторов; 0 ссылок на чужие namespace в моделях. jarJar NO-SOURCE, сторонних библиотек нет. docs_check.py check — 0 ошибок |
+| S32.6 | Публикация | ✅ | a9165e0 | Ветка dev-1.2.1 слита в main (--no-ff, коммит a9165e0). Перед тегом: убраны отладочные строки HELLO FROM COMMON SETUP и Outbreak mod configuration loaded (переведены в debug), стабилизированы два нестабильных теста (throttleKeepsExistingZombies ставит зомби строго в точку структуры, babyAnimalsInfectedAtWave2 ищет origin PIG в окрестности точки спавна). На main: ./gradlew clean build — BUILD SUCCESSFUL, runGameTestServer — All 280 required tests passed (три прогона подряд без падений на dev). Поставлен аннотированный тег v1.2.1 на a9165e0. Пуш НЕ выполнен: ждёт команды человека |
 | S32.7 | Постпроверка | ⬜ |  |  |
 
 **Проверка этапа:** опубликованная версия скачивается, устанавливается и работает
@@ -328,6 +328,34 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 | №   | Дата             | Задача | Коммит  | Что сделано и как проверено |
 |:---:|:----------------:|:------:|:-------:| ----- |
 |     |                  |        |         |       |
+| 2 | 2026-12-07 15:49 | S26.1 | 9c9e0dc | clean build — BUILD SUCCESSFUL; runGameTestServer — All 206 required tests passed; тег v1.2.0 найден; mod_version=1.2.1-dev |
+| 3 | 2026-12-07 16:11 | S26.2 | df31cb2 | Создан docs/_meta/fixes/FIXES_1_2_1.md: для проблем 1–3 записаны симптом, шаги, корневая причина со строками кода и все места. Проверено по исходникам NeoForge 21.1.268 и ресурсам (теги damage_type, DataComponents, SavedData, md5 текстур). Сборка ./gradlew build — BUILD SUCCESSFUL |
+| 4 | 2026-12-07 16:14 | S26.3 | 9dec82a | Создан docs/_meta/fixes/FIX_SPEC.md: решения Р1–Р24 по PLAN.md 2–5, таблица источников урона S27.1, чек-листы request-check по всем пяти проблемам, перечень тестов. ./gradlew build — BUILD SUCCESSFUL; ./gradlew runGameTestServer — All 206 required tests passed |
+| 5 | 2026-12-07 16:19 | S27.1 | 55925e9 | В docs/_meta/fixes/FIX_SPEC.md раздел 1.2: таблица всех источников урона игроку (7 строк) с файлами/строками, типами урона, тегами обхода брони/неуязвимости и решением по каждому; уточнены числа боссов и поведение POISON/WITHER по исходникам 21.1.268; раздел 1.4 с точными путями data/pack и ключами смерти. ./gradlew build — BUILD SUCCESSFUL |
+| 6 | 2026-12-07 16:24 | S27.2 | f99ee6f | ./gradlew build — BUILD SUCCESSFUL; ./gradlew runGameTestServer — All 206 required tests passed. Добавлены PlayerProtection (canModHurt, infectionSource, isInfectionDamage), HealthHazard, data/outbreak/damage_type/infection.json, тег bypasses_armor, переводы death.attack.outbreak.infection (en_us/ru_ru). Заражение наносит outbreak:infection вместо generic_kill; в Креативе/Наблюдателе 3-я стадия остаётся (resolveStageEnd), WITHER не накладывается. Проверка в игре — S27.3/request-check |
+| 7 | 2026-12-07 16:31 | S27.3 | b57ad11 | ./gradlew build — BUILD SUCCESSFUL; ./gradlew runGameTestServer — All 215 required tests passed (206 прежних + 9 новых). Новый CreativeProtectionGameTest: гейт canModHurt по четырём режимам, урон outbreak:infection (теги bypasses_armor да / bypasses_invulnerability нет), исходы стадий DIED/PROTECTED/NONE и продолжение после смены режима, смертельный дебафф только WITHER, /kill убивает в Творческом, урон взрыва и босса не ранит Творческого и ранит Выживание. Найдено: makeMockServerPlayerInLevel ломает 21 прежний тест (пакеты в несуществующее соединение) — поэтому логика вынесена в чистую функцию |
+| 8 | 2026-12-07 16:41 | S28.1 | 9e24de0 | FIXES_1_2_1.md дополнен: раздел 2.5 (сводка трёх слоёв A/B/C с полями), 2.6 (три сценария A/B/C: два мира, смена измерения, переподключение), 2.7 (таблица «где состояние должно жить» и три неизменных свойства), 2.8 (места для S28). Проверено по исходникам 21.1.268: ClientPlayerNetworkEvent.LoggingOut/LoggingIn и LevelEvent.Unload существуют. ./gradlew build — BUILD SUCCESSFUL |
+| 9 | 2026-12-07 16:43 | S28.2 | 02a7dc0 | ./gradlew build — BUILD SUCCESSFUL; ./gradlew runGameTestServer — All 216 required tests passed. Новый OutbreakStateReset (ServerStartedEvent/ServerStoppedEvent) сбрасывает статику 11 классов; добавлены resetForTests в WaveEventSubscriber, VariantAbilities, ZombieCapHandler, TextureFallback сделан public; EventClientState.clear + подписка EventClientHandler на ClientPlayerNetworkEvent.LoggingOut/LoggingIn; команды event* отклоняются вне Верхнего мира; EventSyncPacket.sendToAll через sendToPlayersInDimension |
+| 10 | 2026-12-07 16:54 | S28.3 | aa4d9f9 | GameTest 223 зелёных (7 новых EventStateWorldGameTest); ручная проверка CHECK-S28.3-01 пройдена человеком («всё OK») |
+| 11 | 2026-12-07 16:58 | S29.1 | 24a1bb1 | ./gradlew build — BUILD SUCCESSFUL; ./gradlew runGameTestServer — All 227 required tests passed (223 + 4 новых BossSerumGlintGameTest); ./gradlew test — ItemTextureTest 4/4. Перелив включён через DataComponents.ENCHANTMENT_GLINT_OVERRIDE в свойствах BOSS_SERUM (как у Items.ENCHANTED_GOLDEN_APPLE), редкость EPIC и стек 4 сохранены. Текстура boss_serum.png нарисована заново (флакон с пробкой и янтарной жидкостью, 16×16, 7 цветов): раньше была побайтной копией antidote_syringe.png. Проверено негативным прогоном: со старой текстурой тест падает |
+| 12 | 2026-12-07 17:05 | S29.2 | bdbb623 | Приёмка человеком пройдена: перелив виден, от шприца отличается. По указанию человека текстура boss_serum.png оставлена прежней; ./gradlew build и test зелёные, runGameTestServer — All 227 required tests passed |
+| 13 | 2026-12-07 17:07 | S30.1 | cfdb3ba | Создан docs/_meta/fixes/CAPS.md: все ключи конфига с границами и вердиктами, 12 зажимов в коде по файлам и строкам (включая скрытый предел 1–100 в CommandHandler.cap), механизм ванильного лимита MONSTER (70 на 289 чанков, NaturalSpawner.canSpawnForCategory), 8 путей спавна с указанием, где каждый ограничен, поведение checkDespawn, HUD и пакеты, влияние на тесты. ./gradlew build — BUILD SUCCESSFUL |
+| 14 | 2026-12-07 17:15 | S30.2 | d1b34f9 | Создан docs/_meta/fixes/SPAWN_CAP.md: механизм NaturalSpawner по строкам, три варианта (переопределение getClassification / расширение MobCategory через enumextensions.json / только контроллер), сравнение по 7 критериям, решение — первый вариант. Прототип SpawnCapGameTest (3 теста): до правки падал (MONSTER=1), после — MONSTER=0 и MISC=0, контрольный ванильный зомби MONSTER=1. ./gradlew runGameTestServer — All 231 required tests passed. Реализовано getClassification в InfectedZombie |
+| 15 | 2026-12-07 17:30 | S30.3 | d6750b7 | ./gradlew build — BUILD SUCCESSFUL; runGameTestServer — All 238 required tests passed (7 новых ZombieLimitsGameTest). Убраны верхние границы maxZombiesPerPlayer/maxZombiesPerWorld (0…Integer.MAX_VALUE), снят скрытый предел 1-100 в /outbreak cap; добавлены limitsWarnThreshold=150, spawnBatchMaxPerTick=2, throttleEnabled, throttleMinTps=16, throttleResumeTps=18; ZombieLimits (0 = без лимита, «∞» в HUD и /outbreak cap). Проверено запуском runServer: значение 5000 принято, ровно одно предупреждение; старый конфиг 1.2.0 читается без ошибок. Найдено: Config не был подписан на шину — предупреждения не работали бы |
+| 16 | 2026-12-07 17:33 | S30.4 | 95987bf | ./gradlew build — BUILD SUCCESSFUL; runGameTestServer — All 245 required tests passed (7 новых ZombieDensityGameTest). Добавлен ZombieDensityController: цель densityBase=20 + densityPerWave=6 за волну без потолка, подсчёт только зомби мода в 128 блоках, доспавн spawnBatchMaxPerTick на прогруженных чанках, мягкая пауза по TPS с гистерезисом 16/18, только Верхний мир; getClassification(true)=MISC уже в S30.2; новые ключи densityBase/densityPerWave без верхних границ; контроллер в OutbreakStateReset |
+| 17 | 2026-12-07 17:35 | S30.5 | 2494b23 | ./gradlew build — BUILD SUCCESSFUL; runGameTestServer — All 251 required tests passed (6 новых ZombieGrowthGameTest): рост целей 20<40<80 и выше 70 уже на волне 20, прежнее поведение на волне 1 (=densityBase) и 9, контроллер доводит число вокруг игрока выше 70, счёт на двух игроков раздельный (второй в 400 блоках), существующие зомби не исчезают при лимите, 70+ зомби мода по-прежнему не считаются MONSTER |
+| 18 | 2026-12-07 18:37 | S30.6 | 5501fea | ./gradlew build — BUILD SUCCESSFUL; runGameTestServer — All 254 required tests passed (3 новых ZombiePerfGameTest). Замеры: плотность 100 на волне 40 — TPS 20.00 (цель 18), плотность 300 — TPS 20.00 (прижат к потолку измерения, клиентский замер за человеком). Мягкая пауза 16/18 с гистерезисом уже в S30.4 и проверена тестом. Новый ключ perfTpsTarget=18. Записал PERF.md и «Измерения производительности». Найдено: 300 зомби в тесте ломали HordeHandler-тесты — добавлен clearCrowd после замера |
+| 19 | 2026-12-08 03:06 | S30.7 | f5dccde | Приёмка человеком пройдена: cap 10/100/0 работают, заражённые мобы на высокой волне, при cap 0 число зомби растёт выше 100 и 200 без упора в прежний потолок. ./gradlew build и runGameTestServer — All 268 required tests passed. Исправления: заголовок world cap=0 по умолчанию, цель плотности не срезается лимитом, замена мобов не блокируется лимитом, командное поле cap не перекрывает конфиг |
+| 20 | 2026-12-08 03:15 | S31.1 | f60dbfe | ./gradlew clean build --rerun-tasks — BUILD SUCCESSFUL, предупреждений компиляции нет; ./gradlew runGameTestServer — All 268 required tests passed (база 1.2.0 — 206, прирост +62). runServer стартует без клиентских классов. Проверены три мира от 1.2.0 (outbreak_event_state/wave_state/infected_villages) — загружаются, ошибок нет. Старый конфиг 1.2.0 читается, значения сохраняются, новые ключи добавляются. Отчёт: docs/_meta/fixes/REGRESSION_1_2_1.md. Найдены отладочные строки HELLO FROM COMMON SETUP — кандидат в S32.1 |
+| 21 | 2026-12-08 10:48 | S31.2 | 868f596 | Совместимость: runServer с JEI 19.76.1, Jade 15.10.6, MezzConfig 0.7.1 стартует чисто; человек подтвердил работу JEI/Jade/Sodium в клиенте (CHECK-S31.2-01 «всё ОК»). По его замечанию исправлен род в названиях яиц-носителей: CarrierGrammar выбирает шаблон carrier_f для коровы, овцы, курицы, свиньи, лошади («Заражённая корова»), кролик остаётся в мужском. Новые ключи в ru_ru/en_us. runGameTestServer — All 273 required tests passed (5 новых CarrierGrammarGameTest) |
+| 22 | 2026-12-08 10:52 | S31.3 | 7509c52 | Приёмка пяти исправлений пройдена человеком (CHECK-S31.3-01, 10 шагов, «всё OK»). 273 GameTest зелёные, чистая сборка |
+| 23 | 2026-12-08 10:56 | S31.4 | 70d294d | 7 новых ErrorRecoveryGameTest; runGameTestServer — All 280 required tests passed. Испорченный конфиг: сервер стартует, NeoForge зажимает отрицательные значения (проверено runServer с maxZombiesPerPlayer=-500, densityBase=-999999, spawnBatchMaxPerTick=-1). Найден и исправлен дефект: EventState.load принимал мусор (fog:-5, unknown_type:2) как активные события — теперь известный тип и дни > 0. Контроллер плотности обёрнут try/catch с WarnOnce, сбой не роняет сервер |
+| 24 | 2026-12-08 10:59 | S32.1 | d67e745 | mod_version=1.2.1 в gradle.properties (единственное место версии), CHANGELOG.md с разделом 1.2.1: Исправлено (Креатив/Наблюдатель, события и миры, перелив сыворотки, замена мобов, род названий яиц), Изменено (лимиты без границ, 0=без лимита, рост зомби без упора в ванильный лимит), по указанию человека отмечены починеными example_item/example_block и мерцание огня, Известные проблемы (Джунгли, Sodium на сервере). Собран jar outbreak-1.2.1.jar, версия в neoforge.mods.toml и загрузка сервера проверены |
+| 25 | 2026-12-08 11:02 | S32.2 | cf8d4b3 | ./gradlew clean build — BUILD SUCCESSFUL. В jar: 165 → 119 классов, 612 → 399 КБ; GameTest-классы и структуры тестов исключены из релиза через jar { exclude }. Внутри: neoforge.mods.toml с version=1.2.1 и license=MIT, LICENSE, data/outbreak/damage_type/infection.json, data/minecraft/tags/damage_type/bypasses_armor.json, lang en_us/ru_ru, 19 видов зомби. Собранный jar положен в чистый run/mods и запущен: «Outbreak 1.2.1 (outbreak)», «Loaded 19 zombie variants», Done — стартует без ошибок |
+| 26 | 2026-12-08 11:13 | S32.3 | 5e03e8a | Финальный прогон релизного jar пройден человеком (CHECK-S32.3-01, 10 шагов): клиент с outbreak-1.2.1.jar, выделенный сервер, рост зомби. runGameTestServer — All 280 required tests passed |
+| 27 | 2026-12-08 11:22 | S32.4 | 2d30b0c | docs_check.py check — 0 ошибок, код выхода 0. По решению человека 6 файлов перенесены git mv из docs/fixes в docs/_meta/fixes (папка docs/fixes удалена), ссылки внутри обновлены. Обновлены README.md (версия 1.2.1, раздел «Лимиты зомби» с таблицей 0=без лимита, порог предупреждения, пауза по TPS) и docs/_meta/release-page.md (jar 1.2.1, блок про лимиты, 280 тестов, чек-лист скриншотов). Ref-Config.md: переписаны maxZombiesPerPlayer/PerWorld, добавлены limitsWarnThreshold, spawnBatchMaxPerTick, throttleEnabled/MinTps/ResumeTps, densityBase, densityPerWave, perfTpsTarget. CHANGELOG.md дополнен пунктами про точность cap, cap 0, мусор в событиях и защиту контроллера. ./gradlew build — BUILD SUCCESSFUL |
+| 28 | 2026-12-08 11:23 | S32.5 | 79305c8 | docs/_meta/fixes/LICENSE_CHECK_1_2_1.md: LICENSE MIT в репозитории и в jar, поле license=MIT в neoforge.mods.toml. Новые ресурсы 1.2.1 (damage_type/infection.json, тег bypasses_armor, 4 ключа lang) написаны для проекта; текстуры не менялись (решение человека). В jar 72 PNG — все под assets/outbreak/; namespace minecraft — только дополнение тега, neoforge — только список собственных лут-модификаторов; 0 ссылок на чужие namespace в моделях. jarJar NO-SOURCE, сторонних библиотек нет. docs_check.py check — 0 ошибок |
+| 29 | 2026-12-08 11:30 | S32.6 | a9165e0 | Ветка dev-1.2.1 слита в main (--no-ff, коммит a9165e0). Перед тегом: убраны отладочные строки HELLO FROM COMMON SETUP и Outbreak mod configuration loaded (переведены в debug), стабилизированы два нестабильных теста (throttleKeepsExistingZombies ставит зомби строго в точку структуры, babyAnimalsInfectedAtWave2 ищет origin PIG в окрестности точки спавна). На main: ./gradlew clean build — BUILD SUCCESSFUL, runGameTestServer — All 280 required tests passed (три прогона подряд без падений на dev). Поставлен аннотированный тег v1.2.1 на a9165e0. Пуш НЕ выполнен: ждёт команды человека |
 
 ---
 
@@ -344,6 +372,46 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 - Расхождения документов и кода: нет / что исправил
 - Следующий шаг: S?.?
 ```
+
+### 2026-12-07 21:00 · сессия 5
+- Задачи: S30.1–S30.7 (этап S30 целиком)
+- Сделано: `CAPS.md` (инвентаризация 12 зажимов), `SPAWN_CAP.md` (три варианта, выбран `getClassification`), `PERF.md`; лимиты без верхних границ и `0` = без лимита; предупреждения при загрузке и `/outbreak reload`; `ZombieDensityController` (цель по волне, мягкая пауза 16/18 TPS); `InfectedZombie.getClassification(true) = MISC` — зомби не занимают ванильный лимит. 268 GameTest.
+- Не получилось: S30.7 потребовала четыре итерации правок по отзывам человека — (1) обычные мобы на высокой волне, (2) `cap` не ограничивал спавн, (3) неточность `cap 10`/`cap 100`, (4) `cap 0` упирался в лимит мира 300. Причины записаны в «Заметки об API» и `FIX_SPEC.md` (Р25, Р26).
+- Сборка: успешно; `runGameTestServer` — 268 тестов.
+- Расхождения документов и кода: умолчание `maxZombiesPerWorld` изменено с 300 на 0 (без лимита) — `CAPS.md` обновлён.
+- Следующий шаг: S31.1.
+
+### 2026-12-07 16:32 · сессия 4
+- Задачи: S27.2, S27.3
+- Сделано: `PlayerProtection` (`canModHurt`, `infectionSource`, `isInfectionDamage`), `HealthHazard` (смертельный дебафф — только WITHER: `PoisonMobEffect` не тикает при HP ≤ 1), тип урона `outbreak:infection` (`data/outbreak/damage_type/infection.json`, тег `data/minecraft/tags/damage_type/bypasses_armor.json`), переводы `death.attack.outbreak.infection` (en_us/ru_ru). Заражение наносит `outbreak:infection` вместо `generic_kill`; `resolveStageEnd` вынесен чистой функцией (`StageEnd.NONE/DIED/PROTECTED`); в Творческом/Наблюдателе третья стадия сохраняется, WITHER не накладывается, остальные дебаффы остаются. Тесты: новый `CreativeProtectionGameTest` (9 тестов).
+- Не получилось: `makeMockServerPlayerInLevel()` регистрирует игрока в PlayerList и шлёт пакеты в несуществующее соединение — из-за него упали 21 прежний тест. Решение: логика вынесена в чистую функцию без `ServerPlayer`, тесты используют `makeMockPlayer` + `GameType.updatePlayerAbilities`. Тег `bypasses_armor` сначала лежал в `data/outbreak/tags/` — не слился с ванильным, перенесён в `data/minecraft/tags/`.
+- Сборка: успешно; `runGameTestServer` — All 215 required tests passed (206 прежних + 9 новых).
+- Расхождения документов и кода: `PLAN.md` 2.2 приписывает `genericKill` боссам и событиям — не подтверждается (допущение 14).
+- Следующий шаг: S27.3 закрыта, дальше S28.1 (или проверка этапа S27 с участием человека).
+
+### 2026-12-07 16:20 · сессия 3
+- Задачи: S26.3
+- Сделано: создан `docs/_meta/fixes/FIX_SPEC.md`: решения Р1–Р24 по пяти проблемам с привязкой к пунктам `PLAN.md`, таблица источников урона (S27.1), ресурсы типов урона и переводов, чек-листы для `request-check` по П1–П5, перечень тестов по этапам, порядок работ. Допущения 15–17 (только `outbreak:infection`; события только в Верхнем мире; текстура сыворотки меняется обязательно). Сборка и `runGameTestServer` (206 тестов) зелёные.
+- Не получилось: нет.
+- Сборка: успешно, 206 тестов.
+- Расхождения документов и кода: `CommandHandler.cap` держит скрытый предел 1–100 помимо конфига — записано в `FIX_SPEC.md` 4.1 как пункт S30.3.
+- Следующий шаг: проверка этапа S26, затем S27.1.
+
+### 2026-12-07 16:40 · сессия 2
+- Задачи: S26.2
+- Сделано: создан `docs/_meta/fixes/FIXES_1_2_1.md`: по каждой проблеме 1–3 записаны симптом, шаги воспроизведения, корневая причина с номерами строк, все затронутые места. Проверено по исходникам NeoForge 21.1.268 из `build/moddev/artifacts` и по ресурсам: `generic_kill` в тегах `bypasses_invulnerability`/`bypasses_armor`; перелив через `ENCHANTMENT_GLINT_OVERRIDE`; `SavedData` на измерение; `boss_serum.png` и `antidote_syringe.png` побайтно совпадают (md5); `resetClient()` ниоткуда не вызывается; `WaveEventState` — мёртвый код. Заметки об API и допущение 14 записаны в PROGRESS.md.
+- Не получилось: нет.
+- Сборка: успешно.
+- Расхождения документов и кода: `PLAN.md` 1.2 приписывает `genericKill` боссам и событиям — в коде такого нет (допущение 14).
+- Следующий шаг: S26.3.
+
+### 2026-12-07 15:52 · сессия 1
+- Задачи: S26.1
+- Сделано: создал ветку `dev-1.2.1` от `main` (merge `dev-1.2`, 1.2.0 выпущен); разложил документы 1.2.1 из `agent/*v1_2_1.md` в корень (по образцу коммита `7c3fde4` ветки `dev-1.2`); поставил `mod_version=1.2.1-dev`; проверил тег `v1.2.0` (есть); `./gradlew clean build` — успешно; `./gradlew runGameTestServer` — «All 206 required tests passed»; заполнил «Окружение».
+- Не получилось: нет.
+- Сборка: успешно.
+- Расхождения документов и кода: нет. `scripts/progress.py` ожидал в корне `PROGRESS.md`/`ROADMAP.md`, их не было в `main` — восстановлены из `agent/` версией 1.2.1.
+- Следующий шаг: S26.2.
 
 ---
 
@@ -366,6 +434,7 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 | 11 | 2026-12-07 | План 1.2.1 | Ванильный лимит обходится выводом зомби в собственную категорию спавна плюс контроллер плотности; запасной вариант только контроллер | Решение по умолчанию, S30.2 подтверждает исследованием | S30 |
 | 12 | 2026-12-07 | План 1.2.1 | Мягкая пауза роста при TPS ниже порога включена по умолчанию, отключается конфигом; не удаляет существующих зомби | Защита от зависаний без верхнего предела | S30.6 |
 | 13 | 2026-12-07 | План 1.2.1 | Вне релиза: Джунгли-вид, Sodium на сервере, анимации смерти, звуки | Ограничение объёма | Раздел 9 ROADMAP |
+| 14 | 2026-12-07 | S26.2 | Пункт `PLAN.md` 1.2 «урон боссов и событий тоже через `genericKill`» на коде не подтверждается: единственный такой источник — тикер заражения (`PlayerInfectionHandler:188`). Боссы наносят `mob_attack`, Подрывник — `explosion`, Плевун/Токсик — эффект `magic`, дебаффы — `wither`; неуязвимость Креатива они не обходят | Полный перебор вызовов урона в `src/main` | S27 не сокращается: центральная проверка вводится для всех источников, но тест S27.3 на боссах проверяет отсутствие регрессии, а не исправление |
 
 ---
 
@@ -376,6 +445,13 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 | №   | Дата       | Задача | Файл инструкции | Что проверить | Статус | Результат |
 |:---:|:----------:|:------:| ----- | ----- |:------:| ----- |
 |     |            |        |                 |               |        |           |
+| 2 | 2026-12-07 | S27 | checks/CHECK-S27-01.md | Креатив и Наблюдатель | пройдена | Человек подтвердил: «всё OK» — в Креативе и Наблюдателе заражение, босс и события не убивают, /kill убивает, в Выживании всё как раньше, смена режима продолжает заражение |
+| 3 | 2026-12-07 | S28.3 | checks/CHECK-S28.3-01.md | События и миры | пройдена | Человек подтвердил «всё OK»: событие из мира A не появляется в мире B, в главном меню тумана нет, Нижний мир событий не показывает и не принимает команду start, событие A не теряется после возврата и перезапуска |
+| 4 | 2026-12-07 | S29.2 | checks/CHECK-S29.2-01.md | Перелив сыворотки | пройдена | Человек ответил «всё ОК», перелив виден. Отдельное указание: оставить старую текстуру сыворотки. Возвращена исходная boss_serum.png (md5 d173a463), тест ItemTextureTest переделан: вместо «файлы различаются» проверяет, что файл существует и это PNG 16×16; допущение 17 и FIX_SPEC Р13 поправлены |
+| 5 | 2026-12-07 | S30.7 | checks/CHECK-S30.7-01.md | Лимиты и рост числа зомби | пройдена | Человек подтвердил «теперь всё ОК»: |
+| 6 | 2026-12-08 | S31.2 | checks/CHECK-S31.2-01.md | Совместимость с JEI, Jade, Sodium | пройдена | Человек: «всё ОК» — JEI видит вкладку и описания, Jade показывает зомби и предметы, сообщение о смерти заражения читается корректно, модели с Sodium без артефактов. Отдельное замечание: у животных в названиях должно быть «Заражённая» (корова, овца, курица, свинья, лошадь) |
+| 7 | 2026-12-08 | S31.3 | checks/CHECK-S31.3-01.md | Приёмка пяти исправлений 1.2.1 | пройдена | Человек: «всё OK» — сквозной прогон всех пяти исправлений на одной сборке пройден: Креатив жив, /kill убивает; события не переходят между мирами и не запускаются в Нижнем; сыворотка переливается; лимит 500 и ∞ работают с предупреждениями; зомби растут выше 100 и 200 без ванильных мобов |
+| 8 | 2026-12-08 | S32.3 | checks/CHECK-S32.3-01.md | Финальный прогон релиза 1.2.1 | пройдена | Человек: «всё OK» — релизный jar outbreak-1.2.1.jar проверен на клиенте и выделенном сервере: версия 1.2.1 в списке модов, вкладка Outbreak на месте, перелив сыворотки, «Заражённая корова», Креатив жив, сервер стартует без ошибок, зомби растут выше 200 на волне 60 |
 
 ---
 
@@ -386,6 +462,13 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 | №   | Дата       | Задача | Ошибка | Что сделано | Результат | Отчёт  |
 |:---:|:----------:|:------:| ----- | ----- |:---------:|:------:|
 |     |            |        |        |             |           |        |
+| 2 | 2026-12-07 | S30.2 | getclassification-misc | Первая версия прототипа ждала MISC >= 1 — падала на MISC = 0. Причина: NaturalSpawner.createState (строка 74) пропускает MISC целиком, поэтому зомби не попадают ни в одну категорию. Исправлено ожидание теста и описание в SPAWN_CAP.md; добавлен контроль vanillaZombieStillCountedAsMonster | ok | — |
+| 3 | 2026-12-07 | S30.3 | config-not-subscribed | Предупреждение о большом лимите не появлялось: у класса Config не было @EventBusSubscriber, поэтому onModConfigEvent не вызывался никогда (метод-пустышка с 1.0). Добавил @EventBusSubscriber(modid=Outbreak.MODID, bus=MOD); проверил runServer с maxZombiesPerPlayer=5000 — ровно одно предупреждение в логе | ok | — |
+| 4 | 2026-12-07 | S30.3 | unlimited-vs-zero-budget | Формулы толпы/орды давали 1 зомби при лимите 0, потому что perPlayer() возвращал 0 и boundedBy считал это нулевым бюджетом. Добавил perPlayerBudget()/perWorldBudget() (Integer.MAX_VALUE при отсутствии лимита), формулы используют их | ok | — |
+| 5 | 2026-12-07 | S30.7 | vanilla-mobs-high-wave | Человек: на волне 40 спавнятся обычные мобы. Причина: capReached отменял замену ванильного моба, а контроллер плотности держит лимит заполненным — замена не происходила никогда, и мобы оставались ванильными. Убрал блокировку в MobReplacementHandler.onEntityJoin (замена население не увеличивает) и отмену спавна в ZombieCapHandler.onFinalizeSpawn | ok | — |
+| 6 | 2026-12-07 | S30.7 | cap-not-enforced | Человек: /outbreak cap не меняет число зомби. Причина: предыдущее исправление убрало проверку лимита из FinalizeSpawn целиком, поэтому спавн не ограничивался. Вернул отмену спавна при переполнении; замена на зомби при этом лимит не проверяет (население не растёт); в путях животных/жителей при переполнении моб удаляется, а не остаётся ванильным. Плюс вынес чистую проверку ZombieCapHandler.exceeds для тестов и убрал мутации глобального Config из своих тестов | ok | — |
+| 7 | 2026-12-07 | S30.7 | cap-off-by-count | Человек: cap 10 даёт чуть больше, cap 100 — меньше ста. Две причины: (1) ZombieCapHandler.perPlayerCap стартовал со 100 и перекрывал конфиг — cap 10 давал 100; (2) пути рейда/ящика/орды смотрели только лимит мира, а контроллер считал лишь InfectedZombie, тогда как лимит считает и ванильных — отсюда недобор. Исправлено: командное поле стартует с 0 (0 = действует конфиг), все бюджеты учитывают remainingForPlayer, контроллер использует общий счётчик countNearPlayer | ok | — |
+| 8 | 2026-12-08 | S30.7 | unlimited-world-cap | Человек: cap 0 не даёт больше ~100 зомби. Причина: maxZombiesPerWorld по умолчанию 300 останавливал спавн независимо от cap, а цель плотности срезалась лимитом; ванильный деспавн дополнительно убирал дальних. Исправлено: умолчание лимита мира 0 (без лимита), цель плотности не срезается лимитом (лимит режет только доспавн), 0 на всём пути = без ограничения. Проба подтвердила: worldBudget=MAX, контроллер дошёл до цели 254 вместо 177 | ok | — |
 
 ---
 
@@ -394,6 +477,7 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 | №   | Дата       | Задача | Описание | Что нужно от человека | Статус |
 |:---:|:----------:|:------:| ----- | ----- |:------:|
 |     |            |        |          |                       |        |
+| 2 | 2026-12-08 | S32.4 | scripts/docs_check.py отклоняет docs/_meta/fixes/*.md как «файл вне docs/wiki/ и docs/_meta/», хотя PLAN.md 7.1 и AGENT_PLAN.md 111 прямо предписывают эти файлы (FIXES_1_2_1.md, CAPS.md, FIX_SPEC.md, SPAWN_CAP.md, PERF.md, REGRESSION_1_2_1.md). DOCS_AGENT.md раздел 0 запрещает мне править скрипт: «Если check не принимает имена или ссылки по правилам GitHub Wiki, значит скрипт ещё не приведён к ним (Приложение B): остановись и сообщи человеку» | Решение: (а) добавить docs/_meta/fixes/ в исключения docs_check.py (META_EXEMPT или отдельный список), (б) перенести файлы в docs/_meta/, (в) разрешить оставить как есть и считать check чистым по wiki-части. Все 8 ошибок по новым ключам конфига уже исправлены: Ref-Config.md обновлён (maxZombiesPerPlayer/PerWorld переписаны, добавлены limitsWarnThreshold, spawnBatchMaxPerTick, throttle*, densityBase, densityPerWave, perfTpsTarget) | закрыт: Решение человека: перенести файлы в docs/_meta/fixes/ (git mv, папка docs/fixes удалена) и дописать исправления в CHANGELOG.md. Сделано: 6 файлов перенесены, docs_check.py check — 0 ошибок (код выхода 0), ссылки в PROGRESS.md и в самих файлах обновлены, CHANGELOG дополнен пунктами про cap, cap 0, мусор в событиях и защиту контроллера |
 
 Когда останавливаться: `AGENT_PLAN.md`, приложение B.
 
@@ -421,18 +505,21 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 
 | Дата | Сценарий | Игроков | Зомби | FPS / TPS (мин / средн.) | Память | Вывод |
 |:----:| ----- |:-------:|:-----:| ----- |:------:| ----- |
-|      | `/outbreak stress`, плотность 100 на игрока | 1 | 100 |  |  |  |
-|      | плотность 200 на игрока | 1 | 200 |  |  |  |
-|      | плотность 300 на игрока | 1 | 300 |  |  |  |
-|      | плотность 200 на игрока | 2 | 400 |  |  |  |
-|      | волна 40, контроллер плотности без паузы | 1 |  |  |  |  |
-|      | волна 40, мягкая пауза включена | 1 |  |  |  |  |
+| 2026-12-07 | `ZombiePerfGameTest` волна 40 (сервер, 24 зомби в структуре) | 1 | 24 | TPS 20.00 / 20.00 | — | цель 18 выполнена; больше 24 не влезает в структуру GameTest |
+|      | `/outbreak stress`, плотность 100 на игрока (клиент) | 1 | 100 |  |  | ждёт человека (S30.7) |
+|      | плотность 200 на игрока (клиент) | 1 | 200 |  |  | ждёт человека |
+|      | плотность 300 на игрока (клиент) | 1 | 300 |  |  | ждёт человека |
+|      | плотность 200 на игрока | 2 | 400 |  |  | ждёт человека |
+| 2026-12-07 | волна 40, контроллер плотности без паузы | 1 | цель 254 |  |  | ждёт клиентского замера |
+| 2026-12-07 | волна 40, мягкая пауза включена | 1 | — | — | — | пауза не удаляет зомби (тест) |
+
+Метод и ограничения: `docs/_meta/fixes/PERF.md`. Серверные числа не показывают стоимость рендера — реальный вердикт даёт клиентский замер человека.
 
 ---
 
 ## Состояние конфига
 
-Новые и изменённые ключи серверного конфига (имена фиксирует S30.1 в `docs/fixes/CAPS.md`):
+Новые и изменённые ключи серверного конфига (имена фиксирует S30.1 в `docs/_meta/fixes/CAPS.md`):
 
 | Ключ | По умолчанию | Этап | Описание |
 | ---- | ------------ |:----:| -------- |
@@ -454,4 +541,9 @@ python3 scripts/progress.py report-pack BUG-S30.4-01
 | GameTest | `attempts` в `@GameTest` игнорируются; `runAfterDelay` нельзя вызывать из колбэка; для ENTITY_TICKING нужен форс чанков 3×3 | GameTestBatchFactory | 1.0 |
 | GameTest | Мок-игрок не `ServerPlayer`; шаблон структуры теста: бинарный `.nbt` в `data/outbreak/structure` | `makeMockPlayer` | 1.0 |
 | Спавн | Лимит зомби не применяется к `COMMAND`, `SPAWN_EGG`, `BUCKET`, `MOB_SUMMONED`, `CONVERSION`, `TRIGGER_SPAWNER` | `isCappedSpawnType` | 1.0 |
+| Типы урона | `genericKill` входит в тег `bypasses_invulnerability` и `bypasses_armor`: обходит Креатив/Наблюдателя. Собственный тип урона может быть в `bypasses_armor`, но не в `bypasses_invulnerability` | `data/minecraft/tags/damage_type/*.json`, `Entity.isInvulnerableTo` (1.21.1) | S26.2 |
+| Перелив | `ItemStack.hasFoil()` читает компонент `ENCHANTMENT_GLINT_OVERRIDE`, иначе `Item.isFoil` (`stack.isEnchanted()`); компонент — свойство предмета, не стека | `DataComponents.ENCHANTMENT_GLINT_OVERRIDE`, `Items.ENCHANTED_GOLDEN_APPLE` | S26.2 |
+| `SavedData` | `ServerLevel.getDataStorage()` — своё хранилище на измерение и сохранение; перенос данных между мирами невозможен. Общие данные — только через `overworld().getDataStorage()` | `DimensionDataStorage` | S26.2 |
+| Сброс статики | `ServerStoppedEvent` / `ServerStartedEvent` есть в NeoForge; клиент — `ClientPlayerNetworkEvent.LoggingOut`; рассылка по измерению — `PacketDistributor.sendToPlayersInDimension` | `net.neoforged.neoforge.*` | S26.2 |
+| GameTest | `GameTestHelper.makeMockPlayer(GameType)` возвращает анонимный `Player` с переопределёнными `isCreative`/`isSpectator` — годится для проверки защиты Креатива без `ServerPlayer` | `net.minecraft.gametest.framework.GameTestHelper` | S26.2 |
 |      |           |                           |      |
