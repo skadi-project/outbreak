@@ -2,9 +2,9 @@
 title: Проблемы игрока
 audience: player
 status: draft
-source: [README.md, CHANGELOG.md, src/main/java/com/skadiproject/outbreak/ClientConfig.java]
-updated: 2026-12-08
-commit: dd85e20
+source: [README.md, CHANGELOG.md, src/main/java/com/skadiproject/outbreak/ClientConfig.java, src/main/java/com/skadiproject/outbreak/LimbEffectHandler.java]
+updated: 2026-12-11
+commit: bd5d9c1
 ---
 
 # Проблемы игрока
@@ -25,6 +25,10 @@ commit: dd85e20
 | Дома ломают стены | Ломка включена с 4-й волны; уровень растёт | Обсидиан/защищённые блоки (`protectedBlocks`) |
 | Дракона нет | Удалён из мира модом | Норма; звезда Нижнего мира — с боссов |
 | Не лечится житель | Обратное лечение жителей не реализовано | Защищайте заранее: игрок в 24 блоках |
+| Стал медленным, прыжок не работает (1.4) | Сломана нога: −45% скорости, запрет спринта и прыжка | Шина (кожа+палка+кожа) чинит до 50%; см. [части тела](About-Limbs) |
+| Теряю HP без видимой причины (1.4) | Кровотечение сломанного торса: 1 HP/30 с | Бинт останавливает; торс мигает на силуэте; см. [части тела](About-Limbs) |
+| Силуэт частей не показывается (1.4) | `limbHudEnabled = false` или HUD за экраном; до входа на сервер 1.4.0 пакета ещё не было | Проверьте `limbHudX/limbHudY` в `config/outbreak-client.toml` |
+| Умер мгновенно от удара в голову (1.4) | Прочность головы дошла до нуля (`limb.headBreakFatal`) | Норма: следите за красным полем головы, аптечка лечит её на 50% |
 
 Проблемы конфигов и сервера: [Проблемы настройки](Config-Troubleshooting).
 

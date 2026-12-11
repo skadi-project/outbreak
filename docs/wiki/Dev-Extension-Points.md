@@ -2,9 +2,9 @@
 title: Точки расширения
 audience: developer
 status: draft
-source: [src/main/java/com/skadiproject/outbreak, src/main/java/com/skadiproject/outbreak/TextureRegistry.java]
-updated: 2026-12-07
-commit: 750e1ab
+source: [src/main/java/com/skadiproject/outbreak, src/main/java/com/skadiproject/outbreak/TextureRegistry.java, src/main/java/com/skadiproject/outbreak/LimbData.java, src/main/java/com/skadiproject/outbreak/LimbDamageHandler.java]
+updated: 2026-12-11
+commit: bd5d9c1
 ---
 
 # Точки расширения
@@ -28,7 +28,7 @@ commit: 750e1ab
 
 - Классы в `com.skadiproject.outbreak` — мод не публикует API-артефакт; зависимости от классов не поддерживаются.
 - Канал `WaveEvents`/`WaveEventListener` — внутренний pub/sub, не NeoForge-событие.
-- Формат SavedData (`outbreak_wave_state`, `outbreak_event_state`) и attachment `infection_data` — обратная совместимость NBT поддерживается модом, но структура не документирована как API.
+- Формат SavedData (`outbreak_wave_state`, `outbreak_event_state`) и attachment `infection_data`/`limb_data` — обратная совместимость NBT поддерживается модом (в `limb_data` полная часть пишется как `-1`, значения выше максимума приравниваются к «здоров»), но структура не документирована как API.
 - Пакеты (`outbreak:*_sync`) — версия протокола «1», формат полей может расширяться.
 - ID видов зомби (`outbreak:summon`, текстуры) — меняются при переработке контента.
 - `TextureRegistry`/`TextureFallback`/рендереры и слои (`Zombie*Layer`) — клиентская реализация внешнего вида; стабильно расширять через ресурсы (PNG), не через эти классы.
