@@ -3,8 +3,8 @@ title: Рецепты настроек
 audience: admin
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/Config.java]
-updated: 2026-12-05
-commit: 13088df
+updated: 2026-12-11
+commit: a9f2644
 ---
 
 # Рецепты настроек
@@ -56,6 +56,15 @@ netherInfectionThresholdMinutes = 40
 ```
 
 Побочный эффект: антидоты и шприцы станут менее востребованными.
+
+## Отключить систему частей тела (1.4)
+
+```toml
+[limb]
+enabled = false
+```
+
+Урон не распределяется по частям, эффекты и модификаторы снимаются, HUD-силуэт перестаёт обновляться (скрыть его можно клиентским `limbHudEnabled = false`). Мягче варианты: `headBreakFatal = false` (голова не убивает), `naturalRegenPerMinute = 6.0` (быстрая регенерация раненых частей), `bleedDamage = 0` (кровотечение без урона). Пресеты — [Пресеты](Config-Presets).
 
 ## Запретить зомби ломать обсидиан
 

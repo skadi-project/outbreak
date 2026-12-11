@@ -3,13 +3,13 @@ title: Готовые пресеты
 audience: admin
 status: reviewed
 source: [src/main/java/com/skadiproject/outbreak/Config.java]
-updated: 2026-12-05
-commit: 13088df
+updated: 2026-12-11
+commit: a9f2644
 ---
 
 # Готовые пресеты
 
-Готовые блоки значений для `config/outbreak-common.toml`. Каждый ключ существует в коде (`Config.java`), значения в допустимых диапазонах. Вставляйте строки в файл вместо существующих (в файле все ключи в одной таблице верхнего уровня, секций нет).
+Готовые блоки значений для `config/outbreak-common.toml`. Каждый ключ существует в коде (`Config.java`), значения в допустимых диапазонах. Вставляйте строки в файл вместо существующих. Большинство ключей лежит в одной таблице верхнего уровня, но ключи `cure.*`, `drops.*` и секция `[limb]` (1.4) — в своих секциях TOML: в примерах это показано.
 
 ## Как вернуть значения по умолчанию
 
@@ -62,6 +62,11 @@ eventChanceMax = 60
 bloodMoonHealthMult = 2.0
 bloodMoonDamageMult = 2.0
 villageRaidsEnabled = true
+
+[limb]
+transferFactor = 1.5
+maxHpHead = 40
+bleedDamage = 2.0
 ```
 
 ## Тестовый
