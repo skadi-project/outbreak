@@ -753,6 +753,8 @@ public class CommandHandler {
         for (Entity entity : targets) {
             if (entity instanceof ServerPlayer player) {
                 LimbData.get(player).restoreFull();
+                // Правило 14: снятие модификаторов в явной точке, без тика
+                LimbEffectHandler.clearModifiers(player);
                 players++;
             }
         }

@@ -1,0 +1,118 @@
+package com.skadiproject.outbreak;
+
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
+
+/**
+ * 1.4.0 (S45.1): пересчёт дебаффов частей тела на сервере.
+ *
+ * <p>Тик-обработчик раз в {@code limb.tickInterval} (default 10 тиков)
+ * пересчитывает эффекты <b>только для игроков с повреждёнными частями</b>
+ * (пустой {@code LimbData} = ранний выход без работы, правило 7
+ * AGENT_PLAN). Эффекты частей — отдельный слой: не пишутся в
+ * {@code InfectionData}, не занимают {@code maxDebuffs}, снимаются
+ * лечением части, а не бинтом (правило 13).
+ *
+ * <p>Замедление ног — постоянные атрибут-модификаторы
+ * {@code outbreak:limb_leg_left} / {@code ..._leg_right} на
+ * {@code movement_speed} (ранена −15 %, сломана −45 %, MULTIPLY_TOTAL):
+ * модификатор не стакается с эффектами, не отображается в инвентаре
+ * как зелье и гарантированно снимается при восстановлении части
+ * (правило 14: «залипание» — критический дефект).
+ *
+ * <p>Фазы эффектов (тошнота, слепота, кровотечение) и обработки рук,
+ * головы и торса подключаются в S45.3/S45.4; естественная регенерация —
+ * S46.4.
+ */
+@EventBusSubscriber(modid = Outbreak.MODID)
+public class LimbEffectHandler {
+
+    /** Замедление раненой ноги, доля (−15 %). */
+    static final double INJURED_LEG_SLOWDOWN = -0.15;
+    /** Замедление сломанной ноги, доля (−45 %). */
+    static final double BROKEN_LEG_SLOWDOWN = -0.45;
+
+    @SubscribeEvent
+    public static void onEntityTickPost(EntityTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)
+                || player.level().isClientSide()) {
+            return;
+        }
+        long gameTime = player.level().getGameTime();
+        int interval = Config.LIMB_TICK_INTERVAL.get();
+        if (gameTime % interval != player.getId() % interval) {
+            return;
+        }
+        if (!Config.LIMB_ENABLED.get() || player.isDeadOrDying()) {
+            clearModifiers(player);
+            return;
+        }
+        LimbData data = LimbData.get(player);
+        if (!data.hasAnyDamage()) {
+            clearModifiers(player);
+            return;
+        }
+        recalc(player, data);
+    }
+
+    /**
+     * Пересчёт всех эффектов частей для игрока. Публично для тестов
+     * (мок-игрок не ServerPlayer — событие его не видит, но атрибуты и
+     * эффекты работают на любом {@link Player}).
+     */
+    public static void recalc(Player player, LimbData data) {
+        applyLegSpeedModifiers(player, data);
+    }
+
+    /**
+     * Ноги: модификатор скорости на каждую ногу по её состоянию.
+     * Пересчёт идентентичен каждый раз: снять все свои модификаторы,
+     * добавить актуальные — просто и без рассинхрона состояний.
+     */
+    private static void applyLegSpeedModifiers(Player player, LimbData data) {
+        applyLegModifier(player, Limb.LEG_LEFT, data);
+        applyLegModifier(player, Limb.LEG_RIGHT, data);
+    }
+
+    /** Один модификатор ноги: снятие всегда, добавление при повреждении. */
+    private static void applyLegModifier(Player player, Limb leg, LimbData data) {
+        AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed == null) {
+            return;
+        }
+        speed.removeModifier(leg.id());
+        double amount = 0.0;
+        if (data.isBroken(leg)) {
+            amount = BROKEN_LEG_SLOWDOWN;
+        } else if (data.isInjured(leg)) {
+            amount = INJURED_LEG_SLOWDOWN;
+        }
+        if (amount != 0.0) {
+            speed.addTransientModifier(new AttributeModifier(
+                    leg.id(), amount, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        }
+    }
+
+    /**
+     * Снять все модификаторы частей (смерть, сброс, {@code limb.enabled=false},
+     * здоровые части). Вызывается также из команды {@code limbs clear}
+     * и обработчика смерти.
+     */
+    public static void clearModifiers(Player player) {
+        remove(player, Attributes.MOVEMENT_SPEED, Limb.LEG_LEFT);
+        remove(player, Attributes.MOVEMENT_SPEED, Limb.LEG_RIGHT);
+    }
+
+    private static void remove(Player player, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute, Limb limb) {
+        AttributeInstance instance = player.getAttribute(attribute);
+        if (instance != null) {
+            instance.removeModifier(limb.id());
+        }
+    }
+}
