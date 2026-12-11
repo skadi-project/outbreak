@@ -45,8 +45,8 @@ public class LimbHUD {
     private static final int GAP = 1;
     /** Колонок в сетке (указание человека: 4). */
     private static final int COLUMNS = 4;
-    /** Рядов в сетке (указание человека: 6). */
-    private static final int ROWS = 6;
+    /** Рядов в сетке (указание человека: 8). */
+    private static final int ROWS = 8;
 
     @SubscribeEvent
     public static void onRenderGuiPost(RenderGuiEvent.Post event) {
@@ -86,16 +86,16 @@ public class LimbHUD {
         // Подложка силуэта
         guiGraphics.fill(-GAP, -GAP, WIDTH() + GAP, HEIGHT() + GAP, COLOR_BACKGROUND);
 
-        // Сетка 4×6 (геометрия по указанию человека, fix hud-silhouette-layout):
+        // Сетка 4×8 (геометрия по указанию человека, fix hud-silhouette-layout):
         //   ряды 0–1: голова 2×2 по центру (колонки 1–2)
-        //   ряды 2–3: торс 2×2 по центру; руки 1×2 по бокам (колонки 0 и 3)
-        //   ряды 4–5: ноги 1×2 под торсом (колонки 1 и 2)
+        //   ряды 2–4: торс 2×3 по центру; руки 1×3 по бокам (колонки 0 и 3)
+        //   ряды 5–7: ноги 1×3 под торсом (колонки 1 и 2)
         drawPart(guiGraphics, Limb.HEAD, 1, 0, 2, 2);
-        drawPart(guiGraphics, Limb.ARM_LEFT, 0, 2, 1, 2);
-        drawPart(guiGraphics, Limb.ARM_RIGHT, 3, 2, 1, 2);
-        drawPart(guiGraphics, Limb.TORSO, 1, 2, 2, 2);
-        drawPart(guiGraphics, Limb.LEG_LEFT, 1, 4, 1, 2);
-        drawPart(guiGraphics, Limb.LEG_RIGHT, 2, 4, 1, 2);
+        drawPart(guiGraphics, Limb.ARM_LEFT, 0, 2, 1, 3);
+        drawPart(guiGraphics, Limb.ARM_RIGHT, 3, 2, 1, 3);
+        drawPart(guiGraphics, Limb.TORSO, 1, 2, 2, 3);
+        drawPart(guiGraphics, Limb.LEG_LEFT, 1, 5, 1, 3);
+        drawPart(guiGraphics, Limb.LEG_RIGHT, 2, 5, 1, 3);
 
         guiGraphics.pose().popPose();
     }
