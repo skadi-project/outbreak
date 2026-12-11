@@ -67,5 +67,7 @@
   "death.attack.outbreak.infection.player": "%1$s погиб от заражения, которое распространил %2$s",
   "death.attack.outbreak.head_trauma": "%1$s погиб от черепно-мозговой травмы",
   "death.attack.outbreak.head_trauma.player": "%1$s получил смертельную черепно-мозговую травму по вине %2$s",
+  "death.attack.outbreak.bleeding": "%1$s истёк кровью",
+  "death.attack.outbreak.bleeding.player": "%1$s истёк кровью по вине %2$s",
   "item.outbreak.infected_zombie_egg.carrier_f": "Яйцо призыва: Заражённая %s"
 }

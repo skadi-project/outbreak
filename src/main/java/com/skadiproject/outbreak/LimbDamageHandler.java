@@ -49,6 +49,10 @@ public class LimbDamageHandler {
     public static final ResourceKey<DamageType> HEAD_TRAUMA = ResourceKey.create(
             Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(Outbreak.MODID, "head_trauma"));
 
+    /** Собственный тип урона «кровотечение» (S45.4): не путать с заражением. */
+    public static final ResourceKey<DamageType> BLEEDING = ResourceKey.create(
+            Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(Outbreak.MODID, "bleeding"));
+
     /** Радиус, в котором игроки видят титр чужой смерти от головы (допущение 27). */
     private static final double TITLE_RADIUS = 64.0;
 
@@ -302,13 +306,13 @@ public class LimbDamageHandler {
     }
 
     /**
-     * Голод, /kill и собственный урон мода (head_trauma; позже — bleeding)
+     * Голод, /kill и собственный урон мода (head_trauma, bleeding)
      * части не повреждают (д13; защита от рекурсии: смерть от головы
-     * не должна распределяться по частям снова).
+     * и тик кровотечения не должны распределяться по частям снова).
      */
     static boolean isIgnored(DamageSource source) {
         return source.is(DamageTypes.STARVE) || source.is(DamageTypes.GENERIC_KILL)
-                || source.is(HEAD_TRAUMA);
+                || source.is(HEAD_TRAUMA) || source.is(BLEEDING);
     }
 
 }

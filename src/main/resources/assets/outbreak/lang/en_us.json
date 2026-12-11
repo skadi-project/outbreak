@@ -67,5 +67,7 @@
   "death.attack.outbreak.infection.player": "%1$s was killed by infection spread by %2$s",
   "death.attack.outbreak.head_trauma": "%1$s died of a fatal head trauma",
   "death.attack.outbreak.head_trauma.player": "%1$s suffered a lethal head trauma because of %2$s",
+  "death.attack.outbreak.bleeding": "%1$s bled out",
+  "death.attack.outbreak.bleeding.player": "%1$s was bled out by %2$s",
   "item.outbreak.infected_zombie_egg.carrier_f": "Spawn Egg: Infected %s"
 }

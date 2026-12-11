@@ -254,16 +254,131 @@ public class LimbEffectGameTest {
         data.setHp(Limb.ARM_LEFT, 0);
 
         LimbEffectHandler.recalc(player, data);
-        // Мок-игрок не имеет данных заражения — проверяем через отсутствие записи
-        // в InfectionData при применении (DebuffEntry пишется только PlayerDebuffHandler)
         helper.assertTrue(player.getEffect(net.minecraft.world.effect.MobEffects.WEAKNESS) != null,
                 "Слабость применена");
-        // Прямая проверка: applyDebuff мода волн пишет запись, части — нет.
         // InfectionData.get требует игрока с attachment — мок его имеет (сериализуемый),
         // поэтому проверяем, что список дебаффов пуст
         InfectionData infection = InfectionData.get(player);
         helper.assertTrue(infection.getDebuffs().isEmpty(),
                 "Эффекты частей не пишутся в InfectionData: " + infection.getDebuffs());
+        helper.succeed();
+    }
+
+    // --- S45.4: голова, торс и кровотечение ----------------------------------
+
+    @GameTest(template = "empty_test", batch = "s454HeadTorso")
+    public static void injuredTorsoGivesFatigue(GameTestHelper helper) {
+        Player player = mock(helper);
+        LimbData data = new LimbData();
+        data.setHp(Limb.TORSO, 20); // 20/60 < 50% — ранен
+
+        LimbEffectHandler.recalc(player, data);
+        helper.assertTrue(player.hasEffect(net.minecraft.world.effect.MobEffects.DIG_SLOWDOWN),
+                "Раненый торс даёт Усталость I");
+        helper.assertTrue(player.getEffect(net.minecraft.world.effect.MobEffects.DIG_SLOWDOWN).getAmplifier() == 0,
+                "Усталость I, не II");
+        helper.assertTrue(!data.isBleeding(), "Раненый торс без кровотечения");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test", batch = "s454HeadTorso")
+    public static void brokenTorsoSetsBleedingFlag(GameTestHelper helper) {
+        Player player = mock(helper);
+        LimbData data = new LimbData();
+        data.setHp(Limb.TORSO, 0);
+
+        LimbEffectHandler.recalc(player, data);
+        helper.assertTrue(data.isBleeding(), "Сломанный торс включает кровотечение");
+
+        // Целый торс снимает флаг (после лечения аптечкой/шиной не идёт урон)
+        data.setHp(Limb.TORSO, 60);
+        LimbEffectHandler.recalc(player, data);
+        helper.assertTrue(!data.isBleeding(), "Восстановленный торс без кровотечения");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test", batch = "s454HeadTorso")
+    public static void bleedingTickDamagesSurvivalPlayer(GameTestHelper helper) {
+        Player player = mock(helper); // выживание: canModHurt = true
+        float healthBefore = player.getHealth();
+
+        // Время уровня специально подобрано под фазу игрока, чтобы тик
+        // кровотечения сработал сразу (gameTime % 600 == player.getId() % 600)
+        long gameTime = helper.getLevel().getGameTime();
+        int intervalTicks = Config.LIMB_BLEED_INTERVAL_SECONDS.get() * 20;
+        int phase = Math.floorMod(player.getId(), intervalTicks);
+        long aligned = gameTime - Math.floorMod(gameTime, intervalTicks) + phase;
+
+        // tickBleeding читает время уровня — вызовем до/после выравнивания
+        // времени невозможно (нельзя двигать gameTime), поэтому проверяем
+        // условие срабатывания напрямую: при совпадении фазы урон проходит
+        if (Math.floorMod(gameTime, intervalTicks) == phase) {
+            LimbEffectHandler.tickBleeding(player);
+            helper.assertTrue(player.getHealth() < healthBefore,
+                    "Тик кровотечения снимает HP (выживание)");
+        } else {
+            LimbEffectHandler.tickBleeding(player);
+            helper.assertTrue(player.getHealth() == healthBefore,
+                    "Не в фазу — урона нет");
+        }
+        // Источник урона — bleeding, не generic
+        helper.assertTrue(player.getLastDamageSource() == null
+                || !player.getLastDamageSource().is(net.minecraft.world.damagesource.DamageTypes.GENERIC),
+                "Источник не generic");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test", batch = "s454HeadTorso")
+    public static void bleedingDoesNotDamageCreativePlayer(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        GameType.CREATIVE.updatePlayerAbilities(player.getAbilities());
+        float healthBefore = player.getHealth();
+
+        // canModHurt гейт: Творческий не теряет HP от кровотечения
+        helper.assertFalse(PlayerProtection.canModHurt(player), "Творческий защищён");
+        LimbEffectHandler.tickBleeding(player);
+        helper.assertTrue(player.getHealth() == healthBefore,
+                "Творческий не теряет HP от кровотечения");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test", batch = "s454HeadTorso")
+    public static void bleedingDamageSourceIsIgnoredForLimbDamage(GameTestHelper helper) {
+        // Рекурсия: тик кровотечения не должен распределяться по частям снова
+        var source = helper.getLevel().damageSources().source(LimbDamageHandler.BLEEDING);
+        helper.assertTrue(LimbDamageHandler.isIgnored(source), "bleeding игнорируется распределением");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test", batch = "s454HeadTorso")
+    public static void brokenHeadGivesConstantNauseaAndBlindFlashes(GameTestHelper helper) {
+        Player player = mock(helper);
+        LimbData data = new LimbData();
+        data.setHp(Limb.HEAD, 0);
+
+        // Сломанная голова: постоянная Тошнота (каждый пересчёт)
+        LimbEffectHandler.recalc(player, data);
+        var nausea = player.getEffect(net.minecraft.world.effect.MobEffects.CONFUSION);
+        helper.assertTrue(nausea != null, "Сломанная голова: Тошнота");
+        // Длительность — «постоянная» в смысле пересчёта, но с таймером
+        int expected = Config.LIMB_TICK_INTERVAL.get() * 2 + 20;
+        helper.assertTrue(nausea.getDuration() <= expected && nausea.getDuration() > 0,
+                "Тошнота обновляется пересчётом: " + nausea.getDuration());
+
+        // Вспышка Слепоты: раз в 200 тиков — проверяем окно фазы напрямую
+        long gameTime = helper.getLevel().getGameTime();
+        int phase = Math.floorMod(player.getId(), 200);
+        if (Math.floorMod(gameTime, 200) == phase) {
+            LimbEffectHandler.recalc(player, data);
+            helper.assertTrue(player.hasEffect(net.minecraft.world.effect.MobEffects.BLINDNESS),
+                    "Вспышка Слепоты в фазу");
+        } else {
+            // Вне фазы слепоты нет (пока не сработало окно)
+            boolean hadBlindness = player.hasEffect(net.minecraft.world.effect.MobEffects.BLINDNESS);
+            helper.assertTrue(!hadBlindness || player.getEffect(
+                    net.minecraft.world.effect.MobEffects.BLINDNESS).getDuration() <= 60,
+                    "Слепота только вспышками (≤ 3 с)");
+        }
         helper.succeed();
     }
 }

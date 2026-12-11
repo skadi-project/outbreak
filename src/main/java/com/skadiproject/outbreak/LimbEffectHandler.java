@@ -72,6 +72,8 @@ public class LimbEffectHandler {
         applyLegSpeedModifiers(player, data);
         applyJumpAndSprintRestrictions(player, data);
         applyArmEffects(player, data);
+        applyHeadEffects(player, data);
+        applyTorsoEffects(player, data);
     }
 
     /**
@@ -106,6 +108,75 @@ public class LimbEffectHandler {
     /** Длительность эффектов частей: 2 пересчёта + 20 тиков запаса. */
     private static int effectDurationTicks() {
         return Config.LIMB_TICK_INTERVAL.get() * 2 + 20;
+    }
+
+    /**
+     * Голова (SPEC 2.1): раненая — эпизоды Тошноты (раз в 30 с по
+     * фазе игрока); сломанная — Тошнота постоянно + вспышки Слепоты
+     * (раз в 10 с). Эпизоды по модулю игрового времени с фазой
+     * {@code player.getId()} — размазка нагрузки.
+     */
+    private static void applyHeadEffects(Player player, LimbData data) {
+        long gameTime = player.level().getGameTime();
+        int phase = Math.floorMod(player.getId(), 600);
+        if (data.isBroken(Limb.HEAD)) {
+            // Постоянная Тошнота: обновляется каждым пересчётом
+            player.addEffect(new MobEffectInstance(
+                    MobEffects.CONFUSION, effectDurationTicks(), 0));
+            // Вспышки Слепоты: раз в 200 тиков (10 с)
+            if (Math.floorMod(gameTime, 200) == Math.floorMod(player.getId(), 200)) {
+                player.addEffect(new MobEffectInstance(
+                        MobEffects.BLINDNESS,
+                        Config.LIMB_BLIND_FLASH_SECONDS.get() * 20, 0));
+            }
+        } else if (data.isInjured(Limb.HEAD)) {
+            // Эпизоды Тошноты: раз в 600 тиков (30 с)
+            if (Math.floorMod(gameTime, 600) == phase) {
+                player.addEffect(new MobEffectInstance(
+                        MobEffects.CONFUSION,
+                        Config.LIMB_HEAD_NAUSEA_SECONDS.get() * 20, 0));
+            }
+        }
+    }
+
+    /**
+     * Торс (SPEC 2.1/2.2): раненый — Усталость I; сломанный —
+     * кровотечение (флаг в данных, урон HP раз в интервал, защита
+     * режимов {@code PlayerProtection.canModHurt} по образцу
+     * {@code HealthHazard}).
+     */
+    private static void applyTorsoEffects(Player player, LimbData data) {
+        if (data.isInjured(Limb.TORSO)) {
+            player.addEffect(new MobEffectInstance(
+                    MobEffects.DIG_SLOWDOWN, effectDurationTicks(), 0));
+        }
+        data.setBleeding(data.isBroken(Limb.TORSO));
+        if (data.isBleeding()) {
+            tickBleeding(player);
+        }
+    }
+
+    /**
+     * Тик кровотечения: раз в {@code limb.bleedIntervalSeconds} урон
+     * {@code limb.bleedDamage} HP собственным источником
+     * {@code outbreak:bleeding} (LimbDamageHandler.BLEEDING — защита
+     * от рекурсии и отдельное сообщение о смерти). Выделено для
+     * тестов с заданным временем.
+     */
+    static void tickBleeding(Player player) {
+        long gameTime = player.level().getGameTime();
+        int intervalTicks = Config.LIMB_BLEED_INTERVAL_SECONDS.get() * 20;
+        if (Math.floorMod(gameTime, intervalTicks) != Math.floorMod(player.getId(), intervalTicks)) {
+            return;
+        }
+        if (!(player instanceof ServerPlayer) || !PlayerProtection.canModHurt(player)) {
+            return;
+        }
+        float damage = Config.LIMB_BLEED_DAMAGE.get().floatValue();
+        if (damage > 0.0F) {
+            player.hurt(player.level().damageSources()
+                    .source(LimbDamageHandler.BLEEDING), damage);
+        }
     }
 
     /**
