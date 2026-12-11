@@ -2,9 +2,9 @@
 title: Известные проблемы
 audience: developer
 status: draft
-source: [CHANGELOG.md, PROGRESS.md, src/main/java/com/skadiproject/outbreak/TextureRegistry.java, src/main/java/com/skadiproject/outbreak/TextureFallback.java]
-updated: 2026-12-10
-commit: 11f2fbe
+source: [CHANGELOG.md, PROGRESS.md, src/main/java/com/skadiproject/outbreak/TextureRegistry.java, src/main/java/com/skadiproject/outbreak/TextureFallback.java, src/main/java/com/skadiproject/outbreak/LimbData.java]
+updated: 2026-12-11
+commit: 6e9b98b
 ---
 
 # Известные проблемы
@@ -26,8 +26,14 @@ commit: 11f2fbe
 MezzConfig 0.7.1, Sodium 0.8.14-beta.3, Iris 1.8.14-beta.1. Выделенный сервер
 с JEI/Jade/MezzConfig стартует чисто; клиент с Sodium показывает модели без
 артефактов. Миры 1.2.0 открываются без ошибок (проверка S31.1); миры
-1.0.0–1.3.0 открываются в 1.3.1 без конвертации (иммунитет хранится как
-отсутствие/наличие признака `outbreak:infection_immunity`).
+1.0.0–1.3.1 открываются в 1.4.0 без конвертации (иммунитет хранится как
+отсутствие/наличие признака `outbreak:infection_immunity`, прочности частей —
+как вложение `outbreak:limb_data`: нет данных = все части здоровы; проверено
+прогоном человека на старом мире 1.3.1, S48.3).
+
+Известные проблемы 1.4.0 (CHANGELOG): доработка спавна джунгли-вида в биомах
+(унаследовано, вне релиза) и Sodium на выделенном сервере не запускается
+(ограничение Sodium, не мода).
 
 ## Исторические находки из PROGRESS.md
 

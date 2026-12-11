@@ -2,9 +2,9 @@
 title: Тестирование
 audience: developer
 status: draft
-source: [build.gradle, src/main/java/com/skadiproject/outbreak, src/test/java/com/skadiproject/outbreak, PROGRESS.md, src/main/java/com/skadiproject/outbreak/TextureRegistryGameTest.java, src/main/java/com/skadiproject/outbreak/ModelGalleryGameTest.java, src/main/java/com/skadiproject/outbreak/PerfVerdictGameTest.java]
-updated: 2026-12-10
-commit: 11f2fbe
+source: [build.gradle, src/main/java/com/skadiproject/outbreak, src/test/java/com/skadiproject/outbreak, PROGRESS.md, src/main/java/com/skadiproject/outbreak/TextureRegistryGameTest.java, src/main/java/com/skadiproject/outbreak/ModelGalleryGameTest.java, src/main/java/com/skadiproject/outbreak/PerfVerdictGameTest.java, src/main/java/com/skadiproject/outbreak/LimbDataGameTest.java, src/main/java/com/skadiproject/outbreak/LimbDamageGameTest.java, src/main/java/com/skadiproject/outbreak/LimbEffectGameTest.java]
+updated: 2026-12-11
+commit: 6e9b98b
 ---
 
 # Тестирование
@@ -19,13 +19,13 @@ commit: 11f2fbe
 | Только юнит-тесты (JUnit 5) | `./gradlew test` |
 | Все GameTest (сервер без экрана) | `./gradlew runGameTestServer` |
 
-Последний прогон (релиз 1.3.1): 313 методов `@GameTest` в 48 классах, 36 юнит-тестов
+Последний прогон (релиз 1.4.0): 381 метод `@GameTest` в 55 классах, 36 юнит-тестов
 JUnit 5 в `src/test` (включая `ResourceTextureTest`) и модульные тесты
 скриптов `python3 -m unittest discover -s scripts -p "test_*.py"`.
 GameTest падает сборкой при провале (сервер крашится по умолчанию при
 отсутствии тестов — включено в run-конфигурации ModDevGradle).
 
-## Что покрыто GameTest (48 классов, 313 методов `@GameTest`)
+## Что покрыто GameTest (55 классов, 381 метод `@GameTest`)
 
 | Класс | Система |
 |---|---|
@@ -52,6 +52,12 @@ GameTest падает сборкой при провале (сервер кра�
 | `InfectionImmunityGameTest` (1.3.1) | Блокировка всех путей заражения иммунной сущностью |
 | `ImmunityCommandGameTest` (1.3.1) | Команды `/outbreak immunity` и `immunity clear` |
 | `LeatherRecipeGameTest` (1.3.1) | Рецепт кожи из гнилой плоти, остаток антисептика, ачивка книги рецептов |
+| `LimbDataGameTest` (1.4) | NBT-цикл прочностей, старые миры (пустой тег = здоров), пороги состояний |
+| `LimbDamageGameTest` (1.4) | Направления удара (фронт/тыл/бок), рассеянные веса, падения по ногам, перелив в торс, смерть/предупреждение головы, Творческий, `limb.enabled=false` |
+| `LimbEffectGameTest` (1.4) | Модификаторы скорости/прыжка, запрет спринта, эффекты рук/головы/торса, кровотечение, изоляция от `InfectionData` |
+| `LimbMedicalGameTest` (1.4) | Шина (ломает/не тратится без перелома), бинт останавливает кровотечение, аптечка, естественная регенерация |
+| `LimbSyncGameTest` (1.4) | Кодек-цикл пакета, здоровый снапшот, фильтр «отправлять только при изменении» |
+| `LimbCommandGameTest` (1.4) | Команды `/outbreak limbs` / `clear` / `hurt` / `heal` через реальный диспетчер |
 
 Шаблон всех тестов: `data/outbreak/structure/empty_test.nbt`, батчи по системам (например `s93BloodMoon`).
 
