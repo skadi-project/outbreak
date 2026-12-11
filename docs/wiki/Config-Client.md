@@ -2,9 +2,9 @@
 title: Клиентский конфиг
 audience: player
 status: draft
-source: [src/main/java/com/skadiproject/outbreak/ClientConfig.java, src/main/java/com/skadiproject/outbreak/PerfVerdict.java]
-updated: 2026-12-07
-commit: 13088df
+source: [src/main/java/com/skadiproject/outbreak/ClientConfig.java, src/main/java/com/skadiproject/outbreak/PerfVerdict.java, src/main/java/com/skadiproject/outbreak/LimbHUD.java]
+updated: 2026-12-11
+commit: 41beade
 ---
 
 # Клиентский конфиг
@@ -53,6 +53,17 @@ commit: 13088df
 Фактический замер на RTX 5060 — 8,9% на 100 зомби (см.
 [производительность внешнего вида](Dev-Model-Performance)).
 
+## HUD частей тела (1.4)
+
+Силуэт шести частей тела (голова, торс, руки, ноги) слева на экране, ниже HUD волны и бейджа стадии заражения. Цвет поля — состояние части; мигание торса — кровотечение; белая рамка — только что получен урон. Скрывается при F3 и скрытом интерфейсе; не рисуется до первого пакета от сервера 1.4.0.
+
+| Ключ | Тип | По умолчанию | Диапазон | Описание |
+|---|---|---|---|---|
+| `limbHudEnabled` | логический | `true` | — | Показывать силуэт частей тела |
+| `limbHudX` | число | `8` | 0–4096 | Отступ от левого края экрана (пиксели) |
+| `limbHudY` | число | `40` | 0–4096 | Отступ от верхнего края (под HUD волны и бейджем заражения) |
+| `limbHudScale` | число | `1.0` | 0.5–4.0 | Масштаб силуэта |
+
 ## Пример
 
 ```toml
@@ -66,6 +77,10 @@ customModels = true
 modelGlow = true
 customZombieVillager = true
 maxFpsDropPercent = 15
+limbHudEnabled = true
+limbHudX = 8
+limbHudY = 40
+limbHudScale = 1.0
 ```
 
 ## См. также

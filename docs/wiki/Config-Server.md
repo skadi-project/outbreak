@@ -2,14 +2,14 @@
 title: Серверный конфиг по разделам
 audience: admin
 status: draft
-source: [src/main/java/com/skadiproject/outbreak/Config.java]
-updated: 2026-12-10
-commit: 11f2fbe
+source: [src/main/java/com/skadiproject/outbreak/Config.java, src/main/java/com/skadiproject/outbreak/Limb.java]
+updated: 2026-12-11
+commit: 41beade
 ---
 
 # Серверный конфиг по разделам
 
-Практические пояснения к общему конфигу `config/outbreak-common.toml` (`Config.java`). Полные таблицы всех 138 ключей — [Справочник конфига](Ref-Config).
+Практические пояснения к общему конфигу `config/outbreak-common.toml` (`Config.java`). Полные таблицы всех 197 ключей — [Справочник конфига](Ref-Config).
 
 ## Спавн и лимиты зомби
 
@@ -52,6 +52,20 @@ commit: 11f2fbe
 ## Предметы лечения
 
 `useTimeBandageSeconds`, `useTimePillsSeconds`, `useTimeMedkitSeconds`, `useTimeAntidoteSeconds` — время применения; `interruptUseOnDamage`/`interruptUseOnMovement` — прерывание применения; `medkitHealAmount` — лечение аптечки (в полусердцах); `chestMedicalLootChance` — шанс лекарств в сундуках структур; `infectedMeatInfectionChance` — риск мяса.
+
+## Части тела (1.4)
+
+Секция `[limb]` — вся система локального урона по шести частям ([что это для игрока](About-Limbs), [устройство](Dev-System-Limbs)):
+
+- `limb.enabled` — мастер-выключатель (при `false` эффекты и модификаторы снимаются);
+- `limb.maxHpHead/Torso/Arm/Leg` (60/60/30/30) — прочности; `limb.injuredThreshold` (0.5) — порог «ранена»;
+- `limb.transferFactor` (1.0) — доля входящего урона, уходящая в часть; `limb.fallMinDamage` (3.0) — порог урона падения для ног;
+- `limb.headBreakFatal` (true) — мгновенная смерть при обнулении головы; `limb.resetOnDeath` (true) — сброс частей при смерти;
+- кровотечение: `limb.bleedIntervalSeconds` (30) / `limb.bleedDamage` (1.0);
+- лечение: `limb.splintRestore` (0.5) / `limb.splintUseSeconds` (5) — шина; `limb.medkitHeal` (0.5) — аптечка; `limb.naturalRegenPerMinute` (2.0) — естественная регенерация;
+- голова: `limb.headNauseaSeconds` (10) / `limb.blindFlashSeconds` (3); `limb.tickInterval` (10) — частота серверного пересчёта.
+
+Пример «хардкорные конечности»: `limb.transferFactor = 1.5`, `limb.maxHpHead = 40`, `limb.bleedDamage = 2.0`. Пример «мягкий режим»: `limb.headBreakFatal = false`, `limb.naturalRegenPerMinute = 6.0` (переломы всё равно требуют шину).
 
 ## Лечение мобов и иммунитет (1.3.1)
 
