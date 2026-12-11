@@ -2,9 +2,9 @@
 title: Глоссарий
 audience: all
 status: draft
-source: [src/main/java/com/skadiproject/outbreak, src/main/java/com/skadiproject/outbreak/TextureRegistry.java]
-updated: 2026-12-10
-commit: 11f2fbe
+source: [src/main/java/com/skadiproject/outbreak, src/main/java/com/skadiproject/outbreak/TextureRegistry.java, src/main/java/com/skadiproject/outbreak/Limb.java, src/main/java/com/skadiproject/outbreak/LimbData.java]
+updated: 2026-12-11
+commit: ae6b31a
 ---
 
 # Глоссарий
@@ -45,6 +45,11 @@ commit: 11f2fbe
 | **Иммунитет (1.3.1)** | Признак `outbreak:infection_immunity` на сущности: не заражается ни одним путём (спавн, волна, принудительно); выдаётся лечением антидотом, снимается смертью или `/outbreak immunity clear` |
 | **Конвертация (1.3.1)** | Превращение лечимого зомби в оригинального моба по таймеру 2–5 минут; переживает перезапуск мира |
 | **Дроп носителей (1.3.1)** | Материалы оригинала с заражённых (нити, шерсть, кожа, лапка, перо) и гнилая плоть с заражённых животных |
+| **Часть тела (1.4)** | Одна из шести зон игрока (голова, торс, две руки, две ноги) со своей прочностью; любой урон выбирает часть по направлению удара. См. [Части тела](About-Limbs) |
+| **Перелом (1.4)** | Прочность части на нуле: конечность не работает до шины/аптечки, торс кровоточит, голова — смерть при `limb.headBreakFatal` |
+| **Кровотечение (1.4)** | Состояние сломанного торса: 1 HP каждые 30 с, останавливается бинтом, аптечкой или лечением торса; собственный тип урона `outbreak:bleeding` |
+| **Шина (1.4)** | Предмет `outbreak:splint`: чинит первую сломанную руку/ногу до 50% прочности; без переломов не тратится |
+| **Естественная регенерация частей (1.4)** | +2 HP в минуту раненым (не сломанным) частям при полном HP и сытости ≥ 18 (`limb.naturalRegenPerMinute`) |
 
 ## См. также
 

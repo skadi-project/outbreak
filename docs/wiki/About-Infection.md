@@ -2,9 +2,9 @@
 title: Заражение игрока
 audience: all
 status: draft
-source: [src/main/java/com/skadiproject/outbreak/PlayerInfectionHandler.java, src/main/java/com/skadiproject/outbreak/PlayerDebuffHandler.java, src/main/java/com/skadiproject/outbreak/AntidoteHandler.java, src/main/java/com/skadiproject/outbreak/InfectionImmunity.java, src/main/java/com/skadiproject/outbreak/ZombieVillagerCure.java]
-updated: 2026-12-10
-commit: 11f2fbe
+source: [src/main/java/com/skadiproject/outbreak/PlayerInfectionHandler.java, src/main/java/com/skadiproject/outbreak/PlayerDebuffHandler.java, src/main/java/com/skadiproject/outbreak/AntidoteHandler.java, src/main/java/com/skadiproject/outbreak/InfectionImmunity.java, src/main/java/com/skadiproject/outbreak/ZombieVillagerCure.java, src/main/java/com/skadiproject/outbreak/LimbDamageHandler.java]
+updated: 2026-12-11
+commit: ae6b31a
 ---
 
 # Заражение игрока
@@ -53,15 +53,24 @@ commit: 11f2fbe
 
 Слепота и Тошнота проходят сами (10 с), остальные держатся до лечения.
 
+## Части тела — отдельный слой (1.4)
+
+С 1.4.0 у игрока есть и **прочность шести частей тела** ([Части тела](About-Limbs)): удары зомби одновременно бьют и по заражению (эта страница), и по частям. Слои независимы:
+
+- дебаффы заражения занимают слоты `maxDebuffs` (5), эффекты частей — **нет** (это атрибут-модификаторы и отдельные эффекты);
+- `/outbreak cure` лечит только заражение и дебаффы волн, части не трогает;
+- шина, бинт (кровотечение) и аптечка (части) работают с частями, на заражение не влияют;
+- заражение убивает через 15 минут, части — мгновенно при обнулении головы (`limb.headBreakFatal`).
+
 ## Лечение
 
 | Иконка | Предмет | Эффект | Время применения |
 |---|---|---|---|
 | ![Шприц с антидотом](images/items/antidote_syringe.png) | Шприц с антидотом | Шанс излечения: 100% / 75% / 50% на стадиях 1/2/3; можно вколоть другому игроку | 3 с |
 | ![Редкая сыворотка](images/items/boss_serum.png) | Редкая сыворотка (трофей боссов) | Гарантированное лечение любой стадии | 3 с |
-| ![Бинт](images/items/bandage.png) | Бинт | Снимает один лёгкий дебафф и Иссушение | 2 с |
+| ![Бинт](images/items/bandage.png) | Бинт | Снимает один лёгкий дебафф и Иссушение; с 1.4 останавливает кровотечение частей тела | 2 с |
 | ![Таблетки](images/items/pills.png) | Таблетки | Снимают Тошноту, Голод, Слепоту | 1 с |
-| ![Аптечка](images/items/medkit.png) | Аптечка | Снимает все дебаффы + 3 сердца | 5 с |
+| ![Аптечка](images/items/medkit.png) | Аптечка | Снимает все дебаффы + 3 сердца; с 1.4 восстанавливает все части тела на 50% | 5 с |
 
 Применение прерывается при получении урона (`interruptUseOnDamage`).
 
@@ -85,6 +94,7 @@ commit: 11f2fbe
 
 ## См. также
 
+- [Части тела](About-Limbs) — параллельная система 1.4
 - [Предметы и рецепты](About-Items-And-Recipes) — рецепты
 - [Лечение](Player-Healing-Guide) — тактика лечения
 - [Серверный конфиг](Config-Server) — все шансы настраиваются
