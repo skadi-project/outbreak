@@ -3,15 +3,15 @@ title: Outbreak — документация
 audience: all
 status: draft
 source: [README.md, PLAN.md, src/main/java/com/skadiproject/outbreak/TextureRegistry.java]
-updated: 2026-12-10
-commit: 11f2fbe
+updated: 2026-12-11
+commit: 8f6d145
 ---
 
 # Outbreak — документация
 
 Wiki-документация мода «Outbreak» (NeoForge 1.21.1, Java 21). Outbreak — зомби-мод с волнами: каждые 10 игровых суток начинается новая волна эпидемии, зомби умнеют и мутируют, а после 100 суток наступает бесконечное Безумие.
 
-Релиз **1.3.1**: лечение заражённых мобов антидотом с таймером и иммунитетом, дроп материалов с носителей, рецепт кожи из гнилой плоти, заражённое мясо и редкая сыворотка в сундуках данжей (см. [Заражение](About-Infection) и [Предметы и рецепты](About-Items-And-Recipes)).
+Релиз **1.4.0**: урон по частям тела (голова/торс/руки/ноги со своей прочностью, эффекты и лечение переломов, HUD-силуэт, шина) — см. [Части тела](About-Limbs). Предыдущий релиз 1.3.1: лечение заражённых мобов, дроп носителей, кожа из гнилой плоти, лут данжей.
 
 **Быстрый старт:** [Установка](Player-Installation) → [Первые дни](Player-First-Days) → [Как лечиться](Player-Healing-Guide).
 
@@ -21,6 +21,7 @@ Wiki-документация мода «Outbreak» (NeoForge 1.21.1, Java 21). 
 - [Волны и расписание](About-Waves)
 - [Заражённые зомби и виды](About-Zombies)
 - [Заражение игрока](About-Infection)
+- [Части тела](About-Limbs) — локальный урон по шести частям (1.4)
 - [Предметы лечения и рецепты](About-Items-And-Recipes)
 - [Креатив и вкладка мода](About-Creative-Tab) — вкладка «Outbreak» и яйца призыва (1.2)
 - [События мира](About-Events)
@@ -59,7 +60,7 @@ Wiki-документация мода «Outbreak» (NeoForge 1.21.1, Java 21). 
 
 Пакеты кода: [core](Dev-Package-Core) · [config](Dev-Package-Config) · [mob](Dev-Package-Mob) · [infection](Dev-Package-Infection) · [item](Dev-Package-Item) · [event](Dev-Package-Event) · [world](Dev-Package-World) · [client](Dev-Package-Client)
 
-Системы: [волны](Dev-System-Wave) · [заражение](Dev-System-Infection) · [ИИ зомби](Dev-System-Zombie-AI) · [спавн и замена мобов](Dev-System-Spawning) · [события](Dev-System-Events) · [сеть](Dev-System-Networking) · [данные](Dev-System-Persistence) · [производительность](Dev-System-Performance)
+Системы: [волны](Dev-System-Wave) · [заражение](Dev-System-Infection) · [части тела](Dev-System-Limbs) · [ИИ зомби](Dev-System-Zombie-AI) · [спавн и замена мобов](Dev-System-Spawning) · [события](Dev-System-Events) · [сеть](Dev-System-Networking) · [данные](Dev-System-Persistence) · [производительность](Dev-System-Performance)
 
 Расширение: [точки расширения](Dev-Extension-Points) · [новый вид зомби](Dev-HowTo-Zombie-Variant) · [новое умение ИИ](Dev-HowTo-AI-Skill) · [новое событие](Dev-HowTo-Event) · [новый предмет и рецепт](Dev-HowTo-Item-And-Recipe) · [новый ключ конфига](Dev-HowTo-Config-Option) · [звук и перевод](Dev-HowTo-Sound-And-Lang) · [мод-дополнение](Dev-Writing-An-Addon)
 
@@ -84,6 +85,6 @@ Wiki-документация мода «Outbreak» (NeoForge 1.21.1, Java 21). 
 | Minecraft | 1.21.1 |
 | Загрузчик | NeoForge 21.1.268 |
 | Java | 21 |
-| Версия мода | 1.3.1 |
+| Версия мода | 1.4.0 |
 | ModID | `outbreak` |
 | Команда мода | `/outbreak` (уровень оператора) |

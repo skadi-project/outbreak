@@ -5,6 +5,7 @@
 - [Волны](About-Waves)
 - [Зомби](About-Zombies)
 - [Заражение](About-Infection)
+- [Части тела](About-Limbs)
 - [Предметы и рецепты](About-Items-And-Recipes)
 - [Креатив и вкладка](About-Creative-Tab)
 - [События](About-Events)
