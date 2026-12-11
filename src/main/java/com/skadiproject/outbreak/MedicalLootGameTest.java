@@ -100,7 +100,9 @@ public class MedicalLootGameTest {
         var expected = List.of(
                 Outbreak.BANDAGE.get(), Outbreak.PILLS.get(), Outbreak.ANTISEPTIC.get(),
                 Outbreak.MEDKIT.get(), Outbreak.EMPTY_SYRINGE.get(), Outbreak.ANTIDOTE_SYRINGE.get(),
-                Outbreak.INFECTED_MEAT.get(), Outbreak.BOSS_SERUM.get());
+                Outbreak.INFECTED_MEAT.get(), Outbreak.BOSS_SERUM.get(),
+                // 1.4.0 (S46.1): шина (PLAN 5)
+                Outbreak.SPLINT.get());
         for (Item item : expected) {
             helper.assertTrue(seen.containsKey(item),
                     "Запись выпадает из medical_loot: " + item + " (выпало " + seen.keySet() + ")");

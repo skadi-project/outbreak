@@ -38,7 +38,7 @@ public class CreativeTabGameTest {
      * Яйца (36 штук) проверяются по каталогу отдельно.
      */
     private static final String[] EXPECTED_CORE = {
-            "outbreak:bandage", "outbreak:pills", "outbreak:medkit",
+            "outbreak:bandage", "outbreak:pills", "outbreak:medkit", "outbreak:splint",
             "outbreak:empty_syringe", "outbreak:antidote_syringe", "outbreak:antiseptic",
             "outbreak:infected_meat",
             "outbreak:boss_serum",

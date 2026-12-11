@@ -45,6 +45,17 @@
         },
         {
           "type": "minecraft:item",
+          "name": "outbreak:splint",
+          "weight": 12,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": { "type": "minecraft:uniform", "min": 1.0, "max": 2.0 }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
           "name": "outbreak:empty_syringe",
           "weight": 10,
           "functions": [

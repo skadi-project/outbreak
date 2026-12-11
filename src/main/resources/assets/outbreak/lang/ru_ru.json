@@ -13,6 +13,8 @@
   "item.outbreak.pills.desc": "Снимают Тошноту, Голод и Слепоту",
   "item.outbreak.medkit": "Аптечка",
   "item.outbreak.medkit.desc": "Снимает все дебаффы, немного лечит",
+  "item.outbreak.splint": "Шина",
+  "item.outbreak.splint.desc": "Фиксирует сломанную руку или ногу",
   "item.outbreak.empty_syringe": "Пустой шприц",
   "item.outbreak.empty_syringe.desc": "Заготовка для шприца с антидотом",
   "item.outbreak.antidote_syringe": "Шприц с антидотом",

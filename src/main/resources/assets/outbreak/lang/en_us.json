@@ -13,6 +13,8 @@
   "item.outbreak.pills.desc": "Removes Nausea, Hunger and Blindness",
   "item.outbreak.medkit": "Medkit",
   "item.outbreak.medkit.desc": "Removes all debuffs and heals a bit",
+  "item.outbreak.splint": "Splint",
+  "item.outbreak.splint.desc": "Fixes a broken arm or leg",
   "item.outbreak.empty_syringe": "Empty Syringe",
   "item.outbreak.empty_syringe.desc": "Crafting part for the antidote syringe",
   "item.outbreak.antidote_syringe": "Antidote Syringe",

@@ -852,7 +852,9 @@ public class InfectionDataGameTest {
             boolean modItem = stack.getItem() == Outbreak.BANDAGE.get() || stack.getItem() == Outbreak.PILLS.get()
                     || stack.getItem() == Outbreak.ANTISEPTIC.get() || stack.getItem() == Outbreak.MEDKIT.get()
                     || stack.getItem() == Outbreak.EMPTY_SYRINGE.get() || stack.getItem() == Outbreak.ANTIDOTE_SYRINGE.get()
-                    || stack.getItem() == Outbreak.INFECTED_MEAT.get() || stack.getItem() == Outbreak.BOSS_SERUM.get();
+                    || stack.getItem() == Outbreak.INFECTED_MEAT.get() || stack.getItem() == Outbreak.BOSS_SERUM.get()
+                    // 1.4.0 (S46.1): шина в под-таблице (PLAN 5)
+                    || stack.getItem() == Outbreak.SPLINT.get();
             helper.assertTrue(modItem, "Под-таблица должна содержать только предметы мода, а даёт " + stack.getItem());
         }
 

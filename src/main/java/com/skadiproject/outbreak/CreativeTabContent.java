@@ -33,7 +33,7 @@ public final class CreativeTabContent {
 
     /** Порядок внутри групп (TAB_SPEC.md, раздел 4); предметы вне списка — в конец группы. */
     private static final List<String> TREATMENT_ORDER = List.of(
-            "bandage", "pills", "medkit", "empty_syringe", "antidote_syringe", "antiseptic");
+            "bandage", "pills", "medkit", "splint", "empty_syringe", "antidote_syringe", "antiseptic");
     private static final List<String> FOOD_ORDER = List.of("infected_meat");
     private static final List<String> TROPHY_ORDER = List.of("boss_serum");
     private static final List<String> BLOCK_ORDER = List.of("supply_crate");

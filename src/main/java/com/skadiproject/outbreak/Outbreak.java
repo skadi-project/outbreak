@@ -178,6 +178,10 @@ public class Outbreak {
     public static final DeferredItem<Item> ANTIDOTE_SYRINGE = ITEMS.registerItem("antidote_syringe",
             props -> new MedicalItem(props, "item.outbreak.antidote_syringe.desc", MedicalItem.UseKind.SYRINGE),
             new Item.Properties().stacksTo(16));
+    // 1.4.0 (S46.1): шина — фиксирует сломанную руку/ногу (PLAN 1.4.0 раздел 4.1)
+    public static final DeferredItem<Item> SPLINT = ITEMS.registerItem("splint",
+            props -> new MedicalItem(props, "item.outbreak.splint.desc", MedicalItem.UseKind.SPLINT),
+            new Item.Properties().stacksTo(16));
     // Антисептик — 4 применения (S5.6): durability вместо стака;
     // в крафте очистки возвращает себя с прочностью на 1 меньше
     public static final DeferredItem<Item> ANTISEPTIC = ITEMS.registerItem("antiseptic",

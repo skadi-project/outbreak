@@ -133,10 +133,18 @@ public class MedicalItem extends Item {
                 useKind.finishSound, SoundSource.PLAYERS, 0.9F, 1.0F);
         // Эффекты применяются на сервере (finishUsingItem вызывается ванилью
         // только на серверной стороне); уровень-клиент в GameTest-сервере тоже серверный
+        boolean applied = true;
         if (!level.isClientSide) {
-            useKind.applyEffect(livingEntity);
+            // 1.4.0 (S46.1): шина не тратится без сломанной руки/ноги (PLAN 4.1)
+            if (useKind == UseKind.SPLINT) {
+                applied = LimbsMedicalEffects.hasBrokenLimb(livingEntity);
+            }
+            if (applied) {
+                useKind.applyEffect(livingEntity);
+            }
         }
-        if (!livingEntity.hasInfiniteMaterials() && !(livingEntity instanceof Player player && player.isCreative())) {
+        if (applied && !livingEntity.hasInfiniteMaterials()
+                && !(livingEntity instanceof Player player && player.isCreative())) {
             // расход: антисептик — durability, остальные — по 1 штуке
             if (stack.getMaxDamage() > 0) {
                 if (livingEntity.level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
@@ -165,6 +173,10 @@ public class MedicalItem extends Item {
         MEDKIT(UseAnim.EAT, Config.USE_TIME_MEDKIT_SECONDS,
                 SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundEvents.ARMOR_EQUIP_LEATHER.value(),
                 MedicalItemEffects::applyMedkit),
+        /** 1.4.0 (S46.1): шина — фиксирует сломанную руку/ногу, 5 с, анимация еды, звук дерева. */
+        SPLINT(UseAnim.EAT, Config.LIMB_SPLINT_USE_SECONDS,
+                SoundEvents.WOOD_PLACE, SoundEvents.WOOD_FALL,
+                LimbsMedicalEffects::applySplint),
         /** Шприц: 3 с — анимация питья, звук стекла. Антидот — {@link AntidoteHandler}. */
         SYRINGE(UseAnim.DRINK, Config.USE_TIME_ANTIDOTE_SECONDS,
                 SoundEvents.GLASS_PLACE, SoundEvents.BOTTLE_FILL,
