@@ -2,9 +2,9 @@
 title: Карта кода
 audience: developer
 status: draft
-source: [src/main/java/com/skadiproject/outbreak, docs/_meta/inventory.md, src/main/java/com/skadiproject/outbreak/TextureRegistry.java, src/main/java/com/skadiproject/outbreak/PerfVerdict.java]
-updated: 2026-12-10
-commit: 11f2fbe
+source: [src/main/java/com/skadiproject/outbreak, docs/_meta/inventory.md, src/main/java/com/skadiproject/outbreak/TextureRegistry.java, src/main/java/com/skadiproject/outbreak/PerfVerdict.java, src/main/java/com/skadiproject/outbreak/Limb.java, src/main/java/com/skadiproject/outbreak/LimbDamageHandler.java, src/main/java/com/skadiproject/outbreak/LimbEffectHandler.java, src/main/java/com/skadiproject/outbreak/LimbSyncPacket.java, src/main/java/com/skadiproject/outbreak/LimbHUD.java]
+updated: 2026-12-11
+commit: 8c8e1a0
 ---
 
 # Карта кода
@@ -16,8 +16,8 @@ commit: 11f2fbe
 | Класс | Роль | Страница пакета |
 |---|---|---|
 | `Outbreak` | Главный класс: реестры, конфиги, пакеты, слушатели шин | [core](Dev-Package-Core) |
-| `Config` | Общий конфиг (145 ключей) | [config](Dev-Package-Config) |
-| `ClientConfig` | Клиентский конфиг HUD, симптомов, внешнего вида (12 ключей) | [config](Dev-Package-Config) |
+| `Config` | Общий конфиг (181 ключ, 1.4: +секция `[limb]`) | [config](Dev-Package-Config) |
+| `ClientConfig` | Клиентский конфиг HUD, симптомов, внешнего вида, частей тела (16 ключей) | [config](Dev-Package-Config) |
 | `OutbreakStateReset` | Сброс статических кэшей мира на `ServerStartedEvent`/`ServerStoppedEvent` (1.2.1) | [core](Dev-Package-Core) |
 | `ZombieLimits` | Лимиты зомби без верхних границ; `0` = без лимита (1.2.1) | [config](Dev-Package-Config) |
 | `PerformanceBudget` | Бюджет тяжёлых операций в тик | [core](Dev-Package-Core) |
@@ -110,12 +110,25 @@ commit: 11f2fbe
 | `InfectionSymptomsHandler` | Клиентские симптомы (клиент) | [client](Dev-Package-Client) |
 | `RemoteVillageInfection` | Заражение деревень в чанках | [world](Dev-Package-World) |
 
+## Части тела (1.4)
+
+| Класс | Роль | Страница |
+|---|---|---|
+| `Limb` | enum шести частей: `serialName()` (команды/NBT), `id()` (ID модификаторов `outbreak:limb_<part>`), `maxHp()` из конфига | [limbs](Dev-System-Limbs) |
+| `LimbData` | Attachment `outbreak:limb_data`: прочности, кровотечение, `headWarned`, дробная регенерация | [limbs](Dev-System-Limbs) |
+| `LimbDamageHandler` | `LivingDamageEvent.Post`: классификация источника (направление/стихия/падение), веса, перелив в торс, смерть от головы (`outbreak:head_trauma`, `outbreak:bleeding`) | [limbs](Dev-System-Limbs) |
+| `LimbEffectHandler` | `EntityTickEvent.Post`: модификаторы скорости/прыжка, спринт, эффекты рук/головы/торса, кровотечение, естественная регенерация, `clearModifiers` | [limbs](Dev-System-Limbs) |
+| `LimbsMedicalEffects` | Шина (`applySplint`), бинт (`bandageStopBleeding`), аптечка (`medkitHealLimbs`) | [limbs](Dev-System-Limbs) |
+| `LimbSyncPacket` | Сервер→клиент, только при изменении (снапшот `WeakHashMap`), ручной `StreamCodec` | [limbs](Dev-System-Limbs) |
+| `LimbHUDState` / `LimbHUD` | Клиентская копия данных и силуэт 4×8 (`RenderGuiEvent.Post`) | [limbs](Dev-System-Limbs) |
+
 ## Предметы
 
 | Класс | Роль | Страница |
 |---|---|---|
-| `MedicalItem` | Базовый предмет лечения | [item](Dev-Package-Item) |
+| `MedicalItem` | Базовый предмет лечения; 1.4 — `UseKind.SPLINT` (шина) | [item](Dev-Package-Item) |
 | `MedicalItemEffects` | Эффекты применения | [item](Dev-Package-Item) |
+| `LimbsMedicalEffects` (1.4) | Эффекты лечения частей: шина, остановка кровотечения, аптечка | [limbs](Dev-System-Limbs) |
 | `AntisepticItem` | Антисептик (4 применения; 1.3.1 — остаток в рецепте кожи с прочностью −1) | [item](Dev-Package-Item) |
 | `MedicalInterruptHandler` | Прерывание применения | [item](Dev-Package-Item) |
 | `MedicalLootModifier` / `NetherLootModifier` | Глобальные модификаторы лута | [item](Dev-Package-Item) |
@@ -143,7 +156,7 @@ commit: 11f2fbe
 
 | Класс | Роль | Страница |
 |---|---|---|
-| `WaveSyncPacket` / `ZombieSyncPacket` / `InfectionSyncPacket` / `EventSyncPacket` | Пакеты сервер→клиент | [networking](Dev-System-Networking) |
+| `WaveSyncPacket` / `ZombieSyncPacket` / `InfectionSyncPacket` / `EventSyncPacket` / `LimbSyncPacket` (1.4) | Пакеты сервер→клиент | [networking](Dev-System-Networking) |
 | `WaveHUD` / `WaveHUDRenderer` / `WaveHUDPacketHandler` | HUD волны (клиент) | [client](Dev-Package-Client) |
 | `EventClientHandler` / `EventClientState` | Эффекты событий (клиент) | [client](Dev-Package-Client) |
 | `InfectedZombieClient` / `InfectedZombieRenderer` | Рендер зомби (клиент) | [client](Dev-Package-Client) |
@@ -159,7 +172,7 @@ commit: 11f2fbe
 
 | Класс / скрипт | Роль | Страница |
 |---|---|---|
-| 48 классов `*GameTest` | 313 методов игровых тестов (1.3.1: +`InfectedDropsGameTest`, `AntidoteCureGameTest`, `InfectionImmunityGameTest`, `ImmunityCommandGameTest`, `LeatherRecipeGameTest` и др.; вкладка: `CreativeTabGameTest`; яйца: `ZombieEggGameTest`, `EggErrorGameTest`) | [testing](Dev-Testing) |
+| 55 классов `*GameTest` | 381 метод игровых тестов (1.4: +`LimbDataGameTest`, `LimbDamageGameTest`, `LimbEffectGameTest`, `LimbMedicalGameTest`, `LimbSyncGameTest`, `LimbCommandGameTest` — 65 методов по частям тела) | [testing](Dev-Testing) |
 | `ResourceTextureTest` | Юнит-тест JUnit 5: ресурсы 1.3.0 — границы PNG, отсутствие заполнителя, `.mcmeta`, отражение текстур в `docs/textures/MAPPING.md` | [testing](Dev-Testing) |
 | `scripts/texture_swap.py` | Замена текстур релиза 1.3.0: `inventory`, `check-files`, `preview`, `provenance`, `sheet`, `confirm`, `apply`, `verify` | [структура проекта](Dev-Project-Structure) |
 

@@ -2,9 +2,9 @@
 title: Данные и сохранение
 audience: developer
 status: draft
-source: [src/main/java/com/skadiproject/outbreak/WaveState.java, src/main/java/com/skadiproject/outbreak/EventState.java, src/main/java/com/skadiproject/outbreak/InfectionData.java, src/main/java/com/skadiproject/outbreak/entity/InfectedZombie.java]
-updated: 2026-12-07
-commit: 13088df
+source: [src/main/java/com/skadiproject/outbreak/WaveState.java, src/main/java/com/skadiproject/outbreak/EventState.java, src/main/java/com/skadiproject/outbreak/InfectionData.java, src/main/java/com/skadiproject/outbreak/LimbData.java, src/main/java/com/skadiproject/outbreak/entity/InfectedZombie.java]
+updated: 2026-12-11
+commit: 8c8e1a0
 ---
 
 # Данные и сохранение
@@ -29,13 +29,21 @@ commit: 13088df
 - счётчик минут в Нижнем мире (`netherInfectionThresholdMinutes`)
 - список `DebuffEntry(effectId, amplifier, durationTicks)`
 
-Сериализуется автоматически в данные игрока → заражение переживает выход из мира. `copyOnDeath` не установлен: после смерти игрок возрождается здоровым (PLAN.md раздел 6).
+`outbreak:limb_data` (`LimbData`, 1.4) — тот же паттерн:
+
+- `hp[6]` — прочности частей в порядке `Limb.values()`; полная часть пишется в NBT как `-1` («здоров»), при чтении `-1` и значения выше максимума текущего конфига приравниваются к максимуму — мир переносится между конфигами;
+- `bleeding` — кровотечение сломанного торса; `headWarned` — однократность предупреждения о голове;
+- дробный остаток регенерации (`regenCarry`) не сериализируется;
+- отсутствие вложения (игроки миров 1.0.0–1.3.1) = все части здоровы — конструктор читает максимумы из конфига.
+
+Оба вложения сериализуются автоматически в данные игрока → переживают выход из мира. `copyOnDeath` не установлен: после смерти игрок возрождается здоровым (PLAN.md раздел 6); сброс частей дополнительно делает `PlayerInfectionHandler.onLivingDeath` при `limb.resetOnDeath`.
 
 ## Не сохраняется
 
 - `StorageIndex` (кэш хранилищ) — восстанавливается при сканировании/событиях блоков.
 - Состояние боссбаров `BossSpawnHandler` — пересоздаётся; `bossWave` в `WaveState` защищает от повторного спавна босса.
-- Клиентские состояния (`EventClientState`, данные `WaveHUDPacketHandler`, кэш `TextureFallback`) — приходят пакетами/проверкой заново: кэш текстур сбрасывается при загрузке уровня и перезагрузке ресурсов.
+- `LimbSyncPacket.LAST_SENT` (снапшоты «последний отправленный», 1.4) — при перезапуске теряется; вход игрока шлёт пакет принудительно (`sendCurrent`).
+- Клиентские состояния (`EventClientState`, `LimbHUDState`, данные `WaveHUDPacketHandler`, кэш `TextureFallback`) — приходят пакетами/проверкой заново: кэш текстур сбрасывается при загрузке уровня и перезагрузке ресурсов.
 
 ## Данные сущности (NBT зомби)
 
@@ -55,17 +63,18 @@ commit: 13088df
 
 ## Формат NBT
 
-`InfectionData.save/load`: `Stage` (int), `StageTicksLeft` (int) и поля счётчиков/дебаффов; `WaveState` и `EventState` аналогично пишут свои поля в `CompoundTag`.
+`InfectionData.save/load`: `Stage` (int), `StageTicksLeft` (int) и поля счётчиков/дебаффов; `WaveState` и `EventState` аналогично пишут свои поля в `CompoundTag`. `LimbData` (1.4): `Hp` (int[6], `-1` = здоров), `Bleeding` (bool), `HeadWarned` (bool); пустой/отсутствующий тег = здоров.
 
 ## Тесты
 
-`InfectionDataGameTest` (сериализация и стадии), `EventSchedulerGameTest` (персистентность событий).
+`InfectionDataGameTest` (сериализация и стадии), `EventSchedulerGameTest` (персистентность событий), `LimbDataGameTest` (NBT-цикл частей, старые миры).
 
 ## Исходники
 
 - `src/main/java/com/skadiproject/outbreak/WaveState.java` — данные волн
 - `src/main/java/com/skadiproject/outbreak/EventState.java` — события
 - `src/main/java/com/skadiproject/outbreak/InfectionData.java` — attachment
+- `src/main/java/com/skadiproject/outbreak/LimbData.java` — attachment частей тела (1.4)
 - `src/main/java/com/skadiproject/outbreak/WaveEventState.java`
 
 ## См. также

@@ -2,9 +2,9 @@
 title: Сеть и пакеты
 audience: developer
 status: draft
-source: [src/main/java/com/skadiproject/outbreak/WaveSyncPacket.java, src/main/java/com/skadiproject/outbreak/ZombieSyncPacket.java, src/main/java/com/skadiproject/outbreak/InfectionSyncPacket.java, src/main/java/com/skadiproject/outbreak/EventSyncPacket.java, src/main/java/com/skadiproject/outbreak/entity/InfectedZombie.java]
-updated: 2026-12-07
-commit: 13088df
+source: [src/main/java/com/skadiproject/outbreak/WaveSyncPacket.java, src/main/java/com/skadiproject/outbreak/ZombieSyncPacket.java, src/main/java/com/skadiproject/outbreak/InfectionSyncPacket.java, src/main/java/com/skadiproject/outbreak/EventSyncPacket.java, src/main/java/com/skadiproject/outbreak/LimbSyncPacket.java, src/main/java/com/skadiproject/outbreak/entity/InfectedZombie.java]
+updated: 2026-12-11
+commit: 8c8e1a0
 ---
 
 # Сеть и пакеты
@@ -19,6 +19,7 @@ commit: 13088df
 | `outbreak:zombie_sync` | cap | вход игрока, `/outbreak cap` |
 | `outbreak:infection_sync` | stage | вход игрока, смена стадии (`InfectionSyncPacket.sendCurrent`, `send`) |
 | `outbreak:event_sync` | список активных событий | вход игрока (`sendToPlayer`), старт/конец события (`sendToAll`) |
+| `outbreak:limb_sync` (1.4) | hp[6], maxHp[6], bleeding | вход игрока (`sendCurrent`), после тик-пересчёта и точек лечения/команд — **только при изменении** (`sendIfChanged`) |
 
 ## Регистрация
 
@@ -34,11 +35,13 @@ registrar.playToClient(TYPE, STREAM_CODEC, WaveSyncPacket::handle);
 
 ## Обработка на клиенте
 
-`WaveSyncPacket.handle` и `ZombieSyncPacket.handle` обновляют данные `WaveHUDPacketHandler`; `InfectionSyncPacket` — данные `InfectionSymptomsHandler`; `EventSyncPacket` — `EventClientState`. Обработчики выполняются на клиентском потоке и вызывают `client.execute(...)` там, где нужен главный поток.
+`WaveSyncPacket.handle` и `ZombieSyncPacket.handle` обновляют данные `WaveHUDPacketHandler`; `InfectionSyncPacket` — данные `InfectionSymptomsHandler`; `EventSyncPacket` — `EventClientState`; `LimbSyncPacket` — `LimbHUDState.accept` (клиентская статика с вспышкой урона). Обработчики выполняются на клиентском потоке и вызывают `client.execute(...)` там, где нужен главный поток.
 
 ## Отправка с сервера
 
 `PacketDistributor.sendToPlayer(player, packet)` и `sendToAll`-обёртки внутри пакетных классов. Отправка при входе: `Outbreak.onPlayerLoggedIn` и `Outbreak.onLevelLoad` (первичная синхронизация всем в мире).
+
+`LimbSyncPacket` (1.4) — единственный пакет с фильтром «отправлять только при изменении»: сервер держит слабую карту `WeakHashMap<UUID, LimbSyncPacket>` последних снапшотов; тик-обработчик вызывает `sendIfChanged(player)` после каждого пересчёта. Ручной `StreamCodec` по `FriendlyByteBuf` — полей больше, чем позволяет `StreamCodec.composite`.
 
 ## Как добавить пакет
 
@@ -50,6 +53,7 @@ registrar.playToClient(TYPE, STREAM_CODEC, WaveSyncPacket::handle);
 - `src/main/java/com/skadiproject/outbreak/ZombieSyncPacket.java`
 - `src/main/java/com/skadiproject/outbreak/InfectionSyncPacket.java`
 - `src/main/java/com/skadiproject/outbreak/EventSyncPacket.java`
+- `src/main/java/com/skadiproject/outbreak/LimbSyncPacket.java`
 
 ## См. также
 

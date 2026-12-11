@@ -3,8 +3,8 @@ title: Пакет config
 audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/Config.java, src/main/java/com/skadiproject/outbreak/ClientConfig.java]
-updated: 2026-12-08
-commit: dd85e20
+updated: 2026-12-11
+commit: 8c8e1a0
 ---
 
 # Пакет config
@@ -19,8 +19,8 @@ commit: dd85e20
 
 | Класс | Роль | Важные члены |
 |---|---|---|
-| `Config` | 138 ключей геймплея | `SPEC`, статические `*Value`-поля |
-| `ClientConfig` | 12 ключей HUD, симптомов и внешнего вида | `SPEC` |
+| `Config` | 181 ключ геймплея (1.4: +секция `[limb]`, 19 ключей) | `SPEC`, статические `*Value`-поля |
+| `ClientConfig` | 16 ключей HUD, симптомов, внешнего вида и силуэта частей | `SPEC` |
 
 ## Как это работает
 
