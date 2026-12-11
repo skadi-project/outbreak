@@ -1,7 +1,7 @@
 package com.skadiproject.outbreak;
 
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 
 /**
  * 1.4.0 (S46): эффекты медицинских предметов на части тела.
@@ -27,7 +27,7 @@ public final class LimbsMedicalEffects {
      * «если сломанных руки/ноги нет — не тратится»).
      */
     public static boolean hasBrokenLimb(LivingEntity entity) {
-        if (!(entity instanceof ServerPlayer player)) {
+        if (!(entity instanceof Player player)) {
             return false;
         }
         LimbData data = LimbData.get(player);
@@ -44,7 +44,7 @@ public final class LimbsMedicalEffects {
      * @return true, если лечение применено
      */
     public static boolean applySplint(LivingEntity entity) {
-        if (!(entity instanceof ServerPlayer player)) {
+        if (!(entity instanceof Player player)) {
             return false;
         }
         LimbData data = LimbData.get(player);
@@ -79,7 +79,7 @@ public final class LimbsMedicalEffects {
      * @return true, если кровотечение было и остановлено
      */
     public static boolean bandageStopBleeding(LivingEntity entity) {
-        if (!(entity instanceof ServerPlayer player)) {
+        if (!(entity instanceof Player player)) {
             return false;
         }
         LimbData data = LimbData.get(player);
@@ -100,7 +100,7 @@ public final class LimbsMedicalEffects {
      * кровотечение.
      */
     public static void medkitHealLimbs(LivingEntity entity) {
-        if (!(entity instanceof ServerPlayer player)) {
+        if (!(entity instanceof Player player)) {
             return;
         }
         LimbData data = LimbData.get(player);
