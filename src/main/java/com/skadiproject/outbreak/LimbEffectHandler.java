@@ -169,18 +169,17 @@ public class LimbEffectHandler {
     }
 
     /**
-     * Торс (SPEC 2.1/2.2): раненый — Усталость I; сломанный —
-     * кровотечение (флаг в данных, урон HP раз в интервал, защита
-     * режимов {@code PlayerProtection.canModHurt} по образцу
-     * {@code HealthHazard}).
+     * Торс (SPEC 2.1/2.2): раненый — Усталость I; кровотечение —
+     * устойчивое состояние (включается переломом торса в
+     * {@code LimbData.damage}, останавливается бинтом/аптечкой/лечением),
+     * тик только наносит урон по таймеру.
      */
     private static void applyTorsoEffects(Player player, LimbData data) {
         if (data.isInjured(Limb.TORSO)) {
             player.addEffect(new MobEffectInstance(
                     MobEffects.DIG_SLOWDOWN, effectDurationTicks(), 0));
         }
-        data.setBleeding(data.isBroken(Limb.TORSO));
-        if (data.isBleeding()) {
+        if (data.isBleeding() && data.isBroken(Limb.TORSO)) {
             tickBleeding(player);
         }
     }

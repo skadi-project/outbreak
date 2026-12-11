@@ -128,6 +128,13 @@ public class LimbData implements INBTSerializable<CompoundTag> {
         }
         int applied = Math.min(Math.round(amount), hp[limb.ordinal()]);
         hp[limb.ordinal()] -= applied;
+        // Кровотечение начинается в момент перелома торса (SPEC 2.2) и
+        // держится до бинта/аптечки/лечения торса — тик-обработчик его
+        // НЕ переустанавливает (fix bandage-bleeding-ignored: остановка
+        // бинта больше не затирается через полсекунды)
+        if (limb == Limb.TORSO && hp[Limb.TORSO.ordinal()] <= 0) {
+            bleeding = true;
+        }
         return applied;
     }
 

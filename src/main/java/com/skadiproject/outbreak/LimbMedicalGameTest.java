@@ -303,6 +303,28 @@ public class LimbMedicalGameTest {
     // --- S46.5: изоляция слоёв лечения ---------------------------------------
 
     @GameTest(template = "empty_test", batch = "s465Treatment")
+    public static void bandageStopSurvivesEffectTicks(GameTestHelper helper) {
+        // Fix bandage-bleeding-ignored (поведение из проверки человеком):
+        // бинт остановил кровотечение, тик-пересчёты идут дальше — флаг
+        // не должен вернуться, пока торс не сломан заново
+        Player player = mock(helper);
+        LimbData data = LimbData.get(player);
+        data.damage(Limb.TORSO, 60.0F); // перелом включает кровотечение
+        helper.assertTrue(data.isBleeding(), "Кровотечение активно");
+
+        var result = MedicalItemEffects.applyBandage(player);
+        helper.assertTrue(result.bleedingStopped(), "Бинт останавливает кровотечение");
+
+        // Серия тик-пересчётов (как реальный сервер каждые 10 тиков)
+        for (int i = 0; i < 10; i++) {
+            LimbEffectHandler.recalc(player, data);
+        }
+        helper.assertTrue(!data.isBleeding(),
+                "Тики не возвращают кровотечение после бинта (fix)");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test", batch = "s465Treatment")
     public static void splintDoesNotTouchInfectionOrWaveDebuffs(GameTestHelper helper) {
         Player player = mock(helper);
         // Заражение и дебаффы волн активны

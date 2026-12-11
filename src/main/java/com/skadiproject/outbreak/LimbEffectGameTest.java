@@ -285,15 +285,26 @@ public class LimbEffectGameTest {
     public static void brokenTorsoSetsBleedingFlag(GameTestHelper helper) {
         Player player = mock(helper);
         LimbData data = new LimbData();
-        data.setHp(Limb.TORSO, 0);
 
+        // Кровотечение начинается ПЕРЕЛОМОМ торса (damage), не тиком
+        // (fix bandage-bleeding-ignored: тик не должен переустанавливать
+        // флаг — иначе остановка бинтом стирается через полсекунды)
+        data.damage(Limb.TORSO, 60.0F);
+        helper.assertTrue(data.isBroken(Limb.TORSO), "Торс сломан");
+        helper.assertTrue(data.isBleeding(), "Перелом торса включает кровотечение");
         LimbEffectHandler.recalc(player, data);
-        helper.assertTrue(data.isBleeding(), "Сломанный торс включает кровотечение");
+        helper.assertTrue(data.isBleeding(), "Пересчёт не трогает кровотечение");
 
-        // Целый торс снимает флаг (после лечения аптечкой/шиной не идёт урон)
-        data.setHp(Limb.TORSO, 60);
+        // Остановка бинтом устойчива к тикам
+        data.stopBleeding();
         LimbEffectHandler.recalc(player, data);
+        helper.assertTrue(!data.isBleeding(), "Остановка бинтом переживает пересчёт");
+
+        // Лечение торса тоже снимает (в heal), новый перелом включает снова
+        data.heal(Limb.TORSO, 60.0F);
         helper.assertTrue(!data.isBleeding(), "Восстановленный торс без кровотечения");
+        data.damage(Limb.TORSO, 60.0F);
+        helper.assertTrue(data.isBleeding(), "Повторный перелом — кровотечение снова");
         helper.succeed();
     }
 
@@ -384,17 +395,21 @@ public class LimbEffectGameTest {
 
     @GameTest(template = "empty_test", batch = "s455Summary")
     public static void stopBleedingRemovesDamage(GameTestHelper helper) {
-        // Заготовка для S46: метод остановки кровотечения снимает флаг
+        // Fix bandage-bleeding-ignored: остановка бинтом устойчива —
+        // тик/пересчёт НЕ переустанавливают кровотечение (оно включается
+        // только новым переломом торса в LimbData.damage)
         Player player = mock(helper);
         LimbData data = new LimbData();
-        data.setHp(Limb.TORSO, 0);
-        data.setBleeding(true);
+        data.damage(Limb.TORSO, 60.0F);
+        helper.assertTrue(data.isBleeding(), "Перелом включил кровотечение");
 
         data.stopBleeding();
         helper.assertTrue(!data.isBleeding(), "stopBleeding снимает флаг");
-        // Но сломанный торс вернёт его при следующем пересчёте — так и должно
-        LimbEffectHandler.recalc(player, data);
-        helper.assertTrue(data.isBleeding(), "Сломанный торс возвращает кровотечение (лечить надо торс)");
+        // Пересчёты (тики) не возвращают кровотечение, пока торс не сломан заново
+        for (int i = 0; i < 5; i++) {
+            LimbEffectHandler.recalc(player, data);
+        }
+        helper.assertTrue(!data.isBleeding(), "Пересчёты не возвращают кровотечение после бинта");
         helper.succeed();
     }
 
@@ -432,7 +447,7 @@ public class LimbEffectGameTest {
         Player player = mock(helper);
         LimbData data = new LimbData();
         for (Limb limb : Limb.values()) {
-            data.setHp(limb, 0);
+            data.damage(limb, 1000.0F); // переломы через damage: торс включает кровотечение
         }
 
         LimbEffectHandler.recalc(player, data);
