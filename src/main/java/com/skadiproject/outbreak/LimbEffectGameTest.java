@@ -360,12 +360,11 @@ public class LimbEffectGameTest {
         LimbEffectHandler.recalc(player, data);
         var nausea = player.getEffect(net.minecraft.world.effect.MobEffects.CONFUSION);
         helper.assertTrue(nausea != null, "Сломанная голова: Тошнота");
-        // Длительность — «постоянная» в смысле пересчёта, но с таймером
         int expected = Config.LIMB_TICK_INTERVAL.get() * 2 + 20;
         helper.assertTrue(nausea.getDuration() <= expected && nausea.getDuration() > 0,
                 "Тошнота обновляется пересчётом: " + nausea.getDuration());
 
-        // Вспышка Слепоты: раз в 200 тиков — проверяем окно фазы напрямую
+        // Вспышка Слепоты: раз в 200 тиков — окно фазы напрямую
         long gameTime = helper.getLevel().getGameTime();
         int phase = Math.floorMod(player.getId(), 200);
         if (Math.floorMod(gameTime, 200) == phase) {
@@ -373,12 +372,83 @@ public class LimbEffectGameTest {
             helper.assertTrue(player.hasEffect(net.minecraft.world.effect.MobEffects.BLINDNESS),
                     "Вспышка Слепоты в фазу");
         } else {
-            // Вне фазы слепоты нет (пока не сработало окно)
             boolean hadBlindness = player.hasEffect(net.minecraft.world.effect.MobEffects.BLINDNESS);
             helper.assertTrue(!hadBlindness || player.getEffect(
                     net.minecraft.world.effect.MobEffects.BLINDNESS).getDuration() <= 60,
                     "Слепота только вспышками (≤ 3 с)");
         }
+        helper.succeed();
+    }
+
+    // --- S45.5: сводные тесты дебаффов ----------------------------------------
+
+    @GameTest(template = "empty_test", batch = "s455Summary")
+    public static void stopBleedingRemovesDamage(GameTestHelper helper) {
+        // Заготовка для S46: метод остановки кровотечения снимает флаг
+        Player player = mock(helper);
+        LimbData data = new LimbData();
+        data.setHp(Limb.TORSO, 0);
+        data.setBleeding(true);
+
+        data.stopBleeding();
+        helper.assertTrue(!data.isBleeding(), "stopBleeding снимает флаг");
+        // Но сломанный торс вернёт его при следующем пересчёте — так и должно
+        LimbEffectHandler.recalc(player, data);
+        helper.assertTrue(data.isBleeding(), "Сломанный торс возвращает кровотечение (лечить надо торс)");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test", batch = "s455Summary")
+    public static void limbEffectsIgnoreMaxDebuffsLimit(GameTestHelper helper) {
+        // Правило 13: MAX_DEBUFFS ограничивает только дебаффы волн из InfectionData,
+        // эффекты частей не занимают слоты — все части повреждены одновременно
+        Player player = mock(helper);
+        LimbData data = new LimbData();
+        for (Limb limb : Limb.values()) {
+            data.setHp(limb, 0); // всё сломано
+        }
+        int maxDebuffs = Config.MAX_DEBUFFS.get();
+
+        LimbEffectHandler.recalc(player, data);
+        // 3 эффекта частей применены, невзирая на maxDebuffs
+        int applied = 0;
+        for (net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> effect : new net.minecraft.core.Holder[] {
+                net.minecraft.world.effect.MobEffects.WEAKNESS,
+                net.minecraft.world.effect.MobEffects.DIG_SLOWDOWN,
+                net.minecraft.world.effect.MobEffects.CONFUSION }) {
+            if (player.hasEffect(effect)) {
+                applied++;
+            }
+        }
+        helper.assertTrue(applied >= 3, "Все эффекты частей применены (не ограничены maxDebuffs=" + maxDebuffs + ")");
+        InfectionData infection = InfectionData.get(player);
+        helper.assertTrue(infection.getDebuffs().isEmpty(),
+                "InfectionData чист (слой частей не трогает maxDebuffs)");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test", batch = "s455Summary")
+    public static void allLimbsBrokenFullDebuffSet(GameTestHelper helper) {
+        Player player = mock(helper);
+        LimbData data = new LimbData();
+        for (Limb limb : Limb.values()) {
+            data.setHp(limb, 0);
+        }
+
+        LimbEffectHandler.recalc(player, data);
+        // Скорость: оба модификатора ног
+        helper.assertTrue(player.getAttribute(Attributes.MOVEMENT_SPEED).getModifier(Limb.LEG_LEFT.id()) != null
+                && player.getAttribute(Attributes.MOVEMENT_SPEED).getModifier(Limb.LEG_RIGHT.id()) != null,
+                "Обе ноги замедлены");
+        // Прыжок заблокирован
+        helper.assertTrue(player.getAttributeValue(Attributes.JUMP_STRENGTH) <= 0.0, "Прыжок заблокирован");
+        // Руки: Слабость II + Усталость
+        helper.assertTrue(player.getEffect(net.minecraft.world.effect.MobEffects.WEAKNESS).getAmplifier() == 1,
+                "Слабость II от сломанных рук");
+        // Голова: Тошнота
+        helper.assertTrue(player.hasEffect(net.minecraft.world.effect.MobEffects.CONFUSION), "Тошнота от головы");
+        // Торс: кровотечение
+        helper.assertTrue(data.isBleeding(), "Кровотечение от торса");
         helper.succeed();
     }
 }
