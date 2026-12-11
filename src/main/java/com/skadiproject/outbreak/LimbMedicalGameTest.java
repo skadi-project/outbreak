@@ -292,4 +292,48 @@ public class LimbMedicalGameTest {
         helper.assertTrue(!data.isHeadWarned(), "Предупреждение снято регенерацией");
         helper.succeed();
     }
+
+    // --- S46.5: изоляция слоёв лечения ---------------------------------------
+
+    @GameTest(template = "empty_test", batch = "s465Treatment")
+    public static void splintDoesNotTouchInfectionOrWaveDebuffs(GameTestHelper helper) {
+        Player player = mock(helper);
+        // Заражение и дебаффы волн активны
+        InfectionData infection = InfectionData.get(player);
+        infection.setStage(2);
+        infection.addDebuff(InfectionData.DebuffEntry.permanent("minecraft:weakness", 0));
+        player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                net.minecraft.world.effect.MobEffects.WEAKNESS, 400, 0));
+
+        // Шина чинит сломанную ногу
+        LimbData data = LimbData.get(player);
+        data.setHp(Limb.LEG_LEFT, 0);
+        boolean applied = LimbsMedicalEffects.applySplint(player);
+        helper.assertTrue(applied && data.hp(Limb.LEG_LEFT) == 15, "Шина лечит ногу");
+
+        // Заражение не тронуто
+        helper.assertTrue(infection.getStage() == 2, "Стадия заражения не изменилась");
+        helper.assertTrue(infection.getDebuffs().size() == 1,
+                "Дебаффы волн не сняты: " + infection.getDebuffs().size());
+        helper.assertTrue(player.hasEffect(net.minecraft.world.effect.MobEffects.WEAKNESS),
+                "Ванильная Слабость волн осталась");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test", batch = "s465Treatment")
+    public static void pillsDoNotTouchLimbs(GameTestHelper helper) {
+        // Таблетки — только Тошнота/Голод/Слепота волн, части не лечат
+        Player player = mock(helper);
+        InfectionData infection = InfectionData.get(player);
+        infection.addDebuff(new InfectionData.DebuffEntry("minecraft:nausea", 0, 400));
+        LimbData data = LimbData.get(player);
+        data.setHp(Limb.LEG_LEFT, 10);
+        data.setBleeding(true);
+
+        var result = MedicalItemEffects.applyPills(player);
+        helper.assertTrue(result.debuffsRemoved() == 1, "Тошнота снята");
+        helper.assertTrue(data.hp(Limb.LEG_LEFT) == 10, "Часть не изменена таблетками");
+        helper.assertTrue(!result.bleedingStopped(), "Кровотечение не останавливают таблетки");
+        helper.succeed();
+    }
 }
