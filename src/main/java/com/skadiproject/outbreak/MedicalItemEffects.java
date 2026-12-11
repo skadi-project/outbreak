@@ -46,11 +46,19 @@ public final class MedicalItemEffects {
     private static final List<String> PILLS_SET = List.of(
             "minecraft:nausea", "minecraft:hunger", "minecraft:blindness");
 
-    /** Результат применения: сколько каких дебаффов снято. */
-    public record Result(int debuffsRemoved, boolean witherRemoved, float healed) {
+    /**
+     * Результат применения: сколько каких дебаффов снято.
+     * 1.4.0 (S46.3): добавлен компонент {@code bleedingStopped} (бинт/аптечка
+     * останавливают кровотечение торса). Старый трёхаргументный конструктор
+     * сохранён для совместимости.
+     */
+    public record Result(int debuffsRemoved, boolean witherRemoved, float healed, boolean bleedingStopped) {
+        public Result(int debuffsRemoved, boolean witherRemoved, float healed) {
+            this(debuffsRemoved, witherRemoved, healed, false);
+        }
     }
 
-    /** Бинт: один лёгкий дебафф (первый из записанных) и Иссушение. */
+    /** Бинт: один лёгкий дебафф (первый из записанных) и Иссушение; останавливает кровотечение торса (1.4.0). */
     public static Result applyBandage(LivingEntity entity) {
         InfectionData data = dataOf(entity);
         String light = data.getDebuffs().stream()
@@ -68,7 +76,9 @@ public final class MedicalItemEffects {
         if (wither) {
             removed += removeDebuff(entity, data, WITHER);
         }
-        return new Result(removed, wither, 0.0F);
+        // 1.4.0 (S46.3, PLAN 4.2): расширение — остановка кровотечения
+        boolean bleedingStopped = LimbsMedicalEffects.bandageStopBleeding(entity);
+        return new Result(removed, wither, 0.0F, bleedingStopped);
     }
 
     /** Таблетки: снимают ровно Тошноту, Голод, Слепоту. */
@@ -81,7 +91,7 @@ public final class MedicalItemEffects {
         return new Result(removed, false, 0.0F);
     }
 
-    /** Аптечка: все дебаффы и немного здоровья (конфиг). */
+    /** Аптечка: все дебаффы, немного здоровья (конфиг) и все части на 50% максимума (1.4.0). */
     public static Result applyMedkit(LivingEntity entity) {
         InfectionData data = dataOf(entity);
         var debuffs = data.getDebuffs();
@@ -90,11 +100,15 @@ public final class MedicalItemEffects {
                 .map(InfectionData.DebuffEntry::effectId).toList())) {
             removeDebuff(entity, data, id);
         }
+        // 1.4.0 (S46.3, PLAN 4.3): расширение — восстановление частей
+        boolean wasBleeding = entity instanceof net.minecraft.world.entity.player.Player player
+                && LimbData.get(player).isBleeding();
+        LimbsMedicalEffects.medkitHealLimbs(entity);
         float heal = Config.MEDKIT_HEAL_AMOUNT.get().floatValue();
         if (heal > 0) {
             entity.heal(heal);
         }
-        return new Result(removed, false, heal);
+        return new Result(removed, false, heal, wasBleeding);
     }
 
     /** Данные заражения игрока; у других существ — заглушка без записей. */

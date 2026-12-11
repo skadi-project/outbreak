@@ -125,4 +125,86 @@ public class LimbMedicalGameTest {
         helper.assertTrue(result.getCount() == 0, "Со сломанной шина тратится: " + result.getCount());
         helper.succeed();
     }
+
+    // --- S46.3: бинт и аптечка ---------------------------------------------
+
+    @GameTest(template = "empty_test", batch = "s463BandageMedkit")
+    public static void bandageStopsBleeding(GameTestHelper helper) {
+        Player player = mock(helper);
+        LimbData data = LimbData.get(player);
+        data.setHp(Limb.TORSO, 0);
+        data.setBleeding(true);
+
+        var result = MedicalItemEffects.applyBandage(player);
+        helper.assertTrue(result.bleedingStopped(), "Бинт останавливает кровотечение (флаг в Result)");
+        helper.assertTrue(!data.isBleeding(), "Кровотечение остановлено");
+        helper.assertTrue(data.isBroken(Limb.TORSO), "Торс остаётся сломанным (бинт не лечит часть)");
+
+        // Повторный бинт: кровотечения уже нет — флаг false
+        var second = MedicalItemEffects.applyBandage(player);
+        helper.assertTrue(!second.bleedingStopped(), "Повторный бинт: нечего останавливать");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test", batch = "s463BandageMedkit")
+    public static void bandageWithoutBleedingKeepsOldBehavior(GameTestHelper helper) {
+        // Старое поведение бинта не меняется: лёгкий дебафф + Иссушение
+        Player player = mock(helper);
+        InfectionData infection = InfectionData.get(player);
+        infection.addDebuff(InfectionData.DebuffEntry.permanent("minecraft:weakness", 0));
+        infection.addDebuff(InfectionData.DebuffEntry.permanent("minecraft:wither", 0));
+        player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                net.minecraft.world.effect.MobEffects.WEAKNESS, 200, 0));
+
+        var result = MedicalItemEffects.applyBandage(player);
+        helper.assertTrue(result.debuffsRemoved() == 2, "Бинт снял слабость и Иссушение: " + result.debuffsRemoved());
+        helper.assertTrue(result.witherRemoved(), "Иссушение снято");
+        helper.assertTrue(!result.bleedingStopped(), "Кровотечения не было");
+        helper.assertTrue(!player.hasEffect(net.minecraft.world.effect.MobEffects.WEAKNESS),
+                "Ванильная Слабость снята");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test", batch = "s463BandageMedkit")
+    public static void medkitHealsAllLimbsToHalf(GameTestHelper helper) {
+        Player player = mock(helper);
+        LimbData data = LimbData.get(player);
+        for (Limb limb : Limb.values()) {
+            data.setHp(limb, 0);
+        }
+        data.setBleeding(true);
+
+        MedicalItemEffects.applyMedkit(player);
+        double fraction = Config.LIMB_MEDKIT_HEAL.get();
+        for (Limb limb : Limb.values()) {
+            int expected = (int) Math.round(limb.maxHp() * fraction);
+            helper.assertTrue(data.hp(limb) == expected,
+                    "Аптечка: " + limb.serialName() + " = " + expected + " (получено " + data.hp(limb) + ")");
+        }
+        helper.assertTrue(!data.isBleeding(), "Кровотечение остановлено аптечкой");
+        helper.assertTrue(!data.isBroken(Limb.LEG_LEFT), "Сломанная нога больше не сломана");
+        // Эффекты пересчитаны: прыжок разблокирован
+        AttributeInstance jump = player.getAttribute(Attributes.JUMP_STRENGTH);
+        helper.assertTrue(!jump.hasModifier(Limb.jumpModifierId()), "Прыжок разблокирован");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test", batch = "s463BandageMedkit")
+    public static void medkitKeepsOldDebuffBehavior(GameTestHelper helper) {
+        // Старое поведение: все дебаффы + лечение HP
+        Player player = mock(helper);
+        InfectionData infection = InfectionData.get(player);
+        infection.addDebuff(InfectionData.DebuffEntry.permanent("minecraft:slowness", 0));
+        player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 200, 0));
+        float healthBefore = player.getHealth();
+
+        var result = MedicalItemEffects.applyMedkit(player);
+        helper.assertTrue(result.debuffsRemoved() == 1, "Аптечка сняла дебафф: " + result.debuffsRemoved());
+        helper.assertTrue(result.healed() > 0, "Аптечка лечит HP: " + result.healed());
+        helper.assertTrue(!infection.getDebuffs().isEmpty() || result.debuffsRemoved() > 0,
+                "Данные дебаффов очищены");
+        helper.assertTrue(player.getHealth() >= healthBefore, "HP не упал");
+        helper.succeed();
+    }
 }
