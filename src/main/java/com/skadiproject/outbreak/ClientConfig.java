@@ -29,6 +29,20 @@ public class ClientConfig {
             .comment("Show the zombie limit on the HUD")
             .define("hudShowCap", false);
 
+    // 1.4.0 (S47.3): HUD-силуэт частей тела
+    public static final ModConfigSpec.BooleanValue LIMB_HUD_ENABLED = BUILDER
+            .comment("Show the limb silhouette HUD")
+            .define("limbHudEnabled", true);
+    public static final ModConfigSpec.IntValue LIMB_HUD_X = BUILDER
+            .comment("Limb HUD X offset from the left screen edge (pixels)")
+            .defineInRange("limbHudX", 8, 0, 4096);
+    public static final ModConfigSpec.IntValue LIMB_HUD_Y = BUILDER
+            .comment("Limb HUD Y offset from the top screen edge (pixels; below the wave HUD)")
+            .defineInRange("limbHudY", 24, 0, 4096);
+    public static final ModConfigSpec.DoubleValue LIMB_HUD_SCALE = BUILDER
+            .comment("Limb HUD silhouette scale (1.0 = normal)")
+            .defineInRange("limbHudScale", 1.0, 0.5, 4.0);
+
     // S4.6: симптомы заражения
     public static final ModConfigSpec.BooleanValue HEARTBEAT_ENABLED = BUILDER
             .comment("Play the infection heartbeat sound (faster and louder per stage)")

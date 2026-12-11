@@ -104,7 +104,7 @@ python3 scripts/progress.py report-pack BUG-S44.6-01
 | Текущая задача | S47.2 |
 | Выполнено задач | 22 из 32 |
 | Последняя успешная сборка | 2026-12-11 20:55 |
-| Последний коммит | b992276 |
+| Последний коммит | ea91b01 |
 | Версия мода               | 1.4.0-dev |
 | Открытых блокеров | 0 |
 
@@ -266,7 +266,7 @@ python3 scripts/progress.py report-pack BUG-S44.6-01
 | Задача | Что сделать | Статус | Коммит | Заметки и результат проверки |
 |:------:| ----- |:------:|:------:| ----- |
 | S47.1 | Пакет синхронизации LimbSyncPacket | ✅ | b992276 | LimbSyncPacket: StreamCodec ручной (readVarInt/writeVarInt x12 + boolean; composite ограничен), equals/hashCode переопределены для массивов (фильтр изменений); sendIfChanged - WeakHashMap<UUID,snapshot> кэш, equals-фильтр; sendCurrent при onPlayerLoggedIn; отправка: тик-обработчик после recalc, limbs hurt/heal/clear, applySplint/medkit/bandage (syncHud через instanceof ServerPlayer - мок в тестах не ServerPlayer); LimbHUDState - клиентская статика (Dist.CLIENT, не грузится на сервере) с вспышкой урона 10 тиков; тесты 3: кодек-цикл все поля, здоровый снапшот, фильтр кэша (первое/без изменений/изменение/сброс - GameTest-сервер без игроков -> ветка кэш-хелперов); build зелёный, GameTest 381/381 (378+3); клиентский приём и HUD - человек на S47.5 |
-| S47.2 | HUD-силуэт | ⬜ |  |  |
+| S47.2 | HUD-силуэт | 🟦 |  |  |
 | S47.3 | Клиентский конфиг | ⬜ |  |  |
 | S47.4 | Тесты индикаторов | ⬜ |  |  |
 | S47.5 | HUD в игре (человек) | ⬜ |  |  |
