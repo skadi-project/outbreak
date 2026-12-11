@@ -61,12 +61,41 @@ public class LimbEffectHandler {
             return;
         }
         recalc(player, data);
+        naturalRegen(player, data);
+    }
+
+    /**
+     * Естественное восстановление (S46.4, PLAN 4.4): раненые (не
+     * сломанные) части +{@code limb.naturalRegenPerMinute} в минуту
+     * при полном HP и сытости ≥ 18 (условия ванильной регенерации);
+     * сломанные — никогда (только шина/аптечка). Дробные HP
+     * копятся в {@code LimbData.regenCarry} и применяются целыми.
+     */
+    static void naturalRegen(Player player, LimbData data) {
+        double perMinute = Config.LIMB_NATURAL_REGEN_PER_MINUTE.get();
+        if (perMinute <= 0.0 || !data.hasAnyDamage()) {
+            return;
+        }
+        if (player.getHealth() < player.getMaxHealth()
+                || player.getFoodData().getFoodLevel() < 18) {
+            return;
+        }
+        double amount = perMinute / 60.0 * Config.LIMB_TICK_INTERVAL.get() / 20.0;
+        if (amount <= 0.0) {
+            return;
+        }
+        for (Limb limb : Limb.values()) {
+            if (!data.isBroken(limb) && data.hp(limb) < limb.maxHp()) {
+                data.addRegen(limb, amount);
+            }
+        }
     }
 
     /**
      * Пересчёт всех эффектов частей для игрока. Публично для тестов
      * (мок-игрок не ServerPlayer — событие его не видит, но атрибуты и
-     * эффекты работают на любом {@link Player}).
+     * эффекты работают на любом {@link Player}). Естественная
+     * регенерация — отдельно в тик-обработчике ({@link #naturalRegen}).
      */
     public static void recalc(Player player, LimbData data) {
         applyLegSpeedModifiers(player, data);

@@ -71,10 +71,10 @@ public class SplintItemGameTest {
                 }
             }
         }
-        // 12/95 ≈ 12.6%: ждём 8–18% при 300 бросках
+        // 12/125 ≈ 9.6%: ждём 6–14% при 300 бросках
         double share = hits / (double) rolls;
-        helper.assertTrue(share > 0.08 && share < 0.18,
-                "Шина в луте с весом ~12%: " + (share * 100) + "% (" + hits + "/" + rolls + ")");
+        helper.assertTrue(share > 0.06 && share < 0.14,
+                "Шина в луте с весом ~9.6%: " + (share * 100) + "% (" + hits + "/" + rolls + ")");
         helper.succeed();
     }
 

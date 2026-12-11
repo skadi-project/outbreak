@@ -202,9 +202,94 @@ public class LimbMedicalGameTest {
         var result = MedicalItemEffects.applyMedkit(player);
         helper.assertTrue(result.debuffsRemoved() == 1, "Аптечка сняла дебафф: " + result.debuffsRemoved());
         helper.assertTrue(result.healed() > 0, "Аптечка лечит HP: " + result.healed());
-        helper.assertTrue(!infection.getDebuffs().isEmpty() || result.debuffsRemoved() > 0,
-                "Данные дебаффов очищены");
         helper.assertTrue(player.getHealth() >= healthBefore, "HP не упал");
+        helper.succeed();
+    }
+
+    // --- S46.4: естественное восстановление ----------------------------------
+
+    @GameTest(template = "empty_test", batch = "s464Regen")
+    public static void injuredLimbRegeneratesWhenHealthyAndFed(GameTestHelper helper) {
+        Player player = mock(helper);
+        // Условия: полный HP и сытость ≥ 18
+        player.setHealth(player.getMaxHealth());
+        player.getFoodData().setFoodLevel(20);
+        LimbData data = LimbData.get(player);
+        data.setHp(Limb.LEG_LEFT, 20); // 20/30 — ранена
+
+        LimbEffectHandler.naturalRegen(player, data);
+        // 2/мин при пересчёте раз в 10 тиков: 0.017 за пересчёт — целых HP нет
+        helper.assertTrue(data.hp(Limb.LEG_LEFT) == 20,
+                "Один пересчёт (0.017 HP) не добавляет целых HP: " + data.hp(Limb.LEG_LEFT));
+
+        // 62 пересчёта (~31 с) × 0.0167 ≈ 1.03 → 1 целый HP
+        for (int i = 0; i < 62; i++) {
+            LimbEffectHandler.naturalRegen(player, data);
+        }
+        helper.assertTrue(data.hp(Limb.LEG_LEFT) == 21,
+                "Регенерация накапливается (20 → 21 за ~31 с пересчётов): " + data.hp(Limb.LEG_LEFT));
+        helper.assertTrue(!data.isBroken(Limb.LEG_LEFT), "Часть не сломана");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test", batch = "s464Regen")
+    public static void brokenLimbNeverRegeneratesNaturally(GameTestHelper helper) {
+        Player player = mock(helper);
+        player.setHealth(player.getMaxHealth());
+        player.getFoodData().setFoodLevel(20);
+        LimbData data = LimbData.get(player);
+        data.setHp(Limb.LEG_RIGHT, 0);
+
+        for (int i = 0; i < 20; i++) {
+            LimbEffectHandler.naturalRegen(player, data);
+        }
+        helper.assertTrue(data.isBroken(Limb.LEG_RIGHT),
+                "Сломанная часть не восстанавливается сама: " + data.hp(Limb.LEG_RIGHT));
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test", batch = "s464Regen")
+    public static void regenRequiresFullHpAndFood(GameTestHelper helper) {
+        Player player = mock(helper);
+        player.getFoodData().setFoodLevel(20);
+        LimbData data = LimbData.get(player);
+        data.setHp(Limb.ARM_LEFT, 10);
+
+        // Не полный HP — нет регенерации
+        player.setHealth(player.getMaxHealth() - 2.0F);
+        for (int i = 0; i < 10; i++) {
+            LimbEffectHandler.naturalRegen(player, data);
+        }
+        helper.assertTrue(data.hp(Limb.ARM_LEFT) == 10,
+                "При неполном HP регенерации нет: " + data.hp(Limb.ARM_LEFT));
+
+        // Полный HP, но сытость < 18 — нет регенерации
+        player.setHealth(player.getMaxHealth());
+        player.getFoodData().setFoodLevel(17);
+        for (int i = 0; i < 10; i++) {
+            LimbEffectHandler.naturalRegen(player, data);
+        }
+        helper.assertTrue(data.hp(Limb.ARM_LEFT) == 10,
+                "При сытости < 18 регенерации нет: " + data.hp(Limb.ARM_LEFT));
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test", batch = "s464Regen")
+    public static void regenClearsHeadWarningAboveCritical(GameTestHelper helper) {
+        Player player = mock(helper);
+        player.setHealth(player.getMaxHealth());
+        player.getFoodData().setFoodLevel(20);
+        LimbData data = LimbData.get(player);
+        data.setHp(Limb.HEAD, 10); // < 25 % от 60
+        data.setHeadWarned(true);
+
+        // Регенерация поднимет голову выше 25 % — флаг снимется (LimbData.heal)
+        // 1200 пересчётов (~10 мин игрового времени) × 0.0167 ≈ 20 HP: 10 → 30
+        for (int i = 0; i < 1200; i++) {
+            LimbEffectHandler.naturalRegen(player, data);
+        }
+        helper.assertTrue(data.hp(Limb.HEAD) >= 29, "Голова восстановилась: " + data.hp(Limb.HEAD));
+        helper.assertTrue(!data.isHeadWarned(), "Предупреждение снято регенерацией");
         helper.succeed();
     }
 }

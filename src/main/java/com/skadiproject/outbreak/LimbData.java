@@ -35,6 +35,12 @@ public class LimbData implements INBTSerializable<CompoundTag> {
     private boolean bleeding;
     /** Предупреждение о тяжело раненой голове уже отправлено (однократность). */
     private boolean headWarned;
+    /**
+     * Дробный остаток естественной регенерации (S46.4): конфиг даёт
+     * нецелые HP за пересчёт (2/мин ≈ 0.33 за 10 тиков) — копим и
+     * применяем целыми. Не сериализуется: сбрасывается перезапуском.
+     */
+    private final double[] regenCarry = new double[Limb.COUNT];
 
     public LimbData() {
         restoreFull();
@@ -151,6 +157,23 @@ public class LimbData implements INBTSerializable<CompoundTag> {
     /** Установить точное значение прочности (команда {@code limbs hurt/heal}, тесты). */
     public void setHp(Limb limb, int value) {
         hp[limb.ordinal()] = Math.max(0, Math.min(value, limb.maxHp()));
+        regenCarry[limb.ordinal()] = 0.0;
+    }
+
+    /**
+     * Добавить дробную регенерацию с накоплением (S46.4): целая часть
+     * сразу в {@code heal}, остаток копится до следующего пересчёта.
+     */
+    public void addRegen(Limb limb, double amount) {
+        if (amount <= 0 || isBroken(limb) || hp[limb.ordinal()] >= limb.maxHp()) {
+            return;
+        }
+        double total = regenCarry[limb.ordinal()] + amount;
+        int whole = (int) total;
+        regenCarry[limb.ordinal()] = total - whole;
+        if (whole > 0) {
+            heal(limb, whole);
+        }
     }
 
     /** Данные вложения игрока (создаётся при первом обращении, дефолт — здоров). */
