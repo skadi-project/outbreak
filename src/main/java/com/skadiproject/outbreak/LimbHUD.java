@@ -119,15 +119,16 @@ public class LimbHUD {
 
     /** Цвет части по доле прочности и спец-состояниям. */
     private static int colorFor(Limb limb) {
-        if (LimbHUDState.hp(limb) <= 0) {
-            return COLOR_BROKEN;
-        }
-        // Кровотечение: контрастное мигание торса красный/тёмный (20 тиков период);
-        // фикс torso-no-blink: оттенки были слишком близки — теперь красный ↔ тёмно-серый
+        // Кровотечение ПЕРВЫМ: оно возможно только при сломанном торсе (hp=0),
+        // а проверка «сломан → серый» ниже перекрывала мигание (fix
+        // torso-no-blink: ветка была недостижима, торс всегда был серым)
         if (limb == Limb.TORSO && LimbHUDState.isBleeding()) {
             Minecraft mc = Minecraft.getInstance();
             long time = mc.level != null ? mc.level.getGameTime() : 0L;
             return time % 20L < 10L ? COLOR_CRITICAL : COLOR_BLEED_DARK;
+        }
+        if (LimbHUDState.hp(limb) <= 0) {
+            return COLOR_BROKEN;
         }
         int max = Math.max(1, LimbHUDState.maxHp(limb));
         double fraction = (double) LimbHUDState.hp(limb) / max;
