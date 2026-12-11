@@ -184,6 +184,30 @@ commit: 11f2fbe
 | `endBlocked` | Boolean | `true` | — | Block the End dimension entirely (portal activation and travel). |
 | `endermanPearlCount` | Int | `1, 0, 8` | 0–8 | Ender pearls dropped by an infected enderman zombie (origin=enderman). |
 | `endermanPearlChance` | Int | `100, 0, 100` | 0–100 | Chance (%) of enderman-origin zombies dropping ender pearls. |
+
+### Секция `[limb]` (1.4)
+
+| Ключ | Тип | По умолчанию | Диапазон | Описание |
+|---|---|---|---|---|
+| `limb.enabled` | Boolean | `true` | — | Мастер-выключатель системы частей тела |
+| `limb.maxHpHead` | Int | `60` | 1–1000 | Прочность головы; при 0 и `headBreakFatal` — мгновенная смерть |
+| `limb.maxHpTorso` | Int | `60` | 1–1000 | Прочность торса; перелом включает кровотечение |
+| `limb.maxHpArm` / `limb.maxHpLeg` | Int | `30` | 1–1000 | Прочность каждой руки / ноги |
+| `limb.injuredThreshold` | Double | `0.5` | 0.05–1.0 | Доля прочности, ниже которой часть «ранена» (дебаффы) |
+| `limb.transferFactor` | Double | `1.0` | 0.0–10.0 | Множитель урона, передаваемого в часть |
+| `limb.fallMinDamage` | Double | `3.0` | 0.0–100.0 | Минимальный урон падения, бьющий по ногам |
+| `limb.headBreakFatal` | Boolean | `true` | — | Смерть при обнулении прочности головы |
+| `limb.bleedIntervalSeconds` | Int | `30` | 1–600 | Интервал тика кровотечения, секунды |
+| `limb.bleedDamage` | Double | `1.0` | 0.0–20.0 | Урон кровотечения за тик (HP) |
+| `limb.headNauseaSeconds` | Int | `10` | 1–120 | Длительность эпизода тошноты при раненой голове |
+| `limb.blindFlashSeconds` | Int | `3` | 1–60 | Длительность вспышки слепоты при сломанной голове |
+| `limb.splintRestore` | Double | `0.5` | 0.05–1.0 | Доля прочности, до которой шина чинит сломанную руку/ногу |
+| `limb.splintUseSeconds` | Int | `5` | 1–60 | Длительность применения шины |
+| `limb.medkitHeal` | Double | `0.5` | 0.0–1.0 | Доля максимума части, восстанавливаемая аптечкой (0 = выкл) |
+| `limb.naturalRegenPerMinute` | Double | `2.0` | 0.0–100.0 | Регенерация раненых частей в минуту (0 = выкл; нужно полное HP и сытость 18+) |
+| `limb.resetOnDeath` | Boolean | `true` | — | Сброс частей при смерти (возрождение здоровым) |
+| `limb.tickInterval` | Int | `10` | 2–100 | Интервал серверного пересчёта эффектов частей, тики |
+
 ## Клиентский конфиг (`ClientConfig.java`, `config/outbreak-client.toml`)
 
 | Ключ | Тип | По умолчанию | Диапазон | Описание |
@@ -193,6 +217,10 @@ commit: 11f2fbe
 | `hudY` | Int | `4, 0, 4096` | 0–4096 | HUD Y offset from the top screen edge (pixels) |
 | `hudScale` | Double | `1.0, 0.5, 4.0` | 0.5–4.0 | HUD text scale (1.0 = normal) |
 | `hudShowCap` | Boolean | `false` | — | Show the zombie limit on the HUD |
+| `limbHudEnabled` | Boolean | `true` | — | Show the limb silhouette HUD (1.4) |
+| `limbHudX` | Int | `8, 0, 4096` | 0–4096 | Limb HUD X offset from the left screen edge (pixels) |
+| `limbHudY` | Int | `40, 0, 4096` | 0–4096 | Limb HUD Y offset (below the wave HUD and the infection stage badge) |
+| `limbHudScale` | Double | `1.0, 0.5, 4.0` | 0.5–4.0 | Limb HUD silhouette scale |
 | `heartbeatEnabled` | Boolean | `true` | — | Play the infection heartbeat sound (faster and louder per stage) |
 | `screenEffectsEnabled` | Boolean | `true` | — | Screen darkening pulse while infected (red overlay at stage 3) |
 | `symptomsBadgeEnabled` | Boolean | `true` | — | Show the infection stage badge in the HUD |
