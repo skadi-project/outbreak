@@ -27,6 +27,7 @@
   "outbreak.wave_start.madness": "MADNESS",
   "outbreak.wave_start.subtitle": "The outbreak intensifies…",
   "outbreak.limb.head_warning": "Your head is badly injured — the next hit to the head can be fatal!",
+  "outbreak.limb.splint_not_needed": "No broken arm or leg — the splint is not needed",
   "outbreak.limb.head_trauma.title": "FATAL HEAD TRAUMA",
   "outbreak.limb.head_trauma.subtitle": "%1$s suffered a lethal blow to the head",
   "outbreak.configuration.title": "Outbreak Configs",

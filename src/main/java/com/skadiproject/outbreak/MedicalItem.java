@@ -72,6 +72,17 @@ public class MedicalItem extends Item {
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand) {
+        // 1.4.0 (fix splint-consumed-without-broken, S46.6): без сломанной
+        // руки/ноги шина не применяется вовсе — ни анимация, ни расход;
+        // сообщение игроку, чтобы использование не выглядело «сломанным»
+        if (useKind == UseKind.SPLINT && !LimbsMedicalEffects.hasBrokenLimb(player)) {
+            if (!level.isClientSide) {
+                player.displayClientMessage(
+                        net.minecraft.network.chat.Component.translatable("outbreak.limb.splint_not_needed"),
+                        true);
+            }
+            return InteractionResultHolder.fail(player.getItemInHand(usedHand));
+        }
         player.startUsingItem(usedHand);
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
                 useKind.startSound, SoundSource.PLAYERS, 0.8F,
@@ -94,6 +105,16 @@ public class MedicalItem extends Item {
             return InteractionResult.PASS;
         }
         if (target instanceof Player targetPlayer && targetPlayer != player) {
+            // 1.4.0 (fix splint-consumed-without-broken): шина на игрока без
+            // сломанных руки/ноги не применяется вовсе (как и на себя)
+            if (useKind == UseKind.SPLINT && !LimbsMedicalEffects.hasBrokenLimb(targetPlayer)) {
+                if (stack.is(Outbreak.SPLINT.get())) {
+                    player.displayClientMessage(
+                            net.minecraft.network.chat.Component.translatable("outbreak.limb.splint_not_needed"),
+                            true);
+                }
+                return InteractionResult.PASS;
+            }
             // Цель сама проигрывает анимацию (у неё в руке тот же стак шприца
             // через startUsingItem(hand)); расход и лечение — в её finishUsingItem
             targetPlayer.setItemInHand(usedHand, stack.copy());

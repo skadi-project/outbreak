@@ -2,6 +2,7 @@ package com.skadiproject.outbreak;
 
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
@@ -105,22 +106,28 @@ public class LimbMedicalGameTest {
 
     @GameTest(template = "empty_test", batch = "s462SplintAction")
     public static void splintFinishUsingConsumesOnBrokenOnly(GameTestHelper helper) {
-        // Расход через finishUsingItem: со сломанной — тратится, без — нет
+        // Запрет применения и расход: со сломанной — тратится, без — не
+        // применяется вовсе (fix splint-consumed-without-broken: use() fail)
         Player player = mock(helper);
         LimbData data = LimbData.get(player);
 
-        // Без сломанных: предмет цел
+        // Без сломанных: use() отклоняет применение целиком (ПКМ ничего не делает)
         ItemStack splint = new ItemStack(Outbreak.SPLINT.get());
         player.setData(Outbreak.LIMB_DATA.get(), data);
         LimbData.get(player).setHp(Limb.ARM_LEFT, 10); // ранена, не сломана
-        var result = Outbreak.SPLINT.get().finishUsingItem(
-                splint.copy(), helper.getLevel(), player);
-        helper.assertTrue(result.getCount() == 1, "Без сломанной шина не тратится: " + result.getCount());
+        var useResult = Outbreak.SPLINT.get().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+        helper.assertTrue(useResult.getResult() == net.minecraft.world.InteractionResult.FAIL,
+                "Без сломанной use() = FAIL (применение не начинается): " + useResult.getResult());
+        helper.assertTrue(player.getUseItemRemainingTicks() == 0,
+                "Анимация применения не запущена");
 
-        // Со сломанной: тратится
+        // Со сломанной: применение разрешено и тратится
         data.setHp(Limb.ARM_LEFT, 0);
         player.setData(Outbreak.LIMB_DATA.get(), data);
-        result = Outbreak.SPLINT.get().finishUsingItem(
+        useResult = Outbreak.SPLINT.get().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+        helper.assertTrue(useResult.getResult() == net.minecraft.world.InteractionResult.CONSUME,
+                "Со сломанной use() = CONSUME: " + useResult.getResult());
+        var result = Outbreak.SPLINT.get().finishUsingItem(
                 splint.copy(), helper.getLevel(), player);
         helper.assertTrue(result.getCount() == 0, "Со сломанной шина тратится: " + result.getCount());
         helper.succeed();

@@ -27,6 +27,7 @@
   "outbreak.wave_start.madness": "БЕЗУМИЕ",
   "outbreak.wave_start.subtitle": "Эпидемия усиливается…",
   "outbreak.limb.head_warning": "Голова тяжело ранена — следующий удар в голову может стать смертельным!",
+  "outbreak.limb.splint_not_needed": "Нет сломанных руки или ноги — шина не нужна",
   "outbreak.limb.head_trauma.title": "ЧЕРЕПНО-МОЗГОВАЯ ТРАВМА",
   "outbreak.limb.head_trauma.subtitle": "%1$s получил смертельный удар в голову",
   "outbreak.configuration.title": "Outbreak Configs",
