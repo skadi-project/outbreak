@@ -99,16 +99,16 @@ python3 scripts/progress.py report-pack BUG-S44.6-01
 
 | Параметр                  | Значение         |
 | ------------------------- | ---------------- |
-| Обновлено | 2026-12-11 20:59 |
+| Обновлено | 2026-12-11 21:02 |
 | Текущий этап | S47 |
-| Текущая задача | S47.3 |
-| Выполнено задач | 23 из 32 |
-| Последняя успешная сборка | 2026-12-11 20:58 |
-| Последний коммит | 5e0ab70 |
+| Текущая задача | S47.4 |
+| Выполнено задач | 24 из 32 |
+| Последняя успешная сборка | 2026-12-11 21:02 |
+| Последний коммит | 5c5e8ee |
 | Версия мода               | 1.4.0-dev |
 | Открытых блокеров | 0 |
 
-**Следующий шаг:** S47.3, Клиентский конфиг.
+**Следующий шаг:** S47.4, Тесты индикаторов.
 
 ### Сессия 1 (2026-12-10 22:57)
 
@@ -146,9 +146,9 @@ python3 scripts/progress.py report-pack BUG-S44.6-01
 | S44 | Части тела, урон, хранение, команда | 6 / 6 | ✅ | 1.4.0-dev.1 |
 | S45 | Дебаффы и ограничения | 6 / 6 | ✅ | 1.4.0-dev.2 |
 | S46 | Лечение конечностей | 6 / 6 | ✅ | 1.4.0-dev.3 |
-| S47 | Визуальные индикаторы | 2 / 5 | 🟦 | 1.4.0-dev.4 |
+| S47 | Визуальные индикаторы | 3 / 5 | 🟦 | 1.4.0-dev.4 |
 | S48 | Регрессия, приёмка, релиз 1.4.0 | 0 / 6 | ⬜ | 1.4.0 |
-|  | **Итого** | **23 / 32** |  |  |
+|  | **Итого** | **24 / 32** |  |  |
 
 ---
 
@@ -267,7 +267,7 @@ python3 scripts/progress.py report-pack BUG-S44.6-01
 |:------:| ----- |:------:|:------:| ----- |
 | S47.1 | Пакет синхронизации LimbSyncPacket | ✅ | b992276 | LimbSyncPacket: StreamCodec ручной (readVarInt/writeVarInt x12 + boolean; composite ограничен), equals/hashCode переопределены для массивов (фильтр изменений); sendIfChanged - WeakHashMap<UUID,snapshot> кэш, equals-фильтр; sendCurrent при onPlayerLoggedIn; отправка: тик-обработчик после recalc, limbs hurt/heal/clear, applySplint/medkit/bandage (syncHud через instanceof ServerPlayer - мок в тестах не ServerPlayer); LimbHUDState - клиентская статика (Dist.CLIENT, не грузится на сервере) с вспышкой урона 10 тиков; тесты 3: кодек-цикл все поля, здоровый снапшот, фильтр кэша (первое/без изменений/изменение/сброс - GameTest-сервер без игроков -> ветка кэш-хелперов); build зелёный, GameTest 381/381 (378+3); клиентский приём и HUD - человек на S47.5 |
 | S47.2 | HUD-силуэт | ✅ | aca5a06 | LimbHUD (Dist.CLIENT, RenderGuiEvent.Post по образцу WaveHUD): сетка 3x4 CELL=4 GAP=1 (голова центр-верх, руки по бокам, торс центр 2 ряда, ноги внизу), fill без текстур; цвета ARGB: здоров 3FBF3F/ранен FFD139/критичен E04747/сломан 7A7A7A, кровотечение мигание торса красный/тёмный по gameTime%20, вспышка белым renderOutline 10 тиков из LimbHUDState; подложка полупрозрачная; гейты: limbHudEnabled, level/player/hideGui/F3/isReceived; ClientConfig +4 ключа (limbHudEnabled true, x 8, y 24, scale 1.0) - добавлены вместе (S47.3 внутри); выделенный сервер стартует без ошибок (Done 0.302s, клиентские классы не мешают); визуал проверит человек на S47.5 |
-| S47.3 | Клиентский конфиг | 🟦 |  |  |
+| S47.3 | Клиентский конфиг | ✅ | 5c5e8ee | клиентский запуск (headless, 20с): FATAL найден и исправлен - LimbHUDState имел @EventBusSubscriber без @SubscribeEvent (IllegalArgumentException при AutomaticEventSubscriber); после фикта клиент грузится чисто, outbreak-client.toml содержит все 4 новых ключа (limbHudEnabled true, limbHudX 8, limbHudY 24, limbHudScale 1.0, строки 34-46); ошибок мода в логе 0; build зелёный |
 | S47.4 | Тесты индикаторов | ⬜ |  |  |
 | S47.5 | HUD в игре (человек) | ⬜ |  |  |
 
@@ -341,6 +341,7 @@ python3 scripts/progress.py report-pack BUG-S44.6-01
 | 21 | 2026-12-11 20:46 | S46.6 | 607d35c | две итерации с человеком: fix splint-consumed-without-broken (ранний запрет в use(), FAIL без startUsingItem, сообщение над хотбаром) и fix bandage-bleeding-ignored (кровотечение - устойчивое состояние: включается переломом торса в damage, тик не переустанавливает, останавливается бинтом/аптечкой); обе проверки человеком пройдены; GameTest 378/378 |
 | 22 | 2026-12-11 20:55 | S47.1 | b992276 | LimbSyncPacket: StreamCodec ручной (readVarInt/writeVarInt x12 + boolean; composite ограничен), equals/hashCode переопределены для массивов (фильтр изменений); sendIfChanged - WeakHashMap<UUID,snapshot> кэш, equals-фильтр; sendCurrent при onPlayerLoggedIn; отправка: тик-обработчик после recalc, limbs hurt/heal/clear, applySplint/medkit/bandage (syncHud через instanceof ServerPlayer - мок в тестах не ServerPlayer); LimbHUDState - клиентская статика (Dist.CLIENT, не грузится на сервере) с вспышкой урона 10 тиков; тесты 3: кодек-цикл все поля, здоровый снапшот, фильтр кэша (первое/без изменений/изменение/сброс - GameTest-сервер без игроков -> ветка кэш-хелперов); build зелёный, GameTest 381/381 (378+3); клиентский приём и HUD - человек на S47.5 |
 | 23 | 2026-12-11 20:58 | S47.2 | aca5a06 | LimbHUD (Dist.CLIENT, RenderGuiEvent.Post по образцу WaveHUD): сетка 3x4 CELL=4 GAP=1 (голова центр-верх, руки по бокам, торс центр 2 ряда, ноги внизу), fill без текстур; цвета ARGB: здоров 3FBF3F/ранен FFD139/критичен E04747/сломан 7A7A7A, кровотечение мигание торса красный/тёмный по gameTime%20, вспышка белым renderOutline 10 тиков из LimbHUDState; подложка полупрозрачная; гейты: limbHudEnabled, level/player/hideGui/F3/isReceived; ClientConfig +4 ключа (limbHudEnabled true, x 8, y 24, scale 1.0) - добавлены вместе (S47.3 внутри); выделенный сервер стартует без ошибок (Done 0.302s, клиентские классы не мешают); визуал проверит человек на S47.5 |
+| 24 | 2026-12-11 21:02 | S47.3 | 5c5e8ee | клиентский запуск (headless, 20с): FATAL найден и исправлен - LimbHUDState имел @EventBusSubscriber без @SubscribeEvent (IllegalArgumentException при AutomaticEventSubscriber); после фикта клиент грузится чисто, outbreak-client.toml содержит все 4 новых ключа (limbHudEnabled true, limbHudX 8, limbHudY 24, limbHudScale 1.0, строки 34-46); ошибок мода в логе 0; build зелёный |
 
 ---
 
