@@ -2,9 +2,9 @@
 title: Админ-команды
 audience: admin
 status: draft
-source: [src/main/java/com/skadiproject/outbreak/CommandHandler.java, src/main/java/com/skadiproject/outbreak/ModelGallery.java, src/main/java/com/skadiproject/outbreak/ClientPerfHandler.java]
-updated: 2026-12-10
-commit: 11f2fbe
+source: [src/main/java/com/skadiproject/outbreak/CommandHandler.java, src/main/java/com/skadiproject/outbreak/ModelGallery.java, src/main/java/com/skadiproject/outbreak/ClientPerfHandler.java, src/main/java/com/skadiproject/outbreak/Limb.java]
+updated: 2026-12-11
+commit: 68551ff
 ---
 
 # Админ-команды
@@ -46,6 +46,7 @@ commit: 11f2fbe
 - Типы событий: `supply_drop`, `blood_moon`, `blue_moon`, `horde`, `fog`. Кровавая и Голубая луны конфликтуют: одновременно активна только одна.
 - `/outbreak wave 10` спавнит босса заново даже если босс этой волны уже приходил (сброс защиты в `WaveState.setWave`).
 - `/outbreak day 100` включает Безумие естественным путём (волна = сутки/10).
+- `/outbreak limbs hurt` с частью `head` и уроном, обнуляющим голову, убивает игрока как настоящий удар (титр, сообщение о смерти) — быстрый тест `limb.headBreakFatal` без зомби. Синтаксис частей: `head`, `torso`, `arm_left`, `arm_right`, `leg_left`, `leg_right`.
 - `/outbreak gallery` без аргумента ставит все модели; группы: `variants` (виды), `bosses` (боссы), `carriers` (носители), `all`. `/outbreak model <id> [круг]` — одна модель в 4 блоках перед игроком; `круг` 0–5 включает усиленный облик босса.
 - Зомби галереи помечены меткой `outbreak_gallery`: не считаются лимитом, не двигаются, неуязвимы. Убирайте их `gallery clear`, иначе они останутся в мире.
 - `/outbreak perf` — **клиентская** команда, на выделенном сервере её нет. Для честного замера снимите лимит FPS (Настройки → Графика → Макс. FPS: без ограничений, VSync выкл), затем `perf models on` → `measure`, `perf models off` → `measure`. Порог сравнения — клиентский ключ `maxFpsDropPercent` (15%).

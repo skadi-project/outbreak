@@ -3,8 +3,8 @@ title: Настройка мода
 audience: admin
 status: reviewed
 source: [src/main/java/com/skadiproject/outbreak/Outbreak.java, src/main/java/com/skadiproject/outbreak/Config.java, run/config/outbreak-common.toml]
-updated: 2026-12-08
-commit: dd85e20
+updated: 2026-12-11
+commit: 68551ff
 ---
 
 # Настройка мода
@@ -42,7 +42,7 @@ commit: dd85e20
 
 ## Синхронизация
 
-Значения общего конфига используются только на сервере (клиенту они не нужны: HUD-данные приходят пакетами `wave_sync`/`zombie_sync`/`infection_sync`/`event_sync`). Клиентский конфиг никуда не отправляется.
+Значения общего конфига используются только на сервере (клиенту они не нужны: HUD-данные приходят пакетами `wave_sync`/`zombie_sync`/`infection_sync`/`event_sync`/`limb_sync`). Клиентский конфиг никуда не отправляется.
 
 ## Если файл испорчен
 
@@ -58,5 +58,9 @@ commit: dd85e20
 ## Что изменилось в 1.2.1
 
 У лимитов зомби больше нет верхних границ, а `0` означает «без лимита». Появились ключи контроллера плотности и мягкой паузы (`densityBase`, `densityPerWave`, `spawnBatchMaxPerTick`, `throttleEnabled`, `throttleMinTps`, `throttleResumeTps`, `limitsWarnThreshold`, `perfTpsTarget`). По умолчанию `maxZombiesPerWorld = 0` — лимита на мир нет.
+
+## Что изменилось в 1.4.0
+
+Новая секция `[limb]` (19 ключей): система частей тела (прочности, пороги, кровотечение, шина, регенерация, тик). Клиентский конфиг получил 4 ключа `limbHud*` (силуэт частей). Существующие ключи не менялись. Обзор системы — [Части тела](About-Limbs).
 
 Предупреждения о рискованных значениях приходят тремя способами: комментарий в TOML, строка в журнале сервера при загрузке и `/outbreak reload`, строка в `/outbreak cap`. Полные таблицы — [Справочник конфига](Ref-Config), пояснения — [серверный конфиг](Config-Server).

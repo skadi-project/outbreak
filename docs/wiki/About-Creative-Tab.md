@@ -3,8 +3,8 @@ title: Креатив и вкладка мода
 audience: all
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/Outbreak.java, src/main/java/com/skadiproject/outbreak/CreativeTabContent.java, src/main/java/com/skadiproject/outbreak/InfectedZombieEggItem.java, src/main/java/com/skadiproject/outbreak/ZombieEggCatalog.java, src/main/java/com/skadiproject/outbreak/ZombieSpawn.java, src/main/java/com/skadiproject/outbreak/EggColors.java, docs/_meta/creative/TAB_SPEC.md, docs/_meta/creative/INVENTORY.md]
-updated: 2026-12-08
-commit: dd85e20
+updated: 2026-12-11
+commit: 68551ff
 ---
 
 # Креатив и вкладка мода
@@ -30,7 +30,7 @@ commit: dd85e20
 
 | Порядок | Группа | Состав |
 |:---:|---|---|
-| 1 | Лечение | Бинт `bandage`, Таблетки `pills`, Аптечка `medkit`, Пустой шприц `empty_syringe`, Шприц с антидотом `antidote_syringe`, Антисептик `antiseptic` |
+| 1 | Лечение | Бинт `bandage`, Таблетки `pills`, Аптечка `medkit`, Пустой шприц `empty_syringe`, Шприц с антидотом `antidote_syringe`, Антисептик `antiseptic`, Шина `splint` (1.4) |
 | 2 | Еда и материалы | Заражённое мясо `infected_meat` |
 | 3 | Трофеи | Редкая сыворотка `boss_serum` (эпическая, стек 4) |
 | 4 | Блоки | Ящик с припасами `supply_crate` (предмет блока) |

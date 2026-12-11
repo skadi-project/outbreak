@@ -2,9 +2,9 @@
 title: Предметы лечения и рецепты
 audience: all
 status: draft
-source: [src/main/resources/data/outbreak/recipe, src/main/java/com/skadiproject/outbreak/Outbreak.java, src/main/java/com/skadiproject/outbreak/MedicalItemEffects.java, src/main/java/com/skadiproject/outbreak/InfectedDrops.java, src/main/java/com/skadiproject/outbreak/AntisepticItem.java, src/main/resources/data/outbreak/loot_modifiers, src/main/resources/data/outbreak/loot_table/chests/medical_loot.json]
-updated: 2026-12-10
-commit: 11f2fbe
+source: [src/main/resources/data/outbreak/recipe, src/main/java/com/skadiproject/outbreak/Outbreak.java, src/main/java/com/skadiproject/outbreak/MedicalItemEffects.java, src/main/java/com/skadiproject/outbreak/InfectedDrops.java, src/main/java/com/skadiproject/outbreak/AntisepticItem.java, src/main/java/com/skadiproject/outbreak/LimbsMedicalEffects.java, src/main/resources/data/outbreak/loot_modifiers, src/main/resources/data/outbreak/loot_table/chests/medical_loot.json]
+updated: 2026-12-11
+commit: 68551ff
 ---
 
 # Предметы лечения и рецепты
@@ -72,7 +72,7 @@ commit: 11f2fbe
 
 ### Шина (1.4)
 
-Верстак, столбец: кожа, палка, кожа → 1 шина. Ачивка разблокировки — после сбора кожи и палки.
+Верстак, столбец: кожа, палка, кожа → 1 шина. Ачивка разблокировки — после сбора кожи и палки. Механика частей тела — [Части тела](About-Limbs).
 
 ### Таблетки ×4
 
@@ -141,5 +141,6 @@ commit: 11f2fbe
 
 - [Креатив и вкладка мода](About-Creative-Tab) — где взять предметы и яйца призыва
 - [Заражение](About-Infection) — как использовать
+- [Части тела](About-Limbs) — что лечат шина/бинт/аптечка
 - [Лечение](Player-Healing-Guide)
 - [Датапаки](Config-Datapacks) — переопределение рецептов

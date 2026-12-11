@@ -2,9 +2,9 @@
 title: Архитектура
 audience: developer
 status: draft
-source: [src/main/java/com/skadiproject/outbreak, src/main/java/com/skadiproject/outbreak/TextureRegistry.java, src/main/java/com/skadiproject/outbreak/InfectedZombieRenderer.java]
-updated: 2026-12-07
-commit: aa63849
+source: [src/main/java/com/skadiproject/outbreak, src/main/java/com/skadiproject/outbreak/TextureRegistry.java, src/main/java/com/skadiproject/outbreak/InfectedZombieRenderer.java, src/main/java/com/skadiproject/outbreak/LimbDamageHandler.java, src/main/java/com/skadiproject/outbreak/LimbEffectHandler.java]
+updated: 2026-12-11
+commit: 68551ff
 ---
 
 # Архитектура
@@ -17,15 +17,15 @@ commit: aa63849
 
 ```mermaid
 flowchart TD
-    A[Регистрация: Outbreak, OutbreakSounds, ZombieVariants] --> B[Данные: WaveState, EventState, InfectionData, StorageIndex]
-    B --> C[Серверная логика: WaveEventSubscriber, PlayerInfectionHandler, MobReplacementHandler, BossSpawnHandler, EventState]
-    C --> D[Пакеты: WaveSyncPacket, ZombieSyncPacket, InfectionSyncPacket, EventSyncPacket]
-    D --> E[Клиент: WaveHUD, InfectionSymptomsHandler, EventClientHandler, InfectedZombieRenderer]
+    A[Регистрация: Outbreak, OutbreakSounds, ZombieVariants] --> B[Данные: WaveState, EventState, InfectionData, LimbData, StorageIndex]
+    B --> C[Серверная логика: WaveEventSubscriber, PlayerInfectionHandler, LimbDamageHandler, LimbEffectHandler, MobReplacementHandler, BossSpawnHandler, EventState]
+    C --> D[Пакеты: WaveSyncPacket, ZombieSyncPacket, InfectionSyncPacket, EventSyncPacket, LimbSyncPacket]
+    D --> E[Клиент: WaveHUD, InfectionSymptomsHandler, LimbHUD, EventClientHandler, InfectedZombieRenderer]
 ```
 
 - **Регистрация** — `Outbreak.java` (главный класс): реестры предметов/блоков/сущностей/звуков/attachment/лут-модификаторов/компонентов данных, вкладка Креатива, регистрация конфигов и пакетов.
-- **Данные** — `SavedData` мира (`WaveState`, `EventState`, `WaveEventState`), attachment игрока (`InfectionData`), индекс хранилищ (`StorageIndex`). Всё переживает перезапуск.
-- **Серверная логика** — обработчики `ServerTickEvent.Post` и событий сущностей. Вся игровая логика только на сервере.
+- **Данные** — `SavedData` мира (`WaveState`, `EventState`, `WaveEventState`), attachment игрока (`InfectionData`, `LimbData`), индекс хранилищ (`StorageIndex`). Всё переживает перезапуск.
+- **Серверная логика** — обработчики `ServerTickEvent.Post`/`EntityTickEvent.Post` и событий сущностей. Вся игровая логика только на сервере.
 - **Клиент** — HUD, симптомы, рендеры, эффекты тумана. Читает данные, пришедшие пакетами.
 
 ## Внешний вид зомби: выбор текстуры
@@ -99,8 +99,24 @@ stateDiagram-v2
 
 Данные живут в attachment `outbreak:infection_data`; без `copyOnDeath` — после смерти игрок здоров.
 
+## Части тела (1.4): параллельный слой урона
+
+Система 1.4.0 повторяет тот же паттерн «attachment → серверный обработчик → пакет → HUD», но по другому триггеру: урон (`LivingDamageEvent.Post`), а не тик стадий. Полное описание — [Система частей тела](Dev-System-Limbs).
+
+```mermaid
+flowchart LR
+    U[Урон игроку: LivingDamageEvent.Post] --> D[LimbDamageHandler: выбор части по направлению]
+    D --> L[LimbData: damage с переливом в торс]
+    L --> E[LimbEffectHandler: EntityTickEvent.Post — эффекты, кровотечение, регенерация]
+    E --> S[LimbSyncPacket: только при изменении]
+    S --> H[LimbHUDState + LimbHUD: силуэт]
+```
+
+Слои заражения и частей не пересекаются: эффекты частей не пишутся в `InfectionData`, урона `infection`/`head_trauma`/`bleeding` в части не распределяются (защита от рекурсии в `LimbDamageHandler.isIgnored`).
+
 ## См. также
 
 - [Карта кода](Dev-Code-Map) — все классы
 - [Креатив и вкладка мода](About-Creative-Tab) — вкладка и яйца для игроков
 - [systems/](Dev-System-Wave) — сквозные описания
+- [Система частей тела](Dev-System-Limbs) — слой урона 1.4
