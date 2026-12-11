@@ -104,7 +104,7 @@ python3 scripts/progress.py report-pack BUG-S44.6-01
 | Текущая задача | S47.4 |
 | Выполнено задач | 24 из 32 |
 | Последняя успешная сборка | 2026-12-11 21:02 |
-| Последний коммит | 5c5e8ee |
+| Последний коммит | 6f6ea42 |
 | Версия мода               | 1.4.0-dev |
 | Открытых блокеров | 0 |
 
@@ -268,7 +268,7 @@ python3 scripts/progress.py report-pack BUG-S44.6-01
 | S47.1 | Пакет синхронизации LimbSyncPacket | ✅ | b992276 | LimbSyncPacket: StreamCodec ручной (readVarInt/writeVarInt x12 + boolean; composite ограничен), equals/hashCode переопределены для массивов (фильтр изменений); sendIfChanged - WeakHashMap<UUID,snapshot> кэш, equals-фильтр; sendCurrent при onPlayerLoggedIn; отправка: тик-обработчик после recalc, limbs hurt/heal/clear, applySplint/medkit/bandage (syncHud через instanceof ServerPlayer - мок в тестах не ServerPlayer); LimbHUDState - клиентская статика (Dist.CLIENT, не грузится на сервере) с вспышкой урона 10 тиков; тесты 3: кодек-цикл все поля, здоровый снапшот, фильтр кэша (первое/без изменений/изменение/сброс - GameTest-сервер без игроков -> ветка кэш-хелперов); build зелёный, GameTest 381/381 (378+3); клиентский приём и HUD - человек на S47.5 |
 | S47.2 | HUD-силуэт | ✅ | aca5a06 | LimbHUD (Dist.CLIENT, RenderGuiEvent.Post по образцу WaveHUD): сетка 3x4 CELL=4 GAP=1 (голова центр-верх, руки по бокам, торс центр 2 ряда, ноги внизу), fill без текстур; цвета ARGB: здоров 3FBF3F/ранен FFD139/критичен E04747/сломан 7A7A7A, кровотечение мигание торса красный/тёмный по gameTime%20, вспышка белым renderOutline 10 тиков из LimbHUDState; подложка полупрозрачная; гейты: limbHudEnabled, level/player/hideGui/F3/isReceived; ClientConfig +4 ключа (limbHudEnabled true, x 8, y 24, scale 1.0) - добавлены вместе (S47.3 внутри); выделенный сервер стартует без ошибок (Done 0.302s, клиентские классы не мешают); визуал проверит человек на S47.5 |
 | S47.3 | Клиентский конфиг | ✅ | 5c5e8ee | клиентский запуск (headless, 20с): FATAL найден и исправлен - LimbHUDState имел @EventBusSubscriber без @SubscribeEvent (IllegalArgumentException при AutomaticEventSubscriber); после фикта клиент грузится чисто, outbreak-client.toml содержит все 4 новых ключа (limbHudEnabled true, limbHudX 8, limbHudY 24, limbHudScale 1.0, строки 34-46); ошибок мода в логе 0; build зелёный |
-| S47.4 | Тесты индикаторов | ⬜ |  |  |
+| S47.4 | Тесты индикаторов | 🟦 |  |  |
 | S47.5 | HUD в игре (человек) | ⬜ |  |  |
 
 **Проверка этапа:** HUD читаем на всех состояниях, не перекрывает важное

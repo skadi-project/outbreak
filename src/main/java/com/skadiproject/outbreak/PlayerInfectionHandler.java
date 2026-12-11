@@ -285,6 +285,8 @@ public class PlayerInfectionHandler {
             LimbData.get(player).restoreFull();
             // Правило 14: замедление обязано сняться при смерти, не «залипнуть»
             LimbEffectHandler.clearModifiers(player);
+            // S47.1: HUD сбрасывается сразу (мёртвый игрок не тикается)
+            LimbSyncPacket.sendIfChanged(player);
         }
         InfectionData data = InfectionData.get(player);
         if (!data.isInfected()) {
