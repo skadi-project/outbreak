@@ -32,8 +32,8 @@ public class LimbHUD {
     private static final int COLOR_CRITICAL = 0xFFE04747;
     /** Серый: сломана. */
     private static final int COLOR_BROKEN = 0xFF7A7A7A;
-    /** Тёмный красный кровотечения (вторая фаза мигания). */
-    private static final int COLOR_BLEED_DARK = 0xFF7A1E1E;
+    /** Тёмная фаза мигания кровотечения (контраст к красному). */
+    private static final int COLOR_BLEED_DARK = 0xFF3A3A3A;
     /** Фон вспышки урона. */
     private static final int COLOR_FLASH = 0xFFFFFFFF;
     /** Полупрозрачная подложка силуэта. */
@@ -122,7 +122,8 @@ public class LimbHUD {
         if (LimbHUDState.hp(limb) <= 0) {
             return COLOR_BROKEN;
         }
-        // Кровотечение: мигание торса красным/тёмно-красным (20 тиков период)
+        // Кровотечение: контрастное мигание торса красный/тёмный (20 тиков период);
+        // фикс torso-no-blink: оттенки были слишком близки — теперь красный ↔ тёмно-серый
         if (limb == Limb.TORSO && LimbHUDState.isBleeding()) {
             Minecraft mc = Minecraft.getInstance();
             long time = mc.level != null ? mc.level.getGameTime() : 0L;

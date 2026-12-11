@@ -37,8 +37,8 @@ public class ClientConfig {
             .comment("Limb HUD X offset from the left screen edge (pixels)")
             .defineInRange("limbHudX", 8, 0, 4096);
     public static final ModConfigSpec.IntValue LIMB_HUD_Y = BUILDER
-            .comment("Limb HUD Y offset from the top screen edge (pixels; below the wave HUD)")
-            .defineInRange("limbHudY", 24, 0, 4096);
+            .comment("Limb HUD Y offset from the top screen edge (pixels; below the wave HUD and the infection stage badge)")
+            .defineInRange("limbHudY", 40, 0, 4096);
     public static final ModConfigSpec.DoubleValue LIMB_HUD_SCALE = BUILDER
             .comment("Limb HUD silhouette scale (1.0 = normal)")
             .defineInRange("limbHudScale", 1.0, 0.5, 4.0);
