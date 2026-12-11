@@ -3,8 +3,8 @@ title: Файлы данных
 audience: developer
 status: draft
 source: [src/main/resources]
-updated: 2026-12-10
-commit: 11f2fbe
+updated: 2026-12-11
+commit: 7c8855a
 ---
 
 # Файлы данных
@@ -24,22 +24,23 @@ commit: 11f2fbe
 | `recipe/antiseptic.json` | Антисептик: бутылка + сахар + уголь | `crafting_shapeless` |
 | `recipe/infected_meat_clean.json` | Очистка: заражённое мясо + антисептик → говядина (антисептик теряет прочность) | `crafting_shapeless` |
 | `recipe/leather_from_rotten_flesh.json` (1.3.1) | Кожа: 1 гнилая плоть + 1 антисептик → 1 кожа (антисептик возвращается с прочностью −1) | `crafting_shapeless` |
+| `recipe/splint.json` (1.4) | Шина: кожа, палка, кожа столбцом → 1 шт. | `crafting_shaped` (1×3, шаблон `L/S/L`) |
 | `loot_table/entities/infected_zombie.json` | Дроп заражённого зомби | ванильный loot table |
 | `loot_table/entities/infected_zombie_animal.json` | Дроп зомби-версий животных | ванильный loot table |
-| `loot_table/chests/medical_loot.json` | Подтабличка лекарств (бинт 30, таблетки 30, антисептик 20, шприц 10, антидот 8, аптечка 2, заражённое мясо 12, сыворотка 1 — сумма 113), вставляется модификаторами в сундуки структур | ванильный loot table |
+| `loot_table/chests/medical_loot.json` | Подтабличка лекарств (бинт 30, таблетки 30, антисептик 20, шприц 10, антидот 8, аптечка 2, заражённое мясо 12, сыворотка 1, шина 12 — сумма 125), вставляется модификаторами в сундуки структур | ванильный loot table |
 | `loot_modifiers/medical_*.json` (16 файлов) | Вставка `outbreak:medical_loot` в сундуки (44 таблицы): dungeon, mineshaft, desert_pyramid, jungle_temple, igloo, strongholds, shipwrecks, ruined_portal, pillager_outpost, ancient_city (2), buried_treasure, woodland_mansion, trial_chambers (5), village (15), underwater_ruins (2), bastion (4) | NeoForge global loot modifier: `{"type": "outbreak:medical_loot", "conditions": [...], "table": "outbreak:chests/medical_loot"}` |
 | `loot_modifiers/nether_blaze_rods.json` | Стержни ифрита в сундуках крепостей Нижнего мира (`outbreak:nether_loot`) | NeoForge global loot modifier |
 | `data/neoforge/loot_modifiers/global_loot_modifiers.json` | Список всех модификаторов (17 записей) | `{"replace": false, "entries": [...]}` |
-| `advancement/recipes/misc/*.json` | 8 advancements-триггеров открытия рецептов (включая `leather_from_rotten_flesh`, 1.3.1) | ванильный advancement |
+| `advancement/recipes/misc/*.json` | 9 advancements-триггеров открытия рецептов (включая `leather_from_rotten_flesh` 1.3.1 и `splint` 1.4) | ванильный advancement |
 | `structure/empty_test.nbt` | Пустой шаблон для GameTest | NBT structure |
 
 ## Ресурсы (`assets/outbreak/`)
 
 | Путь | Назначение | Формат |
 |---|---|---|
-| `lang/ru_ru.json`, `lang/en_us.json` | 61 ключ перевода каждый: предметы, вкладка (`itemGroup.outbreak`), яйца призыва (`entity.outbreak.infected_zombie.<вид>`, шаблоны `item.outbreak.infected_zombie_egg[.carrier]`) | JSON |
+| `lang/ru_ru.json`, `lang/en_us.json` | 74 ключа перевода каждый: предметы, вкладка (`itemGroup.outbreak`), яйца призыва, части тела и смерти 1.4 (`outbreak.limb.*`, `death.attack.outbreak.*`) | JSON |
 | `sounds.json` | 11 звуковых событий; все ссылаются на ванильные звуки, собственных .ogg нет | JSON |
-| `textures/item/*.png` | Текстуры 8 предметов + пара текстур яйца (`egg_base.png`, `egg_spots.png` 16×16 для тонирования; 10 PNG; с релиза 1.3.0 — файлы человека из `checks/var-1`, происхождение в `docs/textures/MAPPING.md`) | PNG |
+| `textures/item/*.png` | Текстуры 9 предметов (1.4 — `splint.png`) + пара текстур яйца (`egg_base.png`, `egg_spots.png` 16×16 для тонирования; 11 PNG; с релиза 1.3.0 — файлы человека из `checks/var-1`, происхождение в `docs/textures/MAPPING.md`) | PNG |
 | `textures/entity/infected_zombie/*.png` | 39 текстур зомби (по одной на вид, носителя, босса, базу, зомби-жителя и двойника) | PNG 64×64 RGBA |
 | `textures/entity/infected_zombie/*_glow.png` | 17 слоёв свечения (глаза и вены, `RenderType.eyes`) | PNG |
 | `textures/entity/infected_zombie/*_empowered.png` | 5 слоёв усиленного облика боссов второго круга | PNG |
@@ -52,6 +53,8 @@ commit: 11f2fbe
 | Путь | Назначение |
 |---|---|
 | `data/outbreak/damage_type/infection.json` | Тип урона `outbreak:infection`: `message_id` = `outbreak.infection`, `scaling` = `always`, `exhaustion` = 0 |
+| `data/outbreak/damage_type/head_trauma.json` (1.4) | Тип урона `outbreak:head_trauma` — мгновенная смерть при обнулении головы (`limb.headBreakFatal`) |
+| `data/outbreak/damage_type/bleeding.json` (1.4) | Тип урона `outbreak:bleeding` — тик кровотечения сломанного торса |
 | `data/minecraft/tags/damage_type/bypasses_armor.json` | Дополняет ванильный тег: `outbreak:infection` обходит броню, но **не** неуязвимость |
 
 ## Ресурсы 1.3.0
