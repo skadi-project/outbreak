@@ -1,8 +1,6 @@
 package com.skadiproject.outbreak;
 
 import net.minecraft.client.Minecraft;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.fml.common.EventBusSubscriber;
 
 /**
  * 1.4.0 (S47.1): клиентское состояние частей локального игрока.
@@ -13,10 +11,9 @@ import net.neoforged.fml.common.EventBusSubscriber;
  * на 10 тиков.
  *
  * <p>Аналог {@code InfectionSymptomsHandler.clientStage} для частей.
- * Класс загружается только на клиенте ({@code Dist.CLIENT}), сервер его
- * не трогает; {@code accept} вызывается из обработчика пакета.
+ * Класс загружается только на клиенте (вызовы из клиентского обработчика
+ * пакета и HUD); не {@code @EventBusSubscriber} — нет подписок на события.
  */
-@EventBusSubscriber(modid = Outbreak.MODID, value = Dist.CLIENT)
 public final class LimbHUDState {
 
     /** Прочности частей локального игрока (порядок Limb.values()). */
