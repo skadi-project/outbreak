@@ -132,3 +132,50 @@ commit: 5eee91f
 - Не проверено (человек): вид лечения мобов, дропа и лута в игре; страницы 1.3.1 в статусе `draft`, ревью отдельно (см. `_meta/REVIEW.md`).
 - Остались `stale` страницы вне зоны 1.3.1 (клиентский рендер, модели, звук, сеть, cookbook/presets и пр.) — код в их областях не менялся, массовый stamp без сверки не делался (политика сессии 5).
 - Следующий шаг: ревью человеком обновлённых страниц + скриншоты из `_meta/screenshots-needed.md`; публикация в вики — только по разрешению (фаза 7).
+
+### 2026-12-11 23:40 · сессия 8 (релиз 1.4.0: части тела)
+- Задача: привести вики к релизу 1.4.0 (система частей тела), проверить «wiki-минимум» основного агента (коммит c8796b0) и доработать. Вход: 2 ошибки структуры + 1 битая картинка; выход: 2 ошибки только по docs/release140/, картинка на месте.
+- Проверка мест основного агента (c8796b0): Ref-Config (секция `[limb]` 19 ключей + 4 клиентских limbHud*), About-Items (шина в таблице/рецепте, бинт/аптечка), Config-Commands (4 строки limbs) — сверено с кодом (`Config.java`, `Limb.java`, `LimbData`, `LimbDamageHandler`, `LimbEffectHandler`, `LimbsMedicalEffects`, `LimbSyncPacket`, `LimbHUD`, `CommandHandler`, JSON-ресурсы); ошибок не найдено; про изображения: шина в About-Items ссылалась на images/items/splint.png, которого не было — скопирован из `assets/outbreak/textures/item/splint.png` (авторская текстура релиза).
+- Новые страницы (2): `About-Limbs` (игрокам: прочности, направления удара, смерть от головы, эффекты, лечение, HUD, команды, отключение) и `Dev-System-Limbs` (архитектура: attachment → LimbDamageHandler → тик LimbEffectHandler → LimbSyncPacket → LimbHUD; формулы, тесты).
+- Страницы, обновлённые по смыслу (stamp 2026-12-11, HEAD 77e73de):
+  - `Home`, `_Sidebar`, `_Footer` — версия 1.4.0, ссылки на About-Limbs и Dev-System-Limbs;
+  - `About-Overview` — 1.4.0, пункт «Части тела», 197 ключей (181+16), 381 GameTest, 8→9 предметов (было «7», задвоение строк устранено);
+  - `About-Infection` — раздел «Части тела — отдельный слой», бинт/аптечка в таблице лечения;
+  - `About-FAQ` — +5 вопросов (медлительность, регенерация сломанных, перелив, отключение, опасная голова);
+  - `About-Glossary` — термины: Часть тела, Перелом, Кровотечение, Шина, Естественная регенерация;
+  - `Player-Healing-Guide` — раздел «Части тела (1.4)»: таблица действий по состоянию, советы;
+  - `Player-Troubleshooting` — +4 симптома (медлительность, кровотечение, HUD, мгновенная смерть);
+  - `Config-Overview` — что изменилось в 1.4.0 (секция [limb] + limbHud*), limb_sync в синхронизации;
+  - `Config-Server` — раздел «Части тела (1.4)» с примерами хардкор/мягкий;
+  - `Config-Client` — таблица limbHud* + пример TOML;
+  - `Config-Presets` — хардкор дополнен [limb] (transferFactor 1.5, maxHpHead 40, bleedDamage 2.0), примечание о секциях TOML;
+  - `Config-Cookbook` — рецепт «Отключить систему частей тела» с мягкими вариантами;
+  - `Config-Commands` — заметка про limbs hurt head (тест headBreakFatal);
+  - `Ref-Commands` — 4 команды limbs в таблицу + заметка;
+  - `Ref-Registry` — `outbreak:limb_data`, шина, секция «Типы урона» (infection/head_trauma/bleeding);
+  - `Ref-Network` — `outbreak:limb_sync` (5-й пакет), приёмы: ручной кодек, equals массивов;
+  - `Ref-Events` — LimbDamageHandler (LivingDamageEvent.Post), LimbEffectHandler (EntityTickEvent.Post), LimbHUD (RenderGuiEvent.Post), limb-сброс в onLivingDeath, LimbSyncPacket в регистрации;
+  - `Ref-Lang-Keys` — 74 ключа (было 64), секция «Ключи 1.4» (10 ключей);
+  - `Ref-Data-Files` — splint.json (shaped 1×3 L/S/L), medical_loot вес шины 12 (сумма 113→125), 9 ачивок, damage_type head_trauma/bleeding, 11 PNG (9 предметов), 74 ключа;
+  - `Ref-Config` — сверена полнота (197 ключей кода: 181 Config + 16 ClientConfig; объединённые строки учтены), stamp;
+  - `Dev-Overview`, `Dev-Getting-Started`, `Dev-Build-And-Release`, `Dev-Writing-An-Addon`, `Config-Server-Admin`, `Player-Installation` — jar 1.4.0 (454 КБ, 322 файла, 134 класса), 381/48→55 классов;
+  - `Dev-Architecture` — LimbData/LimbDamageHandler/LimbEffectHandler/LimbSyncPacket/LimbHUD в слоях и диаграммах, новый раздел «Части тела (1.4)» с mermaid;
+  - `Dev-Code-Map` — секция «Части тела (1.4)» (7 классов), Config 181/16 ключей, 55/381 тестов;
+  - `Dev-System-Infection` — изоляция слоёв, расширение бинта/аптечки, сброс частей при смерти, две подписки на урон;
+  - `Dev-System-Networking` — limb_sync (5-й пакет), sendIfChanged, ручной кодек;
+  - `Dev-System-Persistence` — limb_data (формат NBT: Hp −1 = здоров, Bleeding, HeadWarned), LAST_SENT не сохраняется, LimbDataGameTest;
+  - `Dev-Package-Core` — 7 limb-классов в таблице, sendCurrent при входе;
+  - `Dev-Package-Config` — 181/16 ключей;
+  - `Dev-Package-Infection` — заметка о частях, тесты, сброс при смерти;
+  - `Dev-Package-Item` — 9 предметов, UseKind.SPLINT, LimbsMedicalEffects, 9 рецептов, вес шины;
+  - `Dev-Package-Client` — LimbHUDState/LimbHUD в таблице и диаграмме, limbHud* в конфиге;
+  - `Dev-Testing` — 55 классов/381 метод, 6 limb-тестов в таблице покрытия;
+  - `Dev-Known-Issues` — миры 1.0.0–1.3.1 в 1.4.0 без конвертации (проверено человеком S48.3), известные проблемы 1.4.0 из CHANGELOG;
+  - `Dev-Extension-Points` — limb_data в NBT-совместимости;
+  - `About-Creative-Tab` — шина в группе «Лечение».
+- Сверка чисел с кодом: 197 ключей конфига (181 `Config.java` + 16 `ClientConfig.java`, пересечений нет; скрипт-регекс), 381 `@GameTest` в 55 классах (+65 в 6 limb-классах), 36 юнит-тестов, 74 ключа перевода, medical_loot сумма 125 (шина вес 12), 9 рецептов, 9 ачивок, jar 454302 байт/322 файла/134 класса, 11 PNG в textures/item.
+- Расхождения код/PLAN.md: новых нет (реализация соответствует SPEC; специфично: кровотечение включается в `LimbData.damage` при переломе торса и НЕ переустанавливается тиком — фикс bandage-bleeding-ignored, отражено в Dev-System-Limbs).
+- Проблема скрипта (для человека): `docs_check.py check` даёт 2 ошибки структуры на `docs/release140/FACTS.md` и `SPEC.md` — рабочие документы релиза 1.4.0 вне вики, но скрипт знает только исключения `textures/` и `release131/` (комментарий в `kind()`), release140 не добавлен. Скрипт по инструкции не правится. Аналогичная правка для release131 делалась основным агентом в 11f2fbe.
+- Не проверено (человек): вид HUD-силуэта, титра смерти, предупреждения — прогоны S47.5/S48.3 человеком пройдены (CHECK-S47.5-01/03, «финальный прогон человеком ОК»), новых проверок не требуется; страницы в статусе `draft`, ревью отдельно.
+- Остались `stale` 22 страницы вне зоны 1.4.0 (волны, спавн, ИИ, HowTo, Model-*, Datapacks, Events-Guide и пр.) — код в их областях не менялся, массовый stamp без сверки не делался (политика сессий 5–7).
+- Следующий шаг: ревью человеком обновлённых страниц + скриншоты (HUD-силуэт в игре); публикация в вики — только по разрешению (фаза 7); решение по release140 в docs_check.py — за человеком/основным агентом.
