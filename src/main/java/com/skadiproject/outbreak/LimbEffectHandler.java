@@ -1,6 +1,8 @@
 package com.skadiproject.outbreak;
 
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -69,6 +71,41 @@ public class LimbEffectHandler {
     public static void recalc(Player player, LimbData data) {
         applyLegSpeedModifiers(player, data);
         applyJumpAndSprintRestrictions(player, data);
+        applyArmEffects(player, data);
+    }
+
+    /**
+     * Руки (SPEC 2.1): раненая — Слабость I; сломанная — Слабость II +
+     * Усталость I. Ванильные {@code MobEffectInstance} с таймером на
+     * 2 пересчёта + запас: пока состояние держится — обновление освежает
+     * (не стакается); состояние ушло — эффект истекает сам (SPEC 2.3:
+     * форс-снятие убило бы чужую Слабость, наложенную ведьмой).
+     * Худшая рука задаёт уровень (обе руки не складываются в III).
+     */
+    private static void applyArmEffects(Player player, LimbData data) {
+        int weaknessAmplifier = -1;
+        boolean fatigue = false;
+        for (Limb arm : new Limb[] { Limb.ARM_LEFT, Limb.ARM_RIGHT }) {
+            if (data.isBroken(arm)) {
+                weaknessAmplifier = Math.max(weaknessAmplifier, 1);
+                fatigue = true;
+            } else if (data.isInjured(arm)) {
+                weaknessAmplifier = Math.max(weaknessAmplifier, 0);
+            }
+        }
+        if (weaknessAmplifier >= 0) {
+            player.addEffect(new MobEffectInstance(
+                    MobEffects.WEAKNESS, effectDurationTicks(), weaknessAmplifier));
+        }
+        if (fatigue) {
+            player.addEffect(new MobEffectInstance(
+                    MobEffects.DIG_SLOWDOWN, effectDurationTicks(), 0));
+        }
+    }
+
+    /** Длительность эффектов частей: 2 пересчёта + 20 тиков запаса. */
+    private static int effectDurationTicks() {
+        return Config.LIMB_TICK_INTERVAL.get() * 2 + 20;
     }
 
     /**

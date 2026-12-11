@@ -188,4 +188,82 @@ public class LimbEffectGameTest {
                 "clearModifiers снимает и модификатор прыжка");
         helper.succeed();
     }
+
+    // --- S45.3: руки — Слабость и Усталость ----------------------------------
+
+    @GameTest(template = "empty_test", batch = "s453Arms")
+    public static void injuredArmGivesWeaknessOne(GameTestHelper helper) {
+        Player player = mock(helper);
+        LimbData data = new LimbData();
+        data.setHp(Limb.ARM_RIGHT, 10); // 10/30 < 50% — ранена
+
+        LimbEffectHandler.recalc(player, data);
+        var weakness = player.getEffect(net.minecraft.world.effect.MobEffects.WEAKNESS);
+        helper.assertTrue(weakness != null, "Раненая рука даёт Слабость");
+        helper.assertTrue(weakness.getAmplifier() == 0, "Слабость I (получено " + weakness.getAmplifier() + ")");
+        helper.assertTrue(!player.hasEffect(net.minecraft.world.effect.MobEffects.DIG_SLOWDOWN),
+                "Раненая рука без Усталости");
+
+        // Сломанная рука: Слабость II + Усталость I
+        data.setHp(Limb.ARM_RIGHT, 0);
+        LimbEffectHandler.recalc(player, data);
+        weakness = player.getEffect(net.minecraft.world.effect.MobEffects.WEAKNESS);
+        helper.assertTrue(weakness != null && weakness.getAmplifier() == 1,
+                "Сломанная рука: Слабость II (получено " + (weakness == null ? "null" : weakness.getAmplifier()) + ")");
+        helper.assertTrue(player.hasEffect(net.minecraft.world.effect.MobEffects.DIG_SLOWDOWN),
+                "Сломанная рука даёт Усталость");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test", batch = "s453Arms")
+    public static void worstArmSetsLevelBothArmsDoNotStack(GameTestHelper helper) {
+        Player player = mock(helper);
+        LimbData data = new LimbData();
+        data.setHp(Limb.ARM_LEFT, 0); // сломана
+        data.setHp(Limb.ARM_RIGHT, 10); // ранена
+
+        LimbEffectHandler.recalc(player, data);
+        var weakness = player.getEffect(net.minecraft.world.effect.MobEffects.WEAKNESS);
+        helper.assertTrue(weakness != null && weakness.getAmplifier() == 1,
+                "Обе руки: уровень худшей (II), не III: " + (weakness == null ? "null" : weakness.getAmplifier()));
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test", batch = "s453Arms")
+    public static void armEffectsAreLimitedNotPermanent(GameTestHelper helper) {
+        Player player = mock(helper);
+        LimbData data = new LimbData();
+        data.setHp(Limb.ARM_LEFT, 0);
+
+        LimbEffectHandler.recalc(player, data);
+        var weakness = player.getEffect(net.minecraft.world.effect.MobEffects.WEAKNESS);
+        // Длительность конечна: 2 пересчёта + запас (не INFINITE_DURATION = -1)
+        helper.assertTrue(weakness != null && weakness.getDuration() > 0,
+                "Слабость частей — с таймером (не постоянная)");
+        int expected = Config.LIMB_TICK_INTERVAL.get() * 2 + 20;
+        helper.assertTrue(weakness.getDuration() <= expected && weakness.getDuration() > expected - 5,
+                "Длительность = 2 пересчёта + запас: " + weakness.getDuration() + " из " + expected);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test", batch = "s453Arms")
+    public static void armEffectsDoNotEnterInfectionData(GameTestHelper helper) {
+        // Правило 13 / S45.5: эффекты частей — отдельный слой, не в InfectionData
+        Player player = mock(helper);
+        LimbData data = new LimbData();
+        data.setHp(Limb.ARM_LEFT, 0);
+
+        LimbEffectHandler.recalc(player, data);
+        // Мок-игрок не имеет данных заражения — проверяем через отсутствие записи
+        // в InfectionData при применении (DebuffEntry пишется только PlayerDebuffHandler)
+        helper.assertTrue(player.getEffect(net.minecraft.world.effect.MobEffects.WEAKNESS) != null,
+                "Слабость применена");
+        // Прямая проверка: applyDebuff мода волн пишет запись, части — нет.
+        // InfectionData.get требует игрока с attachment — мок его имеет (сериализуемый),
+        // поэтому проверяем, что список дебаффов пуст
+        InfectionData infection = InfectionData.get(player);
+        helper.assertTrue(infection.getDebuffs().isEmpty(),
+                "Эффекты частей не пишутся в InfectionData: " + infection.getDebuffs());
+        helper.succeed();
+    }
 }
