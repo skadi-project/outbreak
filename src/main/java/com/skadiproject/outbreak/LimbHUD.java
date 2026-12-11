@@ -40,9 +40,13 @@ public class LimbHUD {
     private static final int COLOR_BACKGROUND = 0x50000000;
 
     /** Размер «пикселя» сетки в GUI-единицах. */
-    private static final int CELL = 4;
+    private static final int CELL = 3;
     /** Отступ между полями. */
     private static final int GAP = 1;
+    /** Колонок в сетке (указание человека: 4). */
+    private static final int COLUMNS = 4;
+    /** Рядов в сетке (указание человека: 6). */
+    private static final int ROWS = 6;
 
     @SubscribeEvent
     public static void onRenderGuiPost(RenderGuiEvent.Post event) {
@@ -79,17 +83,19 @@ public class LimbHUD {
         guiGraphics.pose().translate(posX, posY, 0);
         guiGraphics.pose().scale(scale, scale, 1.0F);
 
-        // Подложка силуэта (3 колонки × 4 ряда)
+        // Подложка силуэта
         guiGraphics.fill(-GAP, -GAP, WIDTH() + GAP, HEIGHT() + GAP, COLOR_BACKGROUND);
 
-        // Сетка: колонка 0 — левая рука/нога, 1 — центр (голова/торс/ноги), 2 — правая
-        // Ряд 0 — голова (только центр), 1 — руки + торс, 2 — торс, 3 — ноги
-        drawPart(guiGraphics, Limb.HEAD, 1, 0, 1, 1);
-        drawPart(guiGraphics, Limb.ARM_LEFT, 0, 1, 1, 2);
-        drawPart(guiGraphics, Limb.ARM_RIGHT, 2, 1, 1, 2);
-        drawPart(guiGraphics, Limb.TORSO, 1, 1, 1, 2);
-        drawPart(guiGraphics, Limb.LEG_LEFT, 0, 3, 1, 1);
-        drawPart(guiGraphics, Limb.LEG_RIGHT, 2, 3, 1, 1);
+        // Сетка 4×6 (геометрия по указанию человека, fix hud-silhouette-layout):
+        //   ряды 0–1: голова 2×2 по центру (колонки 1–2)
+        //   ряды 2–3: торс 2×2 по центру; руки 1×2 по бокам (колонки 0 и 3)
+        //   ряды 4–5: ноги 1×2 под торсом (колонки 1 и 2)
+        drawPart(guiGraphics, Limb.HEAD, 1, 0, 2, 2);
+        drawPart(guiGraphics, Limb.ARM_LEFT, 0, 2, 1, 2);
+        drawPart(guiGraphics, Limb.ARM_RIGHT, 3, 2, 1, 2);
+        drawPart(guiGraphics, Limb.TORSO, 1, 2, 2, 2);
+        drawPart(guiGraphics, Limb.LEG_LEFT, 1, 4, 1, 2);
+        drawPart(guiGraphics, Limb.LEG_RIGHT, 2, 4, 1, 2);
 
         guiGraphics.pose().popPose();
     }
@@ -133,13 +139,13 @@ public class LimbHUD {
         return COLOR_HEALTHY;
     }
 
-    /** Ширина силуэта в GUI-единицах (без масштаба). */
+    /** Ширина силуэта в GUI-единицах (4 колонки, без масштаба). */
     static int WIDTH() {
-        return 3 * CELL + 2 * GAP;
+        return COLUMNS * CELL + (COLUMNS - 1) * GAP;
     }
 
-    /** Высота силуэта (4 ряда). */
+    /** Высота силуэта (6 рядов). */
     static int HEIGHT() {
-        return 4 * CELL + 3 * GAP;
+        return ROWS * CELL + (ROWS - 1) * GAP;
     }
 }
