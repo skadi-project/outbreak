@@ -68,6 +68,7 @@ public class LimbEffectHandler {
      */
     public static void recalc(Player player, LimbData data) {
         applyLegSpeedModifiers(player, data);
+        applyJumpAndSprintRestrictions(player, data);
     }
 
     /**
@@ -78,6 +79,28 @@ public class LimbEffectHandler {
     private static void applyLegSpeedModifiers(Player player, LimbData data) {
         applyLegModifier(player, Limb.LEG_LEFT, data);
         applyLegModifier(player, Limb.LEG_RIGHT, data);
+    }
+
+    /**
+     * Сломанная нога: запрет прыжка (модификатор {@code JUMP_STRENGTH}
+     * {@code outbreak:limb_jump} = −1.0 — {@code LivingJumpEvent} в 1.21.1
+     * не отменяемый, FACTS 3; base 0.42 → прыжок невозможен, Jump Boost
+     * до II всё ещё даёт ~0.02 — недопрыгивает на блок) и запрет спринта
+     * (серверный сброс флага, тик ловит его раньше клиента).
+     */
+    private static void applyJumpAndSprintRestrictions(Player player, LimbData data) {
+        boolean brokenLeg = data.isBroken(Limb.LEG_LEFT) || data.isBroken(Limb.LEG_RIGHT);
+        AttributeInstance jump = player.getAttribute(Attributes.JUMP_STRENGTH);
+        if (jump != null) {
+            jump.removeModifier(Limb.jumpModifierId());
+            if (brokenLeg) {
+                jump.addTransientModifier(new AttributeModifier(
+                        Limb.jumpModifierId(), -1.0, AttributeModifier.Operation.ADD_VALUE));
+            }
+        }
+        if (brokenLeg && player.isSprinting()) {
+            player.setSprinting(false);
+        }
     }
 
     /** Один модификатор ноги: снятие всегда, добавление при повреждении. */
@@ -107,6 +130,10 @@ public class LimbEffectHandler {
     public static void clearModifiers(Player player) {
         remove(player, Attributes.MOVEMENT_SPEED, Limb.LEG_LEFT);
         remove(player, Attributes.MOVEMENT_SPEED, Limb.LEG_RIGHT);
+        AttributeInstance jump = player.getAttribute(Attributes.JUMP_STRENGTH);
+        if (jump != null) {
+            jump.removeModifier(Limb.jumpModifierId());
+        }
     }
 
     private static void remove(Player player, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute, Limb limb) {

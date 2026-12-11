@@ -117,4 +117,75 @@ public class LimbEffectGameTest {
                 "Урон не меняется от ног: " + attackBefore + " → " + attackAfter);
         helper.succeed();
     }
+
+    // --- S45.2: запрет прыжка и спринта -------------------------------------
+
+    @GameTest(template = "empty_test", batch = "s452Jump")
+    public static void brokenLegBlocksJump(GameTestHelper helper) {
+        Player player = mock(helper);
+        LimbData data = new LimbData();
+
+        // База прыжка игрока — 0.42 (float-точность: сравнение с допуском)
+        double baseJump = player.getAttributeValue(Attributes.JUMP_STRENGTH);
+        helper.assertTrue(Math.abs(baseJump - 0.42) < 1e-6, "База прыжка 0.42: " + baseJump);
+
+        data.setHp(Limb.LEG_LEFT, 0);
+        LimbEffectHandler.recalc(player, data);
+        AttributeInstance jump = player.getAttribute(Attributes.JUMP_STRENGTH);
+        helper.assertTrue(jump.hasModifier(Limb.jumpModifierId()),
+                "Модификатор прыжка установлен");
+        helper.assertTrue(jump.getModifier(Limb.jumpModifierId()).amount() == -1.0,
+                "Модификатор прыжка −1.0");
+        double jumpValue = player.getAttributeValue(Attributes.JUMP_STRENGTH);
+        helper.assertTrue(jumpValue <= 0.0,
+                "Сломанная нога: сила прыжка ≤ 0 (jumpFromGround не прыгает): " + jumpValue);
+
+        // Восстановление снимает запрет (правило 14)
+        data.setHp(Limb.LEG_LEFT, Limb.LEG_LEFT.maxHp());
+        LimbEffectHandler.recalc(player, data);
+        double restored = player.getAttributeValue(Attributes.JUMP_STRENGTH);
+        helper.assertTrue(Math.abs(restored - baseJump) < 1e-6,
+                "Прыжок восстановлен: " + restored);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test", batch = "s452Jump")
+    public static void injuredLegStillAllowsJump(GameTestHelper helper) {
+        Player player = mock(helper);
+        LimbData data = new LimbData();
+
+        data.setHp(Limb.LEG_RIGHT, 10); // ранена, но не сломана
+        LimbEffectHandler.recalc(player, data);
+        AttributeInstance jump = player.getAttribute(Attributes.JUMP_STRENGTH);
+        helper.assertTrue(!jump.hasModifier(Limb.jumpModifierId()),
+                "Раненая нога не запрещает прыжок");
+        double jumpValue = player.getAttributeValue(Attributes.JUMP_STRENGTH);
+        helper.assertTrue(Math.abs(jumpValue - 0.42) < 1e-6, "Прыжок цел: " + jumpValue);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test", batch = "s452Jump")
+    public static void brokenLegResetsSprint(GameTestHelper helper) {
+        Player player = mock(helper);
+        LimbData data = new LimbData();
+
+        player.setSprinting(true);
+        data.setHp(Limb.LEG_LEFT, 0);
+        LimbEffectHandler.recalc(player, data);
+        helper.assertTrue(!player.isSprinting(), "Сломанная нога сбрасывает спринт");
+
+        // Раненая нога спринт не сбрасывает (только замедление −15 %)
+        data.setHp(Limb.LEG_LEFT, 10);
+        player.setSprinting(true);
+        LimbEffectHandler.recalc(player, data);
+        helper.assertTrue(player.isSprinting(), "Раненая нога не трогает спринт");
+
+        // После clearModifiers спринт можно включить снова (модификаторов нет)
+        LimbEffectHandler.clearModifiers(player);
+        player.setSprinting(true);
+        helper.assertTrue(player.isSprinting(), "После снятия запретов спринт разрешён");
+        helper.assertTrue(!player.getAttribute(Attributes.JUMP_STRENGTH).hasModifier(Limb.jumpModifierId()),
+                "clearModifiers снимает и модификатор прыжка");
+        helper.succeed();
+    }
 }
