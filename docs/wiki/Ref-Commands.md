@@ -2,9 +2,9 @@
 title: Справочник команд
 audience: admin
 status: draft
-source: [src/main/java/com/skadiproject/outbreak/CommandHandler.java, src/main/java/com/skadiproject/outbreak/ModelGallery.java, src/main/java/com/skadiproject/outbreak/ClientPerfHandler.java]
-updated: 2026-12-10
-commit: 11f2fbe
+source: [src/main/java/com/skadiproject/outbreak/CommandHandler.java, src/main/java/com/skadiproject/outbreak/ModelGallery.java, src/main/java/com/skadiproject/outbreak/ClientPerfHandler.java, src/main/java/com/skadiproject/outbreak/Limb.java]
+updated: 2026-12-11
+commit: 96b0b76
 ---
 
 # Справочник команд
@@ -26,6 +26,10 @@ commit: 11f2fbe
 | `/outbreak cure <player>` | уровень 2 | Полностью вылечить игрока от заражения. | `/outbreak cure Steve` |
 | `/outbreak immunity <targets>` | уровень 2 | Показать состояние иммунитета каждой цели (иммунен/не иммунен, тип и координаты). Пустой селектор даёт сообщение «Цели не найдены…». Выдать иммунитет командой нельзя — только лечением антидотом. | `/outbreak immunity @e[type=cow,distance=..10]` |
 | `/outbreak immunity clear <targets>` | уровень 2 | Снять признак иммунитета у целей (применяется ко всем сущностям селектора, иммунным и нет). | `/outbreak immunity clear @e[type=cow,distance=..10]` |
+| `/outbreak limbs <targets>` | уровень 2 | Показать прочность всех шести частей каждой цели с состоянием (ранена/тяжело/СЛОМАНА) и кровотечением; сводка «Повреждённых: N из M». | `/outbreak limbs @a` |
+| `/outbreak limbs clear <targets>` | уровень 2 | Сбросить все части целей до максимума (модификаторы снимаются сразу, HUD обновляется). | `/outbreak limbs clear Steve` |
+| `/outbreak limbs hurt <part> <amount> [targets]` | уровень 2 | Уронить часть напрямую (минуя события; смерть от головы и предупреждение срабатывают). Части: `head`, `torso`, `arm_left`, `arm_right`, `leg_left`, `leg_right`; `amount` 1–1000; без селектора — сам источник. | `/outbreak limbs hurt leg_left 30 Steve` |
+| `/outbreak limbs heal <part> <amount> [targets]` | уровень 2 | Восстановить часть напрямую. Симметрина `hurt` — для тестов и карт. | `/outbreak limbs heal head 60 Steve` |
 | `/outbreak summon <variant>` | уровень 2 | Призвать заражённого зомби указанного вида рядом с игроком. Виды: `base` + все ID из `data/outbreak/zombie_variants/`. | `/outbreak summon brute` |
 | `/outbreak stress <count>` | уровень 2 | Призвать 1–300 зомби (стресс-тест лимитов и производительности). Виды раздаются по кругу, чтобы в замер попали свечение и усиление. | `/outbreak stress 100` |
 | `/outbreak gallery [group]` | уровень 2 | Стенд моделей перед игроком. Группы: `variants`, `bosses`, `carriers`, `all` (по умолчанию `all`). | `/outbreak gallery all` |
@@ -41,6 +45,7 @@ commit: 11f2fbe
 
 - `/outbreak wave` сбрасывает защиту от повторного спавна босса (`WaveState.setWave`), чтобы боссовая волна всегда выдавала босса при явной установке.
 - `/outbreak day` — удобный способ быстрой проверки: волна = сутки / 10 (см. [Dev-System-Wave](Dev-System-Wave)).
+- `/outbreak limbs hurt` при обнулении головы выполняет ту же логику смерти, что и удар (титр, `outbreak:head_trauma`), поэтому годится для проверки `limb.headBreakFatal` без зомби. `limbs`/`limbs clear` требуют селектор целей (как `immunity`).
 - Все события видны всем игрокам сервера; при старте события рассылается `event_sync` и сообщение в чат.
 - Галерея и `/outbreak model` спавнят зомби с меткой `ModelGallery.TAG`: они не считаются лимитом зомби, не двигаются и не получают урон. Ставьте их в творческом режиме и убирайте `gallery clear`.
 - `/outbreak perf` — **клиентская** команда (`RegisterClientCommandsEvent`, `ClientPerfHandler`): она есть только в клиенте игрока и в одиночной игре. На выделенном сервере `/outbreak perf` недоступна.
