@@ -131,15 +131,9 @@ def rel(p):
 
 
 def kind(name):
-    """meta | wiki | wiki_nested | stray | textures (имя относительно docs/)."""
+    """meta | wiki | wiki_nested | stray (имя относительно docs/)."""
     if name.startswith("_meta/"):
         return "meta"
-    if name.startswith(("textures/", "release131/", "release140/")):
-        # рабочие документы релизов вне wiki (проверяются своими этапами):
-        # 1.3.0 — docs/textures/ (INVENTORY, TEXTURE_SPEC, MAPPING, PROVENANCE);
-        # 1.3.1 — docs/release131/ (FACTS, SPEC, LOOT; PLAN 1.3.1, раздел 8.1);
-        # 1.4.0 — docs/release140/ (FACTS, SPEC; PLAN 1.4.0, раздел 8.1)
-        return "textures"
     if name.startswith("wiki/"):
         return "wiki" if name.count("/") == 1 else "wiki_nested"
     return "stray"
@@ -241,8 +235,6 @@ def cmd_check(a):
         k = kind(name)
         if k == "stray":
             errors.append(f"docs/{name}: файл вне docs/wiki/ и docs/_meta/ (структура GitHub Wiki плоская; перенеси по Приложению B)")
-        elif k == "textures":
-            continue  # рабочие документы релиза 1.3.0 (docs/textures/), проверяются texture_swap.py
         elif k == "wiki_nested":
             errors.append(f"docs/{name}: подкаталоги в docs/wiki/ запрещены (допустим только images/)")
         elif k == "wiki":

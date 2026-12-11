@@ -15,7 +15,7 @@ commit: dd85e20
 
 `MobReplacementHandler.onEntityJoin` (`EntityJoinLevelEvent`), с волны 1 (`replaceHostileMobs`): враждебный моб Верхнего мира заменяется `outbreak:infected_zombie`. С 1-й волны жители → зомби-жители (`infectVillagers`, интеракция — `onEntityInteract`), со 2-й — животные → зомби-версии (`infectAnimals`, кроме приручённых). `ExistingMobReplacer` (слушатель `onWaveStart`) заменяет уже живущих мобов при старте волны.
 
-## Лимиты (переписано в 1.2.1)
+## Лимиты
 
 `ZombieLimits` — единая точка семантики: **`0` означает «без лимита»** на всём пути (цель плотности, бюджет игрока, бюджет мира). Раньше `0` путалось с «нулевым бюджетом», и формулы толпы давали одного зомби вместо отсутствия предела.
 
@@ -43,7 +43,7 @@ commit: dd85e20
 
 Зомби, поставленные галереей (`ModelGallery.TAG`), не считаются в лимитах `ZombieCapHandler`.
 
-## Спавн яйцом призыва (1.2)
+## Спавн яйцом призыва
 
 Яйцо призыва (`outbreak:infected_zombie_egg`, [Креатив и вкладка мода](About-Creative-Tab)) спавнит зомби напрямую (`InfectedZombieEggItem.spawnZombie`, `addFreshEntity`), минуя `FinalizeSpawnEvent` — как команда:
 

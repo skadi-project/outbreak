@@ -40,7 +40,7 @@ commit: 8c8e1a0
 
 Прерывание: `MedicalInterruptHandler` слушает `LivingIncomingDamageEvent` (если `interruptUseOnDamage`) — работает и для шины автоматически.
 
-## Вкладка Креатива (1.2)
+## Вкладка Креатива
 
 Все предметы группы лежат только во вкладке «Outbreak». Классификация по коду (`CreativeTabContent.groupOf`): `MedicalItem` → «Лечение», а `UseKind.SERUM` → «Трофеи»; еда (`infected_meat`) → «Еда и материалы». Антисептик попадает во вкладку стеком с полной прочностью (`getDefaultInstance`). См. [Креатив и вкладка мода](About-Creative-Tab).
 

@@ -23,7 +23,7 @@ commit: 8c8e1a0
 | `PerformanceBudget` | Бюджет тяжёлых операций в тик | [core](Dev-Package-Core) |
 | `DebugLogListener` | Расширенный лог волн | [core](Dev-Package-Core) |
 
-## Внешний вид зомби (1.1)
+## Внешний вид зомби
 
 Сущности и данные внешнего вида не зависят от клиента, поэтому их же проверяет серверный GameTest. Подробности — [производительность внешнего вида](Dev-Model-Performance), [архетипы](Dev-Model-Archetypes), [каталог](Ref-Model-Catalog).
 
@@ -42,7 +42,7 @@ commit: 8c8e1a0
 | `ZombieRotLayer` | Слой «гниль» у двойника игрока | [client](Dev-Package-Client) |
 | `AbilityState` | Состояние умения (SPIT/SCREAM/BREAK/BUILD/CLIMB) для поз | [mob](Dev-Package-Mob) |
 
-## Креатив и яйца призыва (1.2)
+## Креатив и яйца призыв
 
 | Класс | Роль | Страница |
 |---|---|---|
@@ -89,7 +89,7 @@ commit: 8c8e1a0
 | `BossSpawnHandler` | Боссы, боссбар, трофеи | [spawning-and-conversion](Dev-System-Spawning) |
 | `NetherSpawnHandler` | Блокировка спавна враждебных мобов в Нижнем мире | [world](Dev-Package-World) |
 
-## Защита игрока (1.2.1)
+## Защита игрока
 
 | Класс | Роль | Страница пакета |
 |---|---|---|
@@ -110,7 +110,7 @@ commit: 8c8e1a0
 | `InfectionSymptomsHandler` | Клиентские симптомы (клиент) | [client](Dev-Package-Client) |
 | `RemoteVillageInfection` | Заражение деревень в чанках | [world](Dev-Package-World) |
 
-## Части тела (1.4)
+## Части тела
 
 | Класс | Роль | Страница |
 |---|---|---|
@@ -168,7 +168,7 @@ commit: 8c8e1a0
 | `CommandHandler` | Команда `/outbreak` (галерея, модель, стресс-тест) | [core](Dev-Package-Core) |
 | `OutbreakSounds` | Звуковые события | [core](Dev-Package-Core) |
 
-## Тесты и инструменты (1.3)
+## Тесты и инструменты
 
 | Класс / скрипт | Роль | Страница |
 |---|---|---|

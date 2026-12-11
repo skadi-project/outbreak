@@ -50,7 +50,7 @@ commit: 8c8e1a0
 | Аптечка | все дебаффы + `medkitHealAmount` (6.0 = 3 сердца); с 1.4 восстанавливает части тела (`LimbsMedicalEffects.medkitHealLimbs`) |
 | Редкая сыворотка | гарантированная очистка любой стадии |
 
-### Лечение мобов антидотом (1.3.1)
+### Лечение мобов антидотом 
 
 Вход — `MedicalItem.interactLivingEntity` → `AntidoteHandler.tryCureMob` (гейт `cure.infectedMobs`):
 

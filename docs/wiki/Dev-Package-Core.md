@@ -82,7 +82,7 @@ commit: 8c8e1a0
 - `src/main/java/com/skadiproject/outbreak/PerformanceBudget.java`: бюджет тика
 - `src/main/java/com/skadiproject/outbreak/DebugLogListener.java`: отладочный лог
 
-## Сброс состояния мира (1.2.1)
+## Сброс состояния мира
 
 `OutbreakStateReset` подписан на `ServerStartedEvent` и `ServerStoppedEvent` и обнуляет статические кэши: орду (`HordeHandler.executedDay`), луны (`announcedNight`/`announcedDay`), ночную толпу, боссбары, индекс хранилищ (`StorageIndex`), очередь чанков деревень, лимит из `/outbreak cap`, кулдауны видов, контроллер плотности, кэш текстур и уведомления о защите режимом. Публичный `resetAll()` используют и тесты.
 

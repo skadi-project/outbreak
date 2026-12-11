@@ -69,7 +69,7 @@ Attachment сериализуется (переживает перезапуск
 - `src/main/java/com/skadiproject/outbreak/AntidoteHandler.java`: антидот
 - `src/main/java/com/skadiproject/outbreak/RemoteVillageInfection.java`: деревни
 
-## Защита игрока (1.2.1)
+## Защита игрока
 
 | Класс | Роль |
 |---|---|

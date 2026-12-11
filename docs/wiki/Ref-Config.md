@@ -185,7 +185,7 @@ commit: bd5d9c1
 | `endermanPearlCount` | Int | `1, 0, 8` | 0–8 | Ender pearls dropped by an infected enderman zombie (origin=enderman). |
 | `endermanPearlChance` | Int | `100, 0, 100` | 0–100 | Chance (%) of enderman-origin zombies dropping ender pearls. |
 
-### Секция `[limb]` (1.4)
+### Секция `[limb]`
 
 | Ключ | Тип | По умолчанию | Диапазон | Описание |
 |---|---|---|---|---|

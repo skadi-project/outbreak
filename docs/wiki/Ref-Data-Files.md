@@ -48,7 +48,7 @@ commit: 7c8855a
 | `models/item/*.json`, `models/block/supply_crate.json` | Модели предметов и блока (геометрия зомби ванильная, своих моделей нет) | JSON |
 | `blockstates/supply_crate.json` | Blockstate ящика | JSON |
 
-## Файлы данных 1.2.1
+## Файлы данных
 
 | Путь | Назначение |
 |---|---|
@@ -57,7 +57,7 @@ commit: 7c8855a
 | `data/outbreak/damage_type/bleeding.json` (1.4) | Тип урона `outbreak:bleeding` — тик кровотечения сломанного торса |
 | `data/minecraft/tags/damage_type/bypasses_armor.json` | Дополняет ванильный тег: `outbreak:infection` обходит броню, но **не** неуязвимость |
 
-## Ресурсы 1.3.0
+## Ресурсы
 
 | Путь | Назначение |
 |---|---|

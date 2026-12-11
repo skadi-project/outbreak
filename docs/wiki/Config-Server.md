@@ -15,7 +15,7 @@ commit: 41beade
 
 Ключи `spawnInfected`, `spawnChance`, `maxZombiesPerPlayer`, `maxZombiesPerWorld`, `replaceHostileMobs`, `infectVillagers`, `infectAnimals`, `removedBosses` — управляют тем, кто и сколько появляется. `spawnChance` — вероятность естественного спавна заражённого в процентах; `replaceHostileMobs` заменяет ванильных враждебных мобов Верхнего мира заражёнными с 1-й волны. Список `removedBosses` удаляет из мира и блокирует спавн указанных сущностей (по умолчанию дракон и Иссушитель).
 
-### Лимиты без верхних границ (1.2.1)
+### Лимиты без верхних границ
 
 В релизе 1.2.1 у лимитов **нет верхних границ**: значение можно ставить любым (технический предел — тип `int`). Вместо предела мод предупреждает.
 
@@ -53,7 +53,7 @@ commit: 41beade
 
 `useTimeBandageSeconds`, `useTimePillsSeconds`, `useTimeMedkitSeconds`, `useTimeAntidoteSeconds` — время применения; `interruptUseOnDamage`/`interruptUseOnMovement` — прерывание применения; `medkitHealAmount` — лечение аптечки (в полусердцах); `chestMedicalLootChance` — шанс лекарств в сундуках структур; `infectedMeatInfectionChance` — риск мяса.
 
-## Части тела (1.4)
+## Части тела
 
 Секция `[limb]` — вся система локального урона по шести частям ([что это для игрока](About-Limbs), [устройство](Dev-System-Limbs)):
 
@@ -67,11 +67,11 @@ commit: 41beade
 
 Пример «хардкорные конечности»: `limb.transferFactor = 1.5`, `limb.maxHpHead = 40`, `limb.bleedDamage = 2.0`. Пример «мягкий режим»: `limb.headBreakFatal = false`, `limb.naturalRegenPerMinute = 6.0` (переломы всё равно требуют шину).
 
-## Лечение мобов и иммунитет (1.3.1)
+## Лечение мобов и иммунитет
 
 `cure.infectedMobs` — разрешить лечение заражённых мобов антидотом; `cure.immunity` — выдача иммунитета вылеченным (и вылеченным зомби-жителям); `cure.minSeconds`/`cure.maxSeconds` — границы случайной длительности конвертации (120–300 с, `max < min` прижимается к `min`); `cure.healthFraction` — доля максимума здоровья зомби, переносимая вылеченному мобу. Команда `/outbreak immunity` показывает и снимает признак.
 
-## Дроп носителей и лут данжей (1.3.1)
+## Дроп носителей и лут данжей
 
 `drops.enabled` — общий выключатель дропа носителей; `drops.extraChance` — шанс материала оригинала (нити, шерсть, кожа, лапка, перо); `drops.rottenFleshChance/Min/Max` — гнилая плоть с заражённых животных; `drops.stringCount`, `drops.woolCount`, `drops.leatherCount`, `drops.rabbitFootCount`, `drops.featherCount` — числа (для шерсти и кожи диапазон `count..count+1`). `loot.infectedMeatWeight`/`loot.bossSerumWeight` — эталонные веса записей в статичной JSON-таблице `medical_loot` (сверяются тестом; сама таблица меняется только датапаком).
 

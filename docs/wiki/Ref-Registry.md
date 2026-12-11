@@ -102,11 +102,11 @@ commit: 989e5f8
 
 Порядок круга боссов: `patient_zero` → `colossus` → `hive_queen` → `executioner` → `necromancer` (`BossSpawnHandler.BOSS_CYCLE`). Поля без значения в JSON наследуют ванильного зомби (20 HP, скорость 0.23).
 
-## Реестры 1.2.1
+## Реестры
 
 Новых предметов, блоков и сущностей в 1.2.1 нет. Добавлены только тип урона (`data/outbreak/damage_type/infection.json`) и тег обхода брони — они живут в реестре `minecraft:damage_type`, а не в `DeferredRegister`.
 
-## Типы урона (1.4)
+## Типы урона
 
 Собственные `ResourceKey<DamageType>` в `LimbDamageHandler` + JSON в `data/outbreak/damage_type/` (реестр `minecraft:damage_type`, не `DeferredRegister`):
 
@@ -124,7 +124,7 @@ commit: 989e5f8
 - [Каталог моделей и текстур](Ref-Model-Catalog) — все id и их PNG
 - [Файлы данных](Ref-Data-Files) — где лежат текстуры и JSON
 
-## Текстуры зомби (1.1)
+## Текстуры зомби
 
 Текстуры не регистрируются через `DeferredRegister`: путь строится из id
 (`textures/entity/infected_zombie/<id>.png`), поэтому это данные ресурсов, а
