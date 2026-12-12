@@ -1,12 +1,10 @@
 package com.skadiproject.outbreak;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
@@ -94,12 +92,7 @@ public final class MedicalItemEffects {
     /** Аптечка: все дебаффы, немного здоровья (конфиг) и все части на 50% максимума (1.4.0). */
     public static Result applyMedkit(LivingEntity entity) {
         InfectionData data = dataOf(entity);
-        var debuffs = data.getDebuffs();
-        int removed = debuffs.size();
-        for (String id : new ArrayList<>(debuffs.stream()
-                .map(InfectionData.DebuffEntry::effectId).toList())) {
-            removeDebuff(entity, data, id);
-        }
+        int removed = removeAllDebuffEffects(entity, data);
         // 1.4.0 (S46.3, PLAN 4.3): расширение — восстановление частей
         boolean wasBleeding = entity instanceof net.minecraft.world.entity.player.Player player
                 && LimbData.get(player).isBleeding();
@@ -119,32 +112,41 @@ public final class MedicalItemEffects {
         return new InfectionData();
     }
 
-    /**
-     * Снимает все дебаффы из данных заражения и соответствующие ванильные
-     * эффекты (без очистки самих данных — их очищает вызывающий). Публично:
-     * используется антидотом (S5.5) и командой /outbreak cure.
-     */
-    public static void removeAllDebuffEffects(LivingEntity entity, InfectionData data) {
-        for (String id : new ArrayList<>(data.getDebuffs().stream()
-                .map(InfectionData.DebuffEntry::effectId).toList())) {
-            removeDebuff(entity, data, id);
+    /** Full cure shared by the antidote, serum and administrative command. */
+    public static void clearInfection(Player player) {
+        InfectionData data = InfectionData.get(player);
+        removeAllDebuffEffects(player, data);
+        data.clearAll();
+    }
+
+    private static int removeAllDebuffEffects(LivingEntity entity, InfectionData data) {
+        var debuffs = data.getDebuffs();
+        for (var entry : debuffs) {
+            removeDebuff(entity, entry);
         }
+        data.clearDebuffs();
+        return debuffs.size();
     }
 
     /** Снимает один дебафф из данных и из ванильных эффектов. 1 — снят, 0 — не было. */
     private static int removeDebuff(LivingEntity entity, InfectionData data, String effectId) {
-        boolean inData = data.getDebuffs().stream()
-                .anyMatch(d -> d.effectId().equals(effectId));
-        if (inData) {
-            data.removeDebuff(effectId);
+        for (var entry : data.getDebuffs()) {
+            if (entry.effectId().equals(effectId)) {
+                removeDebuff(entity, entry);
+                data.removeDebuff(effectId);
+                return 1;
+            }
         }
-        // Эффект снимается, даже если записи нет (наложен вне мода) —
-        // если это тот же ванильный эффект
-        MobEffect effect = BuiltInRegistries.MOB_EFFECT.get(ResourceLocation.parse(effectId));
-        if (effect != null && entity.hasEffect(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(effect))) {
-            entity.removeEffect(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(effect));
-            return 1;
+        return 0;
+    }
+
+    private static void removeDebuff(LivingEntity entity, InfectionData.DebuffEntry entry) {
+        MobEffect effect = BuiltInRegistries.MOB_EFFECT.get(ResourceLocation.parse(entry.effectId()));
+        if (effect != null) {
+            var active = entity.getEffect(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(effect));
+            if (active != null) {
+                WaveDebuffEffects.remove(entity, active, entry);
+            }
         }
-        return inData ? 1 : 0;
     }
 }

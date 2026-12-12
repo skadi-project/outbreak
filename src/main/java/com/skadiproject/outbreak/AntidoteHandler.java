@@ -45,13 +45,8 @@ public final class AntidoteHandler {
      * @return true, если заражение снято
      */
     public static boolean tryCurePlayer(ServerPlayer target) {
-        InfectionData data = InfectionData.get(target);
-        if (!data.isInfected()) {
-            return false;
-        }
-        boolean cured = tryCure(data, target.getRandom());
+        boolean cured = tryCurePlayerEffects(target);
         if (cured) {
-            MedicalItemEffects.removeAllDebuffEffects(target, data);
             InfectionSyncPacket.send(target, 0);
         }
         return cured;
@@ -66,6 +61,14 @@ public final class AntidoteHandler {
      * @return true, если заражение снято
      */
     public static boolean tryCure(InfectionData data, net.minecraft.util.RandomSource random) {
+        return tryCure(data, random, data::clearAll);
+    }
+
+    static boolean tryCurePlayerEffects(Player player) {
+        return tryCure(InfectionData.get(player), player.getRandom(), () -> MedicalItemEffects.clearInfection(player));
+    }
+
+    private static boolean tryCure(InfectionData data, net.minecraft.util.RandomSource random, Runnable onSuccess) {
         if (!data.isInfected()) {
             return false;
         }
@@ -77,7 +80,7 @@ public final class AntidoteHandler {
             }
             return false;
         }
-        data.clearAll();
+        onSuccess.run();
         if (Config.DEBUG.get()) {
             Outbreak.LOGGER.info("[Outbreak] Antidote cured (stage {}, chance {}%)", stage, chance);
         }

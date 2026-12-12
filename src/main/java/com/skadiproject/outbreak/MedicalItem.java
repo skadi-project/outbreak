@@ -210,11 +210,9 @@ public class MedicalItem extends Item {
         SERUM(UseAnim.DRINK, Config.USE_TIME_ANTIDOTE_SECONDS,
                 SoundEvents.GLASS_PLACE, SoundEvents.BOTTLE_FILL,
                 entity -> {
-                    if (entity instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
-                        InfectionData data = InfectionData.get(serverPlayer);
-                        if (data.isInfected()) {
-                            data.clearAll();
-                            MedicalItemEffects.removeAllDebuffEffects(serverPlayer, data);
+                    if (entity instanceof Player player && InfectionData.get(player).isInfected()) {
+                        MedicalItemEffects.clearInfection(player);
+                        if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
                             InfectionSyncPacket.send(serverPlayer, 0);
                         }
                     }

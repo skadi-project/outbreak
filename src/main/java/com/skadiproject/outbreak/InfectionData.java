@@ -31,7 +31,10 @@ public class InfectionData implements INBTSerializable<CompoundTag> {
     public static final int MAX_STAGE = 3;
 
     /** Один активный дебафф мода. */
-    public record DebuffEntry(String effectId, int amplifier, int durationTicks) {
+    public record DebuffEntry(String effectId, int amplifier, int durationTicks, boolean sourceTagged) {
+        public DebuffEntry(String effectId, int amplifier, int durationTicks) {
+            this(effectId, amplifier, durationTicks, false);
+        }
         /** Длительность «постоянного» эффекта (до излечения). */
         public static final int PERMANENT = -1;
 
@@ -153,6 +156,7 @@ public class InfectionData implements INBTSerializable<CompoundTag> {
             e.putString("Effect", d.effectId());
             e.putInt("Amplifier", d.amplifier());
             e.putInt("Duration", d.durationTicks());
+            e.putBoolean("SourceTagged", d.sourceTagged());
             list.add(e);
         }
         tag.put("Debuffs", list);
@@ -168,7 +172,8 @@ public class InfectionData implements INBTSerializable<CompoundTag> {
         ListTag list = tag.getList("Debuffs", Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) {
             CompoundTag e = list.getCompound(i);
-            debuffs.add(new DebuffEntry(e.getString("Effect"), e.getInt("Amplifier"), e.getInt("Duration")));
+            debuffs.add(new DebuffEntry(e.getString("Effect"), e.getInt("Amplifier"), e.getInt("Duration"),
+                    e.getBoolean("SourceTagged")));
         }
     }
 }

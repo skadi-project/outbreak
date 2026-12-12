@@ -13,6 +13,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
@@ -179,13 +180,8 @@ public class PlayerDebuffHandler {
         return InfectionData.DebuffEntry.PERMANENT;
     }
 
-    /** Накладывает эффект и запоминает его в данных игрока; тесты вызывают напрямую. */
-    public static void applyDebuffForTests(ServerPlayer player, InfectionData data, InfectionData.DebuffEntry entry) {
-        applyDebuff(player, data, entry);
-    }
-
     /** Накладывает эффект и запоминает его в данных игрока. */
-    private static void applyDebuff(ServerPlayer player, InfectionData data, InfectionData.DebuffEntry entry) {
+    static void applyDebuff(Player player, InfectionData data, InfectionData.DebuffEntry entry) {
         ResourceLocation id = ResourceLocation.parse(entry.effectId());
         MobEffect effect = BuiltInRegistries.MOB_EFFECT.get(id);
         if (effect == null) {
@@ -203,8 +199,16 @@ public class PlayerDebuffHandler {
             return;
         }
         int duration = entry.isPermanent() ? MobEffectInstance.INFINITE_DURATION : entry.durationTicks();
-        player.addEffect(new MobEffectInstance(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(effect), duration, entry.amplifier()));
-        data.addDebuff(entry);
+        var holder = BuiltInRegistries.MOB_EFFECT.wrapAsHolder(effect);
+        var instance = new MobEffectInstance(holder, duration, entry.amplifier());
+        var active = player.getEffect(holder);
+        if (active != null) {
+            data.getDebuffs().stream().filter(previous -> previous.effectId().equals(entry.effectId()))
+                    .findFirst().ifPresent(previous -> WaveDebuffEffects.tagLegacy(active, previous));
+        }
+        WaveDebuffEffects.mark(instance);
+        player.addEffect(instance);
+        data.addDebuff(new InfectionData.DebuffEntry(entry.effectId(), entry.amplifier(), entry.durationTicks(), true));
 
         if (Config.DEBUG.get()) {
             Outbreak.LOGGER.info("[Outbreak] Debuff applied: {} x{} ({} ticks) to {}",

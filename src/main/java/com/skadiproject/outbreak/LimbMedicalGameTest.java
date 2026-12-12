@@ -158,10 +158,8 @@ public class LimbMedicalGameTest {
         // Старое поведение бинта не меняется: лёгкий дебафф + Иссушение
         Player player = mock(helper);
         InfectionData infection = InfectionData.get(player);
-        infection.addDebuff(InfectionData.DebuffEntry.permanent("minecraft:weakness", 0));
+        PlayerDebuffHandler.applyDebuff(player, infection, InfectionData.DebuffEntry.permanent("minecraft:weakness", 0));
         infection.addDebuff(InfectionData.DebuffEntry.permanent("minecraft:wither", 0));
-        player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
-                net.minecraft.world.effect.MobEffects.WEAKNESS, 200, 0));
 
         var result = MedicalItemEffects.applyBandage(player);
         helper.assertTrue(result.debuffsRemoved() == 2, "Бинт снял слабость и Иссушение: " + result.debuffsRemoved());

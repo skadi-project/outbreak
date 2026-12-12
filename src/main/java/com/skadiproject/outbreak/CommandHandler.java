@@ -967,15 +967,7 @@ public class CommandHandler {
      * ванильных эффектов игрока, данные очищаются.
      */
     private static void curePlayerData(ServerPlayer target) {
-        InfectionData infection = InfectionData.get(target);
-        for (InfectionData.DebuffEntry debuff : infection.getDebuffs()) {
-            var effect = net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.get(
-                    net.minecraft.resources.ResourceLocation.parse(debuff.effectId()));
-            if (effect != null) {
-                target.removeEffect(net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.wrapAsHolder(effect));
-            }
-        }
-        infection.clearAll();
+        MedicalItemEffects.clearInfection(target);
         // S27.2: снятое заражение — следующее сообщение о защите режимом снова показываем
         PlayerInfectionHandler.clearProtectedNotices();
     }

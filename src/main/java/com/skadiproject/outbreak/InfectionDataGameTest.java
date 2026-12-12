@@ -2643,11 +2643,12 @@ public class InfectionDataGameTest {
             data.setStage(stage);
             data.setStageTicksLeft(60000);
             helper.assertTrue(data.isInfected(), "Стадия " + stage + " выставлена");
-            // Механика сыворотки: гарантированное снятие заражения
-            data.clearAll();
-            MedicalItemEffects.removeAllDebuffEffects(player, data);
+            PlayerDebuffHandler.applyDebuff(player, data, InfectionData.DebuffEntry.permanent("minecraft:weakness", 0));
+            MedicalItem.UseKind.SERUM.applyEffect(player);
             helper.assertTrue(!data.isInfected() && data.getStage() == 0,
                     "Сыворотка вылечила стадию " + stage + " (гарантированно)");
+            helper.assertTrue(data.getDebuffs().isEmpty() && !player.hasEffect(MobEffects.WEAKNESS),
+                    "Сыворотка должна снять постоянную слабость");
         }
         helper.assertTrue(InfectionData.get(player).getStage() == 0,
                 "После сыворотки игрок здоров");
