@@ -149,6 +149,57 @@ public class InfectedDropsGameTest {
         assertOriginDeathDrops(helper, MobOrigins.SPIDER, 0, 1, Config.DROPS_STRING_COUNT.get());
     }
 
+    @GameTest(template = "empty_test", batch = "s394Drops")
+    public static void otherOriginsDoNotDropBoneOrEye(GameTestHelper helper) {
+        assertOriginDeathDrops(helper, MobOrigins.CAVE_SPIDER, 0, 0, Config.DROPS_STRING_COUNT.get());
+        assertOriginDeathDrops(helper, MobOrigins.ZOMBIE, 0, 0, 0);
+    }
+
+    @GameTest(template = "empty_test", batch = "s394Drops")
+    public static void newDropsRespectRestrictions(GameTestHelper helper) {
+        var level = helper.getLevel();
+        int[] old = setDropConfig(100, 100, 1, 1);
+        boolean oldEnabled = Config.DROPS_ENABLED.get();
+        var boss = spawnZombie(level, helper, MobOrigins.SKELETON);
+        var doublePlayer = spawnZombie(level, helper, MobOrigins.SPIDER);
+        var skeleton = spawnZombie(level, helper, MobOrigins.SKELETON);
+        var spider = spawnZombie(level, helper, MobOrigins.SPIDER);
+        try {
+            Config.DROPS_ENABLED.set(true);
+            boss.setBossRound(1);
+            doublePlayer.setPlayerOwner(java.util.UUID.randomUUID(), "Test");
+            InfectedDrops.dropFor(boss, level);
+            InfectedDrops.dropFor(doublePlayer, level);
+            assertNoNewDrops(helper, skeleton, "босс и двойник");
+
+            Config.DROPS_ENABLED.set(false);
+            InfectedDrops.dropFor(skeleton, level);
+            InfectedDrops.dropFor(spider, level);
+            assertNoNewDrops(helper, skeleton, "drops.enabled=false");
+
+            Config.DROPS_ENABLED.set(true);
+            Config.DROPS_EXTRA_CHANCE.set(0);
+            InfectedDrops.dropFor(skeleton, level);
+            InfectedDrops.dropFor(spider, level);
+            assertNoNewDrops(helper, skeleton, "drops.extraChance=0");
+        } finally {
+            boss.discard();
+            doublePlayer.discard();
+            skeleton.discard();
+            spider.discard();
+            Config.DROPS_ENABLED.set(oldEnabled);
+            restoreDropConfig(old);
+        }
+        helper.succeed();
+    }
+
+    private static void assertNoNewDrops(GameTestHelper helper, InfectedZombie reference, String condition) {
+        var level = helper.getLevel();
+        helper.assertTrue(countDrops(level, reference, Items.BONE) == 0
+                        && countDrops(level, reference, Items.SPIDER_EYE) == 0,
+                "Кость и глаз не должны выпадать: " + condition);
+    }
+
     private static void assertOriginDeathDrops(GameTestHelper helper, int origin,
             int bones, int eyes, int strings) {
         ServerLevel level = helper.getLevel();
@@ -263,6 +314,7 @@ public class InfectedDropsGameTest {
     @GameTest(template = "empty_test", batch = "s394Drops")
     public static void dropTableMapsCodesToItems(GameTestHelper helper) {
         var expected = new int[][] {
+                { MobOrigins.SKELETON, 1, 1 },
                 { MobOrigins.SPIDER, 1, 1 },
                 { MobOrigins.CAVE_SPIDER, 1, 1 },
                 { MobOrigins.COW, 1, 2 },
