@@ -64,7 +64,9 @@ public record EventSyncPacket(boolean bloodMoon, boolean blueMoon, boolean fog)
      * Отправить пакет одному игроку.
      */
     public static void sendToPlayer(ServerPlayer player, ServerLevel overworld) {
-        PacketDistributor.sendToPlayer(player, current(overworld));
+        var state = player.serverLevel() == overworld
+                ? current(overworld) : new EventSyncPacket(false, false, false);
+        PacketDistributor.sendToPlayer(player, state);
     }
 
     @EventBusSubscriber(modid = Outbreak.MODID)

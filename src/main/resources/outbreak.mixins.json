@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.skadiproject.outbreak.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "client.BloodMoonSkyMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

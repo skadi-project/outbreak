@@ -351,6 +351,13 @@ public class Outbreak {
     }
 
     @SubscribeEvent
+    public void onPlayerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            EventSyncPacket.sendToPlayer(player, player.serverLevel().getServer().overworld());
+        }
+    }
+
+    @SubscribeEvent
     public void onLevelLoad(LevelEvent.Load event) {
         // Send wave sync to all players when world is loaded
         if (event.getLevel() instanceof ServerLevel level) {

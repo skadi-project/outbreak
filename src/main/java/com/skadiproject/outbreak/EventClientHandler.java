@@ -17,8 +17,7 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 /**
  * S9.3/S9.4/S9.5: клиентские визуальные эффекты событий.
  *
- * <p>Кровавая луна — красный оттенок тумана/неба ({@code ComputeFogColor}
- * работает и на цвет неба в сумерках, и на дымку), тревожный звук при
+ * <p>Кровавая луна — красный оттенок дымки (основной цвет неба меняется в mixin), тревожный звук при
  * наступлении ночи события. Голубая луна — синий оттенок. Туман —
  * сокращение дальности прорисовки ({@code RenderFog}).
  *
@@ -64,9 +63,7 @@ public final class EventClientHandler {
      */
     private static float nightStrength(Minecraft mc) {
         if (mc.level == null) return 0.5F;
-        long time = mc.level.getDayTime() % 24000L;
-        boolean night = time >= 13000L && time < 22500L;
-        return night ? 1.0F : 0.35F;
+        return EventClientState.moonTintStrength(mc.level.getDayTime());
     }
 
     // ------------------------------------------------------------------

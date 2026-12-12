@@ -130,4 +130,21 @@ public class BloodMoonGameTest {
         events.stop(null);
         helper.succeed();
     }
+
+    @GameTest(template = "empty_test", batch = "s93BloodMoon")
+    public static void bloodMoonTintsFinalSkyColor(GameTestHelper helper) {
+        // Representative colors returned by vanilla at night after weather blending.
+        var clear = new net.minecraft.world.phys.Vec3(0.1, 0.15, 0.2);
+        var rain = new net.minecraft.world.phys.Vec3(0.08, 0.09, 0.1);
+        var thunder = new net.minecraft.world.phys.Vec3(0.03, 0.03, 0.04);
+        for (var sky : java.util.List.of(clear, rain, thunder)) {
+            var tinted = EventClientState.tintBloodMoonSky(sky, 18000L);
+            helper.assertTrue(tinted.x > 0.4 && tinted.x > tinted.y && tinted.x > tinted.z,
+                    "Ночное небо должно оставаться красным после ванильной обработки осадков");
+        }
+        helper.assertTrue(EventClientState.tintBloodMoonSky(clear, 6000L).x
+                        < EventClientState.tintBloodMoonSky(clear, 18000L).x,
+                "Дневной оттенок должен быть слабее ночного");
+        helper.succeed();
+    }
 }
