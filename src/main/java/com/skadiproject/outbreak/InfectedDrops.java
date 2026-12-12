@@ -17,7 +17,8 @@ import net.minecraft.world.item.Items;
  * вместо кожи у кролика, перо у курицы).
  *
  * <p>Таблица «код носителя → материалы»: паук — нити и паучий глаз;
- * пещерный паук — нити; скелет — кость; корова и лошадь — кожа; кролик — кроличья лапка; курица — перо;
+ * пещерный паук — нити и паучий глаз; скелет — кость; корова и лошадь — кожа;
+ * кролик — кроличья лапка; курица — перо;
  * овца — белая шерсть (д2). Материал падает при одном броске
  * {@code drops.extraChance} на убийство (вызов из
  * {@code InfectedZombie.dropCustomDeathLoot}); боссы и двойники игрока
@@ -40,14 +41,14 @@ public final class InfectedDrops {
      * фикс (SPEC 1.2, решения 18 и 25 в PROGRESS.md).
      */
     private static final Material STRING = fixed(() -> Items.STRING, () -> Config.DROPS_STRING_COUNT.get());
+    private static final Material SPIDER_EYE = fixed(() -> Items.SPIDER_EYE, () -> Config.DROPS_SPIDER_EYE_COUNT.get());
     private static final Material LEATHER = material(() -> Items.LEATHER,
             () -> Config.DROPS_LEATHER_COUNT.get(), () -> Config.DROPS_LEATHER_COUNT.get() + 1);
 
     private static final Map<Integer, List<Material>> MATERIALS = Map.ofEntries(
             Map.entry(MobOrigins.SKELETON, List.of(fixed(() -> Items.BONE, () -> Config.DROPS_BONE_COUNT.get()))),
-            Map.entry(MobOrigins.SPIDER, List.of(STRING,
-                    fixed(() -> Items.SPIDER_EYE, () -> Config.DROPS_SPIDER_EYE_COUNT.get()))),
-            Map.entry(MobOrigins.CAVE_SPIDER, List.of(STRING)),
+            Map.entry(MobOrigins.SPIDER, List.of(STRING, SPIDER_EYE)),
+            Map.entry(MobOrigins.CAVE_SPIDER, List.of(STRING, SPIDER_EYE)),
             Map.entry(MobOrigins.COW, List.of(LEATHER)),
             Map.entry(MobOrigins.HORSE, List.of(LEATHER)),
             Map.entry(MobOrigins.RABBIT, List.of(fixed(() -> Items.RABBIT_FOOT, () -> Config.DROPS_RABBIT_FOOT_COUNT.get()))),

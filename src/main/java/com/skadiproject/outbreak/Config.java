@@ -151,7 +151,7 @@ public class Config {
             .defineInRange("drops.boneCount", 1, 0, 64);
 
     public static final ModConfigSpec.IntValue DROPS_SPIDER_EYE_COUNT = BUILDER
-            .comment("Spider eye count from infected spider carriers (not cave spiders).")
+            .comment("Spider eye count from infected spider and cave spider carriers.")
             .defineInRange("drops.spiderEyeCount", 1, 0, 64);
 
     public static final ModConfigSpec.IntValue DROPS_FEATHER_COUNT = BUILDER

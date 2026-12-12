@@ -117,7 +117,8 @@ commit: 68551ff
 
 | Носитель | Материал | Число |
 |---|---|---|
-| паук, пещерный паук | нити | 1 (`drops.stringCount`) |
+| паук, пещерный паук | нить и паучий глаз | по 1 (`drops.stringCount`, `drops.spiderEyeCount`) |
+| скелет | кость | 1 (`drops.boneCount`) |
 | овца | белая шерсть | 1–2 (`drops.woolCount..+1`) |
 | корова, лошадь | кожа | 1–2 (`drops.leatherCount..+1`) |
 | кролик | кроличья лапка | 1 (`drops.rabbitFootCount`) |

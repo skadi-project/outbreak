@@ -150,8 +150,7 @@ public class InfectedDropsGameTest {
     }
 
     @GameTest(template = "empty_test", batch = "s394Drops")
-    public static void otherOriginsDoNotDropBoneOrEye(GameTestHelper helper) {
-        assertOriginDeathDrops(helper, MobOrigins.CAVE_SPIDER, 0, 0, Config.DROPS_STRING_COUNT.get());
+    public static void ordinaryZombieDoesNotDropBoneOrEye(GameTestHelper helper) {
         assertOriginDeathDrops(helper, MobOrigins.ZOMBIE, 0, 0, 0);
     }
 
@@ -163,7 +162,7 @@ public class InfectedDropsGameTest {
         var boss = spawnZombie(level, helper, MobOrigins.SKELETON);
         var doublePlayer = spawnZombie(level, helper, MobOrigins.SPIDER);
         var skeleton = spawnZombie(level, helper, MobOrigins.SKELETON);
-        var spider = spawnZombie(level, helper, MobOrigins.SPIDER);
+        var spider = spawnZombie(level, helper, MobOrigins.CAVE_SPIDER);
         try {
             Config.DROPS_ENABLED.set(true);
             boss.setBossRound(1);
@@ -214,6 +213,7 @@ public class InfectedDropsGameTest {
             helper.assertTrue(totalItemCount(level, zombie, Items.BONE) == bones, "Неверное число костей");
             helper.assertTrue(totalItemCount(level, zombie, Items.SPIDER_EYE) == eyes, "Неверное число паучьих глаз");
             helper.assertTrue(totalItemCount(level, zombie, Items.STRING) == strings, "Неверное число нитей");
+            helper.assertTrue(totalItemCount(level, zombie, Items.COBWEB) == 0, "Блок паутины не должен выпадать");
         } finally {
             zombie.discard();
             Config.DROPS_BONE_COUNT.set(oldBones);
@@ -223,11 +223,9 @@ public class InfectedDropsGameTest {
         helper.succeed();
     }
 
-    /** Заражённый пещерный паук при 100 % шансе роняет нити — S39.4. */
     @GameTest(template = "empty_test", batch = "s394Drops", timeoutTicks = 100)
-    public static void caveSpiderDropsString(GameTestHelper helper) {
-        deathDropTest(helper, MobOrigins.CAVE_SPIDER, net.minecraft.world.item.Items.STRING,
-                "Заражённый пещерный паук роняет нити");
+    public static void caveSpiderDropsEyeAlongsideString(GameTestHelper helper) {
+        assertOriginDeathDrops(helper, MobOrigins.CAVE_SPIDER, 0, 1, Config.DROPS_STRING_COUNT.get());
     }
 
     /** Заражённая курица при 100 % шансе роняет перо — S39.4 (указание человека). */
