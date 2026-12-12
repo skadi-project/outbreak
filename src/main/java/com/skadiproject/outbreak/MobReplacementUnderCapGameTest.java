@@ -31,6 +31,33 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public class MobReplacementUnderCapGameTest {
 
+    @GameTest(template = "empty_test", batch = "s532QueuedCap")
+    public static void queuedReplacementsRespectWorldLimit(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(2, 1, 2));
+        var area = new net.minecraft.world.phys.AABB(pos).inflate(2);
+        var config = Config.MAX_ZOMBIES_PER_WORLD;
+        int previousLimit = config.get();
+        try {
+            ZombieCapHandler.invalidateWorldCount();
+            config.set(ZombieCapHandler.countInWorld(level) + 1);
+            for (int i = 0; i < 3; i++) {
+                var skeleton = new Skeleton(EntityType.SKELETON, level);
+                skeleton.setPos(pos.getCenter());
+                MobReplacementHandler.queueExisting(skeleton, level);
+            }
+            MobReplacementHandler.onServerTickPost(new net.neoforged.neoforge.event.tick.ServerTickEvent.Post(
+                    () -> true, level.getServer()));
+            helper.assertTrue(level.getEntitiesOfClass(InfectedZombie.class, area).size() == 1,
+                    "One free slot must admit exactly one queued replacement in the same tick");
+        } finally {
+            level.getEntitiesOfClass(InfectedZombie.class, area).forEach(InfectedZombie::discard);
+            config.set(previousLimit);
+            ZombieCapHandler.invalidateWorldCount();
+        }
+        helper.succeed();
+    }
+
     private static void setWave(ServerLevel overworld, int wave) {
         EventState.get(overworld).stop(null);
         BloodMoonHandler.resetForTests();

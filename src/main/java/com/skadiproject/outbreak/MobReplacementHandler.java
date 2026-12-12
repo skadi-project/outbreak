@@ -42,12 +42,8 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * тика сервера: во время загрузки чанка событие может прийти до статуса
  * FULL, и трогать мир в этот момент нельзя (риск дедлока загрузки чанков).
  *
- * <p>Исправление 1.2.1: замена враждебных мобов больше не блокируется
- * лимитом числа зомби. Раньше при переполненном лимите ванильный моб
- * оставался ванильным навсегда, а с контроллером плотности (S30.4) лимит
- * почти всегда заполнен — мир наполнялся обычными скелетами и криперами на
- * высокой волне. Замена население не увеличивает (один моб уходит, один
- * приходит), поэтому предел не нарушается.
+ * <p>Если лимит достигнут, ванильный моб не остаётся в мире и замена
+ * не создаётся. При обработке очереди лимит проверяется заново.
  */
 @EventBusSubscriber(modid = Outbreak.MODID)
 public class MobReplacementHandler {
@@ -227,8 +223,8 @@ public class MobReplacementHandler {
 
     /**
      * Обработка очереди замен в конце тика сервера.
-     * Замены, заблокированные лимитом зомби (S3.8), возвращаются в очередь
-     * и повторяются на следующих тиках.
+     * Проверяем лимит на фактический момент спавна, так как несколько
+     * мобов могут попасть в очередь до создания первого заражённого.
      */
     @SubscribeEvent
     public static void onServerTickPost(ServerTickEvent.Post event) {
@@ -239,7 +235,7 @@ public class MobReplacementHandler {
         Replacement r;
         while ((r = PENDING.poll()) != null) {
             ServerLevel level = server.getLevel(r.dimension());
-            if (level == null) {
+            if (level == null || ZombieCapHandler.capReached(level, r.x(), r.y(), r.z())) {
                 continue;
             }
             LivingEntity spawned = r.kind().create(level);
@@ -280,7 +276,10 @@ public class MobReplacementHandler {
                 zombieVillager.setHealth((float) Math.min(maxHealth, r.health()));
             }
 
-            level.addFreshEntity(spawned);
+            if (!level.addFreshEntity(spawned)) {
+                continue;
+            }
+            ZombieCapHandler.invalidateWorldCount();
             if (Config.DEBUG.get()) {
                 Outbreak.LOGGER.info("[Outbreak] Spawned {} (origin={}) replacing mob at ({}, {}, {})",
                         r.kind().toShortString(), r.origin(), r.x(), r.y(), r.z());

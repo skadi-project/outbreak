@@ -41,6 +41,7 @@ public class ZombieCapHandler {
      * спавн слишком дорог. Кэш живёт один тик и обновляется в конце тика.
      */
     private static long lastCountTick = -1;
+    private static ServerLevel lastCountLevel;
     private static int cachedWorldCount;
 
     public static void setPerPlayerCap(int cap) {
@@ -57,7 +58,7 @@ public class ZombieCapHandler {
      * мира (его меняет {@code /outbreak cap}).
      */
     public static void resetForTests() {
-        lastCountTick = -1;
+        invalidateWorldCount();
         cachedWorldCount = 0;
         // 0 = «команда не задавала»: действует значение конфига
         perPlayerCap = 0;
@@ -68,11 +69,17 @@ public class ZombieCapHandler {
      */
     static int worldCount(ServerLevel level) {
         long tick = level.getGameTime();
-        if (tick != lastCountTick) {
+        if (level != lastCountLevel || tick != lastCountTick) {
+            lastCountLevel = level;
             lastCountTick = tick;
             cachedWorldCount = countInWorld(level);
         }
         return cachedWorldCount;
+    }
+
+    static void invalidateWorldCount() {
+        lastCountLevel = null;
+        lastCountTick = -1;
     }
 
     /**
@@ -295,7 +302,7 @@ public class ZombieCapHandler {
     public static void onServerTick(ServerTickEvent.Post event) {
         ServerLevel overworld = event.getServer().overworld();
         if (overworld != null) {
-            lastCountTick = -1; // кэш пересчитается лениво на следующем обращении
+            invalidateWorldCount();
         }
     }
 }

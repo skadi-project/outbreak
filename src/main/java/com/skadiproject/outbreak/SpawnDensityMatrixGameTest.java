@@ -63,6 +63,12 @@ public class SpawnDensityMatrixGameTest {
                         double nearestMax = 0;
                         int within32 = 0;
                         for (InfectedZombie zombie : spawned) {
+                            Player targetPlayer = (Player) zombie.getTarget();
+                            helper.assertTrue(players.contains(targetPlayer), scenario + ": missing spawn target");
+                            double horizontal = Math.hypot(zombie.getX() - targetPlayer.getX(),
+                                    zombie.getZ() - targetPlayer.getZ());
+                            helper.assertTrue(horizontal >= 12.0 && horizontal <= 40.0,
+                                    scenario + ": spawn outside the controller ring: " + horizontal);
                             double nearest = players.stream().mapToDouble(zombie::distanceTo).min().orElseThrow();
                             nearestMin = Math.min(nearestMin, nearest);
                             nearestMax = Math.max(nearestMax, nearest);

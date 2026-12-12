@@ -21,8 +21,8 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * <p>Ванильный лимит категории {@code MONSTER} зомби мода больше не занимают
  * ({@code InfectedZombie.getClassification(true) == MISC}, см. SPAWN_CAP.md),
  * но и сам по себе рост числа зомби с волной не появляется. Контроллер
- * доводит плотность вокруг каждого игрока до цели по волне и суткам: считает
- * только зомби мода в радиусе, добавляет недостающих пачками
+ * доводит плотность вокруг каждого игрока до цели по волне: использует
+ * тот же счётчик, что и {@code /outbreak cap}, и добавляет недостающих пачками
  * ({@code spawnBatchMaxPerTick}) на допустимых позициях с типом спавна
  * {@code MOB_SUMMONED} (ванильный лимит не считает).
  *
@@ -220,18 +220,20 @@ public final class ZombieDensityController {
                     + random.nextDouble() * (MAX_SPAWN_RADIUS - MIN_SPAWN_RADIUS);
             double x = player.getX() + Math.cos(angle) * radius;
             double z = player.getZ() + Math.sin(angle) * radius;
-            int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                    Mth.floor(x), Mth.floor(z));
-            BlockPos pos = new BlockPos(Mth.floor(x), y, Mth.floor(z));
-            var chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+            int blockX = Mth.floor(x);
+            int blockZ = Mth.floor(z);
+            var chunk = level.getChunkSource().getChunkNow(blockX >> 4, blockZ >> 4);
             if (chunk == null) {
                 continue; // чанк не прогружен (правило 6: не грузим ради спавна)
             }
-            if (!level.isEmptyBlock(pos) || !level.isEmptyBlock(pos.above())) {
+            int y = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, blockX & 15, blockZ & 15) + 1;
+            BlockPos pos = new BlockPos(blockX, y, blockZ);
+            if (!level.isEmptyBlock(pos) || !level.isEmptyBlock(pos.above())
+                    || ZombieCapHandler.capReached(level, x, y, z)) {
                 continue;
             }
             var zombie = new InfectedZombie(level);
-            zombie.moveTo(x + 0.5, y, z + 0.5, 0.0F, 0.0F);
+            zombie.moveTo(x, y, z, 0.0F, 0.0F);
             zombie.setOrigin(MobOrigins.ZOMBIE);
             var variant = ZombieVariants.pick(wave, level.random);
             zombie.setVariantId(variant == null ? ZombieVariants.BASE_ID : variant.id());
@@ -244,8 +246,10 @@ public final class ZombieDensityController {
                 zombie.discard();
                 continue;
             }
-            level.addFreshEntity(zombie);
-            return true;
+            if (level.addFreshEntity(zombie)) {
+                ZombieCapHandler.invalidateWorldCount();
+                return true;
+            }
         }
         return false;
     }
