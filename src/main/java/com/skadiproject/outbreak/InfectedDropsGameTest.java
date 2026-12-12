@@ -139,6 +139,39 @@ public class InfectedDropsGameTest {
                 "Заражённый паук роняет нити");
     }
 
+    @GameTest(template = "empty_test", batch = "s394Drops")
+    public static void skeletonDropsOneBone(GameTestHelper helper) {
+        assertOriginDeathDrops(helper, MobOrigins.SKELETON, 1, 0, 0);
+    }
+
+    @GameTest(template = "empty_test", batch = "s394Drops")
+    public static void spiderDropsOneEyeAlongsideString(GameTestHelper helper) {
+        assertOriginDeathDrops(helper, MobOrigins.SPIDER, 0, 1, Config.DROPS_STRING_COUNT.get());
+    }
+
+    private static void assertOriginDeathDrops(GameTestHelper helper, int origin,
+            int bones, int eyes, int strings) {
+        ServerLevel level = helper.getLevel();
+        int[] old = setDropConfig(100, 100, 1, 1);
+        int oldBones = Config.DROPS_BONE_COUNT.get();
+        int oldEyes = Config.DROPS_SPIDER_EYE_COUNT.get();
+        var zombie = spawnZombie(level, helper, origin);
+        try {
+            Config.DROPS_BONE_COUNT.set(1);
+            Config.DROPS_SPIDER_EYE_COUNT.set(1);
+            zombie.hurt(level.damageSources().genericKill(), Float.MAX_VALUE);
+            helper.assertTrue(totalItemCount(level, zombie, Items.BONE) == bones, "Неверное число костей");
+            helper.assertTrue(totalItemCount(level, zombie, Items.SPIDER_EYE) == eyes, "Неверное число паучьих глаз");
+            helper.assertTrue(totalItemCount(level, zombie, Items.STRING) == strings, "Неверное число нитей");
+        } finally {
+            zombie.discard();
+            Config.DROPS_BONE_COUNT.set(oldBones);
+            Config.DROPS_SPIDER_EYE_COUNT.set(oldEyes);
+            restoreDropConfig(old);
+        }
+        helper.succeed();
+    }
+
     /** Заражённый пещерный паук при 100 % шансе роняет нити — S39.4. */
     @GameTest(template = "empty_test", batch = "s394Drops", timeoutTicks = 100)
     public static void caveSpiderDropsString(GameTestHelper helper) {

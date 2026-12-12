@@ -127,7 +127,7 @@ public class Config {
             .define("drops.enabled", true);
 
     public static final ModConfigSpec.IntValue DROPS_EXTRA_CHANCE = BUILDER
-            .comment("Chance (in percent) for a carrier material drop (string, wool, leather, rabbit foot, feather) per kill. Range: 0-100")
+            .comment("Chance (in percent) for the carrier's extra materials to drop on death. Range: 0-100")
             .defineInRange("drops.extraChance", 35, 0, 100);
 
     public static final ModConfigSpec.IntValue DROPS_ROTTEN_FLESH_CHANCE = BUILDER
@@ -145,6 +145,14 @@ public class Config {
     public static final ModConfigSpec.IntValue DROPS_STRING_COUNT = BUILDER
             .comment("String count from infected spider and cave spider carriers.")
             .defineInRange("drops.stringCount", 1, 0, 64);
+
+    public static final ModConfigSpec.IntValue DROPS_BONE_COUNT = BUILDER
+            .comment("Bone count from infected skeleton carriers.")
+            .defineInRange("drops.boneCount", 1, 0, 64);
+
+    public static final ModConfigSpec.IntValue DROPS_SPIDER_EYE_COUNT = BUILDER
+            .comment("Spider eye count from infected spider carriers (not cave spiders).")
+            .defineInRange("drops.spiderEyeCount", 1, 0, 64);
 
     public static final ModConfigSpec.IntValue DROPS_FEATHER_COUNT = BUILDER
             .comment("Feather count from infected chicken carriers.")

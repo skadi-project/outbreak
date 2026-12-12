@@ -1,6 +1,8 @@
 package com.skadiproject.outbreak;
 
+import java.util.List;
 import java.util.Map;
+import java.util.function.IntSupplier;
 
 import com.skadiproject.outbreak.entity.InfectedZombie;
 
@@ -14,8 +16,8 @@ import net.minecraft.world.item.Items;
  * указанием человека 2026-12-08: нити вместо паутины, кроличья лапка
  * вместо кожи у кролика, перо у курицы).
  *
- * <p>Таблица «код носителя → материал → число»: паук и пещерный паук —
- * нити; корова и лошадь — кожа; кролик — кроличья лапка; курица — перо;
+ * <p>Таблица «код носителя → материалы»: паук — нити и паучий глаз;
+ * пещерный паук — нити; скелет — кость; корова и лошадь — кожа; кролик — кроличья лапка; курица — перо;
  * овца — белая шерсть (д2). Материал падает при одном броске
  * {@code drops.extraChance} на убийство (вызов из
  * {@code InfectedZombie.dropCustomDeathLoot}); боссы и двойники игрока
@@ -37,21 +39,21 @@ public final class InfectedDrops {
      * {@code woolCount..woolCount+1} (1-2), у пауков, кролика и курицы —
      * фикс (SPEC 1.2, решения 18 и 25 в PROGRESS.md).
      */
-    private static final Map<Integer, Material> MATERIALS = Map.ofEntries(
-            Map.entry(MobOrigins.SPIDER, material(() -> net.minecraft.world.item.Items.STRING,
-                    () -> Config.DROPS_STRING_COUNT.get(), () -> Config.DROPS_STRING_COUNT.get())),
-            Map.entry(MobOrigins.CAVE_SPIDER, material(() -> net.minecraft.world.item.Items.STRING,
-                    () -> Config.DROPS_STRING_COUNT.get(), () -> Config.DROPS_STRING_COUNT.get())),
-            Map.entry(MobOrigins.COW, material(() -> net.minecraft.world.item.Items.LEATHER,
-                    () -> Config.DROPS_LEATHER_COUNT.get(), () -> Config.DROPS_LEATHER_COUNT.get() + 1)),
-            Map.entry(MobOrigins.HORSE, material(() -> net.minecraft.world.item.Items.LEATHER,
-                    () -> Config.DROPS_LEATHER_COUNT.get(), () -> Config.DROPS_LEATHER_COUNT.get() + 1)),
-            Map.entry(MobOrigins.RABBIT, material(() -> net.minecraft.world.item.Items.RABBIT_FOOT,
-                    () -> Config.DROPS_RABBIT_FOOT_COUNT.get(), () -> Config.DROPS_RABBIT_FOOT_COUNT.get())),
-            Map.entry(MobOrigins.CHICKEN, material(() -> net.minecraft.world.item.Items.FEATHER,
-                    () -> Config.DROPS_FEATHER_COUNT.get(), () -> Config.DROPS_FEATHER_COUNT.get())),
-            Map.entry(MobOrigins.SHEEP, material(() -> net.minecraft.world.item.Items.WHITE_WOOL,
-                    () -> Config.DROPS_WOOL_COUNT.get(), () -> Config.DROPS_WOOL_COUNT.get() + 1)));
+    private static final Material STRING = fixed(() -> Items.STRING, () -> Config.DROPS_STRING_COUNT.get());
+    private static final Material LEATHER = material(() -> Items.LEATHER,
+            () -> Config.DROPS_LEATHER_COUNT.get(), () -> Config.DROPS_LEATHER_COUNT.get() + 1);
+
+    private static final Map<Integer, List<Material>> MATERIALS = Map.ofEntries(
+            Map.entry(MobOrigins.SKELETON, List.of(fixed(() -> Items.BONE, () -> Config.DROPS_BONE_COUNT.get()))),
+            Map.entry(MobOrigins.SPIDER, List.of(STRING,
+                    fixed(() -> Items.SPIDER_EYE, () -> Config.DROPS_SPIDER_EYE_COUNT.get()))),
+            Map.entry(MobOrigins.CAVE_SPIDER, List.of(STRING)),
+            Map.entry(MobOrigins.COW, List.of(LEATHER)),
+            Map.entry(MobOrigins.HORSE, List.of(LEATHER)),
+            Map.entry(MobOrigins.RABBIT, List.of(fixed(() -> Items.RABBIT_FOOT, () -> Config.DROPS_RABBIT_FOOT_COUNT.get()))),
+            Map.entry(MobOrigins.CHICKEN, List.of(fixed(() -> Items.FEATHER, () -> Config.DROPS_FEATHER_COUNT.get()))),
+            Map.entry(MobOrigins.SHEEP, List.of(material(() -> Items.WHITE_WOOL,
+                    () -> Config.DROPS_WOOL_COUNT.get(), () -> Config.DROPS_WOOL_COUNT.get() + 1))));
 
     private InfectedDrops() {
     }
@@ -61,13 +63,18 @@ public final class InfectedDrops {
         return new Material(item, min, max);
     }
 
+    private static Material fixed(java.util.function.Supplier<Item> item, IntSupplier count) {
+        return material(item, count, count);
+    }
+
     /**
      * Материал носителя по коду (для тестов и дропа): предмет и границы числа.
      *
      * @return null — код не в таблице дополнительного дропа
      */
     public static Material materialFor(int origin) {
-        return MATERIALS.get(origin);
+        var materials = MATERIALS.get(origin);
+        return materials == null ? null : materials.getFirst();
     }
 
     /**
@@ -89,18 +96,20 @@ public final class InfectedDrops {
 
     /** Материал носителя: бросок extraChance, число в границах материала (SPEC 1.2). */
     private static void dropMaterial(InfectedZombie zombie, net.minecraft.server.level.ServerLevel level) {
-        Material material = MATERIALS.get(zombie.getOrigin());
-        if (material == null) {
+        var materials = MATERIALS.get(zombie.getOrigin());
+        if (materials == null) {
             return;
         }
         if (level.random.nextInt(100) >= Config.DROPS_EXTRA_CHANCE.get()) {
             return;
         }
-        int min = material.minCount().getAsInt();
-        int max = Math.max(min, material.maxCount().getAsInt());
-        int count = min + (max > min ? level.random.nextInt(max - min + 1) : 0);
-        if (count > 0) {
-            zombie.spawnAtLocation(new ItemStack(material.item().get(), count));
+        for (Material material : materials) {
+            int min = material.minCount().getAsInt();
+            int max = Math.max(min, material.maxCount().getAsInt());
+            int count = min + (max > min ? level.random.nextInt(max - min + 1) : 0);
+            if (count > 0) {
+                zombie.spawnAtLocation(new ItemStack(material.item().get(), count));
+            }
         }
     }
 
@@ -128,13 +137,13 @@ public final class InfectedDrops {
 
     /** 1.3.1 (S39.4): предмет материала по коду; null — код не в таблице. */
     public static Item itemFor(int origin) {
-        Material material = MATERIALS.get(origin);
+        Material material = materialFor(origin);
         return material == null ? null : material.item().get();
     }
 
     /** 1.3.1 (S39.4): границы [min, max] числа материала по коду; null — код не в таблице. */
     public static int[] boundsFor(int origin) {
-        Material material = MATERIALS.get(origin);
+        Material material = materialFor(origin);
         return material == null ? null
                 : new int[] { material.minCount().getAsInt(), material.maxCount().getAsInt() };
     }
