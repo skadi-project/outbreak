@@ -25,6 +25,36 @@ public class EventSchedulerGameTest {
     }
 
     @GameTest(template = "empty_test", batch = "s91Events")
+    public static void onlyForwardDayChangesTriggerScheduler(GameTestHelper helper) {
+        var days = new WaveEventSubscriber.DayTracker();
+        helper.assertFalse(days.advance(5), "Первый тик загруженного мира не считается рассветом");
+        helper.assertFalse(days.advance(5), "Вход игрока в тот же день не начинает новые сутки");
+        helper.assertTrue(days.advance(6), "Следующий рассвет запускает планировщик");
+        helper.assertFalse(days.advance(6), "Расписание выполняется один раз за переход");
+        helper.assertFalse(days.advance(4), "Перевод времени назад не начинает новые сутки");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test", batch = "s91Events")
+    public static void restoredEventStatusDoesNotAdvanceDuration(GameTestHelper helper) {
+        var registry = helper.getLevel().registryAccess();
+        var saved = new net.minecraft.nbt.CompoundTag();
+        var active = new net.minecraft.nbt.ListTag();
+        active.add(net.minecraft.nbt.StringTag.valueOf("fog:1"));
+        saved.put("active", active);
+        var restored = EventState.load(saved, registry);
+
+        helper.assertTrue(new EventState().activeNotices().isEmpty(), "В пустом мире нечего объявлять");
+        helper.assertTrue(restored.activeNotices().size() == 1, "Входящий должен получить статус тумана");
+        helper.assertTrue(restored.activeNotices().size() == 1, "Повторный вход читает тот же статус");
+        helper.assertTrue(saved.equals(restored.save(new net.minecraft.nbt.CompoundTag(), registry)),
+                "Чтение статуса не меняет длительность сохранённого события");
+        restored.onNewDay(helper.getLevel(), false);
+        helper.assertFalse(restored.isActive(EventState.FOG), "На настоящем рассвете однодневный туман заканчивается");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test", batch = "s91Events")
     public static void startStopByCommandLogic(GameTestHelper helper) {
         EventState events = events(helper);
         stopAll(events);

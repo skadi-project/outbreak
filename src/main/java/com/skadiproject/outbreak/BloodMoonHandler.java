@@ -187,7 +187,12 @@ public final class BloodMoonHandler {
      * ночи толпа усиливается и announce повторно напомнит.
      */
     public static void announceOnStart(ServerLevel level) {
+        if (isNight(level)) announcedNight = NightCrowdHandler.nightKey(level);
         announce(level);
+    }
+
+    static void resumeAnnouncements(ServerLevel level) {
+        if (isBloodMoon(level) && isNight(level)) announcedNight = NightCrowdHandler.nightKey(level);
     }
 
     // ------------------------------------------------------------------

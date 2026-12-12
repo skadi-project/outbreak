@@ -135,6 +135,10 @@ public final class BlueMoonHandler {
         announce(level);
     }
 
+    static void resumeAnnouncements(ServerLevel level) {
+        if (isBlueMoon(level)) announcedDay = level.getDayTime() / 24000L;
+    }
+
     private static void announce(ServerLevel level) {
         long dayKey = level.getDayTime() / 24000L;
         announcedDay = dayKey;

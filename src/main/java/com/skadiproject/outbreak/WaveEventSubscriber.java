@@ -3,7 +3,6 @@ package com.skadiproject.outbreak;
 import net.minecraft.server.level.ServerLevel;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
@@ -13,7 +12,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 @EventBusSubscriber(modid = Outbreak.MODID)
 public class WaveEventSubscriber {
 
-    private static long lastDay = -1;
+    private static final DayTracker DAYS = new DayTracker();
 
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
@@ -21,25 +20,27 @@ public class WaveEventSubscriber {
         if (world == null) return;
 
         long currentDay = world.getDayTime() / 24000L;
-        if (currentDay != lastDay) {
-            lastDay = currentDay;
-            WaveState state = WaveState.get(world);
-            int oldWave = state.getWave();
-            state.notifyDayStart(world);
-            // После смены суток рассылаем обновление HUD всем игрокам
-            CommandHandler.syncToAll(world);
-            // S9.1: утренний бросок шанса по каждому событию + тик длительности
-            EventState.get(world).onNewDay(world);
-        }
-    }
+        if (!DAYS.advance(currentDay)) return;
 
-    @SubscribeEvent
-    public static void onServerStopped(ServerStoppedEvent event) {
-        lastDay = -1;
+        WaveState.get(world).notifyDayStart(world);
+        CommandHandler.syncToAll(world);
+        // Existing events expire even if nobody is online to see a new start.
+        EventState.get(world).onNewDay(world, !world.players().isEmpty());
     }
 
     /** S28.2: сброс «последних суток» при старте и остановке сервера. */
     public static void resetForTests() {
-        lastDay = -1;
+        DAYS.lastDay = -1;
+    }
+
+    static final class DayTracker {
+        private long lastDay = -1;
+
+        boolean advance(long day) {
+            // Loading (or rewinding time) establishes a baseline, not a dawn.
+            boolean dawn = lastDay >= 0 && day > lastDay;
+            lastDay = day;
+            return dawn;
+        }
     }
 }

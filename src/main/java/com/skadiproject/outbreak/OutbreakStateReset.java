@@ -28,6 +28,11 @@ public final class OutbreakStateReset {
     @SubscribeEvent
     public static void onServerStarted(ServerStartedEvent event) {
         resetAll();
+        var overworld = event.getServer().overworld();
+        if (overworld != null) {
+            BloodMoonHandler.resumeAnnouncements(overworld);
+            BlueMoonHandler.resumeAnnouncements(overworld);
+        }
     }
 
     @SubscribeEvent

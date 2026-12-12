@@ -160,6 +160,14 @@ public class EventState extends SavedData {
         return new ArrayList<>(active.keySet());
     }
 
+    /** Status for an arriving player, without replaying any start effects. */
+    List<Component> activeNotices() {
+        return ALL_TYPES.stream().filter(active::containsKey)
+                .map(type -> (Component) Component.translatable("event.outbreak.active",
+                        Component.translatable("event.outbreak.name." + type), active.get(type)))
+                .toList();
+    }
+
     // ------------------------------------------------------------------
     // Утренний бросок шанса (вызывается при смене дня)
     // ------------------------------------------------------------------
@@ -180,12 +188,14 @@ public class EventState extends SavedData {
      */
     public void onNewDay(ServerLevel world, boolean rollChances) {
         // 1. Тикаем длительность активных
+        boolean ended = false;
         var it = active.entrySet().iterator();
         while (it.hasNext()) {
             var e = it.next();
             int left = e.getValue() - 1;
             if (left <= 0) {
                 it.remove();
+                ended = true;
                 Outbreak.LOGGER.info("[Events] Ended {}", e.getKey());
                 for (ServerPlayer p : world.getServer().overworld().players()) {
                     p.sendSystemMessage(Component.literal(
@@ -196,6 +206,7 @@ public class EventState extends SavedData {
             }
         }
         setDirty();
+        if (ended) EventSyncPacket.sendToAll(world);
 
         if (!rollChances) return;
 
