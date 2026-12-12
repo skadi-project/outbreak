@@ -81,11 +81,13 @@ commit: bd5d9c1
 | `infectedMeatInfectionChance` | Double | `50.0, 0.0, 100.0` | 0.0–100.0 | Chance of infection when eating raw infected meat, percent. |
 | `chestMedicalLootChance` | Double | `40.0, 0.0, 100.0` | 0.0–100.0 | Chance for a structure chest to contain medical loot, percent. |
 | `drops.enabled` | Boolean | `true` | — | Enable extra drops from infected carriers (carrier materials and rotten flesh from infected animals). |
-| `drops.extraChance` | Int | `35, 0, 100` | 0–100 | Chance (in percent) for a carrier material drop (string, wool, leather, rabbit foot, feather) per kill. |
+| `drops.extraChance` | Int | `35, 0, 100` | 0–100 | Общий шанс дополнительного дропа по происхождению; глаз и нити обычного паука используют один бросок. |
 | `drops.rottenFleshChance` | Int | `75, 0, 100` | 0–100 | Chance (in percent) for rotten flesh from infected animals. |
 | `drops.rottenFleshMin` | Int | `0, 0, 64` | 0–64 | Minimum rotten flesh count from infected animals. |
 | `drops.rottenFleshMax` | Int | `2, 0, 64` | 0–64 | Maximum rotten flesh count from infected animals. |
 | `drops.stringCount` | Int | `1, 0, 64` | 0–64 | String count from infected spider and cave spider carriers. |
+| `drops.boneCount` | Int | `1` | 0–64 | Костей с заражённого скелета при успешном броске. |
+| `drops.spiderEyeCount` | Int | `1` | 0–64 | Глаз с заражённого обычного паука при успешном броске. |
 | `drops.woolCount` | Int | `1, 0, 64` | 0–64 | Base wool count from infected sheep (range: count..count+1, 1-2 by default). |
 | `drops.leatherCount` | Int | `1, 0, 64` | 0–64 | Base leather count from infected cow and horse (range: count..count+1); rabbit is not affected (drops rabbit foot). |
 | `drops.rabbitFootCount` | Int | `1, 0, 64` | 0–64 | Rabbit foot count from infected rabbit carriers. |
@@ -190,9 +192,9 @@ commit: bd5d9c1
 | Ключ | Тип | По умолчанию | Диапазон | Описание |
 |---|---|---|---|---|
 | `limb.enabled` | Boolean | `true` | — | Мастер-выключатель системы частей тела |
-| `limb.maxHpHead` | Int | `60` | 1–1000 | Прочность головы; при 0 и `headBreakFatal` — мгновенная смерть |
-| `limb.maxHpTorso` | Int | `60` | 1–1000 | Прочность торса; перелом включает кровотечение |
-| `limb.maxHpArm` / `limb.maxHpLeg` | Int | `30` | 1–1000 | Прочность каждой руки / ноги |
+| `limb.maxHpHead` | Int | `20` | 1–1000 | Прочность головы; при 0 и `headBreakFatal` — мгновенная смерть |
+| `limb.maxHpTorso` | Int | `20` | 1–1000 | Прочность торса; перелом включает кровотечение |
+| `limb.maxHpArm` / `limb.maxHpLeg` | Int | `10` | 1–1000 | Прочность каждой руки / ноги |
 | `limb.injuredThreshold` | Double | `0.5` | 0.05–1.0 | Доля прочности, ниже которой часть «ранена» (дебаффы) |
 | `limb.transferFactor` | Double | `1.0` | 0.0–10.0 | Множитель урона, передаваемого в часть |
 | `limb.fallMinDamage` | Double | `3.0` | 0.0–100.0 | Минимальный урон падения, бьющий по ногам |
@@ -207,6 +209,8 @@ commit: bd5d9c1
 | `limb.naturalRegenPerMinute` | Double | `2.0` | 0.0–100.0 | Регенерация раненых частей в минуту (0 = выкл; нужно полное HP и сытость 18+) |
 | `limb.resetOnDeath` | Boolean | `true` | — | Сброс частей при смерти (возрождение здоровым) |
 | `limb.tickInterval` | Int | `10` | 2–100 | Интервал серверного пересчёта эффектов частей, тики |
+
+Дефолты максимальных HP действуют для новых настроек. Существующие значения в `config/outbreak-common.toml` сохраняются; порядок перехода описан в разделе [Данные и старые миры](About-Limbs#данные-и-старые-миры).
 
 ## Клиентский конфиг (`ClientConfig.java`, `config/outbreak-client.toml`)
 
