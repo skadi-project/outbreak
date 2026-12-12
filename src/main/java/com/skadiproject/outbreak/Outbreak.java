@@ -173,7 +173,7 @@ public class Outbreak {
             new Item.Properties().stacksTo(4));
     // Пустой шприц — заготовка для антидота
     public static final DeferredItem<Item> EMPTY_SYRINGE = ITEMS.registerItem("empty_syringe",
-            props -> new MedicalItem(props, "item.outbreak.empty_syringe.desc", MedicalItem.UseKind.SYRINGE),
+            props -> new MedicalItem(props, "item.outbreak.empty_syringe.desc", MedicalItem.UseKind.CRAFT_ONLY),
             new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> ANTIDOTE_SYRINGE = ITEMS.registerItem("antidote_syringe",
             props -> new MedicalItem(props, "item.outbreak.antidote_syringe.desc", MedicalItem.UseKind.SYRINGE),

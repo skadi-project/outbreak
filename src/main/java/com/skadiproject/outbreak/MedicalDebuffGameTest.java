@@ -14,6 +14,24 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public class MedicalDebuffGameTest {
     @GameTest(template = "empty_test", batch = "s521Treatment")
+    public static void craftingSuppliesCannotBeUsedAsAntidotes(GameTestHelper helper) {
+        var player = helper.makeMockPlayer(GameType.SURVIVAL);
+        InfectionData.get(player).setStage(1);
+        for (var item : java.util.List.of(Outbreak.EMPTY_SYRINGE.get(), Outbreak.ANTISEPTIC.get())) {
+            var stack = item.getDefaultInstance();
+            var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+            player.setItemInHand(hand, stack);
+            var result = item.use(helper.getLevel(), player, hand);
+            helper.assertTrue(!result.getResult().consumesAction() && !player.isUsingItem(),
+                    "A crafting supply must not start treatment: " + item);
+            item.finishUsingItem(stack, helper.getLevel(), player);
+            helper.assertTrue(stack.getCount() == 1 && stack.getDamageValue() == 0
+                    && InfectionData.get(player).isInfected(), "A crafting supply must not be consumed as a medicine");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test", batch = "s521Treatment")
     public static void antidoteClearsOnlyAfterSuccess(GameTestHelper helper) {
         var player = helper.makeMockPlayer(GameType.SURVIVAL);
         var data = InfectionData.get(player);

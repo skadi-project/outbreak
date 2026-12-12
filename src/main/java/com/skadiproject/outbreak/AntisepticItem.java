@@ -12,7 +12,7 @@ import net.minecraft.world.item.ItemStack;
 public class AntisepticItem extends MedicalItem {
 
     public AntisepticItem(Properties properties, String descriptionKey) {
-        super(properties, descriptionKey, UseKind.SYRINGE);
+        super(properties, descriptionKey, UseKind.CRAFT_ONLY);
     }
 
     @Override

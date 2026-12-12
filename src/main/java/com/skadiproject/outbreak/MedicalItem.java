@@ -55,6 +55,9 @@ public class MedicalItem extends Item {
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         // Описание — серым, как у ванильных особых предметов
         tooltip.add(Component.translatable(descriptionKey).withStyle(ChatFormatting.GRAY));
+        if (useKind.detailsKey != null) {
+            tooltip.add(Component.translatable(useKind.detailsKey).withStyle(ChatFormatting.GRAY));
+        }
         super.appendHoverText(stack, context, tooltip, flag);
     }
 
@@ -72,6 +75,9 @@ public class MedicalItem extends Item {
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand) {
+        if (useKind == UseKind.CRAFT_ONLY) {
+            return InteractionResultHolder.pass(player.getItemInHand(usedHand));
+        }
         // 1.4.0 (fix splint-consumed-without-broken, S46.6): без сломанной
         // руки/ноги шина не применяется вовсе — ни анимация, ни расход;
         // сообщение игроку, чтобы использование не выглядело «сломанным»
@@ -100,7 +106,7 @@ public class MedicalItem extends Item {
     @Override
     public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity target,
             InteractionHand usedHand) {
-        if (!(player instanceof net.minecraft.server.level.ServerPlayer serverPlayer)
+        if (useKind == UseKind.CRAFT_ONLY || !(player instanceof ServerPlayer)
                 || player.level().isClientSide) {
             return InteractionResult.PASS;
         }
@@ -125,6 +131,9 @@ public class MedicalItem extends Item {
         }
         // 1.3.1 (S40.2): лечение заражённого моба антидотом — до ветки
         // зомби-жителя (SPEC 3.1); при отказе предмет не расходуется (PASS)
+        if (useKind != UseKind.SYRINGE) {
+            return InteractionResult.PASS;
+        }
         if (AntidoteHandler.tryCureMob(player, stack, target)) {
             return InteractionResult.SUCCESS;
         }
@@ -150,6 +159,9 @@ public class MedicalItem extends Item {
      */
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity livingEntity) {
+        if (useKind == UseKind.CRAFT_ONLY) {
+            return stack;
+        }
         level.playSound(null, livingEntity.getX(), livingEntity.getY(), livingEntity.getZ(),
                 useKind.finishSound, SoundSource.PLAYERS, 0.9F, 1.0F);
         // Эффекты применяются на сервере (finishUsingItem вызывается ванилью
@@ -182,25 +194,26 @@ public class MedicalItem extends Item {
 
     /** Вид применения: анимация, длительность (конфиг), звуки, эффект S5.4. */
     public enum UseKind {
+        CRAFT_ONLY(UseAnim.NONE, null, null, null, null, entity -> {}),
         /** Бинт: 2 с, наматывается — анимация еды, звук бумаги. */
         BANDAGE(UseAnim.EAT, Config.USE_TIME_BANDAGE_SECONDS,
                 SoundEvents.ARMOR_EQUIP_ELYTRA.value(), SoundEvents.WOOL_PLACE,
-                MedicalItemEffects::applyBandage),
+                "item.outbreak.bandage.details", MedicalItemEffects::applyBandage),
         /** Таблетки: 1 с, глотаются — анимация еды. */
         PILLS(UseAnim.EAT, Config.USE_TIME_PILLS_SECONDS,
                 SoundEvents.ARMOR_EQUIP_GENERIC.value(), SoundEvents.HONEY_DRINK,
-                MedicalItemEffects::applyPills),
+                "item.outbreak.pills.details", MedicalItemEffects::applyPills),
         /** Аптечка: 5 с — анимация еды, звук открытия. */
         MEDKIT(UseAnim.EAT, Config.USE_TIME_MEDKIT_SECONDS,
                 SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundEvents.ARMOR_EQUIP_LEATHER.value(),
-                MedicalItemEffects::applyMedkit),
+                "item.outbreak.medkit.details", MedicalItemEffects::applyMedkit),
         /** 1.4.0 (S46.1): шина — фиксирует сломанную руку/ногу, 5 с, анимация еды, звук дерева. */
         SPLINT(UseAnim.EAT, Config.LIMB_SPLINT_USE_SECONDS,
                 SoundEvents.WOOD_PLACE, SoundEvents.WOOD_FALL,
-                LimbsMedicalEffects::applySplint),
+                "item.outbreak.splint.details", LimbsMedicalEffects::applySplint),
         /** Шприц: 3 с — анимация питья, звук стекла. Антидот — {@link AntidoteHandler}. */
         SYRINGE(UseAnim.DRINK, Config.USE_TIME_ANTIDOTE_SECONDS,
-                SoundEvents.GLASS_PLACE, SoundEvents.BOTTLE_FILL,
+                SoundEvents.GLASS_PLACE, SoundEvents.BOTTLE_FILL, "item.outbreak.antidote_syringe.details",
                 entity -> {
                     if (entity instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
                         AntidoteHandler.tryCurePlayer(serverPlayer);
@@ -208,7 +221,7 @@ public class MedicalItem extends Item {
                 }),
         /** S8.4: редкая сыворотка (трофей босса) — гарантированное лечение любой стадии. */
         SERUM(UseAnim.DRINK, Config.USE_TIME_ANTIDOTE_SECONDS,
-                SoundEvents.GLASS_PLACE, SoundEvents.BOTTLE_FILL,
+                SoundEvents.GLASS_PLACE, SoundEvents.BOTTLE_FILL, "item.outbreak.boss_serum.details",
                 entity -> {
                     if (entity instanceof Player player && InfectionData.get(player).isInfected()) {
                         MedicalItemEffects.clearInfection(player);
@@ -222,20 +235,22 @@ public class MedicalItem extends Item {
         final net.neoforged.neoforge.common.ModConfigSpec.IntValue durationSeconds;
         final net.minecraft.sounds.SoundEvent startSound;
         final net.minecraft.sounds.SoundEvent finishSound;
+        final String detailsKey;
         final java.util.function.Consumer<LivingEntity> effect;
 
         UseKind(UseAnim anim, net.neoforged.neoforge.common.ModConfigSpec.IntValue durationSeconds,
-                net.minecraft.sounds.SoundEvent startSound, net.minecraft.sounds.SoundEvent finishSound,
+                net.minecraft.sounds.SoundEvent startSound, net.minecraft.sounds.SoundEvent finishSound, String detailsKey,
                 java.util.function.Consumer<LivingEntity> effect) {
             this.anim = anim;
             this.durationSeconds = durationSeconds;
             this.startSound = startSound;
             this.finishSound = finishSound;
+            this.detailsKey = detailsKey;
             this.effect = effect;
         }
 
         int useDurationSeconds(ItemStack stack) {
-            return Math.max(1, durationSeconds.get());
+            return durationSeconds == null ? 0 : Math.max(1, durationSeconds.get());
         }
 
         void applyEffect(LivingEntity entity) {
