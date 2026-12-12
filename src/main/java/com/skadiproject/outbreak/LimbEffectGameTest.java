@@ -42,7 +42,7 @@ public class LimbEffectGameTest {
     public static void injuredLegSlowsPlayer(GameTestHelper helper) {
         Player player = mock(helper);
         LimbData data = new LimbData();
-        data.setHp(Limb.LEG_LEFT, 10); // 10/30 < 50% — ранена
+        data.setHp(Limb.LEG_LEFT, 3); // 3/10 < 50% — ранена
 
         LimbEffectHandler.recalc(player, data);
         AttributeModifier left = modifier(player, Limb.LEG_LEFT);
@@ -154,7 +154,7 @@ public class LimbEffectGameTest {
         Player player = mock(helper);
         LimbData data = new LimbData();
 
-        data.setHp(Limb.LEG_RIGHT, 10); // ранена, но не сломана
+        data.setHp(Limb.LEG_RIGHT, 3); // ранена, но не сломана
         LimbEffectHandler.recalc(player, data);
         AttributeInstance jump = player.getAttribute(Attributes.JUMP_STRENGTH);
         helper.assertTrue(!jump.hasModifier(Limb.jumpModifierId()),
@@ -175,7 +175,7 @@ public class LimbEffectGameTest {
         helper.assertTrue(!player.isSprinting(), "Сломанная нога сбрасывает спринт");
 
         // Раненая нога спринт не сбрасывает (только замедление −15 %)
-        data.setHp(Limb.LEG_LEFT, 10);
+        data.setHp(Limb.LEG_LEFT, 3);
         player.setSprinting(true);
         LimbEffectHandler.recalc(player, data);
         helper.assertTrue(player.isSprinting(), "Раненая нога не трогает спринт");
@@ -195,7 +195,7 @@ public class LimbEffectGameTest {
     public static void injuredArmGivesWeaknessOne(GameTestHelper helper) {
         Player player = mock(helper);
         LimbData data = new LimbData();
-        data.setHp(Limb.ARM_RIGHT, 10); // 10/30 < 50% — ранена
+        data.setHp(Limb.ARM_RIGHT, 3); // 3/10 < 50% — ранена
 
         LimbEffectHandler.recalc(player, data);
         var weakness = player.getEffect(net.minecraft.world.effect.MobEffects.WEAKNESS);
@@ -220,7 +220,7 @@ public class LimbEffectGameTest {
         Player player = mock(helper);
         LimbData data = new LimbData();
         data.setHp(Limb.ARM_LEFT, 0); // сломана
-        data.setHp(Limb.ARM_RIGHT, 10); // ранена
+        data.setHp(Limb.ARM_RIGHT, 3); // ранена
 
         LimbEffectHandler.recalc(player, data);
         var weakness = player.getEffect(net.minecraft.world.effect.MobEffects.WEAKNESS);
@@ -270,7 +270,7 @@ public class LimbEffectGameTest {
     public static void injuredTorsoGivesFatigue(GameTestHelper helper) {
         Player player = mock(helper);
         LimbData data = new LimbData();
-        data.setHp(Limb.TORSO, 20); // 20/60 < 50% — ранен
+        data.setHp(Limb.TORSO, 6); // 6/20 < 50% — ранен
 
         LimbEffectHandler.recalc(player, data);
         helper.assertTrue(player.hasEffect(net.minecraft.world.effect.MobEffects.DIG_SLOWDOWN),

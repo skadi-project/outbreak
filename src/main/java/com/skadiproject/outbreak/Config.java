@@ -299,17 +299,17 @@ public class Config {
             .comment("Master switch for the limb damage system.")
             .define("limb.enabled", true);
     public static final ModConfigSpec.IntValue LIMB_MAX_HP_HEAD = BUILDER
-            .comment("Max HP of the head limb. Reaching 0 is fatal when limb.headBreakFatal (default 60, confirmed).")
-            .defineInRange("limb.maxHpHead", 60, 1, 1000);
+            .comment("Max HP of the head limb. Reaching 0 is fatal when limb.headBreakFatal is enabled.")
+            .defineInRange("limb.maxHpHead", 20, 1, 1000);
     public static final ModConfigSpec.IntValue LIMB_MAX_HP_TORSO = BUILDER
             .comment("Max HP of the torso limb. Broken torso causes bleeding.")
-            .defineInRange("limb.maxHpTorso", 60, 1, 1000);
+            .defineInRange("limb.maxHpTorso", 20, 1, 1000);
     public static final ModConfigSpec.IntValue LIMB_MAX_HP_ARM = BUILDER
             .comment("Max HP of each arm limb.")
-            .defineInRange("limb.maxHpArm", 30, 1, 1000);
+            .defineInRange("limb.maxHpArm", 10, 1, 1000);
     public static final ModConfigSpec.IntValue LIMB_MAX_HP_LEG = BUILDER
             .comment("Max HP of each leg limb.")
-            .defineInRange("limb.maxHpLeg", 30, 1, 1000);
+            .defineInRange("limb.maxHpLeg", 10, 1, 1000);
     public static final ModConfigSpec.DoubleValue LIMB_INJURED_THRESHOLD = BUILDER
             .comment("Fraction of max HP below which a limb counts as injured (debuffs apply).")
             .defineInRange("limb.injuredThreshold", 0.5, 0.05, 1.0);

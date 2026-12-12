@@ -162,9 +162,7 @@ public class LimbDamageGameTest {
             if (left && right) {
                 both++;
             }
-            if (left != right && data.hp(Limb.LEG_LEFT) == 25 && data.hp(Limb.LEG_RIGHT) == 25) {
-                helper.fail("Среднее падение не должно бить по обеим ногам");
-            }
+            helper.assertTrue(left || right, "Среднее падение должно повредить ногу");
             if (data.hp(Limb.ARM_LEFT) != Limb.ARM_LEFT.maxHp()
                     || data.hp(Limb.HEAD) != Limb.HEAD.maxHp()
                     || data.hp(Limb.TORSO) != Limb.TORSO.maxHp()) {
@@ -180,8 +178,9 @@ public class LimbDamageGameTest {
         LimbData data = new LimbData();
         // 10 >= 2 × fallMinDamage (6): обе ноги поровну
         LimbDamageHandler.applyFallDamage(data, 10.0F, 10.0F, RandomSource.create(7L));
-        helper.assertTrue(data.hp(Limb.LEG_LEFT) == 25 && data.hp(Limb.LEG_RIGHT) == 25,
-                "Обе ноги по 25 (10/2): " + data.hp(Limb.LEG_LEFT) + "/" + data.hp(Limb.LEG_RIGHT));
+        helper.assertTrue(data.hp(Limb.LEG_LEFT) == Limb.LEG_LEFT.maxHp() - 5
+                        && data.hp(Limb.LEG_RIGHT) == Limb.LEG_RIGHT.maxHp() - 5,
+                "Обе ноги теряют по 5 HP: " + data.hp(Limb.LEG_LEFT) + "/" + data.hp(Limb.LEG_RIGHT));
         helper.assertTrue(data.hp(Limb.ARM_LEFT) == Limb.ARM_LEFT.maxHp(), "Руки не тронуты");
         helper.assertTrue(data.hp(Limb.HEAD) == Limb.HEAD.maxHp(), "Голова не тронута");
         helper.succeed();
@@ -203,11 +202,11 @@ public class LimbDamageGameTest {
         // Голова 0 → после урона afterDamage обязан убить: проверка чистых условий
         // (сам hurt требует ServerPlayer — интеграционно в S44.6 человеком)
         LimbData data = new LimbData();
-        data.setHp(Limb.HEAD, 0);
+        data.damage(Limb.HEAD, 20);
         helper.assertTrue(data.isBroken(Limb.HEAD), "Голова сломана при 0");
-        data.setHp(Limb.HEAD, 5);
+        data.setHp(Limb.HEAD, 4);
         helper.assertTrue(!data.isBroken(Limb.HEAD) && data.isCriticallyInjured(Limb.HEAD),
-                "5/60 = тяжело ранена, не сломана");
+                "4/20 = тяжело ранена, не сломана");
 
         // Warning-условие: критична, но предупреждения ещё не было
         helper.assertTrue(data.isCriticallyInjured(Limb.HEAD) && !data.isHeadWarned(),

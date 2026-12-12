@@ -47,14 +47,14 @@ public class LimbMedicalGameTest {
         helper.assertTrue(applied, "Шина применена");
         int expected = (int) Math.round(Limb.LEG_LEFT.maxHp() * Config.LIMB_SPLINT_RESTORE.get());
         helper.assertTrue(data.hp(Limb.LEG_LEFT) == expected,
-                "Шина лечит до 50% (15/30): " + data.hp(Limb.LEG_LEFT));
+                "Шина лечит до 50% (5/10): " + data.hp(Limb.LEG_LEFT));
         // Пересчёт эффектов сразу: прыжок разблокирован
         helper.assertTrue(!jump.hasModifier(Limb.jumpModifierId()),
                 "Прыжок разблокирован после шины");
-        // Скорость: 15/30 = 50 % — не ранена, модификатор снят
+        // Скорость: 5/10 = 50 % — не ранена, модификатор снят
         AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
         helper.assertTrue(!speed.hasModifier(Limb.LEG_LEFT.id()),
-                "Замедление снято после шины (15/30 = порог)");
+                "Замедление снято после шины (5/10 = порог)");
         helper.succeed();
     }
 
@@ -77,11 +77,11 @@ public class LimbMedicalGameTest {
     public static void splintDoesNothingWithoutBrokenLimb(GameTestHelper helper) {
         Player player = mock(helper);
         LimbData data = LimbData.get(player);
-        data.setHp(Limb.ARM_LEFT, 10); // ранена, но не сломана
+        data.setHp(Limb.ARM_LEFT, 3); // ранена, но не сломана
 
         boolean applied = LimbsMedicalEffects.applySplint(player);
         helper.assertTrue(!applied, "Без сломанной — не действует");
-        helper.assertTrue(data.hp(Limb.ARM_LEFT) == 10, "Раненая часть не изменилась");
+        helper.assertTrue(data.hp(Limb.ARM_LEFT) == 3, "Раненая часть не изменилась");
 
         // Расход: finishUsingItem не тратит шину (hasBrokenLimb = false)
         helper.assertTrue(!LimbsMedicalEffects.hasBrokenLimb(player), "hasBrokenLimb = false");
@@ -114,7 +114,7 @@ public class LimbMedicalGameTest {
         // Без сломанных: use() отклоняет применение целиком (ПКМ ничего не делает)
         ItemStack splint = new ItemStack(Outbreak.SPLINT.get());
         player.setData(Outbreak.LIMB_DATA.get(), data);
-        LimbData.get(player).setHp(Limb.ARM_LEFT, 10); // ранена, не сломана
+        LimbData.get(player).setHp(Limb.ARM_LEFT, 3); // ранена, не сломана
         var useResult = Outbreak.SPLINT.get().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
         helper.assertTrue(useResult.getResult() == net.minecraft.world.InteractionResult.FAIL,
                 "Без сломанной use() = FAIL (применение не начинается): " + useResult.getResult());
@@ -220,19 +220,19 @@ public class LimbMedicalGameTest {
         player.setHealth(player.getMaxHealth());
         player.getFoodData().setFoodLevel(20);
         LimbData data = LimbData.get(player);
-        data.setHp(Limb.LEG_LEFT, 20); // 20/30 — ранена
+        data.setHp(Limb.LEG_LEFT, 3);
 
         LimbEffectHandler.naturalRegen(player, data);
         // 2/мин при пересчёте раз в 10 тиков: 0.017 за пересчёт — целых HP нет
-        helper.assertTrue(data.hp(Limb.LEG_LEFT) == 20,
+        helper.assertTrue(data.hp(Limb.LEG_LEFT) == 3,
                 "Один пересчёт (0.017 HP) не добавляет целых HP: " + data.hp(Limb.LEG_LEFT));
 
         // 62 пересчёта (~31 с) × 0.0167 ≈ 1.03 → 1 целый HP
         for (int i = 0; i < 62; i++) {
             LimbEffectHandler.naturalRegen(player, data);
         }
-        helper.assertTrue(data.hp(Limb.LEG_LEFT) == 21,
-                "Регенерация накапливается (20 → 21 за ~31 с пересчётов): " + data.hp(Limb.LEG_LEFT));
+        helper.assertTrue(data.hp(Limb.LEG_LEFT) == 4,
+                "Регенерация накапливается (3 → 4 за ~31 с пересчётов): " + data.hp(Limb.LEG_LEFT));
         helper.assertTrue(!data.isBroken(Limb.LEG_LEFT), "Часть не сломана");
         helper.succeed();
     }
@@ -258,14 +258,14 @@ public class LimbMedicalGameTest {
         Player player = mock(helper);
         player.getFoodData().setFoodLevel(20);
         LimbData data = LimbData.get(player);
-        data.setHp(Limb.ARM_LEFT, 10);
+        data.setHp(Limb.ARM_LEFT, 3);
 
         // Не полный HP — нет регенерации
         player.setHealth(player.getMaxHealth() - 2.0F);
         for (int i = 0; i < 10; i++) {
             LimbEffectHandler.naturalRegen(player, data);
         }
-        helper.assertTrue(data.hp(Limb.ARM_LEFT) == 10,
+        helper.assertTrue(data.hp(Limb.ARM_LEFT) == 3,
                 "При неполном HP регенерации нет: " + data.hp(Limb.ARM_LEFT));
 
         // Полный HP, но сытость < 18 — нет регенерации
@@ -274,7 +274,7 @@ public class LimbMedicalGameTest {
         for (int i = 0; i < 10; i++) {
             LimbEffectHandler.naturalRegen(player, data);
         }
-        helper.assertTrue(data.hp(Limb.ARM_LEFT) == 10,
+        helper.assertTrue(data.hp(Limb.ARM_LEFT) == 3,
                 "При сытости < 18 регенерации нет: " + data.hp(Limb.ARM_LEFT));
         helper.succeed();
     }
@@ -285,15 +285,15 @@ public class LimbMedicalGameTest {
         player.setHealth(player.getMaxHealth());
         player.getFoodData().setFoodLevel(20);
         LimbData data = LimbData.get(player);
-        data.setHp(Limb.HEAD, 10); // < 25 % от 60
+        data.setHp(Limb.HEAD, 3); // < 25 % от 20
         data.setHeadWarned(true);
 
         // Регенерация поднимет голову выше 25 % — флаг снимется (LimbData.heal)
-        // 1200 пересчётов (~10 мин игрового времени) × 0.0167 ≈ 20 HP: 10 → 30
-        for (int i = 0; i < 1200; i++) {
+        // 185 пересчётов × 0.0167 ≈ 3 HP: 3 → 6
+        for (int i = 0; i < 185; i++) {
             LimbEffectHandler.naturalRegen(player, data);
         }
-        helper.assertTrue(data.hp(Limb.HEAD) >= 29, "Голова восстановилась: " + data.hp(Limb.HEAD));
+        helper.assertTrue(data.hp(Limb.HEAD) == 6, "Голова восстановилась: " + data.hp(Limb.HEAD));
         helper.assertTrue(!data.isHeadWarned(), "Предупреждение снято регенерацией");
         helper.succeed();
     }
@@ -336,7 +336,7 @@ public class LimbMedicalGameTest {
         LimbData data = LimbData.get(player);
         data.setHp(Limb.LEG_LEFT, 0);
         boolean applied = LimbsMedicalEffects.applySplint(player);
-        helper.assertTrue(applied && data.hp(Limb.LEG_LEFT) == 15, "Шина лечит ногу");
+        helper.assertTrue(applied && data.hp(Limb.LEG_LEFT) == 5, "Шина лечит ногу");
 
         // Заражение не тронуто
         helper.assertTrue(infection.getStage() == 2, "Стадия заражения не изменилась");
@@ -354,12 +354,12 @@ public class LimbMedicalGameTest {
         InfectionData infection = InfectionData.get(player);
         infection.addDebuff(new InfectionData.DebuffEntry("minecraft:nausea", 0, 400));
         LimbData data = LimbData.get(player);
-        data.setHp(Limb.LEG_LEFT, 10);
+        data.setHp(Limb.LEG_LEFT, 3);
         data.setBleeding(true);
 
         var result = MedicalItemEffects.applyPills(player);
         helper.assertTrue(result.debuffsRemoved() == 1, "Тошнота снята");
-        helper.assertTrue(data.hp(Limb.LEG_LEFT) == 10, "Часть не изменена таблетками");
+        helper.assertTrue(data.hp(Limb.LEG_LEFT) == 3, "Часть не изменена таблетками");
         helper.assertTrue(!result.bleedingStopped(), "Кровотечение не останавливают таблетки");
         helper.succeed();
     }

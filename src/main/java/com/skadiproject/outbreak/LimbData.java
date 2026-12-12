@@ -192,13 +192,15 @@ public class LimbData implements INBTSerializable<CompoundTag> {
     public CompoundTag serializeNBT(HolderLookup.Provider provider) {
         CompoundTag tag = new CompoundTag();
         int[] copy = new int[Limb.COUNT];
+        int[] maxima = new int[Limb.COUNT];
         for (Limb limb : Limb.values()) {
             int max = limb.maxHp();
-            // Полная часть пишется как max (не -1): мир открыли с изменённым конфигом —
-            // прочность читается тем же числом, «здоров» определяется сравнением с max
-            copy[limb.ordinal()] = hp[limb.ordinal()] < max ? hp[limb.ordinal()] : -1;
+            int i = limb.ordinal();
+            copy[i] = hp[i] < max ? hp[i] : -1;
+            maxima[i] = max;
         }
         tag.putIntArray("Hp", copy);
+        tag.putIntArray("MaxHp", maxima);
         if (bleeding) {
             tag.putBoolean("Bleeding", true);
         }
@@ -215,16 +217,34 @@ public class LimbData implements INBTSerializable<CompoundTag> {
             return;
         }
         int[] saved = tag.getIntArray("Hp");
+        int[] savedMaxima = tag.getIntArray("MaxHp");
         for (Limb limb : Limb.values()) {
             int i = limb.ordinal();
             int value = i < saved.length ? saved[i] : -1;
-            // -1 и значения выше максимума конфига = «здоров» (мир переносится между конфигами)
-            hp[i] = (value < 0 || value > limb.maxHp()) ? limb.maxHp() : value;
+            int max = limb.maxHp();
+            int previousMax = i < savedMaxima.length && savedMaxima[i] > 0
+                    ? savedMaxima[i] : legacyMax(limb, max);
+            if (value < 0 || value >= previousMax) {
+                hp[i] = max;
+            } else if (value == 0) {
+                hp[i] = 0;
+            } else {
+                // Keep the damage fraction without turning an intact limb into a fracture.
+                hp[i] = Math.max(1, (int) ((long) value * max / previousMax));
+            }
         }
         bleeding = tag.getBoolean("Bleeding");
         headWarned = tag.getBoolean("HeadWarned");
         if (!isBroken(Limb.TORSO)) {
             bleeding = false;
         }
+    }
+
+    private static int legacyMax(Limb limb, int currentMax) {
+        // 1.4.0 did not store maxima. Assume its defaults only when moving to the new defaults.
+        return switch (limb) {
+            case HEAD, TORSO -> currentMax == 20 ? 60 : currentMax;
+            case ARM_LEFT, ARM_RIGHT, LEG_LEFT, LEG_RIGHT -> currentMax == 10 ? 30 : currentMax;
+        };
     }
 }

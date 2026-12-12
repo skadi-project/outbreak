@@ -70,7 +70,8 @@ public class LimbSyncGameTest {
         LimbSyncPacket healthy = new LimbSyncPacket(hp, maxHp, false);
         LimbSyncPacket decoded = roundtrip(healthy);
         helper.assertTrue(decoded.equals(healthy), "Здоровый снапшот стабильен");
-        helper.assertTrue(decoded.hp()[Limb.HEAD.ordinal()] == 60, "Голова 60");
+        helper.assertTrue(decoded.hp()[Limb.HEAD.ordinal()] == 20 && decoded.maxHp()[Limb.HEAD.ordinal()] == 20,
+                "Голова передаётся в HUD как 20/20");
         helper.succeed();
     }
 
@@ -91,11 +92,11 @@ public class LimbSyncGameTest {
         }
         LimbSyncPacket.clearCacheForTests();
         LimbData data = LimbData.get(player);
-        data.setHp(Limb.LEG_LEFT, 10);
+        data.setHp(Limb.LEG_LEFT, 3);
         LimbSyncPacket.sendIfChanged(player);
         LimbSyncPacket first = LimbSyncPacket.lastSentForTests(player.getUUID());
         helper.assertTrue(first != null, "Первое изменение отправило снапшот");
-        helper.assertTrue(first.hp()[Limb.LEG_LEFT.ordinal()] == 10, "Снапшот с ногой 10");
+        helper.assertTrue(first.hp()[Limb.LEG_LEFT.ordinal()] == 3, "Снапшот с ногой 3");
 
         // Без изменений: снапшот тот же (объект не пересоздан, отправки нет)
         LimbSyncPacket.sendIfChanged(player);
@@ -103,11 +104,11 @@ public class LimbSyncGameTest {
                 "Без изменений кэш не обновляется");
 
         // Изменение: новый снапшот
-        data.setHp(Limb.LEG_LEFT, 20);
+        data.setHp(Limb.LEG_LEFT, 6);
         LimbSyncPacket.sendIfChanged(player);
         LimbSyncPacket second = LimbSyncPacket.lastSentForTests(player.getUUID());
         helper.assertTrue(second != null && second != first, "Изменение обновило кэш");
-        helper.assertTrue(second.hp()[Limb.LEG_LEFT.ordinal()] == 20, "Новая нога 20");
+        helper.assertTrue(second.hp()[Limb.LEG_LEFT.ordinal()] == 6, "Новая нога 6");
 
         // Восстановление (сброс)
         data.restoreFull();
