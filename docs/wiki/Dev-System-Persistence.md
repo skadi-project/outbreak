@@ -3,8 +3,8 @@ title: Данные и сохранение
 audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/WaveState.java, src/main/java/com/skadiproject/outbreak/EventState.java, src/main/java/com/skadiproject/outbreak/InfectionData.java, src/main/java/com/skadiproject/outbreak/LimbData.java, src/main/java/com/skadiproject/outbreak/entity/InfectedZombie.java]
-updated: 2026-12-11
-commit: 8c8e1a0
+updated: 2026-12-13
+commit: ab31e21
 ---
 
 # Данные и сохранение
@@ -27,11 +27,11 @@ commit: 8c8e1a0
 
 - `stage` (0–3), `stageTicksLeft` — стадия и тики до следующей
 - счётчик минут в Нижнем мире (`netherInfectionThresholdMinutes`)
-- список `DebuffEntry(effectId, amplifier, durationTicks)`
+- список `DebuffEntry(effectId, amplifier, durationTicks, sourceTagged)`; поле `SourceTagged` в NBT с 1.4.1 указывает, что эффект размечен как дебафф волн. В старых данных поле отсутствует и читается как `false`.
 
 `outbreak:limb_data` (`LimbData`, 1.4) — тот же паттерн:
 
-- `hp[6]` — прочности частей в порядке `Limb.values()`; полная часть пишется в NBT как `-1` («здоров»), при чтении `-1` и значения выше максимума текущего конфига приравниваются к максимуму — мир переносится между конфигами;
+- `Hp` — прочность шести частей в порядке `Limb.values()` (`-1` — здорова, `0` — сломана); `MaxHp` с 1.4.1 хранит прежнюю шкалу для пропорционального пересчёта ран. Чтение данных без `MaxHp` описано в [системе частей тела](Dev-System-Limbs);
 - `bleeding` — кровотечение сломанного торса; `headWarned` — однократность предупреждения о голове;
 - дробный остаток регенерации (`regenCarry`) не сериализируется;
 - отсутствие вложения (игроки миров 1.0.0–1.3.1) = все части здоровы — конструктор читает максимумы из конфига.

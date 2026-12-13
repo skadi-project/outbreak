@@ -2,16 +2,16 @@
 title: Outbreak — документация
 audience: all
 status: draft
-source: [README.md, PLAN.md, src/main/java/com/skadiproject/outbreak/TextureRegistry.java]
-updated: 2026-12-11
-commit: 8f6d145
+source: [gradle.properties, CHANGELOG.md, src/main/java/com/skadiproject/outbreak/Outbreak.java, src/main/java/com/skadiproject/outbreak/WaveCalculator.java, src/main/java/com/skadiproject/outbreak/Config.java]
+updated: 2026-12-13
+commit: ab31e21
 ---
 
 # Outbreak — документация
 
 Wiki-документация мода «Outbreak» (NeoForge 1.21.1, Java 21). Outbreak — зомби-мод с волнами: каждые 10 игровых суток начинается новая волна эпидемии, зомби умнеют и мутируют, а после 100 суток наступает бесконечное Безумие.
 
-Релиз **1.4.0**: урон по частям тела (голова/торс/руки/ноги со своей прочностью, эффекты и лечение переломов, HUD-силуэт, шина) — см. [Части тела](About-Limbs). Предыдущий релиз 1.3.1: лечение заражённых мобов, дроп носителей, кожа из гнилой плоти, лут данжей.
+В **1.4.1** исправлены [события при входе и Кровавая луна при осадках](About-Events), [лимиты спавна](Dev-System-Spawning) и [снятие дебаффов волн](Player-Healing-Guide). У заражённых теперь [имена по происхождению или виду](About-Zombies), у скелетов и пауков появился [дополнительный дроп](About-Items-And-Recipes). При обновлении с 1.4.0 проверьте [максимумы HP частей тела и перенос травм](About-Limbs).
 
 **Быстрый старт:** [Установка](Player-Installation) → [Первые дни](Player-First-Days) → [Как лечиться](Player-Healing-Guide).
 
@@ -85,6 +85,6 @@ Wiki-документация мода «Outbreak» (NeoForge 1.21.1, Java 21). 
 | Minecraft | 1.21.1 |
 | Загрузчик | NeoForge 21.1.268 |
 | Java | 21 |
-| Версия мода | 1.4.0 |
+| Версия мода | 1.4.1 |
 | ModID | `outbreak` |
 | Команда мода | `/outbreak` (уровень оператора) |

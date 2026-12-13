@@ -1,10 +1,10 @@
 ---
 title: События мира
 audience: all
-status: reviewed
-source: [src/main/java/com/skadiproject/outbreak/EventState.java, src/main/java/com/skadiproject/outbreak/SupplyDropHandler.java, src/main/java/com/skadiproject/outbreak/BloodMoonHandler.java]
-updated: 2026-12-08
-commit: dd85e20
+status: draft
+source: [src/main/java/com/skadiproject/outbreak/EventState.java, src/main/java/com/skadiproject/outbreak/SupplyDropHandler.java, src/main/java/com/skadiproject/outbreak/BloodMoonHandler.java, src/main/java/com/skadiproject/outbreak/WaveEventSubscriber.java, src/main/java/com/skadiproject/outbreak/Outbreak.java, src/main/java/com/skadiproject/outbreak/EventSyncPacket.java, src/main/java/com/skadiproject/outbreak/mixin/client/BloodMoonSkyMixin.java]
+updated: 2026-12-13
+commit: ab31e21
 ---
 
 # События мира
@@ -21,7 +21,7 @@ commit: dd85e20
 ## Кровавая луна (`blood_moon`)
 
 - **Длительность:** 1 сутки (ночь)
-- **Что происходит:** красное небо; зомби этой ночи: ×1.5 здоровье, ×1.5 урон, ×2 спавн, толпы ×2
+- **Что происходит:** небо красное, в том числе в дождь и грозу; осадки продолжаются. После окончания события небо снова соответствует текущей погоде. Зомби этой ночи: ×1.5 здоровье, ×1.5 урон, ×2 спавн, толпы ×2
 - **Что делать:** не выходить в ночь, либо в полной броне; рандомный спавн удвоен
 
 ## Голубая луна (`blue_moon`)
@@ -51,6 +51,8 @@ commit: dd85e20
 - состояние событий хранится в данных мира и переживает перезапуск сервера;
 - клиентские эффекты (небо, туман, звук луны) сбрасываются при выходе из мира и входе в новый;
 - серверные кэши «событие уже сыграло в эти сутки» обнуляются при старте и остановке сервера.
+
+Загрузка мира и вход игрока не запускают новое случайное событие. Бросок делается при переходе на следующие игровые сутки, если в Верхнем мире есть игроки. Если событие уже идёт, при подключении к игре в Верхнем мире игрок получает личное сообщение с названием и оставшимися сутками. Таймер не сбрасывается, общее объявление о старте не повторяется.
 
 **События действуют только в Верхнем мире.** В Нижнем мире их нет: `/outbreak event start` оттуда отвечает отказом с пояснением, а `/outbreak event list` показывает список с пометкой, что эти события принадлежат Верхнему миру.
 

@@ -3,8 +3,8 @@ title: Админ-команды
 audience: admin
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/CommandHandler.java, src/main/java/com/skadiproject/outbreak/ModelGallery.java, src/main/java/com/skadiproject/outbreak/ClientPerfHandler.java, src/main/java/com/skadiproject/outbreak/Limb.java]
-updated: 2026-12-11
-commit: 68551ff
+updated: 2026-12-13
+commit: ab31e21
 ---
 
 # Админ-команды
@@ -59,3 +59,5 @@ commit: 68551ff
 ## `/outbreak cap`
 
 Команда принимает любые неотрицательные значения, верхней границы нет. `0` снимает лимит (в HUD и в выводе команды показывается `∞`). Значение выше `limitsWarnThreshold` (по умолчанию 150) даёт предупреждение о возможных зависаниях.
+
+Команда меняет предел на игрока; мировой предел `maxZombiesPerWorld` продолжает действовать. Увеличение `cap` не повышает цель контроллера: при стандартных значениях `densityBase` и `densityPerWave` на волне 6 цель равна 50. См. [спавн и замену мобов](Dev-System-Spawning).

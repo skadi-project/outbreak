@@ -3,8 +3,8 @@ title: Файлы данных
 audience: developer
 status: draft
 source: [src/main/resources]
-updated: 2026-12-11
-commit: 7c8855a
+updated: 2026-12-13
+commit: ab31e21
 ---
 
 # Файлы данных
@@ -38,7 +38,7 @@ commit: 7c8855a
 
 | Путь | Назначение | Формат |
 |---|---|---|
-| `lang/ru_ru.json`, `lang/en_us.json` | 74 ключа перевода каждый: предметы, вкладка (`itemGroup.outbreak`), яйца призыва, части тела и смерти 1.4 (`outbreak.limb.*`, `death.attack.outbreak.*`) | JSON |
+| `lang/ru_ru.json`, `lang/en_us.json` | По 102 ключа: в 1.4.1 добавлены имена носителей, статус и названия событий, дополнительные строки подсказок лекарств. См. [ключи локализации](Ref-Lang-Keys) | JSON |
 | `sounds.json` | 11 звуковых событий; все ссылаются на ванильные звуки, собственных .ogg нет | JSON |
 | `textures/item/*.png` | Текстуры 9 предметов (1.4 — `splint.png`) + пара текстур яйца (`egg_base.png`, `egg_spots.png` 16×16 для тонирования; 11 PNG; с релиза 1.3.0 — файлы человека из `checks/var-1`, происхождение в `docs/textures/MAPPING.md`) | PNG |
 | `textures/entity/infected_zombie/*.png` | 39 текстур зомби (по одной на вид, носителя, босса, базу, зомби-жителя и двойника) | PNG 64×64 RGBA |

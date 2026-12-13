@@ -2,9 +2,9 @@
 title: Заражённые зомби и виды
 audience: all
 status: draft
-source: [src/main/resources/data/outbreak/zombie_variants, src/main/java/com/skadiproject/outbreak/ZombieSkill.java, src/main/java/com/skadiproject/outbreak/BossSpawnHandler.java, src/main/java/com/skadiproject/outbreak/TextureRegistry.java, src/main/java/com/skadiproject/outbreak/ZombieDimensions.java]
-updated: 2026-12-10
-commit: 11f2fbe
+source: [src/main/resources/data/outbreak/zombie_variants, src/main/java/com/skadiproject/outbreak/ZombieSkill.java, src/main/java/com/skadiproject/outbreak/BossSpawnHandler.java, src/main/java/com/skadiproject/outbreak/TextureRegistry.java, src/main/java/com/skadiproject/outbreak/ZombieDimensions.java, src/main/java/com/skadiproject/outbreak/entity/InfectedZombie.java, src/main/java/com/skadiproject/outbreak/MobOrigins.java, src/main/java/com/skadiproject/outbreak/ZombieEggCatalog.java, src/main/resources/assets/outbreak/lang]
+updated: 2026-12-13
+commit: ab31e21
 ---
 
 # Заражённые зомби и виды
@@ -19,6 +19,12 @@ commit: 11f2fbe
 - **Эндермены** — зомби-версия дропает жемчуг (`endermanPearlCount`)
 
 Уже существующие мобы заменяются при старте волны (`ExistingMobReplacer`); вылеченные антидотом мобы иммунны к повторному заражению (все пути).
+
+## Имя в Jade и сообщении о смерти
+
+С 1.4.1 заражённый, у которого есть имя с бирки, показывается под этим именем. Иначе показывается исходный моб, если это не обычный зомби: например, «Заражённый крипер» или «Заражённая ведьма», даже если носителю выпал вид «Бегун». Для обычного зомби показывается имя известного вида или босса, а без такого вида остаётся общее имя «Заражённый зомби».
+
+Имена переведены на русский и английский. Jade показывает имя при наведении; для имени убийцы в сообщении о смерти Jade не нужен. Тексты имён см. в [справочнике локализации](Ref-Lang-Keys).
 
 ## Обычные виды
 

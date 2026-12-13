@@ -3,8 +3,8 @@ title: Предметы лечения и рецепты
 audience: all
 status: draft
 source: [src/main/resources/data/outbreak/recipe, src/main/java/com/skadiproject/outbreak/Outbreak.java, src/main/java/com/skadiproject/outbreak/MedicalItemEffects.java, src/main/java/com/skadiproject/outbreak/InfectedDrops.java, src/main/java/com/skadiproject/outbreak/AntisepticItem.java, src/main/java/com/skadiproject/outbreak/LimbsMedicalEffects.java, src/main/resources/data/outbreak/loot_modifiers, src/main/resources/data/outbreak/loot_table/chests/medical_loot.json]
-updated: 2026-12-11
-commit: 68551ff
+updated: 2026-12-13
+commit: ab31e21
 ---
 
 # Предметы лечения и рецепты
@@ -110,10 +110,10 @@ commit: 68551ff
 `recipes/misc/leather_from_rotten_flesh` открывается при наличии
 гнилой плоти и антисептика).
 
-## Дроп заражённых носителей (1.3.1)
+## Дроп заражённых носителей
 
 Заражённые мобы-носители при смерти дают материалы оригинала — один бросок
-шанса `drops.extraChance` (35%) на убийство:
+шанса `drops.extraChance` (35% по умолчанию) на весь набор материалов, а не по броску на каждый предмет. Кость и паучий глаз добавлены в 1.4.1; базовый дроп не изменился.
 
 | Носитель | Материал | Число |
 |---|---|---|

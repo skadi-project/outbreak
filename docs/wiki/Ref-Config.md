@@ -3,8 +3,8 @@ title: Справочник конфига
 audience: admin
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/Config.java, src/main/java/com/skadiproject/outbreak/ClientConfig.java]
-updated: 2026-12-11
-commit: bd5d9c1
+updated: 2026-12-13
+commit: ab31e21
 ---
 
 # Справочник конфига
@@ -86,8 +86,8 @@ commit: bd5d9c1
 | `drops.rottenFleshMin` | Int | `0, 0, 64` | 0–64 | Minimum rotten flesh count from infected animals. |
 | `drops.rottenFleshMax` | Int | `2, 0, 64` | 0–64 | Maximum rotten flesh count from infected animals. |
 | `drops.stringCount` | Int | `1, 0, 64` | 0–64 | String count from infected spider and cave spider carriers. |
-| `drops.boneCount` | Int | `1` | 0–64 | Костей с заражённого скелета при успешном броске. |
-| `drops.spiderEyeCount` | Int | `1` | 0–64 | Глаз с заражённого обычного или пещерного паука при успешном броске. |
+| `drops.boneCount` | Int | `1` | 0–64 | Костей с заражённого скелета при успешном броске; `0` отключает выпадающие кости. |
+| `drops.spiderEyeCount` | Int | `1` | 0–64 | Глаз с заражённого обычного или пещерного паука при успешном броске; `0` отключает глаза, но не нити. |
 | `drops.woolCount` | Int | `1, 0, 64` | 0–64 | Base wool count from infected sheep (range: count..count+1, 1-2 by default). |
 | `drops.leatherCount` | Int | `1, 0, 64` | 0–64 | Base leather count from infected cow and horse (range: count..count+1); rabbit is not affected (drops rabbit foot). |
 | `drops.rabbitFootCount` | Int | `1, 0, 64` | 0–64 | Rabbit foot count from infected rabbit carriers. |

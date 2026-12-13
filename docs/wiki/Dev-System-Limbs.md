@@ -3,8 +3,8 @@ title: Система частей тела
 audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/Limb.java, src/main/java/com/skadiproject/outbreak/LimbData.java, src/main/java/com/skadiproject/outbreak/LimbDamageHandler.java, src/main/java/com/skadiproject/outbreak/LimbEffectHandler.java, src/main/java/com/skadiproject/outbreak/LimbsMedicalEffects.java, src/main/java/com/skadiproject/outbreak/LimbSyncPacket.java, src/main/java/com/skadiproject/outbreak/LimbHUD.java, src/main/java/com/skadiproject/outbreak/LimbHUDState.java, src/main/java/com/skadiproject/outbreak/PlayerInfectionHandler.java, src/main/java/com/skadiproject/outbreak/Outbreak.java, src/main/java/com/skadiproject/outbreak/CommandHandler.java]
-updated: 2026-12-11
-commit: 989e5f8
+updated: 2026-12-13
+commit: ab31e21
 ---
 
 # Система частей тела
@@ -32,7 +32,9 @@ commit: 989e5f8
 - `boolean headWarned` — однократность предупреждения о голове;
 - `double[] regenCarry` — дробный остаток регенерации, не сериализуется.
 
-NBT (`serializeNBT`/`deserializeNBT` в `LimbData`): ключ `Hp` (массив int), `Bleeding`, `HeadWarned`. Полная часть пишется как `-1` («здоров»), при чтении `-1` и значения выше максимума текущего конфига приравниваются к максимуму — мир переносится между конфигами без конвертации. Отсутствие вложения у старых игроков (1.0.0–1.3.1) = здоров: конструктор читает максимумы из конфига.
+NBT (`serializeNBT`/`deserializeNBT` в `LimbData`): массивы `Hp` и `MaxHp` (последний добавлен в 1.4.1), флаги `Bleeding` и `HeadWarned`. `-1` означает здоровую часть, `0` — перелом. Положительная прочность ниже сохранённого максимума пересчитывается как `max(1, floor(hp × новый максимум / сохранённый максимум))`; значение не ниже сохранённого максимума означает здоровую часть. Флаг кровотечения сохраняется, если торс остаётся сломанным.
+
+Для записи 1.4.0 без `MaxHp` проверка идёт по каждой части отдельно: если текущий максимум равен новому дефолту (20/20/10/10), прежним считается старый дефолт (60/60/30/30); иначе прежним считается текущий максимум. Порядок перехода — в [руководстве по частям тела](About-Limbs). Если вложения ещё нет, все части здоровы.
 
 ## Обработка урона (`LimbDamageHandler`)
 

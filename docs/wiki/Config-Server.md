@@ -2,14 +2,14 @@
 title: Серверный конфиг по разделам
 audience: admin
 status: draft
-source: [src/main/java/com/skadiproject/outbreak/Config.java, src/main/java/com/skadiproject/outbreak/Limb.java]
-updated: 2026-12-11
-commit: 41beade
+source: [src/main/java/com/skadiproject/outbreak/Config.java, src/main/java/com/skadiproject/outbreak/Limb.java, src/main/java/com/skadiproject/outbreak/LimbData.java, src/main/java/com/skadiproject/outbreak/ZombieDensityController.java, src/main/java/com/skadiproject/outbreak/InfectedDrops.java]
+updated: 2026-12-13
+commit: ab31e21
 ---
 
 # Серверный конфиг по разделам
 
-Практические пояснения к общему конфигу `config/outbreak-common.toml` (`Config.java`). Полные таблицы всех 197 ключей — [Справочник конфига](Ref-Config).
+Практические пояснения к общему конфигу `config/outbreak-common.toml` (`Config.java`). Полные таблицы ключей — в [справочнике конфига](Ref-Config).
 
 ## Спавн и лимиты зомби
 
@@ -37,6 +37,8 @@ commit: 41beade
 
 Если сервер проседает ниже `throttleMinTps`, рост приостанавливается; при `throttleResumeTps` возобновляется. **Существующие зомби при этом не удаляются.** Отключить паузу: `throttleEnabled = false`.
 
+`/outbreak cap` задаёт верхнюю границу на игрока, а не цель контроллера. Например, на волне 6 с `cap=100` стандартная цель — 50. Чтобы изменить цель по волнам, настраивайте `densityBase` и `densityPerWave`. См. [спавн и замену мобов](Dev-System-Spawning).
+
 ## Безумие и виральность
 
 `forcedMadness` принудительно включает Безумие независимо от суток. `viralPropagation`/`viralRadius`/`viralChance` — заражение окружающих при смерти носителя.
@@ -58,14 +60,16 @@ commit: 41beade
 Секция `[limb]` — вся система локального урона по шести частям ([что это для игрока](About-Limbs), [устройство](Dev-System-Limbs)):
 
 - `limb.enabled` — мастер-выключатель (при `false` эффекты и модификаторы снимаются);
-- `limb.maxHpHead/Torso/Arm/Leg` (60/60/30/30) — прочности; `limb.injuredThreshold` (0.5) — порог «ранена»;
+- `limb.maxHpHead/Torso/Arm/Leg` (20/20/10/10 в 1.4.1) — прочность каждой части; `limb.injuredThreshold` (0.5) — порог «ранена»;
 - `limb.transferFactor` (1.0) — доля входящего урона, уходящая в часть; `limb.fallMinDamage` (3.0) — порог урона падения для ног;
 - `limb.headBreakFatal` (true) — мгновенная смерть при обнулении головы; `limb.resetOnDeath` (true) — сброс частей при смерти;
 - кровотечение: `limb.bleedIntervalSeconds` (30) / `limb.bleedDamage` (1.0);
 - лечение: `limb.splintRestore` (0.5) / `limb.splintUseSeconds` (5) — шина; `limb.medkitHeal` (0.5) — аптечка; `limb.naturalRegenPerMinute` (2.0) — естественная регенерация;
 - голова: `limb.headNauseaSeconds` (10) / `limb.blindFlashSeconds` (3); `limb.tickInterval` (10) — частота серверного пересчёта.
 
-Пример «хардкорные конечности»: `limb.transferFactor = 1.5`, `limb.maxHpHead = 40`, `limb.bleedDamage = 2.0`. Пример «мягкий режим»: `limb.headBreakFatal = false`, `limb.naturalRegenPerMinute = 6.0` (переломы всё равно требуют шину).
+Обновление не подменяет максимумы из существующего конфига. См. [как перейти на новые значения и сохранить травмы](About-Limbs).
+
+Пример усиленного урона по частям: `limb.transferFactor = 1.5`, `limb.bleedDamage = 2.0`. Пример «мягкий режим»: `limb.headBreakFatal = false`, `limb.naturalRegenPerMinute = 6.0` (сама регенерация не лечит переломы).
 
 ## Лечение мобов и иммунитет
 
@@ -73,7 +77,7 @@ commit: 41beade
 
 ## Дроп носителей и лут данжей
 
-`drops.enabled` — общий выключатель дропа носителей; `drops.extraChance` — шанс материала оригинала (нити, шерсть, кожа, лапка, перо); `drops.rottenFleshChance/Min/Max` — гнилая плоть с заражённых животных; `drops.stringCount`, `drops.woolCount`, `drops.leatherCount`, `drops.rabbitFootCount`, `drops.featherCount` — числа (для шерсти и кожи диапазон `count..count+1`). `loot.infectedMeatWeight`/`loot.bossSerumWeight` — эталонные веса записей в статичной JSON-таблице `medical_loot` (сверяются тестом; сама таблица меняется только датапаком).
+`drops.enabled` — общий выключатель дополнительного дропа носителей; `drops.extraChance` — один бросок на весь набор материалов исходного моба. С 1.4.1 `drops.boneCount` задаёт число костей со скелета, а `drops.spiderEyeCount` — число глаз с паука или пещерного паука; нити задаёт `drops.stringCount`. `drops.rottenFleshChance/Min/Max` — отдельный бросок и диапазон гнилой плоти с заражённых животных. Полная таблица материалов — в [предметах и рецептах](About-Items-And-Recipes). `loot.infectedMeatWeight`/`loot.bossSerumWeight` — эталонные веса записей в статичной JSON-таблице `medical_loot` (сверяются тестом; сама таблица меняется только датапаком).
 
 ## Виды зомби (множители)
 

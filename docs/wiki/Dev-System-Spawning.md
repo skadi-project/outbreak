@@ -2,9 +2,9 @@
 title: Спавн и замена мобов
 audience: developer
 status: draft
-source: [src/main/java/com/skadiproject/outbreak/MobReplacementHandler.java, src/main/java/com/skadiproject/outbreak/ZombieCapHandler.java, src/main/java/com/skadiproject/outbreak/ExistingMobReplacer.java, src/main/java/com/skadiproject/outbreak/NightCrowdHandler.java, src/main/java/com/skadiproject/outbreak/BossSpawnHandler.java, src/main/java/com/skadiproject/outbreak/NetherSpawnHandler.java, src/main/java/com/skadiproject/outbreak/ModelGallery.java]
-updated: 2026-12-08
-commit: dd85e20
+source: [src/main/java/com/skadiproject/outbreak/MobReplacementHandler.java, src/main/java/com/skadiproject/outbreak/ZombieCapHandler.java, src/main/java/com/skadiproject/outbreak/ZombieLimits.java, src/main/java/com/skadiproject/outbreak/ZombieDensityController.java, src/main/java/com/skadiproject/outbreak/Config.java, src/main/java/com/skadiproject/outbreak/ExistingMobReplacer.java, src/main/java/com/skadiproject/outbreak/NightCrowdHandler.java, src/main/java/com/skadiproject/outbreak/BossSpawnHandler.java, src/main/java/com/skadiproject/outbreak/NetherSpawnHandler.java, src/main/java/com/skadiproject/outbreak/ModelGallery.java]
+updated: 2026-12-13
+commit: ab31e21
 ---
 
 # Спавн и замена мобов
@@ -19,7 +19,7 @@ commit: dd85e20
 
 `ZombieLimits` — единая точка семантики: **`0` означает «без лимита»** на всём пути (цель плотности, бюджет игрока, бюджет мира). Раньше `0` путалось с «нулевым бюджетом», и формулы толпы давали одного зомби вместо отсутствия предела.
 
-`ZombieCapHandler` проверяет лимиты **до** спавна: `FinalizeSpawnEvent` отменяет появление ванильного монстра при переполнении (`setSpawnCancelled`). Это и есть работа `/outbreak cap`: замена моба на зомби лимит не проверяет, потому что население при замене не растёт; в путях замены животных и жителей при переполнении моб уходит из мира, а не остаётся ванильным.
+`ZombieCapHandler` ограничивает спавн до добавления сущности. В 1.4.1 `MobReplacementHandler.onServerTickPost` также перепроверяет лимиты мира и игроков у каждой позиции в очереди замен. Если предел уже достигнут, запись пропускается: ванильный моб не возвращается, заражённый не появляется. После каждого успешного добавления сбрасывается кэш счётчика мира, чтобы оставшиеся записи в том же тике учитывали нового заражённого.
 
 Значения по умолчанию: `maxZombiesPerPlayer` = 100, `maxZombiesPerWorld` = 0 (без лимита). Верхних границ нет — только тип `int`; вместо предела работает предупреждение (`limitsWarnThreshold`, одно сообщение на ключ в журнале и строка в `/outbreak cap`).
 
@@ -31,7 +31,9 @@ commit: dd85e20
 
 ### Контроллер плотности
 
-`ZombieDensityController` раз в секунду считает зомби вокруг каждого игрока и добирает до цели `densityBase + densityPerWave × (волна − 1)`, не больше `spawnBatchMaxPerTick` за тик. Спавн — только в прогруженных чанках, в кольце 12–40 блоков, тип спавна `MOB_SUMMONED`. Пауза: ниже `throttleMinTps` рост встаёт, выше `throttleResumeTps` возобновляется; существующие зомби не удаляются. Все исключения ловятся и логируются один раз на тип через `WarnOnce` — сбой не роняет сервер.
+`ZombieDensityController` использует тот же счётчик, что и `ZombieCapHandler`: зомби в радиусе 128 блоков от игрока. Цель задаёт формула `densityBase + densityPerWave × (волна − 1)`, а лимиты ограничивают фактическое добавление. При дефолтах на волне 6 цель равна `20 + 6 × 5 = 50`, даже с `/outbreak cap 100`.
+
+Точки спавна лежат в **горизонтальном** кольце 12–40 блоков относительно целевого игрока. Контроллер проверяет загрузку чанка до чтения высоты, затем свободное место и лимиты по точным координатам. Зомби добавляются напрямую через `addFreshEntity`, в обход ванильного естественного спавна. Низкий TPS приостанавливает добавление, не удаляя существующих зомби.
 
 ## Ночные толпы (Безумие)
 
@@ -68,7 +70,10 @@ commit: dd85e20
 ```mermaid
 flowchart TD
     E[EntityJoinLevelEvent / FinalizeSpawnEvent] --> R{замена?}
-    R -->|да| Z[InfectedZombie с видом по волне]
+    R -->|да| Q[Очередь замен]
+    Q --> L{Есть место в лимитах?}
+    L -->|да| Z[InfectedZombie с видом по волне]
+    L -->|нет| Drop[Пропуск записи]
     R -->|нет| C[лимит пройден?]
     C -->|да| Spawn[спавн как есть]
     C -->|нет| Block[отмена спавна]
@@ -78,8 +83,9 @@ flowchart TD
 
 ## Исходники
 
-- `src/main/java/com/skadiproject/outbreak/MobReplacementHandler.java` (360 строк)
+- `src/main/java/com/skadiproject/outbreak/MobReplacementHandler.java` — обработка очереди замен
 - `src/main/java/com/skadiproject/outbreak/ZombieCapHandler.java`
+- `src/main/java/com/skadiproject/outbreak/ZombieDensityController.java` — цель плотности и выбор точек спавна
 - `src/main/java/com/skadiproject/outbreak/ExistingMobReplacer.java`
 - `src/main/java/com/skadiproject/outbreak/NightCrowdHandler.java`, `BossSpawnHandler.java`
 - `src/main/java/com/skadiproject/outbreak/NetherSpawnHandler.java`, `MobOrigins.java`

@@ -3,8 +3,8 @@ title: Журнал документатора
 audience: all
 status: draft
 source: [DOCS_AGENT.md]
-updated: 2026-12-05
-commit: 5eee91f
+updated: 2026-12-13
+commit: ab31e21
 ---
 
 # Журнал документатора
@@ -185,3 +185,11 @@ commit: 5eee91f
 - Сверены README, страницы предметов, заражения и частей тела. Указано, какие лекарства снимают дебаффы волн, какие лечат заражение и какие действуют на травмы.
 - В справочнике конфига описаны новые максимумы, ключи дропа кости и паучьего глаза и переход со старого конфига.
 - Отображение подсказок в двух локалях и HUD проверяются по `checks/CHECK-S52.5-01.md`.
+
+### 2026-12-13 04:26 · сессия 9 (сверка Outbreak 1.4.1)
+
+- Страницы: релиз (`Home`, `_Footer`, `About-Overview`, `Player-Installation`, `Config-Server-Admin`, `Dev-Getting-Started`, `Dev-Writing-An-Addon`, `Dev-Build-And-Release`); события и имена (`About-Events`, `Player-Events-Guide`, `Dev-System-Events`, `About-Zombies`, `Ref-Network`, `Ref-Lang-Keys`, `Ref-Data-Files`); спавн и настройки (`Dev-System-Spawning`, `Config-Commands`, `Config-Server`, `Ref-Config`, `About-FAQ`); лечение, HP и дроп (`About-Infection`, `About-Items-And-Recipes`, `About-Limbs`, `Player-Healing-Guide`, `Dev-System-Infection`, `Dev-System-Limbs`, `Dev-System-Persistence`). `About-Events` возвращена в `draft` после правок по изменившемуся коду.
+- Расхождения код/план (`agent/PLANv1_4_1.md`): новых расхождений по критериям релиза не найдено. Уточнено ограничение старого формата: если пользовательский максимум 1.4.0 уже совпадал с новым дефолтом, без сохранённого `MaxHp` загрузчик предполагает прежний стандартный максимум.
+- Не проверено в этой сессии: игру и Gradle не перезапускали. Игровая приёмка S54.3 подтверждена человеком; ссылки на проверки внесены в `docs/_meta/REVIEW.md`. Сверены локали и метаданные уже собранного JAR.
+- Проблемы: `docs_check.py check` и `git diff --check` без ошибок. Остались 42 записи `stale` вне текущей сверки и два предупреждения о ссылке на удалённый `PROGRESS.md` (`Dev-Known-Issues`, `Dev-Testing`). Массового обновления метаданных не было.
+- Следующий шаг: ревью правок 1.4.1 человеком. Следующая запись очереди `docs_check.py status` — `docs/_meta/style-guide.md`.

@@ -2,9 +2,9 @@
 title: Система заражения
 audience: developer
 status: draft
-source: [src/main/java/com/skadiproject/outbreak/PlayerInfectionHandler.java, src/main/java/com/skadiproject/outbreak/InfectionData.java, src/main/java/com/skadiproject/outbreak/PlayerDebuffHandler.java, src/main/java/com/skadiproject/outbreak/AntidoteHandler.java, src/main/java/com/skadiproject/outbreak/InfectionImmunity.java, src/main/java/com/skadiproject/outbreak/ZombieVillagerCure.java, src/main/java/com/skadiproject/outbreak/entity/InfectedZombie.java, src/main/java/com/skadiproject/outbreak/LimbDamageHandler.java]
-updated: 2026-12-11
-commit: 8c8e1a0
+source: [src/main/java/com/skadiproject/outbreak/PlayerInfectionHandler.java, src/main/java/com/skadiproject/outbreak/InfectionData.java, src/main/java/com/skadiproject/outbreak/PlayerDebuffHandler.java, src/main/java/com/skadiproject/outbreak/AntidoteHandler.java, src/main/java/com/skadiproject/outbreak/InfectionImmunity.java, src/main/java/com/skadiproject/outbreak/ZombieVillagerCure.java, src/main/java/com/skadiproject/outbreak/entity/InfectedZombie.java, src/main/java/com/skadiproject/outbreak/LimbDamageHandler.java, src/main/java/com/skadiproject/outbreak/MedicalItemEffects.java, src/main/java/com/skadiproject/outbreak/WaveDebuffEffects.java]
+updated: 2026-12-13
+commit: ab31e21
 ---
 
 # Система заражения
@@ -44,11 +44,13 @@ commit: 8c8e1a0
 
 | Предмет | Эффект |
 |---|---|
-| Шприц с антидотом | шанс `cureChanceStage1/2/3` (100/75/50%); можно на другого игрока |
-| Бинт | снимает один лёгкий дебафф + Иссушение; с 1.4 останавливает кровотечение торса (`LimbsMedicalEffects.bandageStopBleeding`) |
-| Таблетки | снимают Тошноту, Голод, Слепоту |
-| Аптечка | все дебаффы + `medkitHealAmount` (6.0 = 3 сердца); с 1.4 восстанавливает части тела (`LimbsMedicalEffects.medkitHealLimbs`) |
-| Редкая сыворотка | гарантированная очистка любой стадии |
+| Шприц с антидотом | шанс `cureChanceStage1/2/3` (100/75/50%); при успехе очищает заражение и дебаффы волн; можно применить к другому игроку |
+| Бинт | снимает один лёгкий дебафф и Иссушение от волн; также останавливает кровотечение торса |
+| Таблетки | снимают Тошноту, Голод и Слепоту от волн |
+| Аптечка | снимает все дебаффы волн, лечит на `medkitHealAmount` (6 HP = 3 сердца), восстанавливает части и останавливает кровотечение; стадию заражения не меняет |
+| Редкая сыворотка | очищает любую стадию заражения и дебаффы волн при успешном лечении |
+
+С 1.4.1 `MedicalItemEffects` через `WaveDebuffEffects` удаляет из активной и скрытой цепочки `MobEffectInstance` только эффект волн и снимает его запись в `InfectionData`. Если остались непросроченные эффекты от других источников, цепочка восстанавливается из них. Старые эффекты без метки сопоставляются с сохранённой записью дебаффа. `/outbreak cure` использует тот же `MedicalItemEffects.clearInfection`.
 
 ### Лечение мобов антидотом 
 
