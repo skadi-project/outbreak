@@ -22,12 +22,12 @@ commit: ab31e21
 | Включить Безумие | `/outbreak madness on` |
 | Заразить игрока на 2-ю стадию | `/outbreak infect Steve 2` |
 | Вылечить игрока | `/outbreak cure Steve` |
-| Проверить иммунитет сущностей (1.3.1) | `/outbreak immunity @e[type=cow,distance=..10]` |
-| Снять иммунитет сущностей (1.3.1) | `/outbreak immunity clear @e[type=cow,distance=..10]` |
-| Прочность частей игрока (1.4) | `/outbreak limbs Steve` |
-| Сломать игроку ногу (1.4) | `/outbreak limbs hurt leg_left 30 Steve` |
-| Вылечить игроку голову (1.4) | `/outbreak limbs heal head 60 Steve` |
-| Сбросить все части (1.4) | `/outbreak limbs clear Steve` |
+| Проверить иммунитет сущностей | `/outbreak immunity @e[type=cow,distance=..10]` |
+| Снять иммунитет сущностей | `/outbreak immunity clear @e[type=cow,distance=..10]` |
+| Прочность частей игрока | `/outbreak limbs Steve` |
+| Сломать игроку ногу | `/outbreak limbs hurt leg_left 30 Steve` |
+| Вылечить игроку голову | `/outbreak limbs heal head 60 Steve` |
+| Сбросить все части | `/outbreak limbs clear Steve` |
 | Призвать Брута | `/outbreak summon brute` |
 | Стресс-тест 100 зомби | `/outbreak stress 100` |
 | Стенд всех моделей перед собой | `/outbreak gallery all` |

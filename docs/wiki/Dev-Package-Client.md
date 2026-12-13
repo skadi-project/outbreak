@@ -85,5 +85,5 @@ flowchart LR
 - `src/main/java/com/skadiproject/outbreak/InfectedZombieClient.java`, `InfectedZombieRenderer.java`, `InfectedZombieVillagerRenderer.java`
 - `src/main/java/com/skadiproject/outbreak/ZombieGlowLayer.java`, `ZombieEmpoweredLayer.java`, `ZombieRotLayer.java`
 - `src/main/java/com/skadiproject/outbreak/ClientPerfHandler.java`
-- `src/main/java/com/skadiproject/outbreak/LimbHUD.java`, `LimbHUDState.java` — HUD частей тела (1.4)
+- `src/main/java/com/skadiproject/outbreak/LimbHUD.java`, `LimbHUDState.java` — HUD частей тела
 - `src/main/java/com/skadiproject/outbreak/TextureRegistry.java`, `TextureFallback.java` — данные, но используются клиентом

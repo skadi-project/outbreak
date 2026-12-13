@@ -17,7 +17,7 @@ commit: ab31e21
 | `outbreak:zombie_sync` | `ZombieSyncPacket` | сервер → клиент | `cap: int` | клиентский handler внутри класса | Вход игрока, загрузка мира, `/outbreak cap` |
 | `outbreak:infection_sync` | `InfectionSyncPacket` | сервер → клиент | `stage: int` | клиентский handler внутри класса → `InfectionSymptomsHandler` | Вход игрока, смена стадии заражения (`InfectionSyncPacket.sendCurrent`) |
 | `outbreak:event_sync` | `EventSyncPacket` | сервер → клиент | `bloodMoon: boolean`, `blueMoon: boolean`, `fog: boolean` | клиентский handler внутри класса → `EventClientState`, `EventClientHandler` | Вход или смена измерения (`sendToPlayer`: вне Верхнего мира все флаги `false`); старт или завершение события (`sendToAll` в Верхнем мире) |
-| `outbreak:limb_sync` (1.4) | `LimbSyncPacket` | сервер → клиент | `hp: int[6]`, `maxHp: int[6]` (порядок `Limb.values()`), `bleeding: boolean`; ручной кодек по `FriendlyByteBuf` | клиентский handler внутри класса → `LimbHUDState.accept` | Вход игрока (`sendCurrent` без фильтра), после тик-пересчёта — **только при изменении** (`sendIfChanged`, снапшот в `WeakHashMap<UUID, …>`), мгновенно при лечении/командах/смерти |
+| `outbreak:limb_sync` | `LimbSyncPacket` | сервер → клиент | `hp: int[6]`, `maxHp: int[6]` (порядок `Limb.values()`), `bleeding: boolean`; ручной кодек по `FriendlyByteBuf` | клиентский handler внутри класса → `LimbHUDState.accept` | Вход игрока (`sendCurrent` без фильтра), после тик-пересчёта — **только при изменении** (`sendIfChanged`, снапшот в `WeakHashMap<UUID, …>`), мгновенно при лечении/командах/смерти |
 
 ## Синхронизация сущности зомби
 

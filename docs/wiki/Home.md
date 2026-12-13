@@ -21,9 +21,9 @@ Wiki-документация мода «Outbreak» (NeoForge 1.21.1, Java 21). 
 - [Волны и расписание](About-Waves)
 - [Заражённые зомби и виды](About-Zombies)
 - [Заражение игрока](About-Infection)
-- [Части тела](About-Limbs) — локальный урон по шести частям (1.4)
+- [Части тела](About-Limbs) — локальный урон по шести частям
 - [Предметы лечения и рецепты](About-Items-And-Recipes)
-- [Креатив и вкладка мода](About-Creative-Tab) — вкладка «Outbreak» и яйца призыва (1.2)
+- [Креатив и вкладка мода](About-Creative-Tab) — вкладка «Outbreak» и яйца призыва
 - [События мира](About-Events)
 - [Правила мира](About-World-Rules)
 - [Глоссарий](About-Glossary)
@@ -64,7 +64,7 @@ Wiki-документация мода «Outbreak» (NeoForge 1.21.1, Java 21). 
 
 Расширение: [точки расширения](Dev-Extension-Points) · [новый вид зомби](Dev-HowTo-Zombie-Variant) · [новое умение ИИ](Dev-HowTo-AI-Skill) · [новое событие](Dev-HowTo-Event) · [новый предмет и рецепт](Dev-HowTo-Item-And-Recipe) · [новый ключ конфига](Dev-HowTo-Config-Option) · [звук и перевод](Dev-HowTo-Sound-And-Lang) · [мод-дополнение](Dev-Writing-An-Addon)
 
-Внешний вид зомби (1.1): [производительность внешнего вида](Dev-Model-Performance) · [архетипы и модели-владельцы](Dev-Model-Archetypes) · [спецификация текстур](Dev-Model-Spec) · [стиль-гайд](Dev-Model-Style) · [инвентаризация текстур 1.0](Dev-Model-Textures-V1) · [каталог моделей и текстур](Ref-Model-Catalog)
+Внешний вид зомби: [производительность внешнего вида](Dev-Model-Performance) · [архетипы и модели-владельцы](Dev-Model-Archetypes) · [спецификация текстур](Dev-Model-Spec) · [стиль-гайд](Dev-Model-Style) · [инвентаризация текстур 1.0](Dev-Model-Textures-V1) · [каталог моделей и текстур](Ref-Model-Catalog)
 
 Прочее: [тестирование](Dev-Testing) · [отладка](Dev-Debugging) · [стиль кода](Dev-Code-Style) · [сборка и публикация](Dev-Build-And-Release) · [известные проблемы](Dev-Known-Issues)
 

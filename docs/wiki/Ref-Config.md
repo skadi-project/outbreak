@@ -221,7 +221,7 @@ commit: ab31e21
 | `hudY` | Int | `4, 0, 4096` | 0–4096 | HUD Y offset from the top screen edge (pixels) |
 | `hudScale` | Double | `1.0, 0.5, 4.0` | 0.5–4.0 | HUD text scale (1.0 = normal) |
 | `hudShowCap` | Boolean | `false` | — | Show the zombie limit on the HUD |
-| `limbHudEnabled` | Boolean | `true` | — | Show the limb silhouette HUD (1.4) |
+| `limbHudEnabled` | Boolean | `true` | — | Show the limb silhouette HUD |
 | `limbHudX` | Int | `8, 0, 4096` | 0–4096 | Limb HUD X offset from the left screen edge (pixels) |
 | `limbHudY` | Int | `40, 0, 4096` | 0–4096 | Limb HUD Y offset (below the wave HUD and the infection stage badge) |
 | `limbHudScale` | Double | `1.0, 0.5, 4.0` | 0.5–4.0 | Limb HUD silhouette scale |

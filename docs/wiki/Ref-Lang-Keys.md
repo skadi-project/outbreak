@@ -99,7 +99,7 @@ commit: ab31e21
 
 Заметки: вывод команд `/outbreak limbs` пишется строками в коде (как у `immunity`), не переводами. Титр при смерти от головы виден и в одиночной игре, и на сервере (`connection.send`).
 
-## Имена носителей (1.4.1)
+## Имена носителей
 
 | Ключ | ru_ru | en_us |
 |---|---|---|
@@ -120,7 +120,7 @@ commit: ab31e21
 | `entity.outbreak.infected_zombie.origin.horse` | Заражённая лошадь | Infected Horse |
 | `entity.outbreak.infected_zombie.origin.rabbit` | Заражённый кролик | Infected Rabbit |
 
-## Статус при входе (1.4.1)
+## Статус при входе
 
 | Ключ | ru_ru | en_us |
 |---|---|---|

@@ -19,7 +19,7 @@ commit: 8c8e1a0
 | `outbreak:zombie_sync` | cap | вход игрока, `/outbreak cap` |
 | `outbreak:infection_sync` | stage | вход игрока, смена стадии (`InfectionSyncPacket.sendCurrent`, `send`) |
 | `outbreak:event_sync` | список активных событий | вход игрока (`sendToPlayer`), старт/конец события (`sendToAll`) |
-| `outbreak:limb_sync` (1.4) | hp[6], maxHp[6], bleeding | вход игрока (`sendCurrent`), после тик-пересчёта и точек лечения/команд — **только при изменении** (`sendIfChanged`) |
+| `outbreak:limb_sync` | hp[6], maxHp[6], bleeding | вход игрока (`sendCurrent`), после тик-пересчёта и точек лечения/команд — **только при изменении** (`sendIfChanged`) |
 
 ## Регистрация
 
@@ -41,7 +41,7 @@ registrar.playToClient(TYPE, STREAM_CODEC, WaveSyncPacket::handle);
 
 `PacketDistributor.sendToPlayer(player, packet)` и `sendToAll`-обёртки внутри пакетных классов. Отправка при входе: `Outbreak.onPlayerLoggedIn` и `Outbreak.onLevelLoad` (первичная синхронизация всем в мире).
 
-`LimbSyncPacket` (1.4) — единственный пакет с фильтром «отправлять только при изменении»: сервер держит слабую карту `WeakHashMap<UUID, LimbSyncPacket>` последних снапшотов; тик-обработчик вызывает `sendIfChanged(player)` после каждого пересчёта. Ручной `StreamCodec` по `FriendlyByteBuf` — полей больше, чем позволяет `StreamCodec.composite`.
+`LimbSyncPacket` — единственный пакет с фильтром «отправлять только при изменении»: сервер держит слабую карту `WeakHashMap<UUID, LimbSyncPacket>` последних снапшотов; тик-обработчик вызывает `sendIfChanged(player)` после каждого пересчёта. Ручной `StreamCodec` по `FriendlyByteBuf` — полей больше, чем позволяет `StreamCodec.composite`.
 
 ## Как добавить пакет
 

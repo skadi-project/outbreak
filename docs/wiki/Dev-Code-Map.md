@@ -18,8 +18,8 @@ commit: 8c8e1a0
 | `Outbreak` | Главный класс: реестры, конфиги, пакеты, слушатели шин | [core](Dev-Package-Core) |
 | `Config` | Общий конфиг (181 ключ, 1.4: +секция `[limb]`) | [config](Dev-Package-Config) |
 | `ClientConfig` | Клиентский конфиг HUD, симптомов, внешнего вида, частей тела (16 ключей) | [config](Dev-Package-Config) |
-| `OutbreakStateReset` | Сброс статических кэшей мира на `ServerStartedEvent`/`ServerStoppedEvent` (1.2.1) | [core](Dev-Package-Core) |
-| `ZombieLimits` | Лимиты зомби без верхних границ; `0` = без лимита (1.2.1) | [config](Dev-Package-Config) |
+| `OutbreakStateReset` | Сброс статических кэшей мира на `ServerStartedEvent`/`ServerStoppedEvent` | [core](Dev-Package-Core) |
+| `ZombieLimits` | Лимиты зомби без верхних границ; `0` = без лимита | [config](Dev-Package-Config) |
 | `PerformanceBudget` | Бюджет тяжёлых операций в тик | [core](Dev-Package-Core) |
 | `DebugLogListener` | Расширенный лог волн | [core](Dev-Package-Core) |
 
@@ -83,8 +83,8 @@ commit: 8c8e1a0
 |---|---|---|
 | `MobReplacementHandler` | Замена спавнящихся мобов, заражение жителей/животных | [spawning-and-conversion](Dev-System-Spawning) |
 | `ZombieCapHandler` | Лимиты зомби, отмена ванильного спавна при переполнении | [spawning-and-conversion](Dev-System-Spawning) |
-| `ZombieDensityController` | Контроллер плотности: цель по волне, доспавн, мягкая пауза по TPS (1.2.1) | [spawning-and-conversion](Dev-System-Spawning) |
-| `ZombieLimits` | Единая семантика `0` = без лимита для всех путей спавна (1.2.1) | [spawning-and-conversion](Dev-System-Spawning) |
+| `ZombieDensityController` | Контроллер плотности: цель по волне, доспавн, мягкая пауза по TPS | [spawning-and-conversion](Dev-System-Spawning) |
+| `ZombieLimits` | Единая семантика `0` = без лимита для всех путей спавна | [spawning-and-conversion](Dev-System-Spawning) |
 | `NightCrowdHandler` | Ночные толпы | [spawning-and-conversion](Dev-System-Spawning) |
 | `BossSpawnHandler` | Боссы, боссбар, трофеи | [spawning-and-conversion](Dev-System-Spawning) |
 | `NetherSpawnHandler` | Блокировка спавна враждебных мобов в Нижнем мире | [world](Dev-Package-World) |
@@ -126,13 +126,13 @@ commit: 8c8e1a0
 
 | Класс | Роль | Страница |
 |---|---|---|
-| `MedicalItem` | Базовый предмет лечения; 1.4 — `UseKind.SPLINT` (шина) | [item](Dev-Package-Item) |
+| `MedicalItem` | Базовый предмет лечения; `UseKind.SPLINT` (шина) | [item](Dev-Package-Item) |
 | `MedicalItemEffects` | Эффекты применения | [item](Dev-Package-Item) |
-| `LimbsMedicalEffects` (1.4) | Эффекты лечения частей: шина, остановка кровотечения, аптечка | [limbs](Dev-System-Limbs) |
-| `AntisepticItem` | Антисептик (4 применения; 1.3.1 — остаток в рецепте кожи с прочностью −1) | [item](Dev-Package-Item) |
+| `LimbsMedicalEffects` | Эффекты лечения частей: шина, остановка кровотечения, аптечка | [limbs](Dev-System-Limbs) |
+| `AntisepticItem` | Антисептик (4 применения; остаток в рецепте кожи с прочностью −1) | [item](Dev-Package-Item) |
 | `MedicalInterruptHandler` | Прерывание применения | [item](Dev-Package-Item) |
 | `MedicalLootModifier` / `NetherLootModifier` | Глобальные модификаторы лута | [item](Dev-Package-Item) |
-| `InfectedDrops` | 1.3.1 — дроп материалов носителей и гнилой плоти с заражённых животных | [item](Dev-Package-Item) |
+| `InfectedDrops` | дроп материалов носителей и гнилой плоти с заражённых животных | [item](Dev-Package-Item) |
 
 ## События мира
 
@@ -156,7 +156,7 @@ commit: 8c8e1a0
 
 | Класс | Роль | Страница |
 |---|---|---|
-| `WaveSyncPacket` / `ZombieSyncPacket` / `InfectionSyncPacket` / `EventSyncPacket` / `LimbSyncPacket` (1.4) | Пакеты сервер→клиент | [networking](Dev-System-Networking) |
+| `WaveSyncPacket` / `ZombieSyncPacket` / `InfectionSyncPacket` / `EventSyncPacket` / `LimbSyncPacket` | Пакеты сервер→клиент | [networking](Dev-System-Networking) |
 | `WaveHUD` / `WaveHUDRenderer` / `WaveHUDPacketHandler` | HUD волны (клиент) | [client](Dev-Package-Client) |
 | `EventClientHandler` / `EventClientState` | Эффекты событий (клиент) | [client](Dev-Package-Client) |
 | `InfectedZombieClient` / `InfectedZombieRenderer` | Рендер зомби (клиент) | [client](Dev-Package-Client) |

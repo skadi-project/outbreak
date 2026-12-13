@@ -23,8 +23,8 @@ commit: ab31e21
 | `recipe/antidote_syringe.json` | Антидот: пустой шприц + золотое яблоко + ферментированный паучий глаз | `crafting_shapeless` |
 | `recipe/antiseptic.json` | Антисептик: бутылка + сахар + уголь | `crafting_shapeless` |
 | `recipe/infected_meat_clean.json` | Очистка: заражённое мясо + антисептик → говядина (антисептик теряет прочность) | `crafting_shapeless` |
-| `recipe/leather_from_rotten_flesh.json` (1.3.1) | Кожа: 1 гнилая плоть + 1 антисептик → 1 кожа (антисептик возвращается с прочностью −1) | `crafting_shapeless` |
-| `recipe/splint.json` (1.4) | Шина: кожа, палка, кожа столбцом → 1 шт. | `crafting_shaped` (1×3, шаблон `L/S/L`) |
+| `recipe/leather_from_rotten_flesh.json` | Кожа: 1 гнилая плоть + 1 антисептик → 1 кожа (антисептик возвращается с прочностью −1) | `crafting_shapeless` |
+| `recipe/splint.json` | Шина: кожа, палка, кожа столбцом → 1 шт. | `crafting_shaped` (1×3, шаблон `L/S/L`) |
 | `loot_table/entities/infected_zombie.json` | Дроп заражённого зомби | ванильный loot table |
 | `loot_table/entities/infected_zombie_animal.json` | Дроп зомби-версий животных | ванильный loot table |
 | `loot_table/chests/medical_loot.json` | Подтабличка лекарств (бинт 30, таблетки 30, антисептик 20, шприц 10, антидот 8, аптечка 2, заражённое мясо 12, сыворотка 1, шина 12 — сумма 125), вставляется модификаторами в сундуки структур | ванильный loot table |
@@ -40,7 +40,7 @@ commit: ab31e21
 |---|---|---|
 | `lang/ru_ru.json`, `lang/en_us.json` | По 102 ключа: в 1.4.1 добавлены имена носителей, статус и названия событий, дополнительные строки подсказок лекарств. См. [ключи локализации](Ref-Lang-Keys) | JSON |
 | `sounds.json` | 11 звуковых событий; все ссылаются на ванильные звуки, собственных .ogg нет | JSON |
-| `textures/item/*.png` | Текстуры 9 предметов (1.4 — `splint.png`) + пара текстур яйца (`egg_base.png`, `egg_spots.png` 16×16 для тонирования; 11 PNG; с релиза 1.3.0 — файлы человека из `checks/var-1`, происхождение в `docs/textures/MAPPING.md`) | PNG |
+| `textures/item/*.png` | Текстуры 9 предметов (`splint.png`) + пара текстур яйца (`egg_base.png`, `egg_spots.png` 16×16 для тонирования; 11 PNG; с релиза 1.3.0 — файлы человека из `checks/var-1`, происхождение в `docs/textures/MAPPING.md`) | PNG |
 | `textures/entity/infected_zombie/*.png` | 39 текстур зомби (по одной на вид, носителя, босса, базу, зомби-жителя и двойника) | PNG 64×64 RGBA |
 | `textures/entity/infected_zombie/*_glow.png` | 17 слоёв свечения (глаза и вены, `RenderType.eyes`) | PNG |
 | `textures/entity/infected_zombie/*_empowered.png` | 5 слоёв усиленного облика боссов второго круга | PNG |
@@ -53,8 +53,8 @@ commit: ab31e21
 | Путь | Назначение |
 |---|---|
 | `data/outbreak/damage_type/infection.json` | Тип урона `outbreak:infection`: `message_id` = `outbreak.infection`, `scaling` = `always`, `exhaustion` = 0 |
-| `data/outbreak/damage_type/head_trauma.json` (1.4) | Тип урона `outbreak:head_trauma` — мгновенная смерть при обнулении головы (`limb.headBreakFatal`) |
-| `data/outbreak/damage_type/bleeding.json` (1.4) | Тип урона `outbreak:bleeding` — тик кровотечения сломанного торса |
+| `data/outbreak/damage_type/head_trauma.json` | Тип урона `outbreak:head_trauma` — мгновенная смерть при обнулении головы (`limb.headBreakFatal`) |
+| `data/outbreak/damage_type/bleeding.json` | Тип урона `outbreak:bleeding` — тик кровотечения сломанного торса |
 | `data/minecraft/tags/damage_type/bypasses_armor.json` | Дополняет ванильный тег: `outbreak:infection` обходит броню, но **не** неуязвимость |
 
 ## Ресурсы

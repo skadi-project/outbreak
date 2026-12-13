@@ -38,7 +38,7 @@ commit: ab31e21
 
 Ограничение `maxDebuffs` (5); Слепота/Тошнота — длительность из конфига, остальное — до лечения. `DebuffEntry(effectId, amplifier, durationTicks)` хранится в `InfectionData`.
 
-> **Заметка (1.4).** Дебаффы частей тела — **не** этот трек: `LimbEffectHandler` применяет их напрямую (`MobEffectInstance`/атрибут-модификаторы), ничего не пишет в `InfectionData` и не занимает `maxDebuffs`. Система частей описана отдельно: [Система частей тела](Dev-System-Limbs).
+> **Заметка.** Дебаффы частей тела — **не** этот трек: `LimbEffectHandler` применяет их напрямую (`MobEffectInstance`/атрибут-модификаторы), ничего не пишет в `InfectionData` и не занимает `maxDebuffs`. Система частей описана отдельно: [Система частей тела](Dev-System-Limbs).
 
 ## Лечение
 

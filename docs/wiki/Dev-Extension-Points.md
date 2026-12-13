@@ -22,7 +22,7 @@ commit: bd5d9c1
 | Команды | Ванильный `/outbreak` — тестовый вход во все системы | — |
 | Звуки через `sounds.json` | Переопределение звучания событий мода | `SoundEventsGameTest` |
 | Переводы | `assets/outbreak/lang/*.json` | — |
-| Яйца призыва | Один предмет `infected_zombie_egg` + компонент `outbreak:zombie_spawn`; новый вид/носитель из каталога получает яйцо без правки списков | `ZombieEggGameTest` (1.2) |
+| Яйца призыва | Один предмет `infected_zombie_egg` + компонент `outbreak:zombie_spawn`; новый вид/носитель из каталога получает яйцо без правки списков | `ZombieEggGameTest` |
 
 ## Внутренняя реализация (может меняться без предупреждения)
 

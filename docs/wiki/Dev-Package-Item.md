@@ -21,7 +21,7 @@ commit: 8c8e1a0
 |---|---|---|
 | `MedicalItem` | Базовый предмет: `UseKind` (BANDAGE, PILLS, MEDKIT, SYRINGE, SERUM, SPLINT — 1.4), описание в тултипе | `appendHoverText`, `use`, `interactLivingEntity` |
 | `MedicalItemEffects` | Чистая логика эффектов | `applyBandage`, `applyPills`, `applyMedkit`; record `Result(debuffsRemoved, witherRemoved, healed)` |
-| `LimbsMedicalEffects` (1.4) | Эффекты на части тела | `applySplint`, `bandageStopBleeding`, `medkitHealLimbs` (в классе корневого пакета, см. [систему частей](Dev-System-Limbs)) |
+| `LimbsMedicalEffects` | Эффекты на части тела | `applySplint`, `bandageStopBleeding`, `medkitHealLimbs` (в классе корневого пакета, см. [систему частей](Dev-System-Limbs)) |
 | `AntisepticItem` | 4 применения (durability вместо стака, `setNoRepair`) | крафт очистки возвращает себя с прочностью −1 |
 | `MedicalInterruptHandler` | Прерывание при уроне/движении | `onLivingIncomingDamage` |
 | `MedicalLootModifier` | Вставка `outbreak:chests/medical_loot` в сундуки структур | `CODEC` |

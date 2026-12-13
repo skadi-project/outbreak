@@ -63,7 +63,7 @@ commit: ab31e21
 
 ## Формат NBT
 
-`InfectionData.save/load`: `Stage` (int), `StageTicksLeft` (int) и поля счётчиков/дебаффов; `WaveState` и `EventState` аналогично пишут свои поля в `CompoundTag`. `LimbData` (1.4): `Hp` (int[6], `-1` = здоров), `Bleeding` (bool), `HeadWarned` (bool); пустой/отсутствующий тег = здоров.
+`InfectionData.save/load`: `Stage` (int), `StageTicksLeft` (int) и поля счётчиков/дебаффов; `WaveState` и `EventState` аналогично пишут свои поля в `CompoundTag`. `LimbData`: `Hp` (int[6], `-1` = здоров), `Bleeding` (bool), `HeadWarned` (bool); пустой/отсутствующий тег = здоров.
 
 ## Тесты
 
@@ -74,7 +74,7 @@ commit: ab31e21
 - `src/main/java/com/skadiproject/outbreak/WaveState.java` — данные волн
 - `src/main/java/com/skadiproject/outbreak/EventState.java` — события
 - `src/main/java/com/skadiproject/outbreak/InfectionData.java` — attachment
-- `src/main/java/com/skadiproject/outbreak/LimbData.java` — attachment частей тела (1.4)
+- `src/main/java/com/skadiproject/outbreak/LimbData.java` — attachment частей тела
 - `src/main/java/com/skadiproject/outbreak/WaveEventState.java`
 
 ## См. также

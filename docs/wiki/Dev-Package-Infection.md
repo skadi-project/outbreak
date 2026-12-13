@@ -38,7 +38,7 @@ stateDiagram-v2
 
 Шанс заражения интерполируется линейно между `Wave1` и `Wave9`, после 9-й — значение `Wave9`, в Безумии — `Madness`. Дебаффы: пулы эффектов по волнам (`POOL_BASE`: Слабость, Медлительность; `POOL_MID`: + Тошнота, Усталость; `POOL_HIGH`: + Голод, Слепота; `POOL_FULL`: + Иссушение). Максимум одновременно — `maxDebuffs`; Слепота и Тошнота длится `debuffBlindnessSeconds`/`debuffNauseaSeconds`, остальные — до лечения.
 
-> **Заметка (1.4).** Классы частей тела (`Limb`, `LimbData`, `LimbDamageHandler`, `LimbEffectHandler`, `LimbsMedicalEffects`) формально лежат в корневом пакете, но по смыслу образуют ту же область «статус игрока» — описание: [Система частей тела](Dev-System-Limbs). Эффекты частей в `InfectionData` не пишутся (изоляция слоёв).
+> **Заметка.** Классы частей тела (`Limb`, `LimbData`, `LimbDamageHandler`, `LimbEffectHandler`, `LimbsMedicalEffects`) формально лежат в корневом пакете, но по смыслу образуют ту же область «статус игрока» — описание: [Система частей тела](Dev-System-Limbs). Эффекты частей в `InfectionData` не пишутся (изоляция слоёв).
 
 ## Данные
 
@@ -59,7 +59,7 @@ Attachment сериализуется (переживает перезапуск
 
 ## Тесты
 
-`InfectionDataGameTest` — самый большой тест-класс (2590 строк): стадии, лечение, счётчики. Части тела (1.4): `LimbDataGameTest`, `LimbDamageGameTest`, `LimbEffectGameTest`, `LimbMedicalGameTest`, `LimbSyncGameTest`, `LimbCommandGameTest` — см. [систему частей](Dev-System-Limbs).
+`InfectionDataGameTest` — самый большой тест-класс (2590 строк): стадии, лечение, счётчики. Части тела: `LimbDataGameTest`, `LimbDamageGameTest`, `LimbEffectGameTest`, `LimbMedicalGameTest`, `LimbSyncGameTest`, `LimbCommandGameTest` — см. [систему частей](Dev-System-Limbs).
 
 ## Исходники
 
@@ -82,4 +82,4 @@ Attachment сериализуется (переживает перезапуск
 ## См. также
 
 - [Система заражения](Dev-System-Infection)
-- [Система частей тела](Dev-System-Limbs) — классы частей в корневом пакете (1.4)
+- [Система частей тела](Dev-System-Limbs) — классы частей в корневом пакете

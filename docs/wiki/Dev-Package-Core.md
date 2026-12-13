@@ -32,11 +32,11 @@ commit: 8c8e1a0
 | `ZombieSpawn` | Компонент данных яйца: вид или носитель; кодек и сетевой кодек | `CODEC`, `forVariant`, `forOrigin` |
 | `EggColors` | Цвета яиц: виды — детерминированно из id, носители — смесь ванильного яйца с зелёным `0x4F9E4A` | `primary`, `secondary` |
 | `WarnOnce` | Одно предупреждение в лог на идентификатор, лимит 256 ключей (S24.4) | `first(key)` |
-| `Limb` (1.4) | enum шести частей тела: `serialName`, `id` (`outbreak:limb_<part>`), `maxHp` | — |
-| `LimbData` (1.4) | Attachment `outbreak:limb_data`: прочности, кровотечение, `headWarned` | `damage`, `heal`, `addRegen`, `restoreFull` |
-| `LimbDamageHandler` (1.4) | `LivingDamageEvent.Post`: распределение урона по частям, смерть от головы | `applyDamage`, `afterDamage`, `pick` |
-| `LimbEffectHandler` (1.4) | Тик-пересчёт эффектов частей (модификаторы, кровотечение, регенерация) | `recalc`, `clearModifiers` |
-| `LimbSyncPacket` (1.4) | Пакет сервер→клиент «только при изменении» | `sendIfChanged`, `sendCurrent` |
+| `Limb` | enum шести частей тела: `serialName`, `id` (`outbreak:limb_<part>`), `maxHp` | — |
+| `LimbData` | Attachment `outbreak:limb_data`: прочности, кровотечение, `headWarned` | `damage`, `heal`, `addRegen`, `restoreFull` |
+| `LimbDamageHandler` | `LivingDamageEvent.Post`: распределение урона по частям, смерть от головы | `applyDamage`, `afterDamage`, `pick` |
+| `LimbEffectHandler` | Тик-пересчёт эффектов частей (модификаторы, кровотечение, регенерация) | `recalc`, `clearModifiers` |
+| `LimbSyncPacket` | Пакет сервер→клиент «только при изменении» | `sendIfChanged`, `sendCurrent` |
 
 ## Как это работает
 
