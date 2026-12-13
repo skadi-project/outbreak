@@ -8,6 +8,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -26,6 +27,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.loot.LootTable;
 import com.skadiproject.outbreak.SunRuleHandler;
 import com.skadiproject.outbreak.Outbreak;
+import com.skadiproject.outbreak.MobOrigins;
+import com.skadiproject.outbreak.ZombieEggCatalog;
 
 /**
  * Единая сущность зомби для мода Outbreak.
@@ -58,6 +61,21 @@ public class InfectedZombie extends Zombie {
     // Конструктор для спавна
     public InfectedZombie(Level level) {
         super(Outbreak.INFECTED_ZOMBIE.get(), level);
+    }
+
+    @Override
+    protected Component getTypeName() {
+        String origin = MobOrigins.idFor(getOrigin());
+        String nameKey = getType().getDescriptionId();
+        // Carriers can also roll a wave variant; the original mob identifies them.
+        if (origin != null && getOrigin() != MobOrigins.ZOMBIE) {
+            return Component.translatable(nameKey + ".origin." + origin);
+        }
+        String variant = getVariantId();
+        if (ZombieEggCatalog.VARIANTS.contains(variant) || ZombieEggCatalog.BOSSES.contains(variant)) {
+            return Component.translatable(nameKey + "." + variant);
+        }
+        return super.getTypeName();
     }
 
     /** Предметы, которые зомби несёт «в кармане» (инвентарь игрока-двойника). */

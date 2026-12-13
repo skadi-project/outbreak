@@ -16,6 +16,8 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
@@ -136,7 +138,7 @@ public class LimbDamageHandler {
             }
             applyToLimb(data, pick(weights, random), transferred);
         }
-        afterDamage(player, data);
+        afterDamage(player, data, source);
     }
 
     /**
@@ -173,8 +175,12 @@ public class LimbDamageHandler {
      * ранении головы (PLAN 2.6). Вызывается и из команды {@code limbs hurt}.
      */
     public static void afterDamage(ServerPlayer player, LimbData data) {
+        afterDamage(player, data, null);
+    }
+
+    private static void afterDamage(ServerPlayer player, LimbData data, DamageSource originalSource) {
         if (data.isBroken(Limb.HEAD)) {
-            if (tryHeadDeath(player, data)) {
+            if (tryHeadDeath(player, originalSource)) {
                 return;
             }
         }
@@ -186,7 +192,7 @@ public class LimbDamageHandler {
      * Отделено для тестов (проверка факта и флага, смерть — через мок
      * невозможна: hurt требует живого контекста).
      */
-    static boolean tryHeadDeath(ServerPlayer player, LimbData data) {
+    private static boolean tryHeadDeath(ServerPlayer player, DamageSource originalSource) {
         if (!Config.LIMB_HEAD_BREAK_FATAL.get()) {
             return false;
         }
@@ -198,8 +204,23 @@ public class LimbDamageHandler {
                     player.getName().getString());
         }
         showHeadTraumaTitle(player);
-        player.hurt(player.serverLevel().damageSources().source(HEAD_TRAUMA), Float.MAX_VALUE);
+        player.hurt(headTraumaSource(player, originalSource), Float.MAX_VALUE);
         return true;
+    }
+
+    static DamageSource headTraumaSource(Player player, DamageSource originalSource) {
+        var trauma = player.level().damageSources().source(HEAD_TRAUMA);
+        if (originalSource != null && originalSource.getEntity() instanceof InfectedZombie attacker) {
+            // Attribute the message without treating the synthetic damage as a second zombie attack.
+            return new DamageSource(trauma.typeHolder()) {
+                @Override
+                public Component getLocalizedDeathMessage(LivingEntity victim) {
+                    return Component.translatable("death.attack.outbreak.head_trauma.player",
+                            victim.getDisplayName(), attacker.getDisplayName());
+                }
+            };
+        }
+        return trauma;
     }
 
     /** Предупреждение при тяжёлом ранении головы — однократно (п13). */
