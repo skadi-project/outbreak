@@ -2,9 +2,9 @@
 title: Заражённые зомби и виды
 audience: all
 status: draft
-source: [src/main/resources/data/outbreak/zombie_variants, src/main/java/com/skadiproject/outbreak/ZombieSkill.java, src/main/java/com/skadiproject/outbreak/BossSpawnHandler.java, src/main/java/com/skadiproject/outbreak/TextureRegistry.java, src/main/java/com/skadiproject/outbreak/ZombieDimensions.java, src/main/java/com/skadiproject/outbreak/entity/InfectedZombie.java, src/main/java/com/skadiproject/outbreak/MobOrigins.java, src/main/java/com/skadiproject/outbreak/ZombieEggCatalog.java, src/main/resources/assets/outbreak/lang]
+source: [src/main/resources/data/outbreak/zombie_variants, src/main/java/com/skadiproject/outbreak/ZombieSkill.java, src/main/java/com/skadiproject/outbreak/ZombieSkillManager.java, src/main/java/com/skadiproject/outbreak/VariantAbilities.java, src/main/java/com/skadiproject/outbreak/BossSpawnHandler.java, src/main/java/com/skadiproject/outbreak/Config.java, src/main/java/com/skadiproject/outbreak/TextureRegistry.java, src/main/java/com/skadiproject/outbreak/ZombieDimensions.java, src/main/java/com/skadiproject/outbreak/entity/InfectedZombie.java, src/main/java/com/skadiproject/outbreak/MobOrigins.java, src/main/java/com/skadiproject/outbreak/ZombieEggCatalog.java, src/main/resources/assets/outbreak/lang, agent/PLANv1_0_0.md]
 updated: 2026-12-13
-commit: ab31e21
+commit: 29a55ab
 ---
 
 # Заражённые зомби и виды
@@ -207,13 +207,31 @@ commit: ab31e21
 
 ## Боссы (Безумие, волны кратные 10)
 
-| Босс | ID | Здоровье | Урон |
-|---|---|---|---|
-| Нулевой пациент | `patient_zero` | 200 | 12 |
-| Колосс | `colossus` | 400 | 20 |
-| Матка улья | `hive_queen` | 300 | 15 |
-| Палач | `executioner` | 350 | 25 |
-| Некромант | `necromancer` | 280 | 18 |
+| Первая волна | Босс | ID | Здоровье (HP) | Урон за удар (HP) | Скорость |
+|---:|---|---|---:|---:|---:|
+| 10 | Нулевой пациент | `patient_zero` | 200 | 12 | 0,25 |
+| 20 | Колосс | `colossus` | 400 | 20 | 0,20 |
+| 30 | Матка улья | `hive_queen` | 300 | 15 | 0,25 |
+| 40 | Палач | `executioner` | 350 | 25 | 0,25 |
+| 50 | Некромант | `necromancer` | 280 | 18 | 0,23 |
+
+В таблице указаны базовые характеристики до множителей конфига. Колосс выше остальных боссов (5,5 блока), у него больше всего здоровья и самая низкая скорость. Палач наносит самый сильный удар.
+
+### Боевые умения в 1.4.1
+
+Все пять боссов получают общие умения зомби текущей волны. При стандартных настройках им уже доступны открывание дверей, прыжки, ломка и установка блоков, лазание по стенам, обход укреплений в толпе и поиск хранилищ. Для ломки действуют общие правила прочности и защиты блоков.
+
+### Отличия от раннего плана
+
+В `agent/PLANv1_0_0.md` были описаны персональные способности боссов. В 1.4.1 они не реализованы.
+
+| Босс | Задумка из раннего плана |
+|---|---|
+| Нулевой пациент | Повышенное заражение при ударе и созыв толпы. |
+| Колосс | Ломка любых блоков. |
+| Матка улья | Регулярное появление потомства. Потомство в игре создаёт обычная Королева (`queen`), разновидность волны 9. |
+| Палач | Дополнительная броня. Высокий базовый урон уже действует. |
+| Некромант | Воскрешение убитых зомби. |
 
 <details>
 <summary><b>Показать все виды боссов</b></summary>
@@ -240,7 +258,7 @@ commit: ab31e21
 
 </details></br>
 
-Боссы приходят ночью на волнах 10, 20, 30… по кругу: `patient_zero → colossus → hive_queen → executioner → necromancer`. После 50-й волны круг повторяется усиленным (×`bossEnhancedMultiplier`). У босса боссбар (радиус 48 блоков), звук `boss_appear`. Трофеи: **Редкая сыворотка** (гарантированное лечение) и **звезда Нижнего мира** (замена Иссушителя для маяка).
+Боссы приходят ночью на волнах 10, 20, 30… в порядке таблицы. С 60-й волны здоровье и урон каждого босса умножаются на `bossEnhancedMultiplier` (×2 по умолчанию). Этот же множитель применяется на всех последующих кругах. Полоска здоровья видна в радиусе 48 блоков по умолчанию. Появление сопровождается звуком `boss_appear`. За победу выпадают **Редкая сыворотка** и **звезда Нижнего мира**.
 
 Любого зомби этой страницы — базового, вид, босса или носителя — можно призвать яйцом призыва из вкладки «Outbreak» (35 яиц, только Креатив): яйцо босса создаёт босса с боссбаром и умениями текущей волны, но не меняет расписание волн. См. [Креатив и вкладка мода](About-Creative-Tab).
 
