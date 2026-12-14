@@ -17,6 +17,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.monster.Skeleton;
 import net.minecraft.world.entity.monster.ZombieVillager;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -160,8 +161,13 @@ public class MobReplacementUnderCapGameTest {
             }
             MobReplacementHandler.onServerTickPost(new net.neoforged.neoforge.event.tick.ServerTickEvent.Post(
                     () -> true, level.getServer()));
-            helper.assertTrue(level.getEntitiesOfClass(InfectedZombie.class, area).size() == 1,
-                    "One free slot must admit exactly one queued replacement in the same tick");
+            // Считаем только замены на месте очереди: забредшие зомби соседних
+            // батчей (стресс-тест оставляет сотню в мире) не должны ломать «ровно один»
+            Vec3 spawnPoint = pos.getCenter();
+            long replaced = level.getEntitiesOfClass(InfectedZombie.class, area).stream()
+                    .filter(zombie -> zombie.position().equals(spawnPoint)).count();
+            helper.assertTrue(replaced == 1,
+                    "One free slot must admit exactly one queued replacement in the same tick, got " + replaced);
         } finally {
             level.getEntitiesOfClass(InfectedZombie.class, area).forEach(InfectedZombie::discard);
             config.set(previousLimit);
