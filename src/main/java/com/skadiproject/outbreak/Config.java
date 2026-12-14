@@ -684,6 +684,12 @@ public class Config {
     public static final ModConfigSpec.DoubleValue HORDE_INNER_RADIUS = BUILDER
             .comment("Inner radius (blocks) of the horde spawn ring around a player.")
             .defineInRange("hordeInnerRadius", 20.0, 8.0, 64.0);
+    public static final ModConfigSpec.DoubleValue HORDE_RING_WIDTH = BUILDER
+            .comment("Width (blocks) of the horde spawn ring around a player.")
+            .defineInRange("hordeRingWidth", 12.0, 1.0, 32.0);
+    public static final ModConfigSpec.IntValue HORDE_PLACEMENT_ATTEMPTS = BUILDER
+            .comment("Maximum position attempts per horde zombie in the starting batch.")
+            .defineInRange("hordePlacementAttempts", 6, 1, 16);
 
     // S10.1: ночные рейды на деревни (PLAN.md раздел 9)
     public static final ModConfigSpec.BooleanValue VILLAGE_RAIDS_ENABLED = BUILDER

@@ -1,24 +1,19 @@
 package com.skadiproject.outbreak;
 
-import com.skadiproject.outbreak.MobOrigins;
 import com.skadiproject.outbreak.entity.InfectedZombie;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.phys.AABB;
 
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
-
-import java.util.Random;
 
 /**
  * Орда (S9.5, PLAN.md раздел 11): разовая массовая атака, в том числе
@@ -35,14 +30,13 @@ import java.util.Random;
 @EventBusSubscriber(modid = Outbreak.MODID)
 public final class HordeHandler {
 
+    public static final String HORDE_KEY = "outbreak_horde";
+
     private HordeHandler() {
     }
 
     /** Исполненные орды (ключ суток: чтобы утренний бросок не повторял). */
     private static long executedDay = -1;
-
-    /** Число зомби последней орды (для сообщений и тестов). */
-    private static int lastTotal = 0;
 
     // ------------------------------------------------------------------
     // Гейты (тестируемые)
@@ -79,26 +73,23 @@ public final class HordeHandler {
      */
     public static int execute(ServerLevel level) {
         if (level.dimension() != Level.OVERWORLD) return 0;
+        executedDay = level.getDayTime() / 24000L;
         int wave = WaveState.get(level).getWave();
         // S30.3: 0 = без лимита, budget = Integer.MAX_VALUE не режет пачку
         int worldBudget = ZombieLimits.remainingInWorld(level);
-        if (worldBudget <= 0) return 0;
-
-        Random random = new Random();
         int total = 0;
-        for (ServerPlayer player : level.players()) {
-            // S30.7: орда уважает и лимит игрока из /outbreak cap
+        int batchBudget = 0;
+        var players = ZombieDensityController.participants(level);
+        for (ServerPlayer player : players) {
+            if (total >= worldBudget) break;
             int size = ZombieLimits.boundedBy(hordeSizeFor(wave),
                     Math.min(worldBudget - total, ZombieLimits.remainingForPlayer(level, player)));
-            if (size <= 0) break;
-            total += spawnRing(level, player.blockPosition(), size, wave, player, random);
+            if (size <= 0) continue;
+            batchBudget += size;
+            total += spawnRing(level, player, size, wave);
         }
 
-        long dayKey = level.getDayTime() / 24000L;
-        executedDay = dayKey;
-        lastTotal = total;
-
-        for (ServerPlayer p : level.players()) {
+        for (ServerPlayer p : players) {
             // Крупная надпись + громкий звук прямым пакетом (volume 64):
             // событие мода outbreak:horde_horn
             p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket(
@@ -113,8 +104,8 @@ public final class HordeHandler {
                     "§4[Outbreak]§c ОРДА! Зомби идут со всех сторон" + (isNight(level) ? "" : " — и днём тоже!")
                             + " Всего: §e" + total + "§c."));
         }
-        Outbreak.LOGGER.info("[Outbreak] Horde executed: {} zombies for {} players",
-                total, level.players().size());
+        Outbreak.LOGGER.info("[Outbreak] Horde executed: {} zombies for {} players (batch budget {}, world slots {})",
+                total, players.size(), batchBudget, worldBudget == Integer.MAX_VALUE ? "∞" : worldBudget);
         return total;
     }
 
@@ -126,24 +117,43 @@ public final class HordeHandler {
     /**
      * Кольцо зомби вокруг точки на поверхности (образец — NightCrowdHandler).
      */
-    private static int spawnRing(ServerLevel level, BlockPos center, int count, int wave,
-            ServerPlayer target, Random random) {
+    private static int spawnRing(ServerLevel level, ServerPlayer target, int count, int wave) {
+        var type = Outbreak.INFECTED_ZOMBIE.get();
+        var random = level.getRandom();
+        double innerRadius = hordeInnerRadius();
+        double width = Config.HORDE_RING_WIDTH.get();
+        int attempts = Config.HORDE_PLACEMENT_ATTEMPTS.get();
         int spawned = 0;
-        for (int i = 0; i < count; i++) {
-            double angle = Math.PI * 2 * i / Math.max(1, count) + random.nextDouble() * 0.3;
-            double radius = Config.HORDE_INNER_RADIUS.get() + random.nextDouble() * 12.0;
-            double x = center.getX() + 0.5 + Math.cos(angle) * radius;
-            double z = center.getZ() + 0.5 + Math.sin(angle) * radius;
-            int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                    (int) Math.floor(x), (int) Math.floor(z));
-            var zombie = new InfectedZombie(level);
-            zombie.moveTo(x, y, z, 0.0F, 0.0F);
-            zombie.setOrigin(MobOrigins.ZOMBIE);
-            zombie.setVariantId(ZombieVariants.BASE_ID);
-            ZombieSkillManager.applySkills(zombie, wave);
-            zombie.setTarget(target);
-            level.addFreshEntity(zombie);
-            spawned++;
+        for (int member = 0; member < count; member++) {
+            for (int attempt = 0; attempt < attempts; attempt++) {
+                double angle = Math.PI * 2 * (attempt == 0 ? (member + random.nextDouble()) / count : random.nextDouble());
+                double radius = innerRadius + random.nextDouble() * width;
+                double x = target.getX() + Math.cos(angle) * radius;
+                double z = target.getZ() + Math.sin(angle) * radius;
+                int blockX = Mth.floor(x);
+                int blockZ = Mth.floor(z);
+                var chunk = level.getChunkSource().getChunkNow(blockX >> 4, blockZ >> 4);
+                if (chunk == null || !level.areEntitiesLoaded(chunk.getPos().toLong())) continue;
+                int y = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, blockX, blockZ) + 1;
+                var pos = new BlockPos(blockX, y, blockZ);
+                if (level.isOutsideBuildHeight(y) || !level.isPositionEntityTicking(pos)
+                        || !SpawnPlacementTypes.ON_GROUND.isSpawnPositionOk(level, pos, type)
+                        || (ZombieLimits.perPlayer() > 0 && ZombieCapHandler.capReached(level, x, y, z))) {
+                    continue;
+                }
+                var zombie = new InfectedZombie(level);
+                zombie.moveTo(x, y, z, 0.0F, 0.0F);
+                if (!level.noCollision(zombie)) continue;
+                zombie.setOrigin(MobOrigins.ZOMBIE);
+                zombie.setVariantId(ZombieVariants.BASE_ID);
+                ZombieSkillManager.applySkills(zombie, wave);
+                zombie.getPersistentData().putBoolean(HORDE_KEY, true);
+                zombie.setTarget(target);
+                if (level.addFreshEntity(zombie)) {
+                    spawned++;
+                    break;
+                }
+            }
         }
         return spawned;
     }
@@ -172,8 +182,7 @@ public final class HordeHandler {
      * Вызывается из EventState.start для HORDE.
      */
     public static int executeOnStart(ServerLevel level) {
-        execute(level);
-        return lastTotal;
+        return execute(level);
     }
 
     // ------------------------------------------------------------------

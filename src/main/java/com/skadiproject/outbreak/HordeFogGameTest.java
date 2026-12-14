@@ -1,12 +1,29 @@
 package com.skadiproject.outbreak;
 
+import com.mojang.authlib.GameProfile;
 import com.skadiproject.outbreak.entity.InfectedZombie;
 
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.Connection;
+import net.minecraft.network.PacketSendListener;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * GameTest-проверки орды и тумана (S9.5).
@@ -20,6 +37,151 @@ public class HordeFogGameTest {
     private static EventState events(GameTestHelper helper) {
         ServerLevel overworld = helper.getLevel().getServer().overworld();
         return EventState.get(overworld);
+    }
+
+    @GameTest(template = "empty_test", batch = "s573DaytimeHorde", timeoutTicks = 300)
+    public static void daytimeHordeStartsWithOneBudgetedBatch(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        double outerRadius = Config.HORDE_INNER_RADIUS.get() + Config.HORDE_RING_WIDTH.get();
+        BlockPos center = helper.absolutePos(new BlockPos(2, 1, 2)).offset(0, 0, 512);
+        int chunkRadius = (int) Math.ceil(outerRadius / 16);
+        var chunks = new ArrayList<ChunkPos>();
+        ChunkPos centerChunk = new ChunkPos(center);
+        for (int dx = -chunkRadius; dx <= chunkRadius; dx++) {
+            for (int dz = -chunkRadius; dz <= chunkRadius; dz++) {
+                var pos = new ChunkPos(centerChunk.x + dx, centerChunk.z + dz);
+                level.setChunkForced(pos.x, pos.z, true);
+                chunks.add(pos);
+            }
+        }
+        helper.startSequence().thenWaitUntil(() -> {
+            for (ChunkPos pos : chunks) {
+                helper.assertTrue(level.areEntitiesLoaded(pos.toLong())
+                                && level.isPositionEntityTicking(pos.getWorldPosition()),
+                        "Horde test arena must be ticking entities: " + pos);
+            }
+        }).thenExecute(() -> {
+            try {
+                checkDaytimeBatch(helper, center, outerRadius);
+            } finally {
+                for (ChunkPos pos : chunks) {
+                    level.setChunkForced(pos.x, pos.z, false);
+                }
+            }
+        }).thenSucceed();
+    }
+
+    private static void checkDaytimeBatch(GameTestHelper helper, BlockPos center, double outerRadius) {
+        ServerLevel level = helper.getLevel();
+        var events = events(helper);
+        var waves = WaveState.get(level);
+        int oldWave = waves.getWave();
+        long oldTime = level.getDayTime();
+        int oldWorldCap = Config.MAX_ZOMBIES_PER_WORLD.get();
+        int oldPlayerCap = Config.MAX_ZOMBIES_PER_PLAYER.get();
+        int oldCommandCap = ZombieCapHandler.getPerPlayerCap();
+        double oldDayMultiplier = Config.DENSITY_DAY_MULTIPLIER.get();
+        int surface = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, center.getX(), center.getZ());
+        var server = level.getServer();
+        var cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "HordeTest"), false);
+        var player = new ServerPlayer(server, level, cookie.gameProfile(), cookie.clientInformation());
+        new ServerGamePacketListenerImpl(server, new Connection(PacketFlow.SERVERBOUND), player, cookie) {
+            @Override
+            public void send(Packet<?> packet, PacketSendListener listener) {
+            }
+        };
+        player.setPos(center.getX() + 0.5, surface, center.getZ() + 0.5);
+        var known = zombieIds(level);
+        try {
+            helper.assertTrue(!BlueMoonHandler.isBlueMoon(level),
+                    "The normal daytime horde scenario requires no blue moon");
+            waves.setWaveSilent(level, 3);
+            level.setDayTime(6000);
+            Config.MAX_ZOMBIES_PER_PLAYER.set(0);
+            ZombieCapHandler.setPerPlayerCap(0);
+            Config.MAX_ZOMBIES_PER_WORLD.set(100);
+            Config.DENSITY_DAY_MULTIPLIER.set(0.0);
+            ZombieCapHandler.invalidateWorldCount();
+            level.players().add(player);
+            helper.assertTrue(ZombieDensityController.ordinaryTargetReached(level),
+                    "The horde must have its own budget even with zero ordinary daytime slots");
+            int before = ZombieCapHandler.countInWorld(level);
+            int batch = HordeHandler.hordeSizeFor(3);
+            helper.assertTrue(before + batch <= 100, "The scenario needs room for the whole horde");
+
+            events.stop(EventState.HORDE);
+            helper.assertTrue(events.start(level, EventState.HORDE), "The daytime horde must start immediately");
+            var spawned = freshZombies(level, known);
+            for (var zombie : spawned) {
+                Outbreak.LOGGER.info("[S57.3 diag] {} pos={} target={} samePlayer={} alive={} removed={}",
+                        zombie.getUUID(), zombie.blockPosition(), zombie.getTarget(),
+                        zombie.getTarget() == player, zombie.isAlive(), zombie.isRemoved());
+            }
+            helper.assertTrue(spawned.size() == batch && ZombieCapHandler.countInWorld(level) == before + batch,
+                    "The start must spawn the full horde in one batch, got " + spawned.size()
+                            + " members and " + (ZombieCapHandler.countInWorld(level) - before) + " added worldwide");
+            helper.assertTrue(spawned.stream().allMatch(zombie -> zombie.getTarget() == player),
+                    "Every horde zombie must target the player");
+            helper.assertTrue(spawned.stream().allMatch(zombie ->
+                            zombie.getPersistentData().getBoolean(HordeHandler.HORDE_KEY)),
+                    "Every member of the starting batch must be marked as a horde zombie");
+            double innerRadius = Config.HORDE_INNER_RADIUS.get();
+            helper.assertTrue(spawned.stream().allMatch(zombie -> {
+                        double radius = Math.hypot(zombie.getX() - player.getX(), zombie.getZ() - player.getZ());
+                        return radius >= innerRadius - 0.001 && radius <= outerRadius + 0.001;
+                    }),
+                    "The whole batch must be within the spawn ring on the flat arena");
+            var tick = new ServerTickEvent.Post(() -> true, server);
+            HordeHandler.onServerTick(tick);
+            helper.assertTrue(ZombieCapHandler.countInWorld(level) == before + batch,
+                    "The next tick must not repeat the starting batch");
+
+            Config.MAX_ZOMBIES_PER_WORLD.set(before + batch + 2);
+            events.stop(EventState.HORDE);
+            helper.assertTrue(events.start(level, EventState.HORDE), "The horde must start with only two free slots");
+            helper.assertTrue(ZombieCapHandler.countInWorld(level) == before + batch + 2,
+                    "The second start must fill exactly the two remaining slots");
+            helper.assertTrue(freshZombies(level, known).stream()
+                            .filter(zombie -> zombie.getPersistentData().getBoolean(HordeHandler.HORDE_KEY))
+                            .count() == batch + 2,
+                    "The two extra zombies must also be members of the horde");
+            events.stop(EventState.HORDE);
+            helper.assertTrue(events.start(level, EventState.HORDE), "The horde start must handle a full world");
+            helper.assertTrue(ZombieCapHandler.countInWorld(level) == before + batch + 2,
+                    "A full world must not admit any horde zombies");
+        } finally {
+            events.stop(EventState.HORDE);
+            freshZombies(level, known).forEach(InfectedZombie::discard);
+            level.players().remove(player);
+            level.setDayTime(oldTime);
+            waves.setWaveSilent(level, oldWave);
+            Config.MAX_ZOMBIES_PER_WORLD.set(oldWorldCap);
+            Config.MAX_ZOMBIES_PER_PLAYER.set(oldPlayerCap);
+            Config.DENSITY_DAY_MULTIPLIER.set(oldDayMultiplier);
+            ZombieCapHandler.setPerPlayerCap(oldCommandCap);
+            ZombieCapHandler.invalidateWorldCount();
+            HordeHandler.resetForTests();
+        }
+    }
+
+    private static Set<UUID> zombieIds(ServerLevel level) {
+        var ids = new HashSet<UUID>();
+        for (var entity : level.getAllEntities()) {
+            if (entity instanceof InfectedZombie zombie) {
+                ids.add(zombie.getUUID());
+            }
+        }
+        return ids;
+    }
+
+    private static List<InfectedZombie> freshZombies(ServerLevel level, Set<UUID> known) {
+        var members = new ArrayList<InfectedZombie>();
+        for (var entity : level.getAllEntities()) {
+            if (entity instanceof InfectedZombie zombie && !known.contains(zombie.getUUID())) {
+                members.add(zombie);
+            }
+        }
+        return members;
     }
 
     /**

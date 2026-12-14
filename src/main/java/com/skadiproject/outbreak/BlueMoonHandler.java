@@ -98,7 +98,7 @@ public final class BlueMoonHandler {
                 || !(event.getLevel() instanceof ServerLevel level)) return;
         if (event.loadedFromDisk()) return;
         if (!(event.getEntity() instanceof InfectedZombie zombie)) return;
-        if (zombie.getPersistentData().getBoolean(PROVOKED_KEY)) return;
+        if (!isNeutral(zombie, level)) return;
         if (zombie.getTarget() instanceof ServerPlayer) {
             zombie.setTarget(null);
         }
