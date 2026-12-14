@@ -1,7 +1,5 @@
 package com.skadiproject.outbreak;
 
-import java.util.List;
-
 import com.skadiproject.outbreak.entity.InfectedZombie;
 
 import net.minecraft.core.BlockPos;
@@ -85,6 +83,18 @@ public final class ZombieDensityController {
                 ZombieLimits.perPlayer());
     }
 
+    static int targetForTime(ServerLevel level, int wave) {
+        int limit = Math.min(ZombieLimits.perPlayerBudget(), ZombieLimits.perWorldBudget());
+        int nightTarget = ZombieLimits.boundedBy(targetFor(wave), limit);
+        return NightCrowdHandler.isNight(level)
+                ? nightTarget
+                : daytimeTarget(nightTarget, Config.DENSITY_DAY_MULTIPLIER.get());
+    }
+
+    static int daytimeTarget(int nightTarget, double multiplier) {
+        return (int) Math.ceil(nightTarget * multiplier);
+    }
+
     /** Мягкая пауза: рост остановлен из-за низкого TPS. */
     public static boolean isThrottled() {
         return throttled;
@@ -163,7 +173,7 @@ public final class ZombieDensityController {
         }
 
         int wave = WaveState.get(level).getWave();
-        int target = targetFor(wave);
+        int target = targetForTime(level, wave);
         if (target <= 0) {
             return;
         }

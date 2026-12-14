@@ -18,6 +18,58 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public class SpawnDensityMatrixGameTest {
 
+    @GameTest(template = "empty_test", batch = "s571DayDensity", timeoutTicks = 200)
+    public static void ordinaryDensitySpawnsOnWaveOneByDayAndNight(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = helper.absolutePos(new BlockPos(1, 1, 1)).offset(-512, 0, 0);
+        AABB area = new AABB(origin).inflate(ZombieDensityController.COUNT_RADIUS);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        long originalTime = level.getDayTime();
+        int playerLimit = Config.MAX_ZOMBIES_PER_PLAYER.get();
+        int worldLimit = Config.MAX_ZOMBIES_PER_WORLD.get();
+        int commandLimit = ZombieCapHandler.getPerPlayerCap();
+        int densityBase = Config.DENSITY_BASE.get();
+        double multiplier = Config.DENSITY_DAY_MULTIPLIER.get();
+        try {
+            Config.MAX_ZOMBIES_PER_WORLD.set(0);
+            Config.MAX_ZOMBIES_PER_PLAYER.set(5);
+            ZombieCapHandler.setPerPlayerCap(5);
+            Config.DENSITY_BASE.set(20);
+            Config.DENSITY_DAY_MULTIPLIER.set(0.5);
+            positionOnSurface(level, player, origin);
+            level.setDayTime(6000);
+            helper.assertTrue(ZombieDensityController.targetForTime(level, 0) == 0,
+                    "Ordinary density must not spawn before wave one");
+            int dayTarget = ZombieDensityController.targetForTime(level, 1);
+            helper.assertTrue(dayTarget == 3, "Half of the capped night target of five rounds up to three");
+            ZombieDensityController.topUpFor(level, player, 1, dayTarget, 10);
+            helper.assertTrue(ZombieCapHandler.countNearPlayer(level, player) == 3,
+                    "Ordinary density must spawn three zombies at noon");
+
+            level.setDayTime(18000);
+            int nightTarget = ZombieDensityController.targetForTime(level, 1);
+            helper.assertTrue(nightTarget == 5, "The nighttime target must reach the cap of five");
+            ZombieDensityController.topUpFor(level, player, 1, nightTarget, 10);
+            helper.assertTrue(ZombieCapHandler.countNearPlayer(level, player) == 5,
+                    "Ordinary density must fill the difference at midnight");
+            helper.assertTrue(ZombieDensityController.daytimeTarget(100, 0.5) == 50,
+                    "Half of an even target must be exact");
+            helper.assertTrue(ZombieDensityController.daytimeTarget(0, 0.5) == 0,
+                    "A zero nighttime target must stay zero during the day");
+        } finally {
+            level.getEntitiesOfClass(InfectedZombie.class, area, zombie -> zombie.getTarget() == player)
+                    .forEach(InfectedZombie::discard);
+            Config.MAX_ZOMBIES_PER_PLAYER.set(playerLimit);
+            Config.MAX_ZOMBIES_PER_WORLD.set(worldLimit);
+            Config.DENSITY_BASE.set(densityBase);
+            Config.DENSITY_DAY_MULTIPLIER.set(multiplier);
+            ZombieCapHandler.setPerPlayerCap(commandLimit);
+            ZombieCapHandler.invalidateWorldCount();
+            level.setDayTime(originalTime);
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = "empty_test", batch = "s531SpawnMatrix", timeoutTicks = 200)
     public static void measureDensityAtCaps(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
