@@ -4,6 +4,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.ZombieVillager;
@@ -163,7 +164,8 @@ public final class AntidoteHandler {
      * ({@link MobOrigins#typeFor}), не босс, не двойник игрока. Успех 100 %,
      * без броска шанса (д6). Снаряжение и «карман» выпадают рядом (д7),
      * выдаётся иммунитет (д8, гейт {@code cure.immunity}), звук и частицы
-     * как у лечения зомби-жителя.
+     * как у лечения зомби-жителя. Имя и возраст носителя возвращаются
+     * вылеченному мобу (1.4.2, S58.2).
      *
      * @return новый моб или null, если лечение не применимо (предмет не расходуется)
      */
@@ -180,6 +182,15 @@ public final class AntidoteHandler {
             return null;
         }
         mob.moveTo(zombie.getX(), zombie.getY(), zombie.getZ(), zombie.getYRot(), 0.0F);
+        // 1.4.2 (S58.2): возвращаются свойства, сохранённые в носителе (S58.1):
+        // имя, его видимость и возраст — вылеченный детёныш остаётся детёнышем
+        if (zombie.hasCustomName()) {
+            mob.setCustomName(zombie.getCustomName());
+            mob.setCustomNameVisible(zombie.isCustomNameVisible());
+        }
+        if (mob instanceof AgeableMob ageable) {
+            ageable.setBaby(zombie.isBaby());
+        }
         // 1.3.1 (S40.3, SPEC 3.4): доля максимума зомби (cure.healthFraction),
         // но не больше максимума моба (д7/PLAN 3.1)
         var zombieMaxAttr = zombie.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);

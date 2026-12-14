@@ -12,11 +12,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.item.ItemStack;
@@ -66,6 +68,8 @@ public class NaturalSpawnSubstitutionGameTest {
         final BlockPos cell;
         final Vec3 inside;
         final AABB area;
+        /** Родители для сценариев разведения (ручной спавн). */
+        List<Animal> parents = List.of();
         private final int oldWave;
         private final boolean oldInfect;
         private final int oldWorldCap;
@@ -97,10 +101,11 @@ public class NaturalSpawnSubstitutionGameTest {
             ZombieCapHandler.invalidateWorldCount();
         }
 
-        /** Убрать из клетки всех животных и зомби (остаток прошлых сценариев). */
+        /** Убрать из клетки всех животных, зомби и сферы опыта (остаток прошлых сценариев). */
         void clear() {
             level.getEntitiesOfClass(Animal.class, area).forEach(Entity::discard);
             level.getEntitiesOfClass(InfectedZombie.class, area).forEach(Entity::discard);
+            level.getEntitiesOfClass(ExperienceOrb.class, area).forEach(Entity::discard);
         }
 
         List<InfectedZombie> zombies() {
@@ -145,6 +150,20 @@ public class NaturalSpawnSubstitutionGameTest {
         MobReplacementHandler.onServerTickPost(new ServerTickEvent.Post(() -> true, level.getServer()));
     }
 
+    /**
+     * Настоящее разведение 1.21.1 ({@code Animal.spawnChildFromBreeding}): двое
+     * животных ручного спавна, ребёнок добавляется в мир без finalizeSpawn.
+     *
+     * @return детёныш
+     */
+    private static Animal breed(GameTestHelper helper, Scene scene) {
+        Animal mother = EntityType.COW.spawn(scene.level, scene.cell, MobSpawnType.COMMAND);
+        Animal father = EntityType.COW.spawn(scene.level, scene.cell, MobSpawnType.COMMAND);
+        scene.parents = List.of(mother, father);
+        mother.spawnChildFromBreeding(scene.level, father);
+        return scene.level.getEntitiesOfClass(Animal.class, scene.area, Animal::isBaby).getFirst();
+    }
+
     private static boolean inWorld(ServerLevel level, Animal animal) {
         return level.getEntity(animal.getUUID()) == animal && animal.isAlive();
     }
@@ -178,6 +197,9 @@ public class NaturalSpawnSubstitutionGameTest {
                 Animal animal = spawnAttempt(level, type, scene.inside, MobSpawnType.NATURAL);
                 helper.assertTrue(animal.getSpawnType() == MobSpawnType.NATURAL && inWorld(level, animal),
                         type.toShortString() + ": попытка спавна должна войти в мир");
+                Component name = Component.literal("Natural " + type.toShortString());
+                animal.setCustomName(name);
+                animal.setCustomNameVisible(true);
                 drain(level);
 
                 var carriers = scene.carriers(origin);
@@ -187,8 +209,9 @@ public class NaturalSpawnSubstitutionGameTest {
                 InfectedZombie carrier = carriers.getFirst();
                 helper.assertTrue(scene.area.contains(carrier.position()),
                         type.toShortString() + ": замена стоит на месте оригинала");
-                helper.assertTrue(carrier.isBaby() == animal.isBaby() && carrier.isPersistenceRequired(),
-                        type.toShortString() + ": возраст перенесён, замена не деспавнится");
+                helper.assertTrue(carrier.isBaby() == animal.isBaby() && carrier.isPersistenceRequired()
+                                && name.equals(carrier.getCustomName()) && carrier.isCustomNameVisible(),
+                        type.toShortString() + ": возраст и имя перенесены, замена не деспавнится");
 
                 // Штатное лечение: шприц запускает и расходуется, таймер завершает
                 var syringe = new ItemStack(Outbreak.ANTIDOTE_SYRINGE.get(), 1);
@@ -203,8 +226,11 @@ public class NaturalSpawnSubstitutionGameTest {
                         type.toShortString() + ": лечение возвращает ровно одно исходное животное, найдено "
                                 + cured.size());
                 helper.assertTrue(scene.area.contains(cured.getFirst().position())
-                                && inWorld(level, cured.getFirst()) && InfectionImmunity.has(cured.getFirst()),
-                        type.toShortString() + ": вылеченное животное стоит в клетке и иммунно");
+                                && inWorld(level, cured.getFirst()) && InfectionImmunity.has(cured.getFirst())
+                                && name.equals(cured.getFirst().getCustomName())
+                                && cured.getFirst().isCustomNameVisible()
+                                && cured.getFirst().isBaby() == animal.isBaby(),
+                        type.toShortString() + ": вылеченное животное в клетке, иммунно, с прежним именем и возрастом");
                 // Повторная обработка очереди не превращает вылеченного снова
                 drain(level);
                 helper.assertTrue(scene.carriers(origin).isEmpty() && scene.animals(type).size() == 1,
@@ -227,10 +253,56 @@ public class NaturalSpawnSubstitutionGameTest {
         try (Scene scene = new Scene(helper, 3, false)) {
             ServerLevel level = scene.level;
             Animal cow = spawnAttempt(level, EntityType.COW, scene.inside, MobSpawnType.NATURAL);
-            Animal offspring = spawnAttempt(level, EntityType.PIG, scene.inside, MobSpawnType.BREEDING);
+            Animal calf = breed(helper, scene);
             drain(level);
-            helper.assertTrue(inWorld(level, cow) && inWorld(level, offspring) && scene.zombies().isEmpty(),
-                    "При выключенной подмене животные остаются обычными");
+            helper.assertTrue(inWorld(level, cow) && inWorld(level, calf) && scene.zombies().isEmpty(),
+                    "При выключенной подмене животные и потомство остаются обычными");
+        }
+        helper.succeed();
+    }
+
+    /**
+     * Потомство (правило 1.0: «новые животные от разведения тоже заражаются»):
+     * в 1.21.1 {@code Animal.spawnChildFromBreeding} добавляет детёныша без
+     * {@code finalizeSpawn} — причина появления пустая. Детёныш заменяется
+     * одним детёнышем-носителем того же вида, лечение возвращает детёныша.
+     */
+    @GameTest(template = "empty_test", batch = "s582Bred", timeoutTicks = 200)
+    public static void bredOffspringIsReplacedAndCuredBack(GameTestHelper helper) {
+        var player = helper.makeMockPlayer(GameType.SURVIVAL);
+        int oldMin = Config.CURE_MIN_SECONDS.get();
+        int oldMax = Config.CURE_MAX_SECONDS.get();
+        try (Scene scene = new Scene(helper, 2, true)) {
+            ServerLevel level = scene.level;
+            Config.CURE_MIN_SECONDS.set(0);
+            Config.CURE_MAX_SECONDS.set(0);
+            Animal calf = breed(helper, scene);
+            Component name = Component.literal("Bred calf");
+            calf.setCustomName(name);
+            drain(level);
+            var carriers = scene.carriers(MobOrigins.COW);
+            helper.assertTrue(calf.isRemoved() && carriers.size() == 1 && carriers.getFirst().isBaby()
+                            && name.equals(carriers.getFirst().getCustomName())
+                            && scene.animals(EntityType.COW).size() == 2,
+                    "Потомство заменяется одним детёнышем-носителем с тем же именем, родители остаются");
+            InfectedZombie carrier = carriers.getFirst();
+            var syringe = new ItemStack(Outbreak.ANTIDOTE_SYRINGE.get(), 1);
+            helper.assertTrue(AntidoteHandler.tryCureMob(player, syringe, carrier) && syringe.isEmpty(),
+                    "Шприц запускает лечение детёныша-носителя");
+            carrier.tick();
+            var cows = scene.animals(EntityType.COW);
+            helper.assertTrue(carrier.isRemoved() && cows.size() == 3,
+                    "После лечения к двум родителям вернулось одно животное, всего " + cows.size());
+            for (Animal cow : cows) {
+                if (cow != scene.parents.getFirst() && cow != scene.parents.get(1)) {
+                    helper.assertTrue(cow.isBaby() && InfectionImmunity.has(cow) && inWorld(level, cow)
+                                    && name.equals(cow.getCustomName()),
+                            "Вернулся иммунный детёныш исходного вида с прежним именем");
+                }
+            }
+        } finally {
+            Config.CURE_MIN_SECONDS.set(oldMin);
+            Config.CURE_MAX_SECONDS.set(oldMax);
         }
         helper.succeed();
     }
