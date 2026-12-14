@@ -68,7 +68,29 @@ public final class ZombieDensityController {
     }
 
     static List<ServerPlayer> participants(ServerLevel level) {
-        return level.players().stream().filter(player -> player.isAlive() && !player.isSpectator()).toList();
+        return level.players().stream().filter(ZombieDensityController::participates).toList();
+    }
+
+    private static boolean participates(ServerPlayer player) {
+        return player.isAlive() && !player.isSpectator();
+    }
+
+    static boolean ordinaryTargetReached(ServerLevel level) {
+        if (level.dimension() != Level.OVERWORLD || level.players().isEmpty()) {
+            return false;
+        }
+        WaveState state = WaveState.get(level);
+        if (state.getWave() < 1) {
+            return false;
+        }
+        int count = 0;
+        for (ServerPlayer player : level.players()) {
+            if (participates(player)) {
+                count++;
+            }
+        }
+        return count > 0 && ZombieCapHandler.worldCount(level)
+                >= targetForTime(level, state.getWave(), state.getDay(), count);
     }
 
     static int daytimeTarget(int nightTarget, double multiplier) {
@@ -257,7 +279,6 @@ public final class ZombieDensityController {
                 continue;
             }
             if (level.addFreshEntity(zombie)) {
-                ZombieCapHandler.invalidateWorldCount();
                 return true;
             }
         }

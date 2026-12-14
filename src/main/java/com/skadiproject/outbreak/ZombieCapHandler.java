@@ -1,12 +1,17 @@
 package com.skadiproject.outbreak;
 
+import java.util.HashSet;
+import java.util.Set;
+
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.ZombieVillager;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
@@ -44,6 +49,7 @@ public class ZombieCapHandler {
     private static long lastCountTick = -1;
     private static ServerLevel lastCountLevel;
     private static int cachedWorldCount;
+    private static final Set<Mob> joinsSinceCount = new HashSet<>();
 
     public static void setPerPlayerCap(int cap) {
         perPlayerCap = Math.max(0, cap);
@@ -74,13 +80,21 @@ public class ZombieCapHandler {
             lastCountLevel = level;
             lastCountTick = tick;
             cachedWorldCount = countInWorld(level);
+        } else {
+            for (Mob mob : joinsSinceCount) {
+                if (level.getEntity(mob.getId()) == mob && !ModelGallery.isGallery(mob)) {
+                    cachedWorldCount++;
+                }
+            }
         }
+        joinsSinceCount.clear();
         return cachedWorldCount;
     }
 
     static void invalidateWorldCount() {
         lastCountLevel = null;
         lastCountTick = -1;
+        joinsSinceCount.clear();
     }
 
     /**
@@ -140,6 +154,28 @@ public class ZombieCapHandler {
      */
     static boolean capReached(ServerLevel level, double x, double y, double z) {
         return capReached(level, x, y, z, null);
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onZombieJoin(EntityJoinLevelEvent event) {
+        if (!(event.getLevel() instanceof ServerLevel level) || !(event.getEntity() instanceof Mob mob)
+                || !isCapped(mob.getType())) {
+            return;
+        }
+        var spawnType = mob.getSpawnType();
+        if (usesSpawnLimits(level) && !event.loadedFromDisk() && spawnType != null && isCappedSpawnType(spawnType)
+                && (capExceeded(level, mob) || ZombieDensityController.ordinaryTargetReached(level))) {
+            event.setCanceled(true);
+            logThrottled("Cap: rejected zombie {} ({}) at {}", mob.getType(), spawnType, mob.blockPosition());
+            return;
+        }
+        if (level == lastCountLevel && level.getGameTime() == lastCountTick) {
+            joinsSinceCount.add(mob);
+        }
+    }
+
+    private static boolean usesSpawnLimits(ServerLevel level) {
+        return level.dimension() == Level.OVERWORLD && WaveState.get(level).getWave() >= 1;
     }
 
     private static boolean capReached(ServerLevel level, double x, double y, double z,
@@ -240,10 +276,7 @@ public class ZombieCapHandler {
             return;
         }
         // Только Верхний мир и только на волне 1+ (до начала волн мир живёт как ваниль)
-        if (level.dimension() != net.minecraft.world.level.Level.OVERWORLD) {
-            return;
-        }
-        if (WaveState.get(level.getServer().overworld()).getWave() < 1) {
+        if (!usesSpawnLimits(level)) {
             return;
         }
         if (!(mob instanceof Enemy || mob instanceof ZombieVillager)) {
@@ -253,7 +286,8 @@ public class ZombieCapHandler {
         if (!isCappedSpawnType(event.getSpawnType())) {
             return;
         }
-        if (capExceeded(level, mob)) {
+        if (capExceeded(level, mob)
+                || (isCapped(mob.getType()) && ZombieDensityController.ordinaryTargetReached(level))) {
             event.setSpawnCancelled(true);
             // Лог не чаще раза в секунду: при эпидемии отмены идут потоком
             logThrottled("Cap: cancelled spawn of {} ({}) at ({}, {}, {})",

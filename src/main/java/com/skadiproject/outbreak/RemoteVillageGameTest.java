@@ -43,12 +43,13 @@ public class RemoteVillageGameTest {
         BlockPos pos = villager.blockPosition();
         int infected = RemoteVillageInfection.infectVillagersAround(level, pos);
         helper.assertTrue(infected >= 1, "Должен заразиться минимум 1 житель, заразилось: " + infected);
-        helper.assertTrue(villager.isRemoved(), "Житель ушёл в очередь замены");
+        helper.assertTrue(!villager.isRemoved(), "Житель остаётся в мире до успешной замены");
 
         helper.runAfterDelay(10, () -> {
             var zombies = level.getEntities(EntityType.ZOMBIE_VILLAGER,
                     new net.minecraft.world.phys.AABB(pos).inflate(3.0), e -> true);
             helper.assertTrue(!zombies.isEmpty(), "Зомби-житель появился рядом с позицией жителя");
+            helper.assertTrue(villager.isRemoved(), "Исходный житель удалён после успешной замены");
             helper.succeed();
         });
     }

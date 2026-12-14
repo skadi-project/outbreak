@@ -27,7 +27,7 @@ import java.util.Set;
  * игроков заражаются при первой загрузке их чанков после начала волны»):
  * при загрузке чанка с POI деревни — если волна >= 1 и в деревне нет
  * игрока, её жители заражаются (превращаются в зомби-жителей через
- * {@link MobReplacementHandler#forceInfect}). Деревня помечается
+ * {@link MobReplacementHandler#queueVillageInfection}). Деревня помечается
  * заражённой (ключ координат центральной POI-точки) — пометка переживает
  * перезапуск ({@code SavedData}), чтобы жители не заражались повторно
  * при перезагрузке тех же чанков.
@@ -164,16 +164,17 @@ public final class RemoteVillageInfection {
             return; // в деревне игрок — там работает рейд (S10.1), не удалённое заражение
         }
 
-        infected.markInfected(villagePoi);
-        infectVillagersAround(overworld, villagePoi);
-        Outbreak.LOGGER.info("[Outbreak] Remote village infected at {} (wave {}, no players)",
-                villagePoi.toShortString(), wave);
+        if (infectVillagersAround(overworld, villagePoi) > 0) {
+            infected.markInfected(villagePoi);
+            Outbreak.LOGGER.info("[Outbreak] Remote village infection queued at {} (wave {}, no nearby players)",
+                    villagePoi.toShortString(), wave);
+        }
     }
 
     /**
      * Заразить всех жителей в радиусе деревни.
      *
-     * @return число заражённых
+     * @return число жителей в очереди на заражение
      */
     static int infectVillagersAround(ServerLevel overworld, BlockPos villagePoi) {
         int radius = VillageRaidHandler.playerVillageRadius();
@@ -183,9 +184,9 @@ public final class RemoteVillageInfection {
                         radius * 2.0, 64.0, radius * 2.0));
         int count = 0;
         for (Villager v : villagers) {
-            if (v.isRemoved()) continue;
-            MobReplacementHandler.forceInfect(v, overworld);
-            count++;
+            if (MobReplacementHandler.queueVillageInfection(v, overworld)) {
+                count++;
+            }
         }
         return count;
     }

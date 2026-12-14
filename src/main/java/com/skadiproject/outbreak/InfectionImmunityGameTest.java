@@ -137,8 +137,11 @@ public class InfectionImmunityGameTest {
         var found = level.getEntitiesOfClass(Villager.class, area(helper));
         helper.assertTrue(found.contains(immune),
                 "Иммунный житель остался жителем при спавне на волне 1");
-        helper.assertTrue(!found.contains(control),
-                "Контрольный не-иммунный житель заменён (не добавлен в мир)");
+        helper.assertTrue(found.contains(control),
+                "Контрольный житель остаётся до обработки отложенной замены");
+        MobReplacementHandler.onServerTickPost(
+                new net.neoforged.neoforge.event.tick.ServerTickEvent.Post(() -> true, level.getServer()));
+        helper.assertTrue(control.isRemoved(), "Контрольный житель удалён после успешной замены");
         MobReplacementHandler.clearPendingForTests();
         immune.discard();
         helper.succeed();
@@ -161,8 +164,11 @@ public class InfectionImmunityGameTest {
         var found = level.getEntitiesOfClass(Cow.class, area(helper));
         helper.assertTrue(found.contains(immune),
                 "Иммунная корова осталась в мире (не заражена) на волне 2");
-        helper.assertTrue(!found.contains(control),
-                "Контрольная не-иммунная корова заражена (не добавлена в мир)");
+        helper.assertTrue(found.contains(control),
+                "Контрольная корова остаётся до обработки отложенной замены");
+        MobReplacementHandler.onServerTickPost(
+                new net.neoforged.neoforge.event.tick.ServerTickEvent.Post(() -> true, level.getServer()));
+        helper.assertTrue(control.isRemoved(), "Контрольная корова удалена после успешной замены");
         MobReplacementHandler.clearPendingForTests();
         immune.discard();
         helper.succeed();

@@ -214,7 +214,9 @@ public final class VariantAbilities {
         if (queen.getTarget() == null) {
             return;
         }
-        if (!cooldownReady(queen, Config.QUEEN_SPAWN_INTERVAL_TICKS.get())) {
+        if (!cooldownReady(queen, Config.QUEEN_SPAWN_INTERVAL_TICKS.get())
+                || ZombieDensityController.ordinaryTargetReached(level)
+                || ZombieCapHandler.capExceeded(level, queen)) {
             return;
         }
         // Лимит рождений за жизнь матки (счётчик в persistent data, переживает
@@ -226,13 +228,15 @@ public final class VariantAbilities {
         if (spawned >= Config.QUEEN_MAX_BABIES.get()) {
             return;
         }
-        data.putInt(key, spawned + 1);
         var baby = new InfectedZombie(level);
         baby.setBaby(true);
         baby.setVariantId(queen.getVariantId());
         baby.setPos(queen.getX(), queen.getY(), queen.getZ());
         baby.setTarget(queen.getTarget());
-        level.addFreshEntity(baby);
+        if (!level.addFreshEntity(baby)) {
+            return;
+        }
+        data.putInt(key, spawned + 1);
         if (Config.DEBUG.get()) {
             Outbreak.LOGGER.info("[Outbreak] Queen {} spawned baby {}/{}",
                     queen.getId(), spawned + 1, Config.QUEEN_MAX_BABIES.get());

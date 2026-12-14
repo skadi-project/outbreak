@@ -40,10 +40,10 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * и при загрузке сущности из чанка) враждебный моб/житель Верхнего мира
  * отменяется и ставится в очередь замены. Очередь обрабатывается в конце
  * тика сервера: во время загрузки чанка событие может прийти до статуса
- * FULL, и трогать мир в этот момент нельзя (риск дедлока загрузки чанков).
+ * FULL, и добавлять замену в этот момент нельзя (риск дедлока загрузки чанков).
  *
- * <p>Если лимит достигнут, ванильный моб не остаётся в мире и замена
- * не создаётся. При обработке очереди лимит проверяется заново.
+ * <p>Животное или житель остаётся в мире до успешной замены.
+ * При обработке очереди лимит проверяется заново.
  */
 @EventBusSubscriber(modid = Outbreak.MODID)
 public class MobReplacementHandler {
@@ -63,7 +63,9 @@ public class MobReplacementHandler {
             double attackDamage,
             VillagerProfession profession,
             int villagerLevel,
-            boolean baby) {
+            boolean baby,
+            LivingEntity original,
+            boolean ordinary) {
     }
 
     private static final Queue<Replacement> PENDING = new ConcurrentLinkedQueue<>();
@@ -114,20 +116,10 @@ public class MobReplacementHandler {
         if (entity instanceof Animal && Config.INFECT_ANIMALS.get()) {
             WaveState waveState = WaveState.get(level.getServer().overworld());
             if (waveState.getWave() >= 2 && !isTamed(entity)) {
-                // Лимит зомби (S3.8, S30.7): при переполнении животное не
-                // остаётся ванильным и не превращается в зомби — оно уходит
-                // из мира. Иначе лимит не работает, а ванильные мобы копятся.
-                if (ZombieCapHandler.capReached(level, entity.getX(), entity.getY(), entity.getZ())) {
-                    event.setCanceled(true);
-                    if (Config.DEBUG.get()) {
-                        Outbreak.LOGGER.info("[Outbreak] DROP animal above cap {} at ({}, {}, {}), worldCount={}",
-                                entity.getType(), entity.getX(), entity.getY(), entity.getZ(),
-                                ZombieCapHandler.countInWorld(level));
-                    }
+                if (replacementBlocked(level, entity)) {
                     return;
                 }
-                event.setCanceled(true);
-                PENDING.add(snapshot((LivingEntity) entity, level));
+                queueExisting((LivingEntity) entity, level);
                 if (Config.DEBUG.get()) {
                     Outbreak.LOGGER.info("[Outbreak] Queued animal infection ({}) at ({}, {}, {})",
                             entity.getType(), entity.getX(), entity.getY(), entity.getZ());
@@ -140,14 +132,10 @@ public class MobReplacementHandler {
         if (entity instanceof Villager && Config.INFECT_VILLAGERS.get()) {
             WaveState waveState = WaveState.get(level.getServer().overworld());
             if (waveState.getWave() >= 1) {
-                // Лимит зомби (S30.7): при переполнении житель уходит из мира,
-                // а не остаётся обычным (иначе лимит не работает)
-                if (ZombieCapHandler.capReached(level, entity.getX(), entity.getY(), entity.getZ())) {
-                    event.setCanceled(true);
+                if (replacementBlocked(level, entity)) {
                     return;
                 }
-                event.setCanceled(true);
-                PENDING.add(snapshot((LivingEntity) entity, level));
+                queueExisting((LivingEntity) entity, level);
                 if (Config.DEBUG.get()) {
                     Outbreak.LOGGER.info("[Outbreak] Queued villager conversion at ({}, {}, {})",
                             entity.getX(), entity.getY(), entity.getZ());
@@ -181,7 +169,10 @@ public class MobReplacementHandler {
         // S30.7: при переполненном лимите моб не остаётся ванильным (иначе на
         // высокой волне мир полон обычных мобов) и не превращается в зомби
         // (иначе лимит не работает). Моб просто уходит из мира.
-        if (ZombieCapHandler.capReached(level, entity.getX(), entity.getY(), entity.getZ())) {
+        if (replacementBlocked(level, entity)) {
+            if (event.loadedFromDisk() && ZombieCapHandler.isCapped(entity.getType())) {
+                return;
+            }
             event.setCanceled(true);
             if (Config.DEBUG.get()) {
                 Outbreak.LOGGER.info("[Outbreak] DROP hostile above cap {} at ({}, {}, {})",
@@ -191,11 +182,16 @@ public class MobReplacementHandler {
         }
 
         event.setCanceled(true);
-        PENDING.add(snapshot(living, level));
+        PENDING.add(snapshot(living, level, null, true));
         if (Config.DEBUG.get()) {
             Outbreak.LOGGER.info("[Outbreak] Queued replacement of {} at ({}, {}, {})",
                     entity.getType(), entity.getX(), entity.getY(), entity.getZ());
         }
+    }
+
+    private static boolean replacementBlocked(ServerLevel level, Entity entity) {
+        return ZombieDensityController.ordinaryTargetReached(level)
+                || ZombieCapHandler.capReached(level, entity.getX(), entity.getY(), entity.getZ());
     }
 
     /**
@@ -235,7 +231,9 @@ public class MobReplacementHandler {
         Replacement r;
         while ((r = PENDING.poll()) != null) {
             ServerLevel level = server.getLevel(r.dimension());
-            if (level == null || ZombieCapHandler.capReached(level, r.x(), r.y(), r.z())) {
+            if (level == null || (r.original() != null && r.original().isRemoved())
+                    || (r.ordinary() && ZombieDensityController.ordinaryTargetReached(level))
+                    || ZombieCapHandler.capReached(level, r.x(), r.y(), r.z())) {
                 continue;
             }
             LivingEntity spawned = r.kind().create(level);
@@ -279,7 +277,9 @@ public class MobReplacementHandler {
             if (!level.addFreshEntity(spawned)) {
                 continue;
             }
-            ZombieCapHandler.invalidateWorldCount();
+            if (r.original() != null) {
+                r.original().discard();
+            }
             if (Config.DEBUG.get()) {
                 Outbreak.LOGGER.info("[Outbreak] Spawned {} (origin={}) replacing mob at ({}, {}, {})",
                         r.kind().toShortString(), r.origin(), r.x(), r.y(), r.z());
@@ -291,7 +291,8 @@ public class MobReplacementHandler {
      * Снимок характеристик исходного моба. Для жителя — превращение в зомби-жителя
      * с сохранением профессии; для остальных — InfectedZombie.
      */
-    private static Replacement snapshot(LivingEntity original, ServerLevel level) {
+    private static Replacement snapshot(LivingEntity original, ServerLevel level,
+            LivingEntity originalToReplace, boolean ordinary) {
         EntityType<? extends LivingEntity> kind = Outbreak.INFECTED_ZOMBIE.get();
         int origin = MobOrigins.codeFor(original.getType());
         double maxHealth = valueOf(original.getAttribute(Attributes.MAX_HEALTH));
@@ -324,7 +325,7 @@ public class MobReplacementHandler {
                 attackDamage,
                 profession,
                 villagerLevel,
-                original.isBaby());
+                original.isBaby(), originalToReplace, ordinary);
     }
 
     /**
@@ -340,7 +341,7 @@ public class MobReplacementHandler {
         // принудительно и замены в очереди не оставляет
         if (InfectionImmunity.has(entity)) return;
         if (ZombieCapHandler.capReached(level, entity.getX(), entity.getY(), entity.getZ())) return;
-        PENDING.add(snapshot(entity, level));
+        PENDING.add(snapshot(entity, level, null, false));
         entity.discard();
         if (Config.DEBUG.get()) {
             Outbreak.LOGGER.info("[Outbreak] Force infect {} at ({}, {}, {})",
@@ -354,11 +355,18 @@ public class MobReplacementHandler {
 
     /**
      * Замена уже существующего моба в загруженном чанке (S3.3, старт волны):
-     * снимок характеристик, постановка в очередь, удаление оригинала.
+     * оригинал удаляется только после успешного добавления замены.
      */
     static void queueExisting(LivingEntity original, ServerLevel level) {
-        PENDING.add(snapshot(original, level));
-        original.discard();
+        PENDING.add(snapshot(original, level, original, true));
+    }
+
+    static boolean queueVillageInfection(Villager villager, ServerLevel level) {
+        if (villager.isRemoved() || InfectionImmunity.has(villager) || replacementBlocked(level, villager)) {
+            return false;
+        }
+        queueExisting(villager, level);
+        return true;
     }
 
     /**
