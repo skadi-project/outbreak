@@ -45,6 +45,14 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  *
  * <p>Животное или житель остаётся в мире до успешной замены.
  * При обработке очереди лимит проверяется заново.
+ *
+ * <p>Животные с волны 2 идут тремя путями (S58.1, S58.2): уже живое
+ * животное превращается при загрузке чанка и старте волны независимо от
+ * цели обычного спавна; мировая попытка спавна (натуральный спавн,
+ * потомство) подменяется одним заражённым того же вида в рамках цели и
+ * лимитов, а при отказе остаётся мирным; ручной спавн (яйцо, раздатчик,
+ * {@code /summon}) при появлении не трогается. Вид без излечимого варианта
+ * не заменяется и не удаляется.
  */
 @EventBusSubscriber(modid = Outbreak.MODID)
 public class MobReplacementHandler {
@@ -117,11 +125,22 @@ public class MobReplacementHandler {
         if (entity instanceof Animal animal && Config.INFECT_ANIMALS.get()) {
             WaveState waveState = WaveState.get(level.getServer().overworld());
             if (waveState.getWave() < 2 || isTamed(animal)) return;
+            // S58.2: подменяется и превращается только вид, у которого есть
+            // излечимый заражённый вариант (MobOrigins). Неподдерживаемые
+            // виды остаются обычными и не удаляются.
+            if (!hasCurableVariant(animal.getType())) return;
             if (event.loadedFromDisk()) {
+                // Превращение уже живого животного (S58.1): не зависит от
+                // цели обычного спавна, мировой и локальный cap обязательны.
                 queueAnimalConversion(animal, level);
-            } else if (animal.getSpawnType() != MobSpawnType.SPAWN_EGG
-                    && animal.getSpawnType() != MobSpawnType.DISPENSER && !replacementBlocked(level, animal)) {
+            } else if (!isManualSpawn(animal.getSpawnType()) && !replacementBlocked(level, animal)) {
+                // Подмена мировой попытки спавна (S58.2): замена встаёт на
+                // место оригинала в конце тика, оригинал остаётся при отказе.
                 queueExisting(animal, level);
+                if (Config.DEBUG.get()) {
+                    Outbreak.LOGGER.info("[Outbreak] Queued animal substitution {} ({}) at ({}, {}, {})",
+                            animal.getType(), animal.getSpawnType(), animal.getX(), animal.getY(), animal.getZ());
+                }
             }
             return;
         }
@@ -381,6 +400,28 @@ public class MobReplacementHandler {
 
     static void queueAnimalConversion(Animal animal, ServerLevel level) {
         PENDING.add(snapshot(animal, level, animal, false));
+    }
+
+    /**
+     * S58.2: у вида есть излечимый заражённый вариант — код носителя из
+     * {@link MobOrigins} возвращает тот же вид, и антидот восстанавливает
+     * исходное животное. Неподдерживаемые виды не подменяются и не удаляются.
+     */
+    static boolean hasCurableVariant(EntityType<?> type) {
+        return MobOrigins.typeFor(MobOrigins.codeFor(type)) == type;
+    }
+
+    /**
+     * S58.2: ручной спавн не подменяется при появлении. Яйцо и раздатчик
+     * исключены с S58.1; {@code /summon} (COMMAND) и ведро — те же ручные
+     * источники: животное появляется обычным и может превратиться позже
+     * только как уже живое (смена волны, загрузка чанка). Прочие причины
+     * появления — мировые (натуральный спавн, спавнер, структура, потомство),
+     * как и добавление в мир без причины.
+     */
+    static boolean isManualSpawn(@org.jetbrains.annotations.Nullable MobSpawnType type) {
+        return type == MobSpawnType.COMMAND || type == MobSpawnType.SPAWN_EGG
+                || type == MobSpawnType.DISPENSER || type == MobSpawnType.BUCKET;
     }
 
     static boolean queueVillageInfection(Villager villager, ServerLevel level) {

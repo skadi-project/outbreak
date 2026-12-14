@@ -51,9 +51,12 @@ public class ExistingMobReplacer implements WaveEventListener {
             if (entity instanceof LivingEntity living && InfectionImmunity.has(living)) {
                 continue;
             }
-            // Враждебные мобы и жители — с волны 1, животные кроме прирученных — с волны 2
+            // Враждебные мобы и жители — с волны 1, животные кроме прирученных — с волны 2.
+            // S58.2: вид без излечимого варианта (MobOrigins) не собирается и не удаляется
             boolean target = (entity instanceof Enemy || entity instanceof Villager
-                    || (animals && entity instanceof Animal && !MobReplacementHandler.isTamed(entity)))
+                    || (animals && entity instanceof Animal animal
+                        && !MobReplacementHandler.isTamed(entity)
+                        && MobReplacementHandler.hasCurableVariant(animal.getType())))
                     && entity instanceof LivingEntity living;
             if (!target) {
                 continue;
