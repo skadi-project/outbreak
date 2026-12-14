@@ -58,12 +58,18 @@ public class SplintItemGameTest {
                         helper.absolutePos(new net.minecraft.core.BlockPos(1, 1, 1)).getCenter())
                 .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
 
-        // Прогон: шина выпадает в разумной доле (вес 12 из ~95)
+        // Прогон: шина выпадает в разумной доле (вес 12 из 125)
         Item splint = Outbreak.SPLINT.get();
         int hits = 0;
         int rolls = 300;
+        // 1.4.2: один датчик с фиксированным seed на все броски — выборка
+        // детерминирована и несмещённа. При общем random полоса 6–14% на 300
+        // бросков давала ~2% сбоев на прогон; seed на каждый бросок нельзя:
+        // соседние seed LCG дают коррелированные потоки (замер: 6–59 из 300)
+        long seed = 2026L;
+        net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(seed);
         for (int i = 0; i < rolls; i++) {
-            List<ItemStack> stacks = new ArrayList<>(table.getRandomItems(params));
+            List<ItemStack> stacks = new ArrayList<>(table.getRandomItems(params, random));
             for (ItemStack stack : stacks) {
                 if (stack.is(splint)) {
                     hits++;
@@ -71,8 +77,10 @@ public class SplintItemGameTest {
                 }
             }
         }
-        // 12/125 ≈ 9.6%: ждём 6–14% при 300 бросках
+        // 12/125 = 9.6%: ждём 6–14% при 300 бросках (детерминированно 28/300)
         double share = hits / (double) rolls;
+        Outbreak.LOGGER.info("[Outbreak][CHECK] splint loot share {} ({}/{}) at fixed seed {}",
+                String.format(java.util.Locale.ROOT, "%.1f%%", share * 100), hits, rolls, seed);
         helper.assertTrue(share > 0.06 && share < 0.14,
                 "Шина в луте с весом ~9.6%: " + (share * 100) + "% (" + hits + "/" + rolls + ")");
         helper.succeed();
