@@ -2,12 +2,18 @@ package com.skadiproject.outbreak;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
+import com.mojang.authlib.GameProfile;
 import com.skadiproject.outbreak.entity.InfectedZombie;
+import net.minecraft.commands.CommandSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.AABB;
@@ -17,6 +23,88 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder(Outbreak.MODID)
 @PrefixGameTestTemplate(false)
 public class SpawnDensityMatrixGameTest {
+
+    @GameTest(template = "empty_test", batch = "s572CapCommand")
+    public static void worldCapCommandDoesNotClipWaveTarget(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        var state = WaveState.get(level);
+        int previousWave = state.getWave();
+        int previousDay = state.getDay();
+        long previousTime = level.getDayTime();
+        int previousCap = ZombieLimits.perWorld();
+        var server = level.getServer();
+        var players = List.of(
+                new ServerPlayer(server, level, new GameProfile(UUID.randomUUID(), "DensityFirst"),
+                        ClientInformation.createDefault()),
+                new ServerPlayer(server, level, new GameProfile(UUID.randomUUID(), "DensitySecond"),
+                        ClientInformation.createDefault()));
+        var output = new ArrayList<String>();
+        var source = server.createCommandSourceStack().withSource(new CommandSource() {
+            @Override
+            public void sendSystemMessage(Component message) {
+                output.add(message.getString());
+            }
+
+            @Override
+            public boolean acceptsSuccess() {
+                return true;
+            }
+
+            @Override
+            public boolean acceptsFailure() {
+                return true;
+            }
+
+            @Override
+            public boolean shouldInformAdmins() {
+                return false;
+            }
+        });
+
+        try {
+            state.setWaveSilent(level, 1);
+            state.setDay(10);
+            level.setDayTime(258000);
+            level.players().add(players.getFirst());
+            server.getCommands().performPrefixedCommand(source, "outbreak cap 25");
+            helper.assertTrue(ZombieLimits.perWorldBudget() == 25, "The command must set the world limit to 25");
+            server.getCommands().performPrefixedCommand(source, "outbreak cap");
+            assertCapOutput(helper, output, 1, 100, "25");
+
+            state.setDay(19);
+            output.clear();
+            server.getCommands().performPrefixedCommand(source, "outbreak cap");
+            assertCapOutput(helper, output, 1, 190, "25");
+
+            level.players().add(players.getLast());
+            output.clear();
+            server.getCommands().performPrefixedCommand(source, "outbreak cap");
+            assertCapOutput(helper, output, 2, 380, "25");
+
+            output.clear();
+            server.getCommands().performPrefixedCommand(source, "outbreak cap 0");
+            helper.assertTrue(ZombieLimits.perWorldBudget() == Integer.MAX_VALUE,
+                    "Setting zero must remove the world limit");
+            server.getCommands().performPrefixedCommand(source, "outbreak cap");
+            assertCapOutput(helper, output, 2, 380, "∞");
+        } finally {
+            level.players().removeAll(players);
+            state.setWaveSilent(level, previousWave);
+            state.setDay(previousDay);
+            level.setDayTime(previousTime);
+            server.getCommands().performPrefixedCommand(source, "outbreak cap " + previousCap);
+        }
+        helper.succeed();
+    }
+
+    private static void assertCapOutput(GameTestHelper helper, List<String> output,
+            int players, int target, String cap) {
+        helper.assertTrue(output.stream().anyMatch(message -> message.contains("Players counted for spawning: " + players + "\n")
+                        && message.contains("Ordinary spawn target: " + target + "\n")
+                        && message.contains("Max zombies in world: " + cap + "\n")),
+                "Expected player count " + players + ", spawn target " + target + " and world cap " + cap
+                        + "; got " + output);
+    }
 
     @GameTest(template = "empty_test", batch = "s571DayDensity", timeoutTicks = 200)
     public static void ordinaryDensitySpawnsOnWaveOneByDayAndNight(GameTestHelper helper) {
