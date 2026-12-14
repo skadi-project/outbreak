@@ -14,6 +14,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.TamableAnimal;
@@ -113,17 +114,14 @@ public class MobReplacementHandler {
 
         // Животные (волна 2+): мирные и нейтральные, кроме прирученных (S3.5).
         // Новые детёныши и потомство попадают сюда же при спавне.
-        if (entity instanceof Animal && Config.INFECT_ANIMALS.get()) {
+        if (entity instanceof Animal animal && Config.INFECT_ANIMALS.get()) {
             WaveState waveState = WaveState.get(level.getServer().overworld());
-            if (waveState.getWave() >= 2 && !isTamed(entity)) {
-                if (replacementBlocked(level, entity)) {
-                    return;
-                }
-                queueExisting((LivingEntity) entity, level);
-                if (Config.DEBUG.get()) {
-                    Outbreak.LOGGER.info("[Outbreak] Queued animal infection ({}) at ({}, {}, {})",
-                            entity.getType(), entity.getX(), entity.getY(), entity.getZ());
-                }
+            if (waveState.getWave() < 2 || isTamed(animal)) return;
+            if (event.loadedFromDisk()) {
+                queueAnimalConversion(animal, level);
+            } else if (animal.getSpawnType() != MobSpawnType.SPAWN_EGG
+                    && animal.getSpawnType() != MobSpawnType.DISPENSER && !replacementBlocked(level, animal)) {
+                queueExisting(animal, level);
             }
             return;
         }
@@ -379,6 +377,10 @@ public class MobReplacementHandler {
      */
     static void queueExisting(LivingEntity original, ServerLevel level) {
         PENDING.add(snapshot(original, level, original, true));
+    }
+
+    static void queueAnimalConversion(Animal animal, ServerLevel level) {
+        PENDING.add(snapshot(animal, level, animal, false));
     }
 
     static boolean queueVillageInfection(Villager villager, ServerLevel level) {

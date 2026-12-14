@@ -70,7 +70,11 @@ public class ExistingMobReplacer implements WaveEventListener {
             targets.add((LivingEntity) entity);
         }
         for (LivingEntity living : targets) {
-            MobReplacementHandler.queueExisting(living, world);
+            if (living instanceof Animal animal) {
+                MobReplacementHandler.queueAnimalConversion(animal, world);
+            } else {
+                MobReplacementHandler.queueExisting(living, world);
+            }
         }
         if (!targets.isEmpty() && Config.DEBUG.get()) {
             Outbreak.LOGGER.info("[Outbreak] Wave start {}: queued replacement of {} existing hostile mobs",
