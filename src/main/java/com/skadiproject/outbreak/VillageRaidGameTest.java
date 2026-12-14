@@ -60,7 +60,7 @@ public class VillageRaidGameTest {
                 new BlockPos(2, 1, 2));
 
         MobReplacementHandler.forceInfect(villager, level);
-        helper.assertTrue(villager.isRemoved(), "Житель удалён из мира при постановке в очередь");
+        helper.assertTrue(!villager.isRemoved(), "Житель остаётся в мире до обработки очереди");
         // Превращение идёт через очередь замен в конце тика: рядом с
         // позицией жителя должен появиться зомби-житель
         BlockPos spawnPos = helper.absolutePos(new BlockPos(2, 1, 2));
@@ -69,6 +69,7 @@ public class VillageRaidGameTest {
                     new net.minecraft.world.phys.AABB(spawnPos).inflate(3.0), e -> true);
             helper.assertTrue(!nearby.isEmpty(),
                     "После forceInfect рядом появился зомби-житель");
+            helper.assertTrue(villager.isRemoved(), "Житель удалён после успешной замены");
             helper.succeed();
         });
     }

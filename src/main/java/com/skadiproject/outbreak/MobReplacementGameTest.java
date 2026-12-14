@@ -322,6 +322,7 @@ public class MobReplacementGameTest {
         // Спавн на волне 0: снапшот при спавне не делается, событие приходит
         // до того, как тест успевает задать профессию
         WaveState.get(overworld).setWave(overworld, 0);
+        clearConversionSpace(helper);
         Villager villager = helper.spawn(EntityType.VILLAGER, new BlockPos(1, 1, 1));
         villager.setVillagerData(new VillagerData(VillagerType.PLAINS, net.minecraft.world.entity.npc.VillagerProfession.FARMER, 1));
         // Фиксируем позицию: зомби-житель появится здесь, а его AI может
@@ -385,6 +386,7 @@ public class MobReplacementGameTest {
     @GameTest(template = "empty_test", batch = "s35Animals")
     public static void animalsInfectedAtWave2(GameTestHelper helper) {
         ServerLevel overworld = helper.getLevel().getServer().overworld();
+        clearConversionSpace(helper);
         // Волна 0: спавн и приручение до включения волны — событие замены
         // срабатывает в момент спавна, когда волк ещё не приручён
         WaveState.get(overworld).setWave(overworld, 0);
@@ -453,6 +455,7 @@ public class MobReplacementGameTest {
     @GameTest(template = "empty_test", batch = "s35Baby")
     public static void babyAnimalsInfectedAtWave2(GameTestHelper helper) {
         ServerLevel overworld = helper.getLevel().getServer().overworld();
+        clearConversionSpace(helper);
         WaveState.get(overworld).setWave(overworld, 2);
 
         var piglet = helper.spawn(EntityType.PIG, new BlockPos(1, 1, 1));
@@ -477,6 +480,11 @@ public class MobReplacementGameTest {
             }
             helper.succeed();
         });
+    }
+
+    private static void clearConversionSpace(GameTestHelper helper) {
+        helper.setBlock(1, 1, 1, net.minecraft.world.level.block.Blocks.AIR);
+        helper.setBlock(1, 2, 1, net.minecraft.world.level.block.Blocks.AIR);
     }
 
     /**

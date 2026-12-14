@@ -252,11 +252,10 @@ public class InfectionImmunityGameTest {
                 "forceInfect по иммунному жителю не оставляет замену в очереди (в очереди "
                         + MobReplacementHandler.pendingCount() + ")");
 
-        // Контроль: не-иммунный житель ставится в очередь и удаляется
         var control = new Villager(EntityType.VILLAGER, level);
         control.moveTo(helper.absolutePos(new BlockPos(2, 1, 1)).getCenter());
         MobReplacementHandler.forceInfect(control, level);
-        helper.assertTrue(control.isRemoved(), "Контрольный житель удалён для замены");
+        helper.assertTrue(!control.isRemoved(), "Контрольный житель остаётся до обработки очереди");
         helper.assertTrue(MobReplacementHandler.pendingCount() == 1,
                 "Контрольная замена в очереди");
         MobReplacementHandler.clearPendingForTests();

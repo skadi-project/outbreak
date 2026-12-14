@@ -231,16 +231,26 @@ public class MobReplacementHandler {
         Replacement r;
         while ((r = PENDING.poll()) != null) {
             ServerLevel level = server.getLevel(r.dimension());
-            if (level == null || (r.original() != null && r.original().isRemoved())
-                    || (r.ordinary() && ZombieDensityController.ordinaryTargetReached(level))
-                    || ZombieCapHandler.capReached(level, r.x(), r.y(), r.z())) {
+            LivingEntity original = r.original();
+            boolean peaceful = original instanceof Animal || original instanceof Villager;
+            if (level == null || (original != null && (!original.isAlive() || original.level() != level
+                    || InfectionImmunity.has(original)))
+                    || (peaceful && level.getEntity(original.getUUID()) != original)
+                    || (original instanceof Animal && MobOrigins.typeFor(r.origin()) != original.getType())
+                    || (r.ordinary() && ZombieDensityController.ordinaryTargetReached(level))) {
+                continue;
+            }
+            double x = original != null ? original.getX() : r.x();
+            double y = original != null ? original.getY() : r.y();
+            double z = original != null ? original.getZ() : r.z();
+            if (ZombieCapHandler.capReached(level, x, y, z)) {
                 continue;
             }
             LivingEntity spawned = r.kind().create(level);
             if (spawned == null) {
                 continue;
             }
-            spawned.moveTo(r.x(), r.y(), r.z(), r.yRot(), 0.0F);
+            spawned.moveTo(x, y, z, original != null ? original.getYRot() : r.yRot(), 0.0F);
 
             if (spawned instanceof InfectedZombie zombie) {
                 zombie.setOrigin(r.origin());
@@ -274,15 +284,26 @@ public class MobReplacementHandler {
                 zombieVillager.setHealth((float) Math.min(maxHealth, r.health()));
             }
 
+            if (peaceful && spawned instanceof Mob mob) {
+                mob.setCustomName(original.getCustomName());
+                mob.setCustomNameVisible(original.isCustomNameVisible());
+                mob.setBaby(original.isBaby());
+                if (original instanceof Animal || (original instanceof Mob source && source.isPersistenceRequired())) {
+                    mob.setPersistenceRequired();
+                }
+                if (level.getBlockCollisions(mob, mob.getBoundingBox()).iterator().hasNext()) {
+                    continue;
+                }
+            }
             if (!level.addFreshEntity(spawned)) {
                 continue;
             }
-            if (r.original() != null) {
-                r.original().discard();
+            if (original != null) {
+                original.discard();
             }
             if (Config.DEBUG.get()) {
                 Outbreak.LOGGER.info("[Outbreak] Spawned {} (origin={}) replacing mob at ({}, {}, {})",
-                        r.kind().toShortString(), r.origin(), r.x(), r.y(), r.z());
+                        r.kind().toShortString(), r.origin(), x, y, z);
             }
         }
     }
@@ -341,8 +362,7 @@ public class MobReplacementHandler {
         // принудительно и замены в очереди не оставляет
         if (InfectionImmunity.has(entity)) return;
         if (ZombieCapHandler.capReached(level, entity.getX(), entity.getY(), entity.getZ())) return;
-        PENDING.add(snapshot(entity, level, null, false));
-        entity.discard();
+        PENDING.add(snapshot(entity, level, entity, false));
         if (Config.DEBUG.get()) {
             Outbreak.LOGGER.info("[Outbreak] Force infect {} at ({}, {}, {})",
                     entity.getType(), entity.getX(), entity.getY(), entity.getZ());

@@ -251,8 +251,7 @@ public final class VillageRaidHandler {
     /**
      * Заражение незащищённых жителей деревни (PLAN: «жители, которых не
      * защитили, заражаются»): житель превращается в зомби-жителя через
-     * discard + ZombieVillager (механика S3.4 в MobReplacementHandler
-     * работает на EntityJoinLevelEvent — здесь прямое превращение).
+     * отложенную замену в MobReplacementHandler.
      */
     private static void infectUnprotectedVillagers(ServerLevel level, BlockPos village) {
         int radius = playerVillageRadius();
