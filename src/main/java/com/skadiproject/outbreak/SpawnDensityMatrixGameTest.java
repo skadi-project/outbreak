@@ -28,39 +28,38 @@ public class SpawnDensityMatrixGameTest {
         int playerLimit = Config.MAX_ZOMBIES_PER_PLAYER.get();
         int worldLimit = Config.MAX_ZOMBIES_PER_WORLD.get();
         int commandLimit = ZombieCapHandler.getPerPlayerCap();
-        int densityBase = Config.DENSITY_BASE.get();
+        int densityBase = Config.DENSITY_WAVE_START.get();
         double multiplier = Config.DENSITY_DAY_MULTIPLIER.get();
         try {
-            Config.MAX_ZOMBIES_PER_WORLD.set(0);
-            Config.MAX_ZOMBIES_PER_PLAYER.set(5);
-            ZombieCapHandler.setPerPlayerCap(5);
-            Config.DENSITY_BASE.set(20);
+            Config.MAX_ZOMBIES_PER_PLAYER.set(0);
+            ZombieCapHandler.setPerPlayerCap(0);
+            Config.DENSITY_WAVE_START.set(100);
             Config.DENSITY_DAY_MULTIPLIER.set(0.5);
             positionOnSurface(level, player, origin);
             level.setDayTime(6000);
-            helper.assertTrue(ZombieDensityController.targetForTime(level, 0) == 0,
+            helper.assertTrue(ZombieDensityController.targetForTime(level, 0, 0, 1) == 0,
                     "Ordinary density must not spawn before wave one");
-            int dayTarget = ZombieDensityController.targetForTime(level, 1);
-            helper.assertTrue(dayTarget == 3, "Half of the capped night target of five rounds up to three");
-            ZombieDensityController.topUpFor(level, player, 1, dayTarget, 10);
+            int before = ZombieCapHandler.countInWorld(level);
+            Config.MAX_ZOMBIES_PER_WORLD.set(before + 3);
+            int dayTarget = ZombieDensityController.targetForTime(level, 1, 0, 1);
+            helper.assertTrue(dayTarget == 50, "A world cap must leave the daytime target at 50");
+            int dayBudget = ZombieDensityController.spawnBudget(dayTarget, before, 10, ZombieLimits.perWorldBudget());
+            ZombieDensityController.replenish(level, List.of(player), 1, dayTarget, before, dayBudget, 0);
             helper.assertTrue(ZombieCapHandler.countNearPlayer(level, player) == 3,
-                    "Ordinary density must spawn three zombies at noon");
+                    "Ordinary density must spawn three zombies when the world has three free places at noon");
 
             level.setDayTime(18000);
-            int nightTarget = ZombieDensityController.targetForTime(level, 1);
-            helper.assertTrue(nightTarget == 5, "The nighttime target must reach the cap of five");
-            ZombieDensityController.topUpFor(level, player, 1, nightTarget, 10);
+            int nightTarget = ZombieDensityController.targetForTime(level, 1, 0, 1);
+            helper.assertTrue(nightTarget == 100, "The nighttime target stays at 100 with a world cap");
+            helper.assertTrue(ZombieDensityController.targetForTime(level, 1, 9, 2) == 380,
+                    "Two players double the target on the last day of wave one");
+            Config.MAX_ZOMBIES_PER_WORLD.set(before + 5);
+            int nightBudget = ZombieDensityController.spawnBudget(nightTarget, before + 3, 10, ZombieLimits.perWorldBudget());
+            ZombieDensityController.replenish(level, List.of(player), 1, nightTarget, before + 3, nightBudget, 0);
             helper.assertTrue(ZombieCapHandler.countNearPlayer(level, player) == 5,
-                    "Ordinary density must fill the difference at midnight");
-
-            Config.MAX_ZOMBIES_PER_PLAYER.set(100);
-            ZombieCapHandler.setPerPlayerCap(100);
-            Config.DENSITY_BASE.set(100);
-            helper.assertTrue(ZombieDensityController.targetForTime(level, 1) == 100,
-                    "The wave-one nighttime target must be 100 when base and cap are 100");
-            level.setDayTime(6000);
-            helper.assertTrue(ZombieDensityController.targetForTime(level, 1) == 50,
-                    "The same wave-one setup must target 50 zombies at noon");
+                    "Ordinary density must fill the two extra places at midnight");
+            helper.assertTrue(ZombieDensityController.daytimeTarget(5, 0.5) == 3,
+                    "Half of an odd target rounds up");
             helper.assertTrue(ZombieDensityController.daytimeTarget(0, 0.5) == 0,
                     "A zero nighttime target must stay zero during the day");
         } finally {
@@ -68,11 +67,56 @@ public class SpawnDensityMatrixGameTest {
                     .forEach(InfectedZombie::discard);
             Config.MAX_ZOMBIES_PER_PLAYER.set(playerLimit);
             Config.MAX_ZOMBIES_PER_WORLD.set(worldLimit);
-            Config.DENSITY_BASE.set(densityBase);
+            Config.DENSITY_WAVE_START.set(densityBase);
             Config.DENSITY_DAY_MULTIPLIER.set(multiplier);
             ZombieCapHandler.setPerPlayerCap(commandLimit);
             ZombieCapHandler.invalidateWorldCount();
             level.setDayTime(originalTime);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_test", batch = "s571SharedDensity", timeoutTicks = 200)
+    public static void playersShareOneScaledSpawnBudget(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = helper.absolutePos(new BlockPos(1, 1, 1)).offset(0, 0, -512);
+        Player first = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player second = helper.makeMockPlayer(GameType.SURVIVAL);
+        int playerLimit = Config.MAX_ZOMBIES_PER_PLAYER.get();
+        int worldLimit = Config.MAX_ZOMBIES_PER_WORLD.get();
+        int commandLimit = ZombieCapHandler.getPerPlayerCap();
+        AABB area = new AABB(origin).inflate(ZombieDensityController.COUNT_RADIUS);
+        try {
+            Config.MAX_ZOMBIES_PER_PLAYER.set(0);
+            Config.MAX_ZOMBIES_PER_WORLD.set(0);
+            ZombieCapHandler.setPerPlayerCap(0);
+            positionOnSurface(level, first, origin);
+            second.setPos(first.getX() + 8, first.getY(), first.getZ());
+            List<Player> players = List.of(first, second);
+            int before = ZombieCapHandler.countInWorld(level);
+            int solo = ZombieDensityController.nighttimeTarget(1, 0, 1, before + 2, 100);
+            int duo = ZombieDensityController.nighttimeTarget(1, 0, players.size(), before + 2, 100);
+            Config.MAX_ZOMBIES_PER_WORLD.set(before + 3);
+            int budget = ZombieDensityController.spawnBudget(duo, before, 4, ZombieLimits.perWorldBudget());
+            ZombieDensityController.replenish(level, players, 1, duo, before, budget, 0);
+            int present = ZombieCapHandler.countInWorld(level);
+            helper.assertTrue(present == before + 3, "The world cap must bound the combined batch");
+            helper.assertTrue(present > solo, "Overlapping player areas must support the higher shared target");
+            Config.MAX_ZOMBIES_PER_WORLD.set(0);
+            int nextBudget = ZombieDensityController.spawnBudget(duo, present, 1, ZombieLimits.perWorldBudget());
+            ZombieDensityController.replenish(level, players, 1, duo, present, nextBudget, 1);
+            helper.assertTrue(ZombieCapHandler.countInWorld(level) == present + 1,
+                    "Removing the cap must allow the next batch without changing the target");
+            helper.assertTrue(level.getEntitiesOfClass(InfectedZombie.class, area).stream()
+                    .anyMatch(zombie -> zombie.getTarget() == second), "The second player must receive their turn");
+        } finally {
+            level.getEntitiesOfClass(InfectedZombie.class, area,
+                    zombie -> zombie.getTarget() == first || zombie.getTarget() == second)
+                    .forEach(InfectedZombie::discard);
+            Config.MAX_ZOMBIES_PER_PLAYER.set(playerLimit);
+            Config.MAX_ZOMBIES_PER_WORLD.set(worldLimit);
+            ZombieCapHandler.setPerPlayerCap(commandLimit);
+            ZombieCapHandler.invalidateWorldCount();
         }
         helper.succeed();
     }
@@ -100,7 +144,7 @@ public class SpawnDensityMatrixGameTest {
                     for (int cap : new int[] {0, 10, 50, 100}) {
                         Config.MAX_ZOMBIES_PER_PLAYER.set(cap);
                         ZombieCapHandler.setPerPlayerCap(cap);
-                        int target = ZombieDensityController.targetFor(wave);
+                        int target = ZombieDensityController.nighttimeTarget(wave, 0, 1, 20, 6);
                         int before = ZombieCapHandler.countInWorld(level);
                         for (int pass = 0; pass < 60; pass++) {
                             int budget = Config.SPAWN_BATCH_MAX_PER_TICK.get();

@@ -12,6 +12,7 @@ import net.minecraft.world.level.saveddata.SavedData;
  */
 public class WaveState extends SavedData {
     private static final String DATA_NAME = "outbreak_wave_state";
+    static final int DAYS_PER_WAVE = 10;
 
     private int day;
     private int wave;
@@ -45,8 +46,8 @@ public class WaveState extends SavedData {
 
     public int getTimeToNextWave() {
         // Calculate time to next wave (days remaining until day % 10 == 0)
-        int daysToNextWave = 10 - (day % 10);
-        if (daysToNextWave == 10) daysToNextWave = 0;
+        int daysToNextWave = DAYS_PER_WAVE - (day % DAYS_PER_WAVE);
+        if (daysToNextWave == DAYS_PER_WAVE) daysToNextWave = 0;
         return daysToNextWave;
     }
 
@@ -133,7 +134,7 @@ public class WaveState extends SavedData {
         setDirty();
 
         // Increase wave every 10 days (starting from day 0)
-        if (this.day % 10 == 0 && this.day > 0) {
+        if (this.day % DAYS_PER_WAVE == 0 && this.day > 0) {
             this.wave++;
             if (Config.DEBUG.get()) {
                 Outbreak.LOGGER.info("[WaveState] Wave increased to {}", wave);

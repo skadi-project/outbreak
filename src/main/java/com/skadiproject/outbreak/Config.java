@@ -33,7 +33,7 @@ public class Config {
     public static final ModConfigSpec.IntValue MAX_ZOMBIES_PER_PLAYER = BUILDER
             .comment("Maximum number of zombies allowed per player. 0 = no limit.",
                     "No upper bound is enforced. Too large values may cause freezes, lag and game crashes.")
-            .defineInRange("maxZombiesPerPlayer", 100, 0, Integer.MAX_VALUE);
+            .defineInRange("maxZombiesPerPlayer", 0, 0, Integer.MAX_VALUE);
 
     // S30.7: по умолчанию лимита мира НЕТ. Раньше здесь стояло 300, и даже при
     // maxZombiesPerPlayer = 0 спавн упирался в 300 — человек видел «не больше
@@ -61,15 +61,12 @@ public class Config {
     public static final ModConfigSpec.DoubleValue THROTTLE_RESUME_TPS = BUILDER
             .comment("Growth resumes above this TPS.")
             .defineInRange("throttleResumeTps", 18.0, 1.0, 20.0);
-    // S30.4: цель плотности зомби вокруг игрока — база + прирост за волну, без потолка
-    public static final ModConfigSpec.IntValue DENSITY_BASE = BUILDER
-            .comment("Density controller: target zombies around a player on wave 1.",
-                    "No upper bound is enforced. Too large values may cause freezes, lag and game crashes.")
-            .defineInRange("densityBase", 20, 0, Integer.MAX_VALUE);
-    public static final ModConfigSpec.IntValue DENSITY_PER_WAVE = BUILDER
-            .comment("Density controller: extra target zombies per wave above the first.",
-                    "No upper bound is enforced. Too large values may cause freezes, lag and game crashes.")
-            .defineInRange("densityPerWave", 6, 0, Integer.MAX_VALUE);
+    public static final ModConfigSpec.IntValue DENSITY_WAVE_START = BUILDER
+            .comment("Ordinary nighttime zombie target for one player on the first day of wave one.")
+            .defineInRange("densityWaveStart", 100, 0, Integer.MAX_VALUE);
+    public static final ModConfigSpec.IntValue DENSITY_WAVE_INCREMENT = BUILDER
+            .comment("Increase in the per-player nighttime target over one full wave, spread over its days.")
+            .defineInRange("densityWaveIncrement", 100, 0, Integer.MAX_VALUE);
     public static final ModConfigSpec.DoubleValue DENSITY_DAY_MULTIPLIER = BUILDER
             .comment("Daytime share of the ordinary nighttime zombie target, rounded up.")
             .defineInRange("densityDayMultiplier", 0.5, 0.0, 1.0);

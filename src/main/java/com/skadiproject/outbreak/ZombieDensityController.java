@@ -1,5 +1,7 @@
 package com.skadiproject.outbreak;
 
+import java.util.List;
+
 import com.skadiproject.outbreak.entity.InfectedZombie;
 
 import net.minecraft.core.BlockPos;
@@ -16,17 +18,8 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 /**
  * S30.4: контроллер плотности зомби ({@code PLAN.md} 1.2.1, 5.3.2–5.3.3).
  *
- * <p>Ванильный лимит категории {@code MONSTER} зомби мода больше не занимают
- * ({@code InfectedZombie.getClassification(true) == MISC}, см. SPAWN_CAP.md),
- * но и сам по себе рост числа зомби с волной не появляется. Контроллер
- * доводит плотность вокруг каждого игрока до цели по волне: использует
- * тот же счётчик, что и {@code /outbreak cap}, и добавляет недостающих пачками
- * ({@code spawnBatchMaxPerTick}) на допустимых позициях с типом спавна
- * {@code MOB_SUMMONED} (ванильный лимит не считает).
- *
- * <p>Цель растёт с волной без потолка. {@code 0} в {@code maxZombiesPerPlayer}
- * означает «без лимита»: контроллер не ограничивает свою работу, а рост
- * останавливает только мягкая пауза по TPS.
+ * <p>Одна цель на Верхний мир учитывает волну, прожитые дни и число игроков.
+ * Пополнение распределяется между игроками и ограничено размером пачки, cap и TPS.
  */
 @EventBusSubscriber(modid = Outbreak.MODID)
 public final class ZombieDensityController {
@@ -43,6 +36,7 @@ public final class ZombieDensityController {
     private static final int PLACEMENT_ATTEMPTS = 6;
 
     private static long lastCheckTick = -1;
+    private static int nextPlayerIndex;
     /** Мягкая пауза активна (TPS ниже порога). */
     private static boolean throttled = false;
     /** Последний измеренный TPS (для тестов и /outbreak cap). */
@@ -51,44 +45,30 @@ public final class ZombieDensityController {
     private ZombieDensityController() {
     }
 
-    /**
-     * S30.4: цель плотности для явных параметров — чистая функция для тестов,
-     * чтобы проверки не трогали глобальный конфиг (батчи GameTest идут
-     * параллельно и делят состояние).
-     *
-     * @param wave          текущая волна
-     * @param base          база цели на волне 1
-     * @param perWave       прирост за волну
-     * @param playerLimit   действующий лимит на игрока, 0 = без лимита
-     */
-    public static int targetFor(int wave, int base, int perWave, int playerLimit) {
-        if (wave <= 0) {
+    static int nighttimeTarget(int wave, int day, int playerCount, int base, int perWave) {
+        if (wave <= 0 || playerCount <= 0) {
             return 0;
         }
-        // S30.7: цель = сколько зомби хочет контроллер по волне. Лимит её НЕ
-        // срезает — лимит режет сам спавн (бюджеты в topUpFor). Иначе при
-        // лимите 500 и волне 80 цель была бы 494, и «растёт до лимита» не
-        // работало; person видел «не больше ~100» именно из-за срезанного
-        // лимитом мира.
-        return Math.max(0, base + Math.max(0, wave - 1) * perWave);
+        int elapsedDays = Math.max(0, day) % WaveState.DAYS_PER_WAVE;
+        long perPlayer = base + (wave - 1L) * perWave
+                + (long) elapsedDays * perWave / WaveState.DAYS_PER_WAVE;
+        return (int) Math.min(Integer.MAX_VALUE, Math.min(Integer.MAX_VALUE, perPlayer) * playerCount);
     }
 
-    /**
-     * Целевая плотность зомби вокруг игрока: база + прирост за волну.
-     * Без потолка: при {@code 0} в лимите на игрока цель не ограничена
-     * конфигом лимита, только формулой.
-     */
-    public static int targetFor(int wave) {
-        return targetFor(wave, Config.DENSITY_BASE.get(), Config.DENSITY_PER_WAVE.get(),
-                ZombieLimits.perPlayer());
+    static int nighttimeTarget(int wave, int day, int playerCount) {
+        return nighttimeTarget(wave, day, playerCount, Config.DENSITY_WAVE_START.get(),
+                Config.DENSITY_WAVE_INCREMENT.get());
     }
 
-    static int targetForTime(ServerLevel level, int wave) {
-        int limit = Math.min(ZombieLimits.perPlayerBudget(), ZombieLimits.perWorldBudget());
-        int nightTarget = ZombieLimits.boundedBy(targetFor(wave), limit);
+    static int targetForTime(ServerLevel level, int wave, int day, int playerCount) {
+        int nightTarget = nighttimeTarget(wave, day, playerCount);
         return NightCrowdHandler.isNight(level)
                 ? nightTarget
                 : daytimeTarget(nightTarget, Config.DENSITY_DAY_MULTIPLIER.get());
+    }
+
+    static List<ServerPlayer> participants(ServerLevel level) {
+        return level.players().stream().filter(player -> player.isAlive() && !player.isSpectator()).toList();
     }
 
     static int daytimeTarget(int nightTarget, double multiplier) {
@@ -113,6 +93,7 @@ public final class ZombieDensityController {
     /** Сброс состояния (старт/остановка сервера, тесты). */
     public static void resetForTests() {
         lastCheckTick = -1;
+        nextPlayerIndex = 0;
         throttled = false;
         lastTps = 20.0;
     }
@@ -172,21 +153,40 @@ public final class ZombieDensityController {
             return;
         }
 
-        int wave = WaveState.get(level).getWave();
-        int target = targetForTime(level, wave);
+        WaveState waveState = WaveState.get(level);
+        int wave = waveState.getWave();
+        if (wave <= 0) {
+            return;
+        }
+        List<ServerPlayer> players = participants(level);
+        int target = targetForTime(level, wave, waveState.getDay(), players.size());
         if (target <= 0) {
             return;
         }
-        int budget = Config.SPAWN_BATCH_MAX_PER_TICK.get();
-        if (ZombieLimits.remainingInWorld(level) <= 0) {
-            return;
-        }
-        for (ServerPlayer player : level.players()) {
-            if (budget <= 0) {
-                break;
+        int present = ZombieCapHandler.worldCount(level);
+        int budget = spawnBudget(target, present, Config.SPAWN_BATCH_MAX_PER_TICK.get(), ZombieLimits.perWorldBudget());
+        int first = nextPlayerIndex % players.size();
+        nextPlayerIndex = (first + 1) % players.size();
+        replenish(level, players, wave, target, present, budget, first);
+    }
+
+    static void replenish(ServerLevel level, List<? extends net.minecraft.world.entity.player.Player> players,
+            int wave, int target, int present, int budget, int first) {
+        for (int offset = 0; offset < players.size() && budget > 0; offset++) {
+            var player = players.get((first + offset) % players.size());
+            int allowance = ZombieLimits.boundedBy(budget, ZombieLimits.remainingForPlayer(level, player));
+            int spawned = spawnBatch(level, player, wave, allowance);
+            if (spawned > 0 && Config.DEBUG.get()) {
+                Outbreak.LOGGER.info("[Outbreak] Density: {} -> {} (+{}) in world, near {} (wave {}, target {})",
+                        present, present + spawned, spawned, player.getName().getString(), wave, target);
             }
-            budget = topUpFor(level, player, wave, target, budget);
+            present += spawned;
+            budget -= spawned;
         }
+    }
+
+    static int spawnBudget(int target, int present, int batch, int worldLimit) {
+        return Math.min(batch, Math.max(0, Math.min(target, worldLimit) - present));
     }
 
     /**
@@ -207,6 +207,10 @@ public final class ZombieDensityController {
         int forPlayer = ZombieLimits.remainingForPlayer(level, player);
         int total = ZombieLimits.boundedBy(Math.min(missing, budget),
                 Math.min(forPlayer, ZombieLimits.remainingInWorld(level)));
+        return budget - spawnBatch(level, player, wave, total);
+    }
+
+    private static int spawnBatch(ServerLevel level, net.minecraft.world.entity.player.Player player, int wave, int total) {
         int spawned = 0;
         for (int i = 0; i < total; i++) {
             if (!spawnOne(level, player, wave)) {
@@ -214,11 +218,7 @@ public final class ZombieDensityController {
             }
             spawned++;
         }
-        if (spawned > 0 && Config.DEBUG.get()) {
-            Outbreak.LOGGER.info("[Outbreak] Density: {} -> {} (+{}) around {} (wave {}, target {})",
-                    have, have + spawned, spawned, player.getName().getString(), wave, target);
-        }
-        return budget - spawned;
+        return spawned;
     }
 
     /** Один зомби мода на допустимой позиции вокруг игрока. */

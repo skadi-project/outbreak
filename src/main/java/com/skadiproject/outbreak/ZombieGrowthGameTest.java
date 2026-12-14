@@ -35,11 +35,9 @@ public class ZombieGrowthGameTest {
     /** Цель для волн 20, 40, 80 строго растёт и превышает прежний потолок. */
     @GameTest(template = "empty_test", batch = "s305Growth")
     public static void targetsIncreaseAcrossWaves(GameTestHelper helper) {
-        int base = Config.DENSITY_BASE.get();
-        int perWave = Config.DENSITY_PER_WAVE.get();
-        int t20 = ZombieDensityController.targetFor(20, base, perWave, 0);
-        int t40 = ZombieDensityController.targetFor(40, base, perWave, 0);
-        int t80 = ZombieDensityController.targetFor(80, base, perWave, 0);
+        int t20 = ZombieDensityController.nighttimeTarget(20, 0, 1, 100, 100);
+        int t40 = ZombieDensityController.nighttimeTarget(40, 0, 1, 100, 100);
+        int t80 = ZombieDensityController.nighttimeTarget(80, 0, 1, 100, 100);
         helper.assertTrue(t20 < t40 && t40 < t80,
                 "Цели должны расти: 20=" + t20 + ", 40=" + t40 + ", 80=" + t80);
         helper.assertTrue(t20 > 70,
@@ -47,20 +45,26 @@ public class ZombieGrowthGameTest {
         helper.succeed();
     }
 
-    /**
-     * На низких волнах поведение прежнее: цель на волне 1 — база из конфига
-     * (20 по умолчанию), и она заметно меньше, чем на 40.
-     */
     @GameTest(template = "empty_test", batch = "s305Growth")
-    public static void lowWaveBehaviourUnchanged(GameTestHelper helper) {
-        int base = Config.DENSITY_BASE.get();
-        int perWave = Config.DENSITY_PER_WAVE.get();
-        int wave1 = ZombieDensityController.targetFor(1, base, perWave, 0);
-        helper.assertTrue(wave1 == base,
-                "На волне 1 цель равна базе " + base + ", а не " + wave1);
-        helper.assertTrue(ZombieDensityController.targetFor(9, base, perWave, 0)
-                        < ZombieDensityController.targetFor(40, base, perWave, 0),
-                "Волна 9 всё ещё существенно ниже волны 40");
+    public static void targetsFollowWaveTableAndPlayerCount(GameTestHelper helper) {
+        int base = Config.DENSITY_WAVE_START.getDefault();
+        int increment = Config.DENSITY_WAVE_INCREMENT.getDefault();
+        for (int wave = 1; wave <= 11; wave++) {
+            for (int dayInWave = 0; dayInWave < 10; dayInWave++) {
+                int day = wave * 10 + dayInWave;
+                int expected = wave * 100 + dayInWave * 10;
+                for (int players = 0; players <= 3; players++) {
+                    int target = ZombieDensityController.nighttimeTarget(wave, day, players, base, increment);
+                    helper.assertTrue(target == expected * players,
+                            "Wrong target on wave " + wave + ", day " + day + " with " + players + " players: " + target);
+                }
+            }
+        }
+        var registry = helper.getLevel().registryAccess();
+        WaveState stored = new WaveState(19, 1, false);
+        WaveState restored = WaveState.load(stored.save(new net.minecraft.nbt.CompoundTag(), registry), registry);
+        helper.assertTrue(ZombieDensityController.nighttimeTarget(restored.getWave(), restored.getDay(), 2,
+                base, increment) == 380, "Reloading must preserve the last day of wave one");
         helper.succeed();
     }
 

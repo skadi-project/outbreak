@@ -120,7 +120,7 @@ public class CapEnforcementGameTest {
      */
     @GameTest(template = "empty_test", batch = "s307Cap")
     public static void commandCapNarrowsDensityTarget(GameTestHelper helper) {
-        int target = ZombieDensityController.targetFor(80, 20, 6, 5);
+        int target = ZombieDensityController.nighttimeTarget(80, 0, 1, 100, 100);
         helper.assertTrue(target > 5,
                 "Цель по волне не зависит от лимита: " + target);
         helper.assertTrue(ZombieLimits.boundedBy(target, 5) == 5,

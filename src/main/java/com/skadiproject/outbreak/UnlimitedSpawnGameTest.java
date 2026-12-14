@@ -46,13 +46,11 @@ public class UnlimitedSpawnGameTest {
      */
     @GameTest(template = "empty_test", batch = "s307Unl")
     public static void targetHasNoCeilingWhenUnlimited(GameTestHelper helper) {
-        int base = Config.DENSITY_BASE.get();
-        int perWave = Config.DENSITY_PER_WAVE.get();
-        int wave80 = ZombieDensityController.targetFor(80, base, perWave, 0);
+        int wave80 = ZombieDensityController.nighttimeTarget(80, 0, 1, 100, 100);
         helper.assertTrue(wave80 > 300,
                 "Без лимита цель на волне 80 больше 300, а не " + wave80);
         // Цель не срезается лимитом: лимит режет сам спавн, а не расчёт
-        helper.assertTrue(ZombieDensityController.targetFor(80, base, perWave, 100) > 100,
+        helper.assertTrue(ZombieDensityController.spawnBudget(wave80, 0, wave80, 100) == 100,
                 "Цель не срезается лимитом 100 — спавн ограничит бюджет");
         helper.succeed();
     }

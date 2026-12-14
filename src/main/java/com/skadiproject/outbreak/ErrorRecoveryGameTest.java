@@ -42,9 +42,9 @@ public class ErrorRecoveryGameTest {
         helper.assertTrue(ZombieLimits.budgetOrUnlimited(Integer.MAX_VALUE) == Integer.MAX_VALUE,
                 "Максимальный лимит остаётся максимальным");
         // size + ... не должно перевернуться в отрицательное
-        int target = ZombieDensityController.targetFor(Integer.MAX_VALUE,
+        int target = ZombieDensityController.nighttimeTarget(Integer.MAX_VALUE, Integer.MAX_VALUE,
                 Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE);
-        helper.assertTrue(target >= 0, "Цель не стала отрицательной: " + target);
+        helper.assertTrue(target == Integer.MAX_VALUE, "Цель не должна переполняться: " + target);
         int bounded = ZombieLimits.boundedBy(50, Integer.MAX_VALUE);
         helper.assertTrue(bounded == 50, "Бюджет без лимита не режет пачку");
         helper.succeed();
@@ -106,7 +106,7 @@ public class ErrorRecoveryGameTest {
             helper.assertTrue(ZombieDensityController.topUpFor(level, player, 40, 10, 0) == 0,
                     "Нулевой бюджет — ничего не делает");
             // Отрицательная волна: цель 0, спавна нет
-            helper.assertTrue(ZombieDensityController.targetFor(-5) == 0,
+            helper.assertTrue(ZombieDensityController.nighttimeTarget(-5, 0, 1) == 0,
                     "Отрицательная волна не даёт цели");
         } catch (Exception e) {
             helper.fail("Контроллер не должен бросать исключение: " + e);

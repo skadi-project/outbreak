@@ -87,9 +87,16 @@ public class CommandHandler {
                 .executes(CommandHandler::reload)
             )
             .then(Commands.literal("cap")
+                .executes(CommandHandler::showCap)
                 .then(Commands.argument("value", IntegerArgumentType.integer(0))
                     .suggests(capSuggestionProvider)
-                    .executes(CommandHandler::cap)
+                    .executes(ctx -> setWorldCap(ctx, IntegerArgumentType.getInteger(ctx, "value")))
+                )
+                .then(Commands.literal("player")
+                    .then(Commands.argument("value", IntegerArgumentType.integer(0))
+                        .suggests(capSuggestionProvider)
+                        .executes(CommandHandler::cap)
+                    )
                 )
             )
             .then(Commands.literal("madness")
@@ -535,8 +542,7 @@ public class CommandHandler {
             .append(Component.literal("§fMadness: " + (madness ? "§cON" : "§aOFF")));
 
         if (level.dimension() == Level.OVERWORLD) {
-            message.append(Component.literal("\n§fOrdinary spawn target: "
-                    + ZombieDensityController.targetForTime(level, wave)));
+            appendSpawnInfo(message, level, waveState);
         }
 
         // S4.1: состояние заражения игрока
@@ -577,10 +583,37 @@ public class CommandHandler {
         return 1;
     }
 
-    /**
-     * Меняет лимит зомби на игрока. S30.3: верхней границы нет, 0 — без
-     * лимита ({@code PLAN.md} 5.2.1–5.2.3).
-     */
+    private static void appendSpawnInfo(MutableComponent message, ServerLevel level, WaveState state) {
+        int players = ZombieDensityController.participants(level).size();
+        int target = ZombieDensityController.targetForTime(level, state.getWave(), state.getDay(), players);
+        message.append(Component.literal("\n§fPlayers counted for spawning: " + players))
+                .append(Component.literal("\n§fOrdinary spawn target: " + target))
+                .append(Component.literal("\n§fMax zombies in world: " + ZombieLimits.display(ZombieLimits.perWorld())))
+                .append(Component.literal("\n§fZombies in world: " + ZombieCapHandler.worldCount(level)));
+    }
+
+    private static int showCap(CommandContext<CommandSourceStack> context) {
+        ServerLevel level = context.getSource().getServer().overworld();
+        MutableComponent message = Component.literal("§fMax zombies per player: "
+                + ZombieLimits.display(ZombieLimits.perPlayer()));
+        appendSpawnInfo(message, level, WaveState.get(level));
+        context.getSource().sendSuccess(() -> message, false);
+        return 1;
+    }
+
+    private static int setWorldCap(CommandContext<CommandSourceStack> context, int value) {
+        Config.MAX_ZOMBIES_PER_WORLD.set(value);
+        saveConfig();
+        context.getSource().sendSuccess(() -> Component.literal("§aMax zombies in world set to: "
+                + ZombieLimits.display(value)), true);
+        if (ZombieLimits.aboveWarningThreshold(value)) {
+            context.getSource().sendSuccess(() -> Component.literal(
+                    "§eСлишком большое значение: возможны зависания, лаги и вылеты игры."), false);
+        }
+        return 1;
+    }
+
+    /** Меняет отдельный лимит зомби на игрока. */
     private static int cap(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         CommandSourceStack source = context.getSource();
         ServerPlayer player = source.getPlayerOrException();

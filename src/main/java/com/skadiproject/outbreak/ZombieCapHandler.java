@@ -6,6 +6,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.ZombieVillager;
+import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
@@ -101,16 +102,10 @@ public class ZombieCapHandler {
      * (дальше мобы от игрока не тикают и не представляют угрозы).
      */
     public static int countNearPlayer(ServerLevel level, net.minecraft.world.entity.player.Player player) {
-        double r2 = 128.0 * 128.0;
-        int count = 0;
-        for (var entity : level.getEntities().getAll()) {
-            if (entity instanceof Mob mob && isCapped(mob.getType())
-                    && !ModelGallery.isGallery(mob)
-                    && mob.distanceToSqr(player) <= r2) {
-                count++;
-            }
-        }
-        return count;
+        double radius = ZombieDensityController.COUNT_RADIUS;
+        AABB area = new AABB(player.position(), player.position()).inflate(radius);
+        return level.getEntitiesOfClass(Mob.class, area, mob -> isCapped(mob.getType())
+                && !ModelGallery.isGallery(mob) && mob.distanceToSqr(player) <= radius * radius).size();
     }
 
     /**
@@ -161,7 +156,7 @@ public class ZombieCapHandler {
         if (perPlayer <= 0) {
             return false;
         }
-        double r2 = 128.0 * 128.0;
+        double r2 = ZombieDensityController.COUNT_RADIUS * ZombieDensityController.COUNT_RADIUS;
         for (var player : level.players()) {
             double dx = player.getX() - x;
             double dy = player.getY() - y;

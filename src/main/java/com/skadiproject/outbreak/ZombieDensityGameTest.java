@@ -29,31 +29,27 @@ public class ZombieDensityGameTest {
     /** Цель растёт с волной и не упирается в потолок при «0 = без лимита». */
     @GameTest(template = "empty_test", batch = "s304Density")
     public static void targetGrowsWithWave(GameTestHelper helper) {
-        int base = Config.DENSITY_BASE.get();
-        int perWave = Config.DENSITY_PER_WAVE.get();
-        int w20 = ZombieDensityController.targetFor(20, base, perWave, 0);
-        int w40 = ZombieDensityController.targetFor(40, base, perWave, 0);
-        int w80 = ZombieDensityController.targetFor(80, base, perWave, 0);
+        int w20 = ZombieDensityController.nighttimeTarget(20, 0, 1, 100, 100);
+        int w40 = ZombieDensityController.nighttimeTarget(40, 0, 1, 100, 100);
+        int w80 = ZombieDensityController.nighttimeTarget(80, 0, 1, 100, 100);
         helper.assertTrue(w20 > 0 && w40 > w20 && w80 > w40,
                 "Цель должна расти с волной: 20=" + w20 + ", 40=" + w40 + ", 80=" + w80);
         helper.assertTrue(w80 > 70,
                 "На волне 80 цель должна превышать прежний ванильный потолок 70, а не " + w80);
-        helper.assertTrue(ZombieDensityController.targetFor(0, base, perWave, 0) == 0,
+        helper.assertTrue(ZombieDensityController.nighttimeTarget(0, 0, 1) == 0,
                 "До начала волн контроллер не работает");
         helper.succeed();
     }
 
-    /** Лимит на игрока сужает цель, 0 — не сужает. */
+    /** Лимит останавливает пополнение при достижении вместимости мира. */
     @GameTest(template = "empty_test", batch = "s304Density")
-    public static void limitNarrowsTargetOnlyWhenSet(GameTestHelper helper) {
-        // S30.7: цель не срезается лимитом — его держит бюджет доспавна
-        int unlimited = ZombieDensityController.targetFor(80, 20, 6, 0);
-        int capped = ZombieDensityController.targetFor(80, 20, 6, 5);
-        helper.assertTrue(unlimited == capped,
-                "Цель зависит только от волны (" + unlimited + " и " + capped + ")");
-        int batch = ZombieLimits.boundedBy(unlimited, 5);
+    public static void limitNarrowsSpawnBudget(GameTestHelper helper) {
+        int target = ZombieDensityController.nighttimeTarget(80, 0, 1, 100, 100);
+        int batch = ZombieDensityController.spawnBudget(target, 0, 10, 5);
         helper.assertTrue(batch == 5,
                 "Доспавн ограничен лимитом 5, а не " + batch);
+        helper.assertTrue(ZombieDensityController.spawnBudget(target, 5, 10, 5) == 0,
+                "Достигнутый лимит мира запрещает доспавн");
         helper.succeed();
     }
 

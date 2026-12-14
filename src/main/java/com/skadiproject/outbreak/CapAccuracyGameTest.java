@@ -85,7 +85,7 @@ public class CapAccuracyGameTest {
     public static void controllerRespectsPlayerLimit(GameTestHelper helper) {
         // Цель контроллера ограничена лимитом игрока
         // S30.7: лимит режет бюджет доспавна, а не расчёт цели
-        int target = ZombieDensityController.targetFor(60, 20, 6, 6);
+        int target = ZombieDensityController.nighttimeTarget(60, 0, 1, 100, 100);
         helper.assertTrue(ZombieLimits.boundedBy(target, 6) <= 6,
                 "Доспавн при лимите 6 не превышает 6");
 
