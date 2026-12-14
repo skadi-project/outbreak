@@ -534,6 +534,11 @@ public class CommandHandler {
             .append(Component.literal("\n"))
             .append(Component.literal("§fMadness: " + (madness ? "§cON" : "§aOFF")));
 
+        if (level.dimension() == Level.OVERWORLD) {
+            message.append(Component.literal("\n§fOrdinary spawn target: "
+                    + ZombieDensityController.targetForTime(level, wave)));
+        }
+
         // S4.1: состояние заражения игрока
         InfectionData infection = InfectionData.get(player);
         if (infection.isInfected()) {

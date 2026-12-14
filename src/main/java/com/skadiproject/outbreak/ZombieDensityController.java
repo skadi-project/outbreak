@@ -215,8 +215,8 @@ public final class ZombieDensityController {
             spawned++;
         }
         if (spawned > 0 && Config.DEBUG.get()) {
-            Outbreak.LOGGER.info("[Outbreak] Density: {} -> {} (+{}) around {} (wave {})",
-                    have, have + spawned, spawned, player.getName().getString(), wave);
+            Outbreak.LOGGER.info("[Outbreak] Density: {} -> {} (+{}) around {} (wave {}, target {})",
+                    have, have + spawned, spawned, player.getName().getString(), wave, target);
         }
         return budget - spawned;
     }

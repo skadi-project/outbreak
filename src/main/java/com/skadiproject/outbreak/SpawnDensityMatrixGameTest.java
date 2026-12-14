@@ -52,8 +52,15 @@ public class SpawnDensityMatrixGameTest {
             ZombieDensityController.topUpFor(level, player, 1, nightTarget, 10);
             helper.assertTrue(ZombieCapHandler.countNearPlayer(level, player) == 5,
                     "Ordinary density must fill the difference at midnight");
-            helper.assertTrue(ZombieDensityController.daytimeTarget(100, 0.5) == 50,
-                    "Half of an even target must be exact");
+
+            Config.MAX_ZOMBIES_PER_PLAYER.set(100);
+            ZombieCapHandler.setPerPlayerCap(100);
+            Config.DENSITY_BASE.set(100);
+            helper.assertTrue(ZombieDensityController.targetForTime(level, 1) == 100,
+                    "The wave-one nighttime target must be 100 when base and cap are 100");
+            level.setDayTime(6000);
+            helper.assertTrue(ZombieDensityController.targetForTime(level, 1) == 50,
+                    "The same wave-one setup must target 50 zombies at noon");
             helper.assertTrue(ZombieDensityController.daytimeTarget(0, 0.5) == 0,
                     "A zero nighttime target must stay zero during the day");
         } finally {
