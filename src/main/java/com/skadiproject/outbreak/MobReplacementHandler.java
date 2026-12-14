@@ -52,7 +52,8 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * потомство) подменяется одним заражённым того же вида в рамках цели и
  * лимитов, а при отказе остаётся мирным; ручной спавн (яйцо, раздатчик,
  * {@code /summon}) при появлении не трогается. Вид без излечимого варианта
- * не заменяется и не удаляется.
+ * не заменяется и не удаляется. Потомство двух иммунных родителей рождается
+ * иммунным ({@link ImmunityInheritanceHandler}) и общим правилам не подчиняется.
  */
 @EventBusSubscriber(modid = Outbreak.MODID)
 public class MobReplacementHandler {

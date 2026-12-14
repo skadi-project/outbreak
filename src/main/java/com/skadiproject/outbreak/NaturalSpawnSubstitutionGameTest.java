@@ -157,9 +157,16 @@ public class NaturalSpawnSubstitutionGameTest {
      * @return детёныш
      */
     private static Animal breed(GameTestHelper helper, Scene scene) {
+        return breed(helper, scene, false, false);
+    }
+
+    /** То же с иммунитетом родителей по выбору (наследование иммунитета). */
+    private static Animal breed(GameTestHelper helper, Scene scene, boolean motherImmune, boolean fatherImmune) {
         Animal mother = EntityType.COW.spawn(scene.level, scene.cell, MobSpawnType.COMMAND);
         Animal father = EntityType.COW.spawn(scene.level, scene.cell, MobSpawnType.COMMAND);
         scene.parents = List.of(mother, father);
+        if (motherImmune) InfectionImmunity.grant(mother);
+        if (fatherImmune) InfectionImmunity.grant(father);
         mother.spawnChildFromBreeding(scene.level, father);
         return scene.level.getEntitiesOfClass(Animal.class, scene.area, Animal::isBaby).getFirst();
     }
@@ -308,9 +315,61 @@ public class NaturalSpawnSubstitutionGameTest {
     }
 
     /**
-     * Неподдерживаемый вид не заменяется и не удаляется ни при мировой
-     * попытке спавна, ни при загрузке чанка, ни при старте волны.
+     * Наследование иммунитета (просьба владельца по CHECK-S58.2-01): потомство
+     * двух иммунных животных рождается обычным и иммунным и остаётся таким при
+     * старте волны и загрузке чанка — так вылеченные животные восстанавливают
+     * поголовье.
      */
+    @GameTest(template = "empty_test", batch = "s582ImmuneBred", timeoutTicks = 200)
+    public static void offspringOfImmuneParentsIsBornImmune(GameTestHelper helper) {
+        try (Scene scene = new Scene(helper, 3, true)) {
+            ServerLevel level = scene.level;
+            Animal calf = breed(helper, scene, true, true);
+            drain(level);
+            helper.assertTrue(inWorld(level, calf) && calf.isBaby() && InfectionImmunity.has(calf)
+                            && scene.zombies().isEmpty() && scene.animals(EntityType.COW).size() == 3,
+                    "Детёныш двух иммунных родителей рождается обычным и иммунным");
+
+            new ExistingMobReplacer().onWaveStart(level, 4);
+            drain(level);
+            helper.assertTrue(inWorld(level, calf) && scene.zombies().isEmpty() && scene.animals(EntityType.COW).size() == 3,
+                    "Старт волны не превращает иммунное потомство и его родителей");
+
+            CompoundTag saved = calf.saveWithoutId(new CompoundTag());
+            calf.setRemoved(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+            Animal reloaded = EntityType.COW.create(level);
+            reloaded.load(saved);
+            level.addLegacyChunkEntities(Stream.of(reloaded));
+            drain(level);
+            helper.assertTrue(inWorld(level, reloaded) && reloaded.isBaby() && InfectionImmunity.has(reloaded)
+                            && scene.zombies().isEmpty(),
+                    "Иммунитет потомства переживает выгрузку и загрузку чанка");
+        }
+        helper.succeed();
+    }
+
+    /**
+     * Допущение: иммунитет наследуется только от двух иммунных родителей.
+     * Пара с одним иммунным родителем живёт по общему правилу — потомство
+     * заменяется носителем.
+     */
+    @GameTest(template = "empty_test", batch = "s582HalfImmuneBred")
+    public static void offspringWithOneImmuneParentFollowsWaveRule(GameTestHelper helper) {
+        try (Scene scene = new Scene(helper, 3, true)) {
+            ServerLevel level = scene.level;
+            Animal calf = breed(helper, scene, true, false);
+            var parents = scene.parents;
+            helper.assertTrue(InfectionImmunity.has(parents.getFirst()) && !InfectionImmunity.has(parents.get(1))
+                            && ImmunityInheritanceHandler.inheritsImmunity(parents.getFirst(), parents.getFirst())
+                            && !ImmunityInheritanceHandler.inheritsImmunity(parents.getFirst(), parents.get(1)),
+                    "Иммунитет наследуется, только когда иммунны оба родителя");
+            drain(level);
+            helper.assertTrue(calf.isRemoved() && scene.carriers(MobOrigins.COW).size() == 1
+                            && inWorld(level, scene.parents.getFirst()) && inWorld(level, scene.parents.get(1)),
+                    "Потомство пары с одним иммунным родителем заменяется носителем, родители остаются");
+        }
+        helper.succeed();
+    }
     @GameTest(template = "empty_test", batch = "s582NaturalUnsupported")
     public static void unsupportedSpeciesStaysOrdinary(GameTestHelper helper) {
         try (Scene scene = new Scene(helper, 3, true)) {
