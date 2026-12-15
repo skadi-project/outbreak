@@ -3,8 +3,8 @@ title: Спавн и замена мобов
 audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/MobReplacementHandler.java, src/main/java/com/skadiproject/outbreak/ZombieCapHandler.java, src/main/java/com/skadiproject/outbreak/ZombieLimits.java, src/main/java/com/skadiproject/outbreak/ZombieDensityController.java, src/main/java/com/skadiproject/outbreak/Config.java, src/main/java/com/skadiproject/outbreak/ExistingMobReplacer.java, src/main/java/com/skadiproject/outbreak/NightCrowdHandler.java, src/main/java/com/skadiproject/outbreak/BossSpawnHandler.java, src/main/java/com/skadiproject/outbreak/NetherSpawnHandler.java, src/main/java/com/skadiproject/outbreak/ModelGallery.java]
-updated: 2026-12-13
-commit: ab31e21
+updated: 2026-12-15
+commit: cf2ad87
 ---
 
 # Спавн и замена мобов
@@ -31,7 +31,7 @@ commit: ab31e21
 
 ### Контроллер плотности
 
-`ZombieDensityController` использует тот же счётчик, что и `ZombieCapHandler`: зомби в радиусе 128 блоков от игрока. Цель задаёт формула `densityBase + densityPerWave × (волна − 1)`, а лимиты ограничивают фактическое добавление. При дефолтах на волне 6 цель равна `20 + 6 × 5 = 50`, даже с `/outbreak cap 100`.
+`ZombieDensityController` использует тот же счётчик, что и `ZombieCapHandler`: зомби в радиусе 128 блоков от игрока. Цель задаёт `targetForTime`: ночная цель `densityWaveStart` (100) в первый день волны 1, `+ densityWaveIncrement` (100) за полную волну, размазанные по её дням (`nighttimeTarget`); дневная цель — `ceil(ночная × densityDayMultiplier)` (0.5 → 50 зомби на волне 1, «≈70» набирается по мере роста волны и числа игроков). Цель — не лимит: `/outbreak cap` остаётся верхней границей (S57.2) и не обходится целью; фактическое добавление ограничено лимитами мира/игрока и бюджетом `spawnBatchMaxPerTick`, с мягкой паузой по TPS («лимит» обычный спавн; ночная толпа и боссы — собственные бюджеты, S57.3). При дефолтах на волне 6 ночная цель порядка 600 (100 + 100 × 5), дневная — половина; `/outbreak info` печатает текущую цель обычного спавна (S57.1).
 
 Точки спавна лежат в **горизонтальном** кольце 12–40 блоков относительно целевого игрока. Контроллер проверяет загрузку чанка до чтения высоты, затем свободное место и лимиты по точным координатам. Зомби добавляются напрямую через `addFreshEntity`, в обход ванильного естественного спавна. Низкий TPS приостанавливает добавление, не удаляя существующих зомби.
 

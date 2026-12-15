@@ -1,1 +1,1 @@
-[Репозиторий Outbreak](https://github.com/skadiproject/outbreak) · Outbreak 1.4.1 (Minecraft 1.21.1, NeoForge 21.1.x) · Документация сверяется с кодом автоматически.
+[Репозиторий Outbreak](https://github.com/skadiproject/outbreak) · Outbreak 1.4.2 (Minecraft 1.21.1, NeoForge 21.1.268) · Документация сверяется с кодом автоматически.

@@ -3,8 +3,8 @@ title: Файлы данных
 audience: developer
 status: draft
 source: [src/main/resources]
-updated: 2026-12-13
-commit: ab31e21
+updated: 2026-12-15
+commit: cf2ad87
 ---
 
 # Файлы данных
@@ -23,7 +23,7 @@ commit: ab31e21
 | `recipe/antidote_syringe.json` | Антидот: пустой шприц + золотое яблоко + ферментированный паучий глаз | `crafting_shapeless` |
 | `recipe/antiseptic.json` | Антисептик: бутылка + сахар + уголь | `crafting_shapeless` |
 | `recipe/infected_meat_clean.json` | Очистка: заражённое мясо + антисептик → говядина (антисептик теряет прочность) | `crafting_shapeless` |
-| `recipe/leather_from_rotten_flesh.json` | Кожа: 1 гнилая плоть + 1 антисептик → 1 кожа (антисептик возвращается с прочностью −1) | `crafting_shapeless` |
+| `recipe/leather_from_rotten_flesh.json` | Кожа: 4 гнилая плоть + 1 антисептик → 4 кожи (shapeless, 5 ингредиентов; 3 плоти — нет результата; 8 плоти одним крафтом не сходятся — 2 антисептика на два крафта, с одним остаётся 4 плоти; антисептик возвращается с прочностью −1) | `crafting_shapeless` |
 | `recipe/splint.json` | Шина: кожа, палка, кожа столбцом → 1 шт. | `crafting_shaped` (1×3, шаблон `L/S/L`) |
 | `loot_table/entities/infected_zombie.json` | Дроп заражённого зомби | ванильный loot table |
 | `loot_table/entities/infected_zombie_animal.json` | Дроп зомби-версий животных | ванильный loot table |

@@ -3,8 +3,8 @@ title: Предметы лечения и рецепты
 audience: all
 status: draft
 source: [src/main/resources/data/outbreak/recipe, src/main/java/com/skadiproject/outbreak/Outbreak.java, src/main/java/com/skadiproject/outbreak/MedicalItemEffects.java, src/main/java/com/skadiproject/outbreak/InfectedDrops.java, src/main/java/com/skadiproject/outbreak/AntisepticItem.java, src/main/java/com/skadiproject/outbreak/LimbsMedicalEffects.java, src/main/resources/data/outbreak/loot_modifiers, src/main/resources/data/outbreak/loot_table/chests/medical_loot.json]
-updated: 2026-12-13
-commit: ab31e21
+updated: 2026-12-15
+commit: cf2ad87
 ---
 
 # Предметы лечения и рецепты
@@ -21,7 +21,7 @@ commit: ab31e21
 | ![](images/items/splint.png) | Шина (`splint`) | Чинит сломанную руку или ногу (до 50% прочности); без переломов не применяется и не тратится | 5 с | Стак 16, верстак: кожа-палка-кожа, лут данжей |
 | ![](images/items/empty_syringe.png) | Пустой шприц (`empty_syringe`) | Ингредиент антидота | — | Стак 16 |
 | ![](images/items/antidote_syringe.png) | Шприц с антидотом (`antidote_syringe`) | Лечит заражение и дебаффы волн: шанс 100/75/50% по стадии. Можно применить к другому игроку или начать лечение подходящего заражённого моба (2–5 мин) | 3 с | Стак 16; у игрока расходуется и при неудаче |
-| ![](images/items/antiseptic.png) | Антисептик (`antiseptic`) | В крафте очищает заражённое мясо или превращает гнилую плоть в кожу | — | 4 применения |
+| ![](images/items/antiseptic.png) | Антисептик (`antiseptic`) | В крафте очищает заражённое мясо или превращает **4 гнилой плоти в 4 кожи** (1 применение на 4 плоти) | — | 4 применения |
 | ![](images/items/boss_serum.png) | Редкая сыворотка (`boss_serum`) | Гарантированно снимает заражение игрока на любой стадии и дебаффы волн | 3 с | Трофей боссов, эпический, **с переливом** |
 | ![](images/items/infected_meat.png) | Заражённое мясо (`infected_meat`) | Еда: 4 голода, Голод II (80%); 50% шанс заражения | — | Дроп зомби-животных; с 1.3.1 встречается в сундуках данжей |
 
@@ -102,8 +102,8 @@ commit: ab31e21
 
 ### Кожа 
 
-Бесформенный рецепт: 1 гнилая плоть + 1 антисептик → **1 кожа**
-(`outbreak:leather_from_rotten_flesh`). Антисептик возвращается с
+Бесформенный рецепт из 5 ингредиентов: **4 гнилой плоти + 1 антисептик → 4 кожи**
+(`outbreak:leather_from_rotten_flesh`). 3 плоти с антисептиком результата не дают; 8 плоти одним крафтом не сходятся — на два крафта нужны 2 антисептика (с одним остаётся 4 плоти). Антисептик возвращается с
 прочностью −1 (всего 4 применения); сломанный не возвращается. Как у
 очистки заражённого мяса — источник кожи без коров и лошадей, ценой
 антисептика. Рецепт доступен в книге рецептов (ачивка

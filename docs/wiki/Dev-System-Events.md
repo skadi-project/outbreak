@@ -3,8 +3,8 @@ title: Система событий
 audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/EventState.java, src/main/java/com/skadiproject/outbreak/WaveEventSubscriber.java, src/main/java/com/skadiproject/outbreak/Outbreak.java, src/main/java/com/skadiproject/outbreak/OutbreakStateReset.java, src/main/java/com/skadiproject/outbreak/EventSyncPacket.java, src/main/java/com/skadiproject/outbreak/EventClientHandler.java, src/main/java/com/skadiproject/outbreak/EventClientState.java, src/main/java/com/skadiproject/outbreak/mixin/client/BloodMoonSkyMixin.java]
-updated: 2026-12-13
-commit: ab31e21
+updated: 2026-12-15
+commit: cf2ad87
 ---
 
 # Система событий
@@ -19,7 +19,8 @@ commit: ab31e21
 4. При старте `start(world, type)`:
    - `supply_drop` → `SupplyDropHandler.spawnCrate` (точка в радиусе `supplyDropMinRadius..MaxRadius`, до `supplyDropAttempts` попыток);
    - `horde` → `HordeHandler.executeOnStart` (кольцо спавна);
-   - `blood_moon`/`blue_moon` → немедленный анонс (title + звук).
+   - `blood_moon`/`blue_moon` → один анонс на старт события (title + звук) через `announceOnStart`; ночной тик, смена суток, вторая ночь активного события, повторный запуск и рестарт/переподключение не дублируют анонс (S60.1);
+   - `supply_drop` → `SupplyDropHandler.spawnCrate` (точка в радиусе `supplyDropMinRadius..MaxRadius`, до `supplyDropAttempts` попыток); толпа к ящику — только первое открытие (`onCrateOpened`, putIfAbsent: повторное открытие и переустановка ящика не дублируют очередь; интервал `supplyCrowdTimerMinutes`, лимит `supplyCrowdCount` и бюджеты мира/игрока; выпуск помечается NBT-флагом ящика — перезагрузка чанка не повторяет толпу) (S60.2);
 5. Сообщение всем игрокам и `EventSyncPacket.sendToAll` (клиентские эффекты: туман, небо).
 
 ## Конфликты и длительность

@@ -3,15 +3,15 @@ title: Outbreak — документация
 audience: all
 status: draft
 source: [gradle.properties, CHANGELOG.md, src/main/java/com/skadiproject/outbreak/Outbreak.java, src/main/java/com/skadiproject/outbreak/WaveCalculator.java, src/main/java/com/skadiproject/outbreak/Config.java]
-updated: 2026-12-13
-commit: ab31e21
+updated: 2026-12-15
+commit: cf2ad87
 ---
 
 # Outbreak — документация
 
 Wiki-документация мода «Outbreak» (NeoForge 1.21.1, Java 21). Outbreak — зомби-мод с волнами: каждые 10 игровых суток начинается новая волна эпидемии, зомби умнеют и мутируют, а после 100 суток наступает бесконечное Безумие.
 
-В **1.4.1** исправлены [события при входе и Кровавая луна при осадках](About-Events), [лимиты спавна](Dev-System-Spawning) и [снятие дебаффов волн](Player-Healing-Guide). У заражённых теперь [имена по происхождению или виду](About-Zombies), у скелетов и пауков появился [дополнительный дроп](About-Items-And-Recipes). При обновлении с 1.4.0 проверьте [максимумы HP частей тела и перенос травм](About-Limbs).
+В **1.4.2**: [рейд выбирает населённую деревню, а не безлюдную базу](About-World-Rules) (S59); Кровавая луна [анонсируется ровно один раз на старт](About-Events) (S60.1); толпа [ящика с припасами — только по первому открытию](About-Events) (S60.2); [рецепт кожи: 4 плоти + 1 антисептик → 4 кожи](About-Items-And-Recipes) (S61.1). Ранее в **1.4.1** исправлены [события при входе и Кровавая луна при осадках](About-Events), [лимиты спавна](Dev-System-Spawning) и [снятие дебаффов волн](Player-Healing-Guide); у заражённых [имена по происхождению или виду](About-Zombies), у скелетов и пауков [дополнительный дроп](About-Items-And-Recipes); при обновлении с 1.4.0 проверьте [максимумы HP частей тела и перенос травм](About-Limbs).
 
 **Быстрый старт:** [Установка](Player-Installation) → [Первые дни](Player-First-Days) → [Как лечиться](Player-Healing-Guide).
 
@@ -85,6 +85,6 @@ Wiki-документация мода «Outbreak» (NeoForge 1.21.1, Java 21). 
 | Minecraft | 1.21.1 |
 | Загрузчик | NeoForge 21.1.268 |
 | Java | 21 |
-| Версия мода | 1.4.1 |
+| Версия мода | 1.4.2 |
 | ModID | `outbreak` |
 | Команда мода | `/outbreak` (уровень оператора) |
