@@ -12,12 +12,17 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.Chicken;
+import net.minecraft.world.entity.monster.piglin.Piglin;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-
-import com.skadiproject.outbreak.entity.InfectedZombie;
-
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import com.skadiproject.outbreak.MobReplacementHandler;
+import com.skadiproject.outbreak.entity.InfectedZombie;
 
 /**
  * GameTest-проверки Нижнего мира (S10.3): блокировка враждебного спавна
@@ -90,6 +95,54 @@ public class NetherGameTest {
                     net.minecraft.world.phys.AABB.INFINITE, e -> !(e instanceof InfectedZombie)).size();
             helper.assertTrue(vanillaZombies == 0,
                     "Ванильных враждебных мобов в Нижнем мире быть не должно");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * S66.1: животные превращаются/удаляются только в Верхнем мире; в Нижнем
+     * мире детёныш пиглина и пиглин-джокки (верхом на курице) остаются.
+     * Гейт — {@link MobReplacementHandler#animalConversionAllowed(ServerLevel)}.
+     */
+    @GameTest(template = "empty_test", batch = "s661NetherPiglins")
+    public static void netherAnimalsNotConvertedAndPiglinsStay(GameTestHelper helper) {
+        ServerLevel overworld = helper.getLevel();
+        ServerLevel nether = overworld.getServer().getLevel(Level.NETHER);
+        helper.assertTrue(nether != null, "Нижний мир должен существовать в GameTest");
+
+        // Гейт превращения животных: Верхний мир — да, Нижний мир — нет.
+        helper.assertTrue(MobReplacementHandler.animalConversionAllowed(overworld),
+                "В Верхнем мире животные могут превращаться (S66.1 гейт)");
+        helper.assertTrue(!MobReplacementHandler.animalConversionAllowed(nether),
+                "В Нижнем мире животные не превращаются и не удаляются (S66.1)");
+
+        // Детёныш пиглина и джокки (пиглин верхом на курице) в Нижнем мире —
+        // после тиков оба должны остаться в мире (не исчезнуть).
+        BlockPos pos = helper.absolutePos(new BlockPos(2, 1, 2));
+        var babyPiglin = EntityType.PIGLIN.create(nether);
+        helper.assertTrue(babyPiglin != null, "Пиглин должен создаваться");
+        babyPiglin.setBaby(true);
+        babyPiglin.setPos(pos.getCenter());
+        babyPiglin.setPersistenceRequired();
+        helper.assertTrue(nether.addFreshEntity(babyPiglin), "Детёныш пиглина должен добавиться в Нижний мир");
+
+        var chicken = EntityType.CHICKEN.create(nether);
+        var jockey = EntityType.PIGLIN.create(nether);
+        helper.assertTrue(chicken != null && jockey != null, "Курица и джокки-пиглин должны создаваться");
+        chicken.setPos(pos.getCenter());
+        chicken.setPersistenceRequired();
+        jockey.setBaby(true);
+        jockey.setPos(pos.getCenter());
+        jockey.startRiding(chicken);
+        helper.assertTrue(nether.addFreshEntity(chicken), "Курица-маунт должна добавиться в Нижний мир");
+
+        helper.runAfterDelay(4, () -> {
+            long piglins = nether.getEntities(EntityType.PIGLIN, AABB.INFINITE, e -> true).size();
+            long chickens = nether.getEntities(EntityType.CHICKEN, AABB.INFINITE, e -> true).size();
+            helper.assertTrue(piglins >= 2,
+                    "В Нижнем мире должны остаться оба пиглина (детёныш + джокки), есть " + piglins);
+            helper.assertTrue(chickens >= 1,
+                    "Курица-маунт джокки должна остаться в Нижнем мире, есть " + chickens);
             helper.succeed();
         });
     }

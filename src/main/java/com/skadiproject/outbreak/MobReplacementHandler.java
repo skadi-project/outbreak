@@ -123,7 +123,13 @@ public class MobReplacementHandler {
 
         // Животные (волна 2+): мирные и нейтральные, кроме прирученных (S3.5).
         // Новые детёныши и потомство попадают сюда же при спавне.
+        // S66.1: превращение животных — только Верхний мир. В Нижнем мире
+        // курица (маунт джокки) и прочие животные не превращаются и не
+        // удаляются, иначе детёныш пиглина/пиглин верхом на курице исчезают.
         if (entity instanceof Animal animal && Config.INFECT_ANIMALS.get()) {
+            if (!animalConversionAllowed(level)) {
+                return;
+            }
             WaveState waveState = WaveState.get(level.getServer().overworld());
             if (waveState.getWave() < 2 || isTamed(animal)) return;
             // S58.2: подменяется и превращается только вид, у которого есть
@@ -408,6 +414,15 @@ public class MobReplacementHandler {
      * {@link MobOrigins} возвращает тот же вид, и антидот восстанавливает
      * исходное животное. Неподдерживаемые виды не подменяются и не удаляются.
      */
+    /**
+     * S66.1: превращение/удаление животных разрешено только в Верхнем мире.
+     * В Нижнем мире курица-джиг (маунт пиглина-джокки) и другие животные не
+     * трогаются — иначе детёныш пиглина и пиглин верхом на курице пропадают.
+     */
+    static boolean animalConversionAllowed(ServerLevel level) {
+        return level.dimension() == Level.OVERWORLD;
+    }
+
     static boolean hasCurableVariant(EntityType<?> type) {
         return MobOrigins.typeFor(MobOrigins.codeFor(type)) == type;
     }
