@@ -63,14 +63,14 @@ progress144 check                  # должно быть «Документы 
 
 | Параметр            | Значение         |
 | ------------------- | ---------------- |
-| Обновлено | 2026-12-16 01:16 |
-| Текущий этап | S74 |
-| Текущая задача | S74.1 |
-| Выполнено задач | 2 из 7 |
+| Обновлено | 2026-12-16 01:20 |
+| Текущий этап | S75 |
+| Текущая задача | S75.1 |
+| Выполнено задач | 3 из 7 |
 | Базовая версия мода | 1.4.3            |
 | Открытых блокеров | 0 |
 
-**Следующий шаг:** S74.1, Случайные пулы лута (лекарства/еда/полезное ванильное), режим guaranteed = старый набор, лут один раз при установке.
+**Следующий шаг:** S75.1, Коды 27–34 в MobOrigins + записи TextureRegistry (origin_*), текстуры из checks/infected_zombie, подмена 8 видов (только OVERWORLD, волна>=2, не приручённые), лечение штатным средством 2–5 мин с возвратом вида и иммунитетом, наследование иммунитета при разведении (детёныш двух иммунных родителей иммунен); дельфин/полярный медведь — только иммунитет после излечения.
 
 ## Окружение
 
@@ -82,10 +82,10 @@ progress144 check                  # должно быть «Документы 
 |:----:| ---------------------------------------------- |:----------:|:------:|:-----:|
 | S72 | Рейды разбойников: корректность начала и прохождения | 1 / 1 | 🟨 | 1.4.4 |
 | S73 | Шлемы зомби заражённых деревень | 1 / 1 | 🟨 | 1.4.4 |
-| S74 | Случайный лут supply_drop | 0 / 1 | ⬜ | 1.4.4 |
+| S74 | Случайный лут supply_drop | 1 / 1 | 🟨 | 1.4.4 |
 | S75 | Вариации заражённых для остальных мирных мобов (8 видов, лечение, наследование иммунитета) | 0 / 1 | ⬜ | 1.4.4 |
 | S76 | Регрессия и приёмка 1.4.4 | 0 / 3 | ⬜ | 1.4.4 |
-|  | **Итого** | **2 / 7** |  |  |
+|  | **Итого** | **3 / 7** |  |  |
 
 ## Задачи по этапам
 
@@ -105,7 +105,7 @@ progress144 check                  # должно быть «Документы 
 
 | Задача | Что сделать | Статус | Коммит | Заметки и результат проверки |
 |:------:| --- |:------:|:------:| --- |
-| S74.1 | Случайные пулы лута (лекарства/еда/полезное ванильное), режим guaranteed = старый набор, лут один раз при установке | ⬜ |  |  |
+| S74.1 | Случайные пулы лута (лекарства/еда/полезное ванильное), режим guaranteed = старый набор, лут один раз при установке | ✅ | 43189e3 | ./gradlew build BUILD SUCCESSFUL; ./gradlew runGameTestServer: All 449 required tests passed (база 443 + 6 s741SupplyLoot; 0 регрессий). Config: supplyLootMode=random (guaranteed=старый набор 1.4.3 регрессией), supplyBonusChance=50, supplyBonusItems 6 ванильных id (torch/coal/iron_ingot/wheat/wheat_seeds/stick; неизвестные id — фильтр BuiltInRegistries.ITEM+AIR — пропуск без падения; пустой пул без бонуса), supplyMedWeight/FoodWeight/BonusWeight 3/3/2 (раздел 3 PLAN). SupplyDropHandler.buildCrateLoot random: >=1 лекарство (вес supplyMedWeight, попытки supplyMedItems; запас бинт при 0 попыток), антидот 35%/антисептик 50% отдельными бросками, >=1 еда (supplyFoodItems до 4 видов), один бонусный ванильный предмет при supplyBonusChance (список из конфига валидацией; не найденный id не материализуется). buildGuaranteedCrateLoot — исходный фиксированный набор 1.4.3 ( режим). fillCrateLoot/событие/таймер стягивания/радиусы не тронуты. Тесты (6, батч s741SupplyLoot в SupplyDropGameTest): дефолты конфига (random/50/6 id/веса 3-3-2), guaranteed = старый набор (бинт+таблетки+аптечка, 4 отдельных еды, 0 ванильных), random 20 прогонов (>=2 разных наборов, каждый >=1 лекарства и >=1 еды, бонус встретил за 20), шанс 0 — 20x без бонуса, неизвестный id пропускается (torch приходит при 100%, no_such не материализуется), пустой pool без падения (лекарство+еда есть, бонуса нет). ./gradlew build BUILD SUCCESSFUL — единственное исправление: Items.SEEDS нет в 1.21.1 (Items.WHEAT_SEEDS). Игровая видимость ванильного полезного в ящике — человек по матрице S76.2 п.3 (как S64.1: request-check нет; критерий «тест подтверждает состав» покрыт прогонами). |
 
 ### S75. Вариации заражённых для остальных мирных мобов (8 видов, лечение, наследование иммунитета)
 
@@ -127,6 +127,7 @@ progress144 check                  # должно быть «Документы 
 |:---:| ---------------- |:------:|:-------:| --- |
 | 1 | 2026-12-16 00:36 | S72.1 | 7315ffe | ./gradlew build BUILD SUCCESSFUL; ./gradlew runGameTestServer 437/437 (новый батч s721RaidGates: границы ночи 12999=false/13000=true/22499=true/22501=false; дефолты villageRaidSkipDuringVanillaRaid/villageRaidAnnounce/villageRaidRequirePlayerNear=true; vanillaRaidActiveAt(false-путь) не бросает и false без рейда; villageKey x,z без Y стабилен, resetForTests чистит lastRaidNightByVillage; регрессия прежних рейд-потоков s101/s591/s592 — 0 падений). Гейты кода: рейд только OVERWORLD (overworld() в тике), ночь 13000-22500, волна>=raidStartWave(1), один рейд за ночь на ДЕРЕВНЮ (lastRaidNightByVillage; флаг ставится только при фактическом спавне, поиск бюджета/заражения за пределами уже нет), деревня=POI VILLAGE с живым жителем (S59.1, requireVillagers=true), игрок рядом 128 (или 512 при requirePlayerNear=false; анонимный якорь nearestPlayerTo), при активном ванильном рейде у POI (Raider.getCurrentRaid() != null в радиусе 128 — getAll()/isOngoing() у Raids/Raid в 1.21.1 нет, проверено javap) модовый рейд не стартует (тик + spawnRaid, вторая линия в queueVillageInfection), ExistingMobReplacer не подменяет участников ванильного рейда и жителей с ванильным рейдом у позиции, анонс оставлен (villageRaidAnnounce=true — титул event.outbreak.village_raid.title/subtitle+звук VILLAGE_RAID на месте, grep 2/2 lang), лут/событие supply_drop не тронуты (пункт 3 — S74). API рейда 1.21.1 сверено компилятором+javap (публичные getCurrentRaid/getCenter). Видимый рейд/ванильный рейд/шлемы/лут/вариации — человек по матрице S76.2; request-check на S72.1 не создавал (как S64.1: критерий «тесты подтверждают гейты» покрыт, видимое в игре — приёмка S76.2). |
 | 2 | 2026-12-16 01:16 | S73.1 | 379efa4 | ./gradlew build BUILD SUCCESSFUL; ./gradlew runGameTestServer: All 443 required tests passed (437 база +6 s731; s721RaidGates 4 гейта ночи/дефолты/vanillaRaidActiveAt-false/villageKey; s731VillageHelmet 6: дефолты конфига villageInfectedHelmetEnabled/Chance 1.0/Item leather_helmet, прямой equip кожаный при 1.0 и пусто при 0.0 с restore, рейд-кольцо 40 — шлем у всех 6 при 1.0 через addFreshEntity и 0 при 0.0, ordinary forceInfect без флага без шлема; queue-ветка forceInfect(villager,overworld,true): debug-лог "Village-infection zombie helmet: leather_helmet (chance 1.0)" — выдача шлема кодом выполняется; ЗЖ из очереди в gametest-мире не world-attach стабильно — допущение в журнале, зримый шлем днём на солнце — человек матрица S76.2 п.2 (request-check не создаю, как S64.1)). 1.21.1 API сверено javap (Raider.getCurrentRaid публичен; Raids.getAll/Raid.isOngoing нет — гейт по рейдеру-участнику 128, допущение: рейд без рейдеров в окне не ловится). |
+| 3 | 2026-12-16 01:20 | S74.1 | 43189e3 | ./gradlew build BUILD SUCCESSFUL; ./gradlew runGameTestServer: All 449 required tests passed (база 443 + 6 s741SupplyLoot; 0 регрессий). Config: supplyLootMode=random (guaranteed=старый набор 1.4.3 регрессией), supplyBonusChance=50, supplyBonusItems 6 ванильных id (torch/coal/iron_ingot/wheat/wheat_seeds/stick; неизвестные id — фильтр BuiltInRegistries.ITEM+AIR — пропуск без падения; пустой пул без бонуса), supplyMedWeight/FoodWeight/BonusWeight 3/3/2 (раздел 3 PLAN). SupplyDropHandler.buildCrateLoot random: >=1 лекарство (вес supplyMedWeight, попытки supplyMedItems; запас бинт при 0 попыток), антидот 35%/антисептик 50% отдельными бросками, >=1 еда (supplyFoodItems до 4 видов), один бонусный ванильный предмет при supplyBonusChance (список из конфига валидацией; не найденный id не материализуется). buildGuaranteedCrateLoot — исходный фиксированный набор 1.4.3 ( режим). fillCrateLoot/событие/таймер стягивания/радиусы не тронуты. Тесты (6, батч s741SupplyLoot в SupplyDropGameTest): дефолты конфига (random/50/6 id/веса 3-3-2), guaranteed = старый набор (бинт+таблетки+аптечка, 4 отдельных еды, 0 ванильных), random 20 прогонов (>=2 разных наборов, каждый >=1 лекарства и >=1 еды, бонус встретил за 20), шанс 0 — 20x без бонуса, неизвестный id пропускается (torch приходит при 100%, no_such не материализуется), пустой pool без падения (лекарство+еда есть, бонуса нет). ./gradlew build BUILD SUCCESSFUL — единственное исправление: Items.SEEDS нет в 1.21.1 (Items.WHEAT_SEEDS). Игровая видимость ванильного полезного в ящике — человек по матрице S76.2 п.3 (как S64.1: request-check нет; критерий «тест подтверждает состав» покрыт прогонами). |
 
 ## Журнал сессий
 
