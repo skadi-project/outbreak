@@ -63,10 +63,10 @@ progress143 check                  # должно быть «Документы 
 
 | Параметр            | Значение         |
 | ------------------- | ---------------- |
-| Обновлено | 2026-12-15 18:52 |
+| Обновлено | 2026-12-15 19:13 |
 | Текущий этап | S69 |
 | Текущая задача | S69.1 |
-| Выполнено задач | 6 из 11 |
+| Выполнено задач | 7 из 11 |
 | Базовая версия мода | 1.4.2            |
 | Открытых блокеров | 0 |
 
@@ -87,9 +87,9 @@ progress143 check                  # должно быть «Документы 
 | S67 | Спавн зомби на высоте игрока | 1 / 1 | 🟨 | 1.4.3 |
 | S68 | Взаимоисключение Кровавой и Голубой луны | 1 / 1 | 🟨 | 1.4.3 |
 | S69 | Нейтральность всех зомби при Голубой луне | 0 / 1 | ⬜ | 1.4.3 |
-| S70 | Конечные дебаффы и сниженный шанс | 0 / 1 | ⬜ | 1.4.3 |
+| S70 | Конечные дебаффы и сниженный шанс | 1 / 1 | 🟨 | 1.4.3 |
 | S71 | Регрессия и приёмка 1.4.3 | 0 / 3 | ⬜ | 1.4.3 |
-|  | **Итого** | **6 / 11** |  |  |
+|  | **Итого** | **7 / 11** |  |  |
 
 ## Задачи по этапам
 
@@ -139,7 +139,7 @@ progress143 check                  # должно быть «Документы 
 
 | Задача | Что сделать                                            | Статус | Коммит | Заметки и результат проверки |
 |:------:| ------------------------------------------------------ |:------:|:------:| ---------------------------- |
-| S70.1  | Потолок длительности (60 с) и сниженный шанс наложения | ⬜      |        |                              |
+| S70.1 | Потолок длительности (60 с) и сниженный шанс наложения | ✅ | e58cd8f | Владелец: дебаффы от ударов всё ещё бесконечные. ./gradlew build BUILD SUCCESSFUL; runGameTestServer 431/431. InfectionData.durationFor: все ветви ограничены потолком debuffMaxSeconds*20 (PERMANENT больше не возвращается); applyDebuff: duration = isPermanent?maxTicks : min(entryTicks,maxTicks) — покрывает и записи PERMANENT из старых сохранений; PlayerDebuffHandler.debuffChance итог × Config.DEBUFF_APPLY_CHANCE.get() (по умолчанию 0.5: 5/50/60 -> 2.5/25/30). Конфиг: debuffMaxSeconds (1..120, default 60), debuffApplyChance (0..1, default 0.5). Тест s701DebuffCap (PERMANENT и 99999 тиков режутся до 1200, конечные), обновлены debuffPoolAndLevelsMatchTable (2.5/25/25/30) и MedicalDebuff isInfiniteDuration -> конечная ≤ потолка (wave-слабость/неудачный антидот). Видимые игровые длительности — человек (CHECK-S70.1-01 создан). |
 
 ### S71. Регрессия и приёмка 1.4.3
 
@@ -160,6 +160,7 @@ progress143 check                  # должно быть «Документы 
 | 5   | 2026-12-15 18:16 | S67.1  | e91b2b3 | ./gradlew build BUILD SUCCESSFUL; runGameTestServer 428/428 (без регрессий счёта плотности). spawnOne: валидные кандидаты (x,z в радиусе, surface MOTION_BLOCKING_NO_LEAVES+1, cap, chunk loaded) собираются, при Config.SPAWN_PREFER_PLAYER_HEIGHT (по умолчанию true) выбирается минимум /y - player.getBlockY()/ — колонна на высоте игрока (поверхность) приоритетна, пещера под игроком — запасной вариант (первый по порядку при равенстве); без переключателя — прежнее поведение (первый валидный). Конфиг spawnPreferPlayerHeight (common, default true). Игровая видимость (зомби на поверхности у игрока, не все в пещере) — человек в той же сессии, что и открытый CHECK-S63.1-01.                                                                                                                                                                                                            |
 | 6 | 2026-12-15 18:51 | S65.1 | 693ab1e | Пропущено по решению владельца: вариации заражённых зомби для остальных мирных мобов не реализуются (блокер текстур origin_<вид> снят как «пропустить этап»). Код не менялся; ./gradlew build BUILD SUCCESSFUL (проект не сломан). Перенесено повторно т.к. строка задачи сбросилась после sync. |
 | 7 | 2026-12-15 18:52 | S68.1 | 693ab1e | ./gradlew build BUILD SUCCESSFUL; runGameTestServer 430/430 (батчи s681MoonExclusive: moonsMutuallyExclusiveAndReplace, bothMoonsInSaveResolveToOne; обновлён conflictWithBloodMoon в BlueMoonGameTest и кровь/голубая часть EventSchedulerGameTest). EventState.start: запуск второго лунного события при конфликте ЗАМЕНЯЕТ активное (удаление из active+setDirty, stop без отдельного анонса -> один анонс перехода у нового через announceOnStart guard; обработан и утренний бросок onNewDay, и /outbreak event start — единый путь start()). EventState.load: наследие blood_moon+blue_moon сводится к одной активной (больший остаток дней; при равенстве blood_moon — допущение). Вариант замены — раздел 15 PLAN. Игровая проверка перехода/анонса — человек (вне автопрогона). |
+| 8 | 2026-12-15 19:13 | S70.1 | e58cd8f | Владелец: дебаффы от ударов всё ещё бесконечные. ./gradlew build BUILD SUCCESSFUL; runGameTestServer 431/431. InfectionData.durationFor: все ветви ограничены потолком debuffMaxSeconds*20 (PERMANENT больше не возвращается); applyDebuff: duration = isPermanent?maxTicks : min(entryTicks,maxTicks) — покрывает и записи PERMANENT из старых сохранений; PlayerDebuffHandler.debuffChance итог × Config.DEBUFF_APPLY_CHANCE.get() (по умолчанию 0.5: 5/50/60 -> 2.5/25/30). Конфиг: debuffMaxSeconds (1..120, default 60), debuffApplyChance (0..1, default 0.5). Тест s701DebuffCap (PERMANENT и 99999 тиков режутся до 1200, конечные), обновлены debuffPoolAndLevelsMatchTable (2.5/25/25/30) и MedicalDebuff isInfiniteDuration -> конечная ≤ потолка (wave-слабость/неудачный антидот). Видимые игровые длительности — человек (CHECK-S70.1-01 создан). |
 
 ## Журнал сессий
 
