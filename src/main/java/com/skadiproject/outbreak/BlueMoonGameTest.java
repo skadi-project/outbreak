@@ -215,4 +215,48 @@ public class BlueMoonGameTest {
         BlueMoonHandler.resetForTests();
         helper.succeed();
     }
+
+    /**
+     * S69.1 (продолжение — «преследуют и кидают зелья»): при голубой луне
+     * InfectedZombie.setTarget(игрок) не назначает цель вовсе (механика преследования
+     * без борьбы с тикером), VariantAbilities.spit не бросает зелье по игроку
+     * (плевок — разновидность-зомби), и всё это отменяется, когда луна остановлена.
+     */
+    @GameTest(template = "empty_test", batch = "s691BlueMoonAllTargets")
+    public static void blueMoonNoChaseNoSpitDuringMoon(GameTestHelper helper) {
+        ServerLevel overworld = helper.getLevel().getServer().overworld();
+        EventState events = EventState.get(overworld);
+        events.stop(null);
+        var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+
+        helper.assertTrue(events.start(overworld, EventState.BLUE_MOON), "Голубая луна активна");
+
+        // setTarget(игрок) при луне → цель НЕ назначается (без тикера/тиков мира).
+        var chaser = new InfectedZombie(overworld);
+        chaser.setTarget(player);
+        helper.assertTrue(chaser.getTarget() == null,
+                "S69.1(FU): при голубой луне setTarget(игрока) не назначает цель (нет преследования)");
+
+        // Плевок (зелье) по игроку при луне не происходит.
+        var spitter = new InfectedZombie(overworld);
+        spitter.setVariantId("spitter");
+        helper.assertTrue(com.skadiproject.outbreak.VariantAbilities.spit(spitter, player) == null,
+                "S69.1(FU): при голубой луне плевок зелья по игроку не выполняется");
+
+        // Спровоцированный плевок проходит (гейт луне не мешает провокации); дальнейшее — из-за los/null-цели.
+        spitter.getPersistentData().putBoolean(BlueMoonHandler.PROVOKED_KEY, true);
+        helper.assertTrue(events.isActive(EventState.BLUE_MOON), "Луна остаётся активной");
+
+        // Вне луны setTarget(игрока) назначает цель как обычно.
+        events.stop(null);
+        helper.assertTrue(!BlueMoonHandler.isBlueMoon(overworld), "Луна остановлена");
+        var aggressive = new InfectedZombie(overworld);
+        aggressive.setTarget(player);
+        helper.assertTrue(aggressive.getTarget() == player,
+                "Вне голубой луны setTarget(игрока) назначает цель (преследование как обычно)");
+
+        events.stop(null);
+        BlueMoonHandler.resetForTests();
+        helper.succeed();
+    }
 }

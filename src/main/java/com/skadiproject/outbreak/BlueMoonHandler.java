@@ -59,6 +59,15 @@ public final class BlueMoonHandler {
         return !zombie.getPersistentData().getBoolean(PROVOKED_KEY);
     }
 
+    /**
+     * S69.1 (продолжение): нейтральна ли ЛЮБАЯ Zombie (InfectedZombie и ваниль)
+     * к игрокам при голубой луне — для гейтов спавна/цели/броска зелий
+     * (преследование и «кидание зелий» разновидностью-зомби при луне).
+     */
+    public static boolean isNeutralToPlayers(Zombie zombie, ServerLevel level) {
+        return isBlueMoon(level) && !zombie.getPersistentData().getBoolean(PROVOKED_KEY);
+    }
+
     // ------------------------------------------------------------------
     // Нейтральность: сброс цели + провокация
     // ------------------------------------------------------------------

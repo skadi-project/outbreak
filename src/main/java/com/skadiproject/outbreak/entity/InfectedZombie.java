@@ -321,6 +321,23 @@ public class InfectedZombie extends Zombie {
         return super.canAttack(target);
     }
 
+    /**
+     * S69.1 (преследование): при нейтральной голубой луне моду не берёт цель-игрока
+     * ни одним путём (спавн-контроллер, Орда, ночная толпа, вход в мир, тики
+     * цели-гола) — цель не назначается вовсе, а не только сбрасывается с задержкой,
+     * поэтому зомби не идёт за игроком. Спровоцированный и цели не-игроки — ок.
+     */
+    @Override
+    public void setTarget(net.minecraft.world.entity.LivingEntity target) {
+        if (target instanceof net.minecraft.world.entity.player.Player
+                && this.level() instanceof net.minecraft.server.level.ServerLevel level
+                && com.skadiproject.outbreak.BlueMoonHandler.isBlueMoon(level)
+                && !this.getPersistentData().getBoolean(com.skadiproject.outbreak.BlueMoonHandler.PROVOKED_KEY)) {
+            return; // нейтральность: цель-игрок не назначается
+        }
+        super.setTarget(target);
+    }
+
     /** S7.5: цель лазания по стенам (умение CLIMB, волна 6+); null, пока не включена. */
     private com.skadiproject.outbreak.ZombieClimbGoal climbGoal;
 

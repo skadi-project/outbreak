@@ -272,6 +272,15 @@ public final class VariantAbilities {
      * @return брошенный снаряд или null (нет цели/кулаудн)
      */
     public static ThrownPotion spit(InfectedZombie zombie, Player target) {
+        // S69.1: при нейтральной голубой луне плевок (и любой бросок зелья по
+        // игроку) не происходит вовсе — не только урон отменяется. Цель не-игрок
+        // (житель/голем) и спровоцированный зомби не затрагиваются.
+        if (target instanceof net.minecraft.world.entity.player.Player
+                && zombie.level() instanceof net.minecraft.server.level.ServerLevel sl
+                && BlueMoonHandler.isBlueMoon(sl)
+                && !zombie.getPersistentData().getBoolean(BlueMoonHandler.PROVOKED_KEY)) {
+            return null;
+        }
         if (target == null || zombie.distanceToSqr(target) > SPIT_RANGE * SPIT_RANGE
                 || !zombie.hasLineOfSight(target)) {
             return null;
