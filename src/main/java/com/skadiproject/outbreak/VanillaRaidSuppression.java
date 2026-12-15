@@ -5,11 +5,15 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.raid.Raid;
 import net.minecraft.world.entity.raid.Raider;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * S76.2 (итерация 3, по просьбе владельца после «ванильные рейды начинаются как обычно»):
@@ -32,8 +36,28 @@ public final class VanillaRaidSuppression {
     private VanillaRaidSuppression() {
     }
 
-    /** Гейт раз в секунду (правило 6): sweep существующих рейдеров + BAD_OMEN у игроков. */
+    /** Гейт раз в секунду (правило 6): stop активного ванильного рейда + sweep существующих рейдеров. */
     private static long lastSweepGameTime = -1;
+
+    /** S76.2v4: дурное знамение снимается КАЖДЫЙ серверный тик ДО фазы сущностей (ServerTickEvent.Pre):
+     *  ServerPlayer.tick ванильного триггера рейда эффекта не найдёт — ванильный рейд не стартует
+     *  (полоса/волны/победа рейда не создаются). Список игроков overworld мал — нулевая нагрузка (правило 6). */
+    @SubscribeEvent
+    public static void onServerTickPre(ServerTickEvent.Pre event) {
+        ServerLevel level = event.getServer().overworld();
+        if (level == null) {
+            return;
+        }
+        for (ServerPlayer player : level.players()) {
+            if (player.hasEffect(MobEffects.BAD_OMEN)) {
+                player.removeEffect(MobEffects.BAD_OMEN);
+                if (Config.DEBUG.get()) {
+                    Outbreak.LOGGER.info("[Outbreak] BAD_OMEN снят у {} (S76.2v4: ванильный рейд запрещён, рейд от дурного знамения не стартует)",
+                            player.getGameProfile().getName());
+                }
+            }
+        }
+    }
 
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
@@ -58,15 +82,32 @@ public final class VanillaRaidSuppression {
             }
         }
 
-        // 3) существующие ванильные рейдеры (Raider) — discard без дропа раз в секунду.
+        // 0) активный ванильный рейд (объект Raid — источник полосы у клиента) гасится: рейдеры без рейда — below.
+        Set<Raid> activeRaids = new HashSet<>();
+        for (Raider raider : level.getEntitiesOfClass(Raider.class, sweepBox())) {
+            if (raider.getCurrentRaid() != null) {
+                activeRaids.add(raider.getCurrentRaid());
+            }
+        }
+        for (Raid raid : activeRaids) {
+            raid.stop();
+            if (Config.DEBUG.get()) {
+                Outbreak.LOGGER.info("[Outbreak] Ванильный рейд остановлен (S76.2v4: полоса рейда уходит, рейдеры ниже)");
+            }
+        }
+
+        // 3) существующие ванильные рейдеры (Raider) — discard без дропа раз в секунду (патруль/лагерь/волна/рейд-наездник).
         // Модовый рейд ставит InfectedZombie (не Raider) — не задет.
-        net.minecraft.world.phys.AABB sweepBox =
-                net.minecraft.world.phys.AABB.ofSize(new net.minecraft.world.phys.Vec3(0, 0, 0), 1.0E6, 1.0E4, 1.0E6);
-        for (Raider raider : level.getEntitiesOfClass(Raider.class, sweepBox)) {
+        for (Raider raider : level.getEntitiesOfClass(Raider.class, sweepBox())) {
             if (!raider.isRemoved()) {
                 raider.discard();
             }
         }
+    }
+
+    /** Общий sweep-бокс overworld для рейдеров (1e6 x 1e4 x 1e6 покрывает загруженные чанки уровня). */
+    private static net.minecraft.world.phys.AABB sweepBox() {
+        return net.minecraft.world.phys.AABB.ofSize(new net.minecraft.world.phys.Vec3(0, 0, 0), 1.0E6, 1.0E4, 1.0E6);
     }
 
     @SubscribeEvent
