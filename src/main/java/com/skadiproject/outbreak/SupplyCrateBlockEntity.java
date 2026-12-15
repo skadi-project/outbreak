@@ -43,6 +43,12 @@ public class SupplyCrateBlockEntity extends BlockEntity implements Container,
     /** Ранее заполнен лутом (защита от повторного заполнения). */
     private boolean lootFilled;
 
+    /** Толпа к ящику уже выпущена (NBT-флаг, чтобы не стрелять дважды). */
+    private boolean crowdFired;
+
+    /** Очередь стягивания поднята (NBT-флаг; S60.2: перезагрузка чанка не дублирует). */
+    private boolean crowdPending;
+
     /** Игрок, первым открывший ящик (для таймера стягивания; не сохраняется). */
     @Nullable
     private Player firstOpener;
@@ -79,11 +85,13 @@ public class SupplyCrateBlockEntity extends BlockEntity implements Container,
 
     /**
      * Отметить первое открытие. Возвращает true, если это было первое
-     * открытие (и таймер только что запущен).
+     * открытие (и таймер только что запущен). S60.2: поднимает NBT-флаг
+     * очереди (crowdPending), чтобы события/перезагрузка не дублировали.
      */
     public boolean markOpened(Player player) {
         if (this.openedAtGameTime <= 0 && this.level != null) {
             this.openedAtGameTime = this.level.getGameTime();
+            this.crowdPending = true;
             this.firstOpener = player;
             this.setChanged();
             return true;
@@ -101,6 +109,25 @@ public class SupplyCrateBlockEntity extends BlockEntity implements Container,
         return this.openedAtGameTime > 0;
     }
 
+    /** Толпа к ящику уже выпущена (S60.2: повторное открытие/перезагрузка не дублируют). */
+    public boolean hasFiredCrowd() {
+        return this.crowdFired;
+    }
+
+    /** Очередь стягивания поднята? (S60.2: поглощается при выпуске.) */
+    public boolean isCrowdPending() {
+        return this.crowdPending;
+    }
+
+    /** Пометить выпуск толпы (S60.2: NBT-флаг против повторного стягивания). */
+    public void setCrowdFired(boolean fired) {
+        this.crowdFired = fired;
+        if (fired) {
+            this.crowdPending = false;
+        }
+        this.setChanged();
+    }
+
     @Nullable
     public Player firstOpener() {
         return this.firstOpener;
@@ -115,6 +142,8 @@ public class SupplyCrateBlockEntity extends BlockEntity implements Container,
         super.saveAdditional(tag, registries);
         ContainerHelper.saveAllItems(tag, this.items, registries);
         tag.putBoolean("LootFilled", this.lootFilled);
+        tag.putBoolean("CrowdFired", this.crowdFired);
+        tag.putBoolean("CrowdPending", this.crowdPending);
         tag.putLong("OpenedAt", this.openedAtGameTime);
     }
 
@@ -124,6 +153,8 @@ public class SupplyCrateBlockEntity extends BlockEntity implements Container,
         this.items = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
         ContainerHelper.loadAllItems(tag, this.items, registries);
         this.lootFilled = tag.getBoolean("LootFilled");
+        this.crowdFired = tag.getBoolean("CrowdFired");
+        this.crowdPending = tag.getBoolean("CrowdPending");
         this.openedAtGameTime = tag.getLong("OpenedAt");
     }
 

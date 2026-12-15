@@ -144,4 +144,119 @@ public class SupplyDropGameTest {
         helper.assertTrue(true, "isSafeSpot не бросил исключений");
         helper.succeed();
     }
+
+    // ------------------------------------------------------------------
+    // S60.2: толпа у ящика с припасами — только по штатному триггеру
+    // (первое открытие + интервал + лимиты); установка/разрушение/
+    // переустановка на ту же позицию/перезагрузка чанка не дублируют.
+    // ------------------------------------------------------------------
+
+    /**
+     * S60.2: установка ящика сама по себе НЕ ставит толпу в очередь.
+     */
+    @GameTest(template = "empty_test", batch = "s602CrateCrowdOnlyOnOpen")
+    public static void cratePlacementDoesNotEnqueueCrowd(GameTestHelper helper) {
+        SupplyDropHandler.resetForTests();
+        ServerLevel overworld = helper.getLevel().getServer().overworld();
+        BlockPos pos = helper.absolutePos(new BlockPos(2, 1, 2));
+        helper.setBlock(helper.absolutePos(new BlockPos(2, 0, 2)), Blocks.SMOOTH_STONE);
+        helper.setBlock(pos, Outbreak.SUPPLY_CRATE.get().defaultBlockState());
+        if (overworld.getBlockEntity(pos) instanceof SupplyCrateBlockEntity crate) {
+            crate.fillWithLoot();
+        }
+        helper.assertTrue(!SupplyDropHandler.hasPendingCrate(pos),
+                "Установка ящика не должна ставить толпу в очередь");
+        helper.setBlock(pos, Blocks.AIR);
+        SupplyDropHandler.resetForTests();
+        helper.succeed();
+    }
+
+    /**
+     * S60.2: очередь поднимает ровно первое открытие (markOpened=true),
+     * повторные открытия не дублируют ключ, флаги wasOpened/crowdFired
+     * переживают NBT-раунд (перезагрузка чанка): штатный тик выпустит
+     * толпу один раз, повторная загрузка — не второй.
+     */
+    @GameTest(template = "empty_test", batch = "s602CrateCrowdOnlyOnOpen")
+    public static void firstOpenEnqueuesCrowdOnceAndNbtSurvives(GameTestHelper helper) {
+        SupplyDropHandler.resetForTests();
+        BlockPos pos = new BlockPos(2, 1, 2);
+        BlockPos base = new BlockPos(2, 0, 2);
+        helper.setBlock(base, Blocks.SMOOTH_STONE);
+        helper.setBlock(pos, Outbreak.SUPPLY_CRATE.get().defaultBlockState());
+        var crate = (SupplyCrateBlockEntity) helper.getBlockEntity(pos);
+        helper.assertTrue(crate != null, "Сущность ящика есть");
+        helper.assertTrue(!crate.wasOpened(), "До открытия флагов нет");
+
+        helper.assertTrue(crate.markOpened(helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL)),
+                "Первое открытие поднимает таймер");
+        SupplyDropHandler.onCrateOpened(helper.getLevel(), pos, crate);
+        helper.assertTrue(SupplyDropHandler.hasPendingCrate(pos), "Очередь поднята после первого открытия");
+        int count = SupplyDropHandler.pendingCount();
+
+        // Повторное «открытие»: markOpened=false (из блока onCrateOpened не
+        // вызывается); прямой вызов идемпотентен по putIfAbsent
+        helper.assertTrue(!crate.markOpened(helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL)),
+                "Повторное открытие не сбрасывает таймер");
+        SupplyDropHandler.onCrateOpened(helper.getLevel(), pos, crate);
+        helper.assertTrue(SupplyDropHandler.pendingCount() == count,
+                "Повторное открытие не дублирует очередь: " + SupplyDropHandler.pendingCount() + " vs " + count);
+
+        // NBT-раунд: флаги открытия/выпуска переживают выгрузку чанка;
+        // толпа не может «ожить» второй раз после загрузки
+        var registries = helper.getLevel().registryAccess();
+        var tag = new net.minecraft.nbt.CompoundTag();
+        crate.saveAdditional(tag, registries);
+        helper.assertTrue(tag.getBoolean("CrowdPending"), "CrowdPending сохраняется в NBT");
+        var fresh = new SupplyCrateBlockEntity(pos, Outbreak.SUPPLY_CRATE.get().defaultBlockState());
+        fresh.loadAdditional(tag, registries);
+        helper.assertTrue(fresh.wasOpened(), "wasOpened переживает загрузку");
+        helper.assertTrue(!fresh.hasFiredCrowd(), "До выпуска crowdFired=false");
+        fresh.setCrowdFired(true);
+        var tag2 = new net.minecraft.nbt.CompoundTag();
+        fresh.saveAdditional(tag2, registries);
+        var fired = new SupplyCrateBlockEntity(pos, Outbreak.SUPPLY_CRATE.get().defaultBlockState());
+        fired.loadAdditional(tag2, registries);
+        helper.assertTrue(fired.hasFiredCrowd(), "crowdFired переживает загрузку — тик не повторит толпу");
+
+        helper.setBlock(pos, Blocks.AIR);
+        SupplyDropHandler.resetForTests();
+        helper.succeed();
+    }
+
+    /**
+     * S60.2: разрушение и повторная установка на ту же позицию не
+     * наследуют очередь от ранее открытого ящика (ключ снимается при
+     * поломке, установка снимает возможный хвост — очередь пуста).
+     */
+    @GameTest(template = "empty_test", batch = "s602CrateCrowdOnlyOnOpen")
+    public static void breakAndReplantSamePositionNoCrowd(GameTestHelper helper) {
+        SupplyDropHandler.resetForTests();
+        BlockPos base = new BlockPos(2, 0, 2);
+        BlockPos pos = new BlockPos(2, 1, 2);
+        helper.setBlock(base, Blocks.SMOOTH_STONE);
+        helper.setBlock(pos, Outbreak.SUPPLY_CRATE.get().defaultBlockState());
+        var crate = (SupplyCrateBlockEntity) helper.getBlockEntity(pos);
+        helper.assertTrue(crate != null, "Сущность ящика есть");
+        helper.assertTrue(crate.markOpened(helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL)),
+                "Первое открытие");
+        SupplyDropHandler.onCrateOpened(helper.getLevel(), pos, crate);
+        helper.assertTrue(SupplyDropHandler.hasPendingCrate(pos), "Очередь поднята после открытия");
+
+        // Разрушение: путь «поломка» (BlockDropsEvent + тик) симулируется
+        // публичным API forgetCrate + снятие блока
+        SupplyDropHandler.forgetCrate(pos);
+        helper.setBlock(pos, Blocks.AIR);
+        helper.assertTrue(!SupplyDropHandler.hasPendingCrate(pos), "После разрушения очередь снята");
+
+        // Повторная установка на ту же позицию — без открытия: очереди нет
+        helper.setBlock(pos, Outbreak.SUPPLY_CRATE.get().defaultBlockState());
+        helper.runAfterDelay(10, () -> {
+            helper.assertTrue(!SupplyDropHandler.hasPendingCrate(pos),
+                    "Повторная установка на ту же позицию не наследует очередь");
+            helper.setBlock(pos, Blocks.AIR);
+            SupplyDropHandler.resetForTests();
+            helper.succeed();
+        });
+    }
 }

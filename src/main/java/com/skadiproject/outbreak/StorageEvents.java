@@ -34,6 +34,11 @@ public final class StorageEvents {
                 Outbreak.LOGGER.debug("[Outbreak] Storage indexed at {}", pos.toShortString());
             }
         }
+        // S60.2: установка ящика с припасами не наследует «хвост» очереди
+        // стягивания от разрушенного ящика на той же позиции
+        if (state.is(Outbreak.SUPPLY_CRATE.get())) {
+            SupplyDropHandler.forgetCrate(pos);
+        }
     }
 
     @SubscribeEvent

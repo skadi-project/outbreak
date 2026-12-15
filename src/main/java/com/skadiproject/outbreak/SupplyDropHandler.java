@@ -45,6 +45,20 @@ public final class SupplyDropHandler {
     /** Открытые ящики: позиция (строка) -> true; проверяются на тик сервера. */
     private static final java.util.Map<String, Boolean> PENDING_CROWD = new java.util.concurrent.ConcurrentHashMap<>();
 
+    /**
+     * S60.2: установка ящика (StorageEvents.onBlockPlace) сбрасывает
+     * возможный «хвост» очереди от ранее разрушенного ящика на той же
+     * позиции — повторная установка сама по себе толпу не запускает.
+     */
+    public static void forgetCrate(BlockPos pos) {
+        PENDING_CROWD.remove(pendingKey(pos));
+    }
+
+    /** S60.2: есть ли открытая очередь стягивания по позиции (тесты и StorageEvents). */
+    public static boolean hasPendingCrate(BlockPos pos) {
+        return PENDING_CROWD.containsKey(pendingKey(pos));
+    }
+
     /** Проверка таймера не каждый тик (раз в секунду; правило 6). */
     private static final long CHECK_INTERVAL_TICKS = 20L;
     private static long lastCheckGameTime = -1;
@@ -213,11 +227,13 @@ public final class SupplyDropHandler {
 
     /**
      * Первое открытие ящика игроком: анонс в чат и постановка в очередь
-     * стягивания (позиция хранится по строке координат, переживает
-     * перезапуск через NBT ящика — см. {@link #pendingKey}).
+     * стягивания (S60.2: ровно одна запись на ящик — putIfAbsent;
+     * повторное открытие, переустановка на ту же позицию или перезагрузка
+     * чанка очередь не дублируют). Позиция хранится по строке координат.
      */
     public static void onCrateOpened(ServerLevel level, BlockPos pos, SupplyCrateBlockEntity crate) {
-        PENDING_CROWD.put(pendingKey(pos), true);
+        if (crate == null || !crate.wasOpened()) return;
+        if (PENDING_CROWD.putIfAbsent(pendingKey(pos), true) != null) return;
         int minutes = Config.SUPPLY_CROWD_TIMER_MINUTES.get();
         // S11.1: событие мода outbreak:crate_alert — все игроки слышат сигнал
         OutbreakSounds.play(OutbreakSounds.CRATE_ALERT, level, pos, SoundSource.HOSTILE, 64.0F, 1.1F);
@@ -236,11 +252,15 @@ public final class SupplyDropHandler {
 
     /**
      * Тик сервера: проверять открытые ящики раз в секунду. Если с открытия
-     * прошло достаточно времени — выпустить толпу к ящику и убрать из очереди.
+     * прошло достаточно времени — выпустить толпу к ящику и убрать из
+     * очереди (S60.2: разрушенный ящик снимает очередь; ящик, у которого
+     * толпа уже выпущена (NBT-флаг), не стреляет повторно — перезагрузка
+     * чанка/рестарт «вспоминают» открытие, но не дублируют толпу).
      */
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
         ServerLevel level = event.getServer().overworld();
+        if (level == null) return;
         if (PENDING_CROWD.isEmpty()) return;
         long now = level.getGameTime();
         if (lastCheckGameTime > 0 && now - lastCheckGameTime < CHECK_INTERVAL_TICKS) return;
@@ -257,10 +277,14 @@ public final class SupplyDropHandler {
                 PENDING_CROWD.remove(key); // ящик разрушен — стягивать некуда
                 continue;
             }
-            if (!crate.wasOpened()) continue;
-            if (now - crate.openedAtGameTime() >= openTicks) {
-                spawnCrowdAt(level, pos);
+            if (!crate.wasOpened() || crate.hasFiredCrowd()) {
                 PENDING_CROWD.remove(key);
+                continue;
+            }
+            if (now - crate.openedAtGameTime() >= openTicks) {
+                crate.setCrowdFired(true); // NBT: повторный тик/загрузка не дублируют
+                PENDING_CROWD.remove(key);
+                spawnCrowdAt(level, pos);
             }
         }
     }
@@ -319,6 +343,12 @@ public final class SupplyDropHandler {
             zombie.setTarget(target);
             level.addFreshEntity(zombie);
             spawned++;
+        }
+        // S60.2: пометить ящик «толпа выпущена» (NBT) — повторный тик,
+        // перезагрузка чанка или повторная установка на ту же позицию
+        // не выпускают толпу второй раз
+        if (spawned > 0 && level.getBlockEntity(cratePos) instanceof SupplyCrateBlockEntity crate) {
+            crate.setCrowdFired(true);
         }
         Outbreak.LOGGER.info("[Outbreak] Supply crate crowd: {} zombies at {}",
                 spawned, cratePos.toShortString());
