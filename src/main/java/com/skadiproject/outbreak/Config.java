@@ -668,6 +668,26 @@ public class Config {
     public static final ModConfigSpec.IntValue SUPPLY_ANTIDOTE_CHANCE = BUILDER
             .comment("Chance (%) of an antidote syringe in a supply crate.")
             .defineInRange("supplyAntidoteChance", 35, 0, 100);
+    // S74.1: случайный лут ящика (random по умолчанию), ванильное полезное бонусом (раздел 3 PLANv1_4_4)
+    public static final ModConfigSpec.ConfigValue<String> SUPPLY_LOOT_MODE = BUILDER
+            .comment("Crate loot mode: random (weighted pools, default) or guaranteed (fixed 1.4.3 set).")
+            .define("supplyLootMode", "random");
+    public static final ModConfigSpec.IntValue SUPPLY_BONUS_CHANCE = BUILDER
+            .comment("Chance (%) to add one vanilla 'useful' item (supplyBonusItems) to a random crate.")
+            .defineInRange("supplyBonusChance", 50, 0, 100);
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> SUPPLY_BONUS_ITEMS = BUILDER
+            .comment("Vanilla 'useful' item ids for the random crate bonus (unknown ids are skipped).")
+            .defineList("supplyBonusItems", List.of("minecraft:torch", "minecraft:coal", "minecraft:iron_ingot",
+                    "minecraft:wheat", "minecraft:seeds", "minecraft:stick"), s -> true);
+    public static final ModConfigSpec.IntValue SUPPLY_MED_WEIGHT = BUILDER
+            .comment("Random-mode medicine pool weight (relative; 1..10).")
+            .defineInRange("supplyMedWeight", 3, 1, 10);
+    public static final ModConfigSpec.IntValue SUPPLY_FOOD_WEIGHT = BUILDER
+            .comment("Random-mode food pool weight (relative; 1..10).")
+            .defineInRange("supplyFoodWeight", 3, 1, 10);
+    public static final ModConfigSpec.IntValue SUPPLY_BONUS_WEIGHT = BUILDER
+            .comment("Random-mode bonus pool weight (relative; 1..10).")
+            .defineInRange("supplyBonusWeight", 2, 1, 10);
     public static final ModConfigSpec.IntValue SUPPLY_CROWD_TIMER_MINUTES = BUILDER
             .comment("Minutes after the first crate opening before zombies converge on it.")
             .defineInRange("supplyCrowdTimerMinutes", 5, 1, 60);

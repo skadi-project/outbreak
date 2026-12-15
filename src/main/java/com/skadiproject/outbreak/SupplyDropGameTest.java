@@ -1,10 +1,12 @@
 package com.skadiproject.outbreak;
+import com.skadiproject.outbreak.Config;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -258,5 +260,136 @@ public class SupplyDropGameTest {
             SupplyDropHandler.resetForTests();
             helper.succeed();
         });
+    }
+
+    // ------------------------------------------------------------------
+    // S74.1: случайный лут ящика (ганраантированный/random + ванильное полезное)
+    // ------------------------------------------------------------------
+
+    /** S74.1: дефолты конфига лута: random, шанс 50, 6 полезных id, веса 3/3/2. */
+    @GameTest(template = "empty_test", batch = "s741SupplyLoot")
+    public static void supplyLootConfigDefaults(GameTestHelper helper) {
+        helper.assertTrue("random".equalsIgnoreCase(Config.SUPPLY_LOOT_MODE.get()), "supplyLootMode по умолчанию random");
+        helper.assertTrue(Config.SUPPLY_BONUS_CHANCE.get() == 50, "supplyBonusChance по умолчанию 50");
+        helper.assertTrue(Config.SUPPLY_BONUS_ITEMS.get().size() == 6, "supplyBonusItems: 6 id по умолчанию");
+        helper.assertTrue(Config.SUPPLY_BONUS_ITEMS.get().contains("minecraft:torch"), "supplyBonusItems содержит minecraft:torch");
+        helper.assertTrue(Config.SUPPLY_MED_WEIGHT.get() == 3, "supplyMedWeight по умолчанию 3");
+        helper.assertTrue(Config.SUPPLY_FOOD_WEIGHT.get() == 3, "supplyFoodWeight по умолчанию 3");
+        helper.assertTrue(Config.SUPPLY_BONUS_WEIGHT.get() == 2, "supplyBonusWeight по умолчанию 2");
+        helper.succeed();
+    }
+
+    /** S74.1: режим guaranteed — прежний фиксированный набор 1.4.3 (бинт/таблетки/аптечка, 4 еды), без ванильного бонуса. */
+    @GameTest(template = "empty_test", batch = "s741SupplyLoot")
+    public static void guaranteedModeEqualsOldSet(GameTestHelper helper) {
+        String savedMode = Config.SUPPLY_LOOT_MODE.get();
+        try {
+            Config.SUPPLY_LOOT_MODE.set("guaranteed");
+            java.util.List<ItemStack> loot = SupplyDropHandler.buildCrateLoot();
+            helper.assertTrue(loot.stream().anyMatch(s -> s.getItem() == Outbreak.BANDAGE.get()), "guaranteed: бинт есть");
+            helper.assertTrue(loot.stream().anyMatch(s -> s.getItem() == Outbreak.PILLS.get()), "guaranteed: таблетки есть");
+            helper.assertTrue(loot.stream().anyMatch(s -> s.getItem() == Outbreak.MEDKIT.get()), "guaranteed: аптечка есть");
+            long food = loot.stream().filter(s -> s.getItem() == Items.BREAD || s.getItem() == Items.COOKED_BEEF
+                    || s.getItem() == Items.CARROT || s.getItem() == Items.APPLE).count();
+            helper.assertTrue(food == 4, "guaranteed: 4 вида еды: " + food);
+            long vanilla = loot.stream().filter(s -> s.getItem() == Items.TORCH || s.getItem() == Items.COAL
+                    || s.getItem() == Items.IRON_INGOT || s.getItem() == Items.WHEAT || s.getItem() == Items.WHEAT_SEEDS
+                    || s.getItem() == Items.STICK).count();
+            helper.assertTrue(vanilla == 0, "guaranteed: ванильного бонуса нет: " + vanilla);
+            helper.succeed();
+        } finally {
+            Config.SUPPLY_LOOT_MODE.set(savedMode);
+        }
+    }
+
+    private static boolean isMedicine(ItemStack s) {
+        return s.getItem() == Outbreak.BANDAGE.get() || s.getItem() == Outbreak.PILLS.get()
+                || s.getItem() == Outbreak.MEDKIT.get() || s.getItem() == Outbreak.ANTIDOTE_SYRINGE.get()
+                || s.getItem() == Outbreak.ANTISEPTIC.get();
+    }
+
+    private static boolean isFood(ItemStack s) {
+        return s.getItem() == Items.BREAD || s.getItem() == Items.COOKED_BEEF
+                || s.getItem() == Items.CARROT || s.getItem() == Items.APPLE;
+    }
+
+    private static boolean isVanillaBonus(ItemStack s) {
+        return s.getItem() == Items.TORCH || s.getItem() == Items.COAL || s.getItem() == Items.IRON_INGOT
+                || s.getItem() == Items.WHEAT || s.getItem() == Items.WHEAT_SEEDS || s.getItem() == Items.STICK;
+    }
+
+    /** S74.1: random — 20 прогонов: наборы различаются, в каждом >=1 лекарство и >=1 еда; ванильный бонус попадается. */
+    @GameTest(template = "empty_test", batch = "s741SupplyLoot")
+    public static void randomModeVariesAndAlwaysMedicineAndFood(GameTestHelper helper) {
+        java.util.Set<String> distinct = new java.util.HashSet<>();
+        boolean bonusSeen = false;
+        for (int i = 0; i < 20; i++) {
+            java.util.List<ItemStack> loot = SupplyDropHandler.buildCrateLoot();
+            distinct.add(loot.stream().map(ItemStack::toString).toList().toString());
+            helper.assertTrue(loot.stream().anyMatch(SupplyDropGameTest::isMedicine), "random: в ящике >=1 лекарство (прогон " + i + ")");
+            helper.assertTrue(loot.stream().anyMatch(SupplyDropGameTest::isFood), "random: в ящике >=1 еда (прогон " + i + ")");
+            if (loot.stream().anyMatch(SupplyDropGameTest::isVanillaBonus)) bonusSeen = true;
+        }
+        helper.assertTrue(distinct.size() >= 2, "random: наборы различаются: " + distinct.size());
+        helper.assertTrue(bonusSeen, "random: ванильный бонус встретился за 20 прогонов (шанс 50%)");
+        helper.succeed();
+    }
+
+    /** S74.1: random при supplyBonusChance=0 — ванильного бонуса не попадается (конфиг восстанавливается). */
+    @GameTest(template = "empty_test", batch = "s741SupplyLoot")
+    public static void randomModeNoVanillaBonusAtChanceZero(GameTestHelper helper) {
+        int saved = Config.SUPPLY_BONUS_CHANCE.get();
+        try {
+            Config.SUPPLY_BONUS_CHANCE.set(0);
+            for (int i = 0; i < 20; i++) {
+                java.util.List<ItemStack> loot = SupplyDropHandler.buildCrateLoot();
+                helper.assertTrue(loot.stream().noneMatch(SupplyDropGameTest::isVanillaBonus),
+                        "Шанс 0: ванильного бонуса нет (прогон " + i + ")");
+            }
+            helper.succeed();
+        } finally {
+            Config.SUPPLY_BONUS_CHANCE.set(saved);
+        }
+    }
+
+    /** S74.1: неизвестный id в supplyBonusItems пропускается (без падения), torch с шансом 100 приходит. */
+    @GameTest(template = "empty_test", batch = "s741SupplyLoot")
+    public static void unknownBonusItemSkipped(GameTestHelper helper) {
+        java.util.List<String> saved = new java.util.ArrayList<>(Config.SUPPLY_BONUS_ITEMS.get());
+        int savedChance = Config.SUPPLY_BONUS_CHANCE.get();
+        try {
+            Config.SUPPLY_BONUS_ITEMS.set(java.util.List.of("outbreak:no_such_item", "minecraft:torch"));
+            Config.SUPPLY_BONUS_CHANCE.set(100);
+            for (int i = 0; i < 20; i++) {
+                java.util.List<ItemStack> loot = SupplyDropHandler.buildCrateLoot();
+                helper.assertTrue(loot.stream().anyMatch(s -> s.getItem() == Items.TORCH),
+                        "Неизвестный id пропущен, torch присутствует (прогон " + i + ")");
+                helper.assertTrue(loot.stream().noneMatch(s -> s.getItem().toString().contains("no_such")),
+                        "Неизвестный id не материализовался (прогон " + i + ")");
+            }
+            helper.succeed();
+        } finally {
+            Config.SUPPLY_BONUS_ITEMS.set(saved);
+            Config.SUPPLY_BONUS_CHANCE.set(savedChance);
+        }
+    }
+
+    /** S74.1: пустой пул полезного — ящик без бонуса, без падения (пустой список). */
+    @GameTest(template = "empty_test", batch = "s741SupplyLoot")
+    public static void emptyBonusPoolNoCrash(GameTestHelper helper) {
+        java.util.List<String> saved = new java.util.ArrayList<>(Config.SUPPLY_BONUS_ITEMS.get());
+        int savedChance = Config.SUPPLY_BONUS_CHANCE.get();
+        try {
+            Config.SUPPLY_BONUS_ITEMS.set(java.util.List.of());
+            Config.SUPPLY_BONUS_CHANCE.set(100);
+            java.util.List<ItemStack> loot = SupplyDropHandler.buildCrateLoot();
+            helper.assertTrue(loot.stream().anyMatch(SupplyDropGameTest::isMedicine), "Пустой пул: лекарство есть");
+            helper.assertTrue(loot.stream().anyMatch(SupplyDropGameTest::isFood), "Пустой пул: еда есть");
+            helper.assertTrue(loot.stream().noneMatch(SupplyDropGameTest::isVanillaBonus), "Пустой пул: бонуса нет");
+            helper.succeed();
+        } finally {
+            Config.SUPPLY_BONUS_ITEMS.set(saved);
+            Config.SUPPLY_BONUS_CHANCE.set(savedChance);
+        }
     }
 }

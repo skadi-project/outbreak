@@ -4,6 +4,7 @@ import com.skadiproject.outbreak.entity.InfectedZombie;
 
 import java.util.List;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.network.chat.Component;
@@ -169,14 +170,92 @@ public final class SupplyDropHandler {
     // ------------------------------------------------------------------
 
     /**
-     * Собрать набор лута ящика (временный список): лекарства и еда.
-     * GameTest и утилиты читают состав отсюда.
+     * S74.1: случайный лут ящика (supplyLootMode=random по умолчанию): всегда >= 1 лекарство
+     * (модовое) с весом supplyMedWeight (бинт/таблетки/аптечка + антидот 35%/антисептик 50%
+     * отдельными шансами), >= 1 еда (ванильная, вес supplyFoodWeight) и один «полезный
+     * ванильный предмет» из supplyBonusItems с шансом supplyBonusChance (вес supplyBonusWeight).
+     * supplyLootMode=guaranteed — прежний фиксированный набор 1.4.3 (регрессия).
      */
     public static java.util.List<ItemStack> buildCrateLoot() {
+        java.util.List<ItemStack> loot = new java.util.ArrayList<>();
+        if ("guaranteed".equalsIgnoreCase(Config.SUPPLY_LOOT_MODE.get())) {
+            return buildGuaranteedCrateLoot();
+        }
+
+        java.util.Random random = new java.util.Random();
+        // Лекарства (модовые): всегда >= 1; число попыток = supplyMedItems, вид с весом med
+        java.util.List<java.util.function.Supplier<ItemStack>> medPool = List.of(
+                () -> stack(Outbreak.BANDAGE.get(), 1 + random.nextInt(2)),
+                () -> stack(Outbreak.PILLS.get(), 1 + random.nextInt(3)),
+                () -> stack(Outbreak.MEDKIT.get(), 1),
+                () -> stack(Outbreak.ANTIDOTE_SYRINGE.get(), 1),
+                () -> stack(Outbreak.ANTISEPTIC.get(), 1));
+        int meds = Config.SUPPLY_MED_ITEMS.get();
+        boolean medicineAdded = false;
+        for (int i = 0; i < meds; i++) {
+            int medWeight = Config.SUPPLY_MED_WEIGHT.get();
+            boolean bandageBias = medWeight > 0 && random.nextInt(4) == 0;
+            loot.add((bandageBias ? medPool.get(0) : medPool.get(random.nextInt(medPool.size()))).get());
+            medicineAdded = true;
+        }
+        if (!medicineAdded) {
+            // запас: бинт всегда доступен (обязательное лекарство)
+            loot.add(stack(Outbreak.BANDAGE.get(), 1 + random.nextInt(2)));
+            medicineAdded = true;
+        }
+        // Антидот/антисептик: отдельные шансы (35% / 50%) как в фиксированном наборе
+        if (random.nextInt(100) < Config.SUPPLY_ANTIDOTE_CHANCE.get()) {
+            loot.add(stack(Outbreak.ANTIDOTE_SYRINGE.get(), 1));
+        }
+        if (random.nextInt(100) < 50) {
+            loot.add(stack(Outbreak.ANTISEPTIC.get(), 1));
+        }
+
+        // Еда: ванильная, >= 1 вид (supplyFoodItems, до 4; вес food — равный выбор пула)
+        java.util.List<java.util.function.Supplier<ItemStack>> foodPool = List.of(
+                () -> stack(net.minecraft.world.item.Items.BREAD, 2 + random.nextInt(3)),
+                () -> stack(net.minecraft.world.item.Items.COOKED_BEEF, 2 + random.nextInt(3)),
+                () -> stack(net.minecraft.world.item.Items.CARROT, 3 + random.nextInt(3)),
+                () -> stack(net.minecraft.world.item.Items.APPLE, 2 + random.nextInt(2)));
+        int food = Config.SUPPLY_FOOD_ITEMS.get();
+        boolean foodAdded = false;
+        for (int i = 0; i < food; i++) {
+            loot.add(foodPool.get(random.nextInt(foodPool.size())).get());
+            foodAdded = true;
+        }
+        if (!foodAdded) {
+            loot.add(foodPool.get(0).get());
+            foodAdded = true;
+        }
+
+        // Полезное ванильное: один предмет с шансом supplyBonusChance (неизвестный id пропускается)
+        if (random.nextInt(100) < Config.SUPPLY_BONUS_CHANCE.get() && !Config.SUPPLY_BONUS_ITEMS.get().isEmpty()) {
+            java.util.List<String> bonusIds = new java.util.ArrayList<>();
+            for (Object candidate : Config.SUPPLY_BONUS_ITEMS.get()) {
+                if (candidate instanceof String id) {
+                    net.minecraft.world.item.Item item = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                            .get(net.minecraft.resources.ResourceLocation.tryParse(id));
+                    if (item != null && item != net.minecraft.world.item.Items.AIR) {
+                        bonusIds.add(id);
+                    }
+                }
+            }
+            if (!bonusIds.isEmpty()) {
+                String id = bonusIds.get(random.nextInt(bonusIds.size()));
+                net.minecraft.world.item.Item bonus = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                        .get(net.minecraft.resources.ResourceLocation.tryParse(id));
+                if (bonus != null && bonus != net.minecraft.world.item.Items.AIR) {
+                    loot.add(new ItemStack(bonus));
+                }
+            }
+        }
+        return loot;
+    }
+
+    /** S74.1: режим guaranteed — прежний фиксированный набор 1.4.3 (регрессия; ванильного бонуса нет). */
+    public static java.util.List<ItemStack> buildGuaranteedCrateLoot() {
         java.util.Random random = new java.util.Random();
         java.util.List<ItemStack> loot = new java.util.ArrayList<>();
-
-        // Лекарства: бинт/таблетки/аптечка + шанс антидота и антисептика
         int meds = Config.SUPPLY_MED_ITEMS.get();
         loot.add(stack(Outbreak.BANDAGE.get(), 1 + random.nextInt(2)));
         if (meds >= 2) loot.add(stack(Outbreak.PILLS.get(), 1 + random.nextInt(3)));
@@ -187,10 +266,8 @@ public final class SupplyDropHandler {
         if (random.nextInt(100) < 50) {
             loot.add(stack(Outbreak.ANTISEPTIC.get(), 1));
         }
-
-        // Еда: ванильные продукты, не заражённые
         int food = Config.SUPPLY_FOOD_ITEMS.get();
-        java.util.List<ItemStack> foods = java.util.List.of(
+        java.util.List<ItemStack> foods = List.of(
                 stack(net.minecraft.world.item.Items.BREAD, 2 + random.nextInt(3)),
                 stack(net.minecraft.world.item.Items.COOKED_BEEF, 2 + random.nextInt(3)),
                 stack(net.minecraft.world.item.Items.CARROT, 3 + random.nextInt(3)),
