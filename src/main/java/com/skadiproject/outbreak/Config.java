@@ -710,6 +710,14 @@ public class Config {
     public static final ModConfigSpec.IntValue VILLAGE_RAID_PER_WAVE = BUILDER
             .comment("Extra zombies per wave above the starting wave.")
             .defineInRange("villageRaidPerWave", 2, 0, 16);
+    // S59.1: присутствие жителей — доказательство, что POI-точка деревня,
+    // а не безлюдная база игрока (PLANv1_4_2 раздел 4)
+    public static final ModConfigSpec.IntValue VILLAGE_RAID_VILLAGER_RADIUS = BUILDER
+            .comment("A village POI counts as a raid target only if a living villager is within this radius (blocks) of it.")
+            .defineInRange("villageRaidVillagerRadius", 32, 1, 128);
+    public static final ModConfigSpec.IntValue VILLAGE_RAID_MAX_CANDIDATES = BUILDER
+            .comment("Maximum number of village POI candidates examined per raid target search (nearest first).")
+            .defineInRange("villageRaidMaxCandidates", 8, 1, 64);
 
     // S10.3: Нижний мир (PLAN.md раздел 9: стержни ифрита только из сундуков крепостей)
     public static final ModConfigSpec.IntValue NETHER_BLAZE_ROD_COUNT = BUILDER

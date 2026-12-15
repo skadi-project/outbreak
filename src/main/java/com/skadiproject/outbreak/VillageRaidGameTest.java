@@ -8,6 +8,12 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -110,5 +116,145 @@ public class VillageRaidGameTest {
         // но если тестовый мир рядом с деревней — результат валиден в обоих случаях
         helper.assertTrue(true, "findNearestVillage не бросил исключений");
         helper.succeed();
+    }
+
+    // ------------------------------------------------------------------
+    // S59.1: POI без живых жителей — не цель рейда (PLANv1_4_2 раздел 4)
+    // ------------------------------------------------------------------
+
+    /**
+     * Состояние ячейки тестов: убрать жителей предыдущих батчей (иначе
+     * гейт жителей заденет чужих) и вырыть воздушный карман с полом —
+     * сущности не задыхаются в блоках и не падают. Карман в пределах
+     * своей ячейки сетки (x,z 2..5 — между барьерами соседних ячеек).
+     */
+    private static void prepareCell(GameTestHelper helper, ServerLevel level, BlockPos center) {
+        AABB box = AABB.ofSize(Vec3.atCenterOf(center), 256.0, 256.0, 256.0);
+        for (Villager v : level.getEntitiesOfClass(Villager.class, box)) {
+            v.discard();
+        }
+        for (int x = 2; x <= 5; x++) {
+            for (int z = 2; z <= 5; z++) {
+                helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+                helper.setBlock(new BlockPos(x, 1, z), Blocks.AIR);
+                helper.setBlock(new BlockPos(x, 2, z), Blocks.AIR);
+            }
+        }
+    }
+
+    /** Кровать как POI-точка деревни: village-POI имеют только HEAD-половины. */
+    private static BlockState bedHead() {
+        return Blocks.RED_BED.defaultBlockState().setValue(BedBlock.PART, BedPart.HEAD);
+    }
+
+    /**
+     * S59.1: база игрока — только POI (кровать + колокол + рабочий блок),
+     * живых жителей нет. Старый вид «только POI» базу видит, но выбор
+     * цели рейда её не выбирает: рейд на безлюдную базу не идёт.
+     */
+    @GameTest(template = "empty_test", batch = "s591PoiOnlyBase")
+    public static void poiOnlyBaseNotRaidTarget(GameTestHelper helper) {
+        ServerLevel overworld = overworld(helper);
+        BlockPos center = helper.absolutePos(new BlockPos(0, 0, 0));
+        prepareCell(helper, overworld, center);
+
+        BlockPos bedPos = helper.absolutePos(new BlockPos(2, 1, 2));
+        BlockPos bellPos = helper.absolutePos(new BlockPos(3, 1, 2));
+        BlockPos jobPos = helper.absolutePos(new BlockPos(4, 1, 2));
+        helper.setBlock(new BlockPos(2, 1, 2), bedHead());
+        helper.setBlock(new BlockPos(3, 1, 2), Blocks.BELL);
+        helper.setBlock(new BlockPos(4, 1, 2), Blocks.COMPOSTER);
+
+        // POI регистрируются через очередь сервера — ждём тиков
+        helper.runAfterDelay(10, () -> {
+            BlockPos poiOnly = VillageRaidHandler.findNearestVillage(overworld, center, 64, false);
+            helper.assertTrue(poiOnly != null
+                    && (poiOnly.equals(bedPos) || poiOnly.equals(bellPos) || poiOnly.equals(jobPos)),
+                    "Без проверки жителей база видна как POI-деревня: " + poiOnly);
+            BlockPos gated = VillageRaidHandler.findNearestVillage(overworld, center, 64, true);
+            helper.assertTrue(gated == null,
+                    "Безлюдная база не цель рейда (выбрано " + gated + ")");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * S59.1: деревня без живых жителей — рядом только зомби-житель.
+     * Зомби-житель живым жителем не считается, рейд не идёт.
+     */
+    @GameTest(template = "empty_test", batch = "s591InfectedVillage")
+    public static void infectedVillageNotRaidTarget(GameTestHelper helper) {
+        ServerLevel overworld = overworld(helper);
+        BlockPos center = helper.absolutePos(new BlockPos(0, 0, 0));
+        prepareCell(helper, overworld, center);
+
+        BlockPos bedPos = helper.absolutePos(new BlockPos(2, 1, 2));
+        BlockPos bellPos = helper.absolutePos(new BlockPos(3, 1, 2));
+        helper.setBlock(new BlockPos(2, 1, 2), bedHead());
+        helper.setBlock(new BlockPos(3, 1, 2), Blocks.BELL);
+        var zv = helper.spawnWithNoFreeWill(EntityType.ZOMBIE_VILLAGER, new BlockPos(4, 1, 2));
+
+        helper.runAfterDelay(10, () -> {
+            BlockPos poiOnly = VillageRaidHandler.findNearestVillage(overworld, center, 64, false);
+            helper.assertTrue(poiOnly != null
+                    && (poiOnly.equals(bedPos) || poiOnly.equals(bellPos)),
+                    "Без проверки жителей деревня видна как POI: " + poiOnly);
+            helper.assertTrue(!zv.isRemoved(), "Зомби-житель жив в момент проверки");
+            BlockPos gated = VillageRaidHandler.findNearestVillage(overworld, center, 64, true);
+            helper.assertTrue(gated == null,
+                    "Зомби-житель не делает деревню целью рейда (выбрано " + gated + ")");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * S59.1: рядом населённая точка — цель рейда выбирается на ней, а не на
+     * безлюдной POI-базе. Радиус жителей урезан до 2, чтобы две точки
+     * разделялись в пределах одной тестовой ячейки (иначе радиус 32
+     * валидировал бы обе точки одним жителем).
+     */
+    @GameTest(template = "empty_test", batch = "s591PopulatedPoint")
+    public static void populatedPointWinsOverPoiBase(GameTestHelper helper) {
+        ServerLevel overworld = overworld(helper);
+        BlockPos center = helper.absolutePos(new BlockPos(0, 0, 0));
+        prepareCell(helper, overworld, center);
+
+        int savedRadius = Config.VILLAGE_RAID_VILLAGER_RADIUS.get();
+        Config.VILLAGE_RAID_VILLAGER_RADIUS.set(2);
+
+        BlockPos basePos = helper.absolutePos(new BlockPos(2, 1, 2));  // безлюдная база
+        BlockPos popPos = helper.absolutePos(new BlockPos(5, 1, 4));   // населённая точка
+        helper.setBlock(new BlockPos(2, 1, 2), bedHead());
+        helper.setBlock(new BlockPos(5, 1, 4), bedHead());
+        // Житель спавнится внутри колбэка проверки: батчи GameTest идут
+        // вперемешку, и за 10 тиков ожидания регистрации POI соседний
+        //.batch мог бы убрать жителя (зачистка жителей) или заразить его
+        // (RemoteVillageInfection). Спавн непосредственно перед выборкой
+        // делает проверку атомарной — между спавном и запросом других
+        // тестов не выполняется.
+
+        helper.runAfterDelay(10, () -> {
+            Villager villager = null;
+            try {
+                BlockPos poiOnly = VillageRaidHandler.findNearestVillage(overworld, center, 64, false);
+                helper.assertTrue(poiOnly != null && poiOnly.equals(basePos),
+                        "Без проверки жителей выбрана ближайшая POI-база: " + poiOnly);
+                // Житель в (5,1,5): вне коробки радиуса 2 вокруг базы
+                // (Δx=3, Δz=3 > 2 — база отбраковывается), внутри коробки
+                // населённой точки (Δz=1 — точка выбирается).
+                villager = (Villager) helper.spawnWithNoFreeWill(EntityType.VILLAGER,
+                        new BlockPos(5, 1, 5));
+                InfectionImmunity.grant(villager);
+                BlockPos gated = VillageRaidHandler.findNearestVillage(overworld, center, 64, true);
+                helper.assertTrue(popPos.equals(gated),
+                        "Цель рейда — населённая точка, а не безлюдная база: " + gated);
+            } finally {
+                Config.VILLAGE_RAID_VILLAGER_RADIUS.set(savedRadius);
+                if (villager != null) {
+                    villager.discard();
+                }
+            }
+            helper.succeed();
+        });
     }
 }

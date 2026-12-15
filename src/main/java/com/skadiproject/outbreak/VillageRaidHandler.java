@@ -34,7 +34,9 @@ import java.util.Random;
  * (превращаются в зомби-жителей через механику S3.4).
  *
  * <p>Деревня определяется по POI (points of interest): кровати
- * ({@code home}) и колокол ({@code meeting}) через {@code PoiManager}.
+ * ({@code home}), колокол ({@code meeting}) и рабочие блоки через
+ * {@code PoiManager}, но только там, где рядом есть живые жители
+ * (S59.1: безлюдная база с кроватями и колоколом целью не считается).
  * Рейд — одна ночь на волну (защита от повторов флагом ночи).
  */
 @EventBusSubscriber(modid = Outbreak.MODID)
@@ -98,22 +100,56 @@ public final class VillageRaidHandler {
 
     /**
      * Ближайшая деревня к точке: POI-точки категории {@code village}
-     * (кровати/колокол) в радиусе {@code radius} от pos.
+     * (кровати/колокол/рабочие блоки) в радиусе {@code radius} от pos,
+     * у которых рядом есть живые жители.
      *
-     * @return центр деревни (первая найденная POI-точка) или null
+     * <p>S59.1 (PLANv1_4_2 раздел 4): одни лишь блоки интереса не
+     * доказательство присутствия жителей — безлюдная база игрока с
+     * кроватями, рабочими блоками и колоколом не цель рейда. Кандидаты
+     * просматриваются от ближайшего, не больше
+     * {@code villageRaidMaxCandidates} (правило 6: поиск ограничен).
+     *
+     * @return центр деревни (первая POI-точка с жителями рядом) или null
      */
     public static BlockPos findNearestVillage(ServerLevel level, BlockPos pos, int radius) {
+        return findNearestVillage(level, pos, radius, true);
+    }
+
+    /**
+     * То же, что {@link #findNearestVillage(ServerLevel, BlockPos, int)}, но
+     * с возможностью выключить проверку живых жителей:
+     * {@code requireVillagers=false} — старый вид «только POI» (нужен в
+     * тестах, чтобы показать, что база видна как POI, но не выбирается).
+     */
+    public static BlockPos findNearestVillage(ServerLevel level, BlockPos pos, int radius,
+            boolean requireVillagers) {
         var poiManager = level.getPoiManager();
-        return poiManager.getInSquare(
+        var candidates = poiManager.getInSquare(
                         holder -> holder.is(PoiTypeTags.VILLAGE), pos, radius,
                         net.minecraft.world.entity.ai.village.poi.PoiManager.Occupancy.ANY)
-                .min((a, b) -> {
-                    double da = a.getPos().distSqr(pos);
-                    double db = b.getPos().distSqr(pos);
-                    return Double.compare(da, db);
-                })
                 .map(r -> new BlockPos(r.getPos()))
-                .orElse(null);
+                .sorted((a, b) -> Double.compare(a.distSqr(pos), b.distSqr(pos)))
+                .limit(Math.max(1, Config.VILLAGE_RAID_MAX_CANDIDATES.get()))
+                .toList();
+        for (BlockPos candidate : candidates) {
+            if (!requireVillagers || hasLivingVillagersNearby(level, candidate)) {
+                return candidate;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Живые жители рядом (S59.1): хотя бы один {@code Villager} в радиусе
+     * {@code villageRaidVillagerRadius} от точки. Зомби-житель
+     * ({@code ZombieVillager}) живым жителем не считается.
+     */
+    public static boolean hasLivingVillagersNearby(ServerLevel level, BlockPos pos) {
+        int r = Config.VILLAGE_RAID_VILLAGER_RADIUS.get();
+        return !level.getEntitiesOfClass(Villager.class,
+                AABB.ofSize(new net.minecraft.world.phys.Vec3(
+                        pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5),
+                        r * 2.0, r * 2.0, r * 2.0)).isEmpty();
     }
 
     /**
