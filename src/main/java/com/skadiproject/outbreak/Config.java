@@ -52,6 +52,10 @@ public class Config {
     public static final ModConfigSpec.IntValue SPAWN_BATCH_MAX_PER_TICK = BUILDER
             .comment("How many zombies the density controller may add per tick.")
             .defineInRange("spawnBatchMaxPerTick", 2, 1, 64);
+    // S67.1: приоритет высоты игрока при выборе позиции спавна (поверхность, не пещера под ним)
+    public static final ModConfigSpec.BooleanValue SPAWN_PREFER_PLAYER_HEIGHT = BUILDER
+            .comment("Zombies spawn preferentially near the player's height, not in a cave beneath them (S67.1)")
+            .define("spawnPreferPlayerHeight", true);
     public static final ModConfigSpec.BooleanValue THROTTLE_ENABLED = BUILDER
             .comment("Pause zombie growth while the server TPS is low (existing zombies are kept).")
             .define("throttleEnabled", true);

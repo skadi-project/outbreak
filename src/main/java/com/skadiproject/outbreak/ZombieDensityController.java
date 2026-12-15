@@ -243,9 +243,12 @@ public final class ZombieDensityController {
         return spawned;
     }
 
-    /** Один зомби мода на допустимой позиции вокруг игрока. */
+    /** Один зомби мода на допустимой позиции вокруг игрока (S67.1: высота игрока приоритетна). */
     private static boolean spawnOne(ServerLevel level, net.minecraft.world.entity.player.Player player, int wave) {
         RandomSource random = level.random;
+        int playerY = player.getBlockY();
+        record Candidate(double x, int y, double z) {}
+        java.util.List<Candidate> valid = new java.util.ArrayList<>();
         for (int attempt = 0; attempt < PLACEMENT_ATTEMPTS; attempt++) {
             double angle = random.nextDouble() * Math.PI * 2;
             double radius = MIN_SPAWN_RADIUS
@@ -264,25 +267,35 @@ public final class ZombieDensityController {
                     || ZombieCapHandler.capReached(level, x, y, z)) {
                 continue;
             }
-            var zombie = new InfectedZombie(level);
-            zombie.moveTo(x, y, z, 0.0F, 0.0F);
-            zombie.setOrigin(MobOrigins.ZOMBIE);
-            var variant = ZombieVariants.pick(wave, level.random);
-            zombie.setVariantId(variant == null ? ZombieVariants.BASE_ID : variant.id());
-            ZombieSkillManager.applySkills(zombie, wave);
-            zombie.setTarget(player);
-            // Спавн вручную: NaturalSpawner и ванильный лимит MONSTER в этом
-            // пути не участвуют (S30.2; Mob.setSpawnType не публичный —
-            // тип задаётся только через finalizeSpawn)
-            if (!level.noCollision(zombie)) {
-                zombie.discard();
-                continue;
-            }
-            if (level.addFreshEntity(zombie)) {
-                return true;
-            }
+            // S67.1: если колонна слишком далеко по высоте от игрока (пещера под ним),
+            // кандидат всё равно рассматриваем, но только когда ближе ничего нет.
+            valid.add(new Candidate(x, y, z));
         }
-        return false;
+        if (valid.isEmpty()) {
+            return false;
+        }
+        Candidate pick = valid.get(0);
+        if (Config.SPAWN_PREFER_PLAYER_HEIGHT.get()) {
+            // Географически ближе к высоте игрока: минимум |ΔY| (первое при равенстве).
+            pick = valid.stream()
+                    .min(java.util.Comparator.comparingInt(c -> Math.abs(c.y() - playerY)))
+                    .orElse(pick);
+        }
+        var zombie = new InfectedZombie(level);
+        zombie.moveTo(pick.x(), pick.y(), pick.z(), 0.0F, 0.0F);
+        zombie.setOrigin(MobOrigins.ZOMBIE);
+        var variant = ZombieVariants.pick(wave, level.random);
+        zombie.setVariantId(variant == null ? ZombieVariants.BASE_ID : variant.id());
+        ZombieSkillManager.applySkills(zombie, wave);
+        zombie.setTarget(player);
+        // Спавн вручную: NaturalSpawner и ванильный лимит MONSTER в этом
+        // пути не участвуют (S30.2; Mob.setSpawnType не публичный —
+        // тип задаётся только через finalizeSpawn)
+        if (!level.noCollision(zombie)) {
+            zombie.discard();
+            return false;
+        }
+        return level.addFreshEntity(zombie);
     }
 
     /**
