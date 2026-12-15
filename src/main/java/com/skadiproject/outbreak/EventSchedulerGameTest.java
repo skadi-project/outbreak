@@ -90,21 +90,86 @@ public class EventSchedulerGameTest {
         ServerLevel overworld = helper.getLevel().getServer().overworld();
 
         helper.assertTrue(events.start(overworld, EventState.BLOOD_MOON), "Кровавая луна должна запуститься");
-        helper.assertTrue(!events.start(overworld, EventState.BLUE_MOON),
-                "Голубая луна не должна запуститься при активной Кровавой");
+        helper.assertTrue(events.isActive(EventState.BLOOD_MOON), "Кровавая луна активна");
+        helper.assertTrue(events.activeTypes().size() == 1, "Активно ровно одно событие");
         helper.assertTrue(events.conflicts(EventState.BLUE_MOON),
                 "conflicts(blue_moon) должен быть true при активной Кровавой луне");
         helper.assertTrue(!events.conflicts(EventState.BLOOD_MOON),
                 "conflicts(своего типа) должен быть false — конфликт только с чужими событиями");
 
-        // После остановки Кровавой Голубая запускается
-        events.stop(EventState.BLOOD_MOON);
+        // S68.1: запуск Голубой при активной Кровавой — замена (не отказ):
+        // Кровавая штатно останавливается, Голубая активна, активна ровно одна.
         helper.assertTrue(events.start(overworld, EventState.BLUE_MOON),
-                "После остановки Кровавой Голубая луна должна запуститься");
-        helper.assertTrue(!events.start(overworld, EventState.BLOOD_MOON),
-                "Кровавая луна не должна запуститься при активной Голубой");
+                "Голубая луна должна заместить активную Кровавую (S68.1, раздел 15 PLAN)");
+        helper.assertTrue(!events.isActive(EventState.BLOOD_MOON), "Кровавая луна остановлена заменой");
+        helper.assertTrue(events.isActive(EventState.BLUE_MOON), "Голубая луна активна после замены");
+        helper.assertTrue(events.activeTypes().size() == 1, "После замены активна ровно одна луна");
+
+        // Обратная замена: Кровавая замещает Голубую, снова одна активная.
+        helper.assertTrue(events.start(overworld, EventState.BLOOD_MOON),
+                "Кровавая луна должна заместить активную Голубую (S68.1)");
+        helper.assertTrue(!events.isActive(EventState.BLUE_MOON), "Голубая луна остановлена обратной заменой");
+        helper.assertTrue(events.isActive(EventState.BLOOD_MOON), "Кровавая луна активна после обратной замены");
+        helper.assertTrue(events.activeTypes().size() == 1, "После обратной замены активна ровно одна луна");
 
         stopAll(events);
+        helper.succeed();
+    }
+
+    /**
+     * S68.1: взаимоисключение лун — все переходы оставляют ровно одно
+     * активное событие и анонсируется только новое (stop без анонса).
+     */
+    @GameTest(template = "empty_test", batch = "s681MoonExclusive")
+    public static void moonsMutuallyExclusiveAndReplace(GameTestHelper helper) {
+        EventState events = events(helper);
+        stopAll(events);
+        ServerLevel overworld = helper.getLevel().getServer().overworld();
+
+        helper.assertTrue(events.start(overworld, EventState.BLUE_MOON), "Голубая стартует с пустого состояния");
+        helper.assertTrue(events.start(overworld, EventState.BLOOD_MOON), "Кровавая замещает Голубую");
+        helper.assertTrue(events.activeTypes().size() == 1 && events.isActive(EventState.BLOOD_MOON),
+                "Активна только Кровавая: " + events.activeTypes());
+        helper.assertTrue(!events.isActive(EventState.BLUE_MOON), "Голубая остановлена");
+
+        helper.assertTrue(events.start(overworld, EventState.BLUE_MOON), "Голубая замещает Кровавую повторно");
+        helper.assertTrue(events.activeTypes().size() == 1 && events.isActive(EventState.BLUE_MOON),
+                "Активна только Голубая: " + events.activeTypes());
+
+        stopAll(events);
+        helper.succeed();
+    }
+
+    /**
+     * S68.1: наследие — обе луны в сохранении (outbreak_event_state «active»
+     * с blood_moon и blue_moon). После загрузки остаётся ровно одна (больший
+     * остаток дней; при равенстве — Кровавая).
+     */
+    @GameTest(template = "empty_test", batch = "s681MoonExclusive")
+    public static void bothMoonsInSaveResolveToOne(GameTestHelper helper) {
+        ServerLevel overworld = helper.getLevel().getServer().overworld();
+        var tag = new net.minecraft.nbt.CompoundTag();
+        var list = new net.minecraft.nbt.ListTag();
+        list.add(net.minecraft.nbt.StringTag.valueOf("blood_moon:3"));
+        list.add(net.minecraft.nbt.StringTag.valueOf("blue_moon:2"));
+        tag.put("active", list);
+
+        EventState loaded = EventState.load(tag, overworld.registryAccess());
+        helper.assertTrue(loaded.activeTypes().size() == 1,
+                "Обе луны из сохранения должны свестись к одной: " + loaded.activeTypes());
+        helper.assertTrue(loaded.isActive(EventState.BLOOD_MOON),
+                "При 3 днях против 2 остаётся Кровавая: " + loaded.activeTypes());
+
+        // Равенство дней → Кровавая
+        var tie = new net.minecraft.nbt.CompoundTag();
+        var tieList = new net.minecraft.nbt.ListTag();
+        tieList.add(net.minecraft.nbt.StringTag.valueOf("blue_moon:2"));
+        tieList.add(net.minecraft.nbt.StringTag.valueOf("blood_moon:2"));
+        tie.put("active", tieList);
+        EventState tieState = EventState.load(tie, overworld.registryAccess());
+        helper.assertTrue(tieState.activeTypes().size() == 1 && tieState.isActive(EventState.BLOOD_MOON),
+                "При равенстве дней остаётся Кровавая: " + tieState.activeTypes());
+
         helper.succeed();
     }
 

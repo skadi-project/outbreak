@@ -70,6 +70,14 @@ public class EventState extends SavedData {
         return false;
     }
 
+    /** S68.1: взаимоисключение лун — конфликт в обе стороны (a конфликтует с b и наоборот). */
+    private static boolean conflictsPair(String a, String b) {
+        List<String> aBad = CONFLICTS.get(a);
+        if (aBad != null && aBad.contains(b)) return true;
+        List<String> bBad = CONFLICTS.get(b);
+        return bBad != null && bBad.contains(a);
+    }
+
     /** Длительность события в днях (правило 4: числа в конфиге). */
     public static int durationDays(String type) {
         return switch (type) {
@@ -106,7 +114,23 @@ public class EventState extends SavedData {
      */
     public boolean start(ServerLevel world, String type) {
         if (!ALL_TYPES.contains(type)) return false;
-        if (active.containsKey(type) || conflicts(type)) return false;
+        if (active.containsKey(type)) return false;
+        // S68.1: взаимоисключение лун. Запуск второго штатно завершает первое
+        // (замена) с одним анонсом перехода — это анонс уходящего события не
+        // дублируется (stop без анонса), новый анонсируется один раз ниже.
+        java.util.List<String> replaced = new java.util.ArrayList<>();
+        for (String t : active.keySet()) {
+            if (conflictsPair(t, type)) {
+                replaced.add(t);
+            }
+        }
+        for (String t : replaced) {
+            active.remove(t);
+        }
+        if (!replaced.isEmpty()) {
+            setDirty();
+            Outbreak.LOGGER.info("[Events] S68.1 replaced conflicting {} with {}", replaced, type);
+        }
         int days = effectiveDurationDays(world, type);
         active.put(type, Math.max(1, days));
         setDirty();
@@ -214,7 +238,8 @@ public class EventState extends SavedData {
         int wave = WaveState.get(world).getWave();
         java.util.Random random = new java.util.Random();
         for (String type : ALL_TYPES) {
-            if (active.containsKey(type) || conflicts(type)) continue;
+            if (active.containsKey(type)) continue;
+            // S68.1: конфликтующее активное событие заменяется в start() (один анонс перехода)
             int chance = chanceFor(type, wave);
             if (chance <= 0) continue;
             int roll = random.nextInt(100);
@@ -265,6 +290,17 @@ public class EventState extends SavedData {
             } catch (NumberFormatException ignored) {
                 // Нечисловой остаток дней — запись мусорная
             }
+        }
+        // S68.1: наследие — обе луны в одном сохранении. Держим одну активную:
+        // больший остаток дней; при равенстве — Кровавую (записано в допущения).
+        if (state.active.containsKey(BLOOD_MOON) && state.active.containsKey(BLUE_MOON)) {
+            int bloodDays = state.active.get(BLOOD_MOON);
+            int blueDays = state.active.get(BLUE_MOON);
+            String keep = blueDays > bloodDays ? BLUE_MOON : BLOOD_MOON;
+            state.active.remove(BLOOD_MOON);
+            state.active.remove(BLUE_MOON);
+            state.active.put(keep, Math.max(bloodDays, blueDays));
+            Outbreak.LOGGER.info("[Events] S68.1 both moons in save, kept {} (blood {}d, blue {}d)", keep, bloodDays, blueDays);
         }
         return state;
     }

@@ -53,7 +53,8 @@ public class BlueMoonGameTest {
     }
 
     /**
-     * Конфликт: голубая луна не запускается при активной кровавой и наоборот.
+     * S68.1: конфликт лун — второй запуск ЗАМЕЩАЕТ первую (раздел 15 PLAN),
+     * одновременно активна ровно одна луна, обратный переход симметричен.
      */
     @GameTest(template = "empty_test", batch = "s94BlueMoon")
     public static void conflictWithBloodMoon(GameTestHelper helper) {
@@ -62,15 +63,23 @@ public class BlueMoonGameTest {
         events.stop(null);
 
         helper.assertTrue(events.start(overworld, EventState.BLOOD_MOON), "blood_moon запускается");
-        helper.assertTrue(!events.start(overworld, EventState.BLUE_MOON),
-                "blue_moon не должен запуститься при активной blood_moon");
-        helper.assertTrue(events.isActive(EventState.BLOOD_MOON) && !events.isActive(EventState.BLUE_MOON),
-                "Кровавая луна осталась активной, голубая — нет");
+        helper.assertTrue(events.conflicts(EventState.BLUE_MOON), "conflicts(blue_moon) при активной кровавой");
+        helper.assertTrue(events.start(overworld, EventState.BLUE_MOON),
+                "S68.1: blue_moon ЗАМЕЩАЕТ активную blood_moon (а не отказ)");
+        helper.assertTrue(!events.isActive(EventState.BLOOD_MOON) && events.isActive(EventState.BLUE_MOON),
+                "После замены активна только голубая луна");
+        helper.assertTrue(events.activeTypes().size() == 1, "Одна активная луна: " + events.activeTypes());
+
+        // Обратная замена
+        helper.assertTrue(events.start(overworld, EventState.BLOOD_MOON),
+                "S68.1: blood_moon ЗАМЕЩАЕТ активную blue_moon");
+        helper.assertTrue(!events.isActive(EventState.BLUE_MOON) && events.isActive(EventState.BLOOD_MOON),
+                "После обратной замены активна только кровавая луна");
+        helper.assertTrue(events.activeTypes().size() == 1, "Одна активная луна: " + events.activeTypes());
 
         events.stop(null);
         helper.assertTrue(events.start(overworld, EventState.BLUE_MOON), "blue_moon запускается без конфликта");
-        helper.assertTrue(!events.start(overworld, EventState.BLOOD_MOON),
-                "blood_moon не должен запуститься при активной blue_moon");
+        helper.assertTrue(events.activeTypes().size() == 1, "Одна активная луна: " + events.activeTypes());
         events.stop(null);
         helper.succeed();
     }
