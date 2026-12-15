@@ -65,7 +65,9 @@ public class TexturePipelineGameTest {
                 MobOrigins.SPIDER, MobOrigins.ENDERMAN, MobOrigins.WITCH, MobOrigins.DROWNED,
                 MobOrigins.HUSK, MobOrigins.STRAY, MobOrigins.CAVE_SPIDER, MobOrigins.COW,
                 MobOrigins.PIG, MobOrigins.SHEEP, MobOrigins.CHICKEN, MobOrigins.HORSE,
-                MobOrigins.RABBIT};
+                MobOrigins.RABBIT,
+                MobOrigins.BEE, MobOrigins.DOLPHIN, MobOrigins.FOX, MobOrigins.GOAT,
+                MobOrigins.LLAMA, MobOrigins.PANDA, MobOrigins.POLAR_BEAR, MobOrigins.WOLF};
         for (int origin : origins) {
             TextureRegistry.Entry entry = TextureRegistry.byOrigin(origin);
             if (entry != null) {

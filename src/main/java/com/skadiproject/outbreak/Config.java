@@ -229,6 +229,9 @@ public class Config {
     public static final ModConfigSpec.BooleanValue INFECT_ANIMALS = BUILDER
             .comment("At wave 2+ passive and neutral animals (except tamed pets) become infected zombies (S3.5).")
             .define("infectAnimals", true);
+    public static final ModConfigSpec.DoubleValue INFECT_ANIMAL_CHANCE = BUILDER
+            .comment("Chance per valid animal replacement attempt (0..1; 0.5 = about half the attempts, S75.1).")
+            .defineInRange("infectAnimalChance", 0.5, 0.0, 1.0);
 
     public static final ModConfigSpec.ConfigValue<List<? extends String>> REMOVED_BOSSES = BUILDER
             .comment("Entity type IDs that are removed from the world and blocked from spawning at any wave.")

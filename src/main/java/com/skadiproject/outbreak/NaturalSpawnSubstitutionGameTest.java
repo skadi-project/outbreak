@@ -56,7 +56,7 @@ public class NaturalSpawnSubstitutionGameTest {
 
     /** Виды без кода носителя: остаются обычными. */
     private static final List<EntityType<? extends Animal>> UNSUPPORTED = List.of(
-            EntityType.MOOSHROOM, EntityType.LLAMA);
+            EntityType.MOOSHROOM, EntityType.TURTLE);
 
     /**
      * Одна клетка теста с волной и конфигом, которые восстанавливаются при
@@ -330,6 +330,7 @@ public class NaturalSpawnSubstitutionGameTest {
                             && scene.zombies().isEmpty() && scene.animals(EntityType.COW).size() == 3,
                     "Детёныш двух иммунных родителей рождается обычным и иммунным");
 
+            Config.INFECT_ANIMAL_CHANCE.set(1.0);
             new ExistingMobReplacer().onWaveStart(level, 4);
             drain(level);
             helper.assertTrue(inWorld(level, calf) && scene.zombies().isEmpty() && scene.animals(EntityType.COW).size() == 3,
@@ -393,7 +394,8 @@ public class NaturalSpawnSubstitutionGameTest {
                 helper.assertTrue(inWorld(level, reloaded) && scene.zombies().isEmpty(),
                         type.toShortString() + ": загрузка чанка не превращает и не удаляет животное");
 
-                new ExistingMobReplacer().onWaveStart(level, 4);
+                Config.INFECT_ANIMAL_CHANCE.set(1.0);
+            new ExistingMobReplacer().onWaveStart(level, 4);
                 drain(level);
                 helper.assertTrue(inWorld(level, reloaded) && scene.zombies().isEmpty(),
                         type.toShortString() + ": старт волны не превращает и не удаляет животное");
@@ -479,6 +481,7 @@ public class NaturalSpawnSubstitutionGameTest {
      */
     @GameTest(template = "empty_test", batch = "s582Manual")
     public static void manualSpawnIsNotSubstitutedAtJoin(GameTestHelper helper) {
+        Config.INFECT_ANIMAL_CHANCE.set(1.0);
         try (Scene scene = new Scene(helper, 3, true)) {
             ServerLevel level = scene.level;
             Animal summoned = EntityType.COW.spawn(level, scene.cell, MobSpawnType.COMMAND);
@@ -497,12 +500,14 @@ public class NaturalSpawnSubstitutionGameTest {
                             && scene.zombies().isEmpty(),
                     "Ручной спавн не заменяется сразу после появления");
 
+            Config.INFECT_ANIMAL_CHANCE.set(1.0);
             new ExistingMobReplacer().onWaveStart(level, 4);
             drain(level);
             helper.assertTrue(summoned.isRemoved() && egg.isRemoved() && dispenser.isRemoved()
                             && scene.zombies().size() == 3 && scene.carriers(MobOrigins.COW).size() == 1,
                     "При старте волны ручные животные превращаются как уже живущие");
         }
+        Config.INFECT_ANIMAL_CHANCE.set(0.5);
         helper.succeed();
     }
 }

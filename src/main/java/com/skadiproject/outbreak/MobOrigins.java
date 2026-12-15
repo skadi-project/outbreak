@@ -12,7 +12,7 @@ import net.minecraft.world.entity.EntityType;
  *   0     — неизвестно / тип без кода
  *   1-10  — ванильные враждебные мобы
  *   11-20 — жители и торговцы
- *   21-30 — животные (заполняется в S3.5)
+ *   21-40 — животные (заполняется в S3.5; S75.1 добавил восемь «остальных мирных» 27-34 из checks/infected_zombie)
  */
 public final class MobOrigins {
 
@@ -31,13 +31,22 @@ public final class MobOrigins {
     // 11-20: жители и торговцы
     public static final int VILLAGER = 11;
 
-    // 21-30: животные (S3.5)
+    // 21-34: животные (S3.5: шесть прежних 21-26 + восемь «остальных мирных» 1.21.1 для S75: 27-34)
+    // S75.1: коды 27-34 (8 «остальных мирных» из checks/infected_zombie), 21-40 допустимы в idsInRange
     public static final int COW = 21;
     public static final int PIG = 22;
     public static final int SHEEP = 23;
     public static final int CHICKEN = 24;
     public static final int HORSE = 25;
     public static final int RABBIT = 26;
+    public static final int BEE = 27;
+    public static final int DOLPHIN = 28;
+    public static final int FOX = 29;
+    public static final int GOAT = 30;
+    public static final int LLAMA = 31;
+    public static final int PANDA = 32;
+    public static final int POLAR_BEAR = 33;
+    public static final int WOLF = 34;
 
     private static final Map<ResourceLocation, Integer> CODES = Map.ofEntries(
             Map.entry(ResourceLocation.withDefaultNamespace("zombie"), ZOMBIE),
@@ -56,7 +65,15 @@ public final class MobOrigins {
             Map.entry(ResourceLocation.withDefaultNamespace("sheep"), SHEEP),
             Map.entry(ResourceLocation.withDefaultNamespace("chicken"), CHICKEN),
             Map.entry(ResourceLocation.withDefaultNamespace("horse"), HORSE),
-            Map.entry(ResourceLocation.withDefaultNamespace("rabbit"), RABBIT));
+            Map.entry(ResourceLocation.withDefaultNamespace("rabbit"), RABBIT),
+            Map.entry(ResourceLocation.withDefaultNamespace("bee"), BEE),
+            Map.entry(ResourceLocation.withDefaultNamespace("dolphin"), DOLPHIN),
+            Map.entry(ResourceLocation.withDefaultNamespace("fox"), FOX),
+            Map.entry(ResourceLocation.withDefaultNamespace("goat"), GOAT),
+            Map.entry(ResourceLocation.withDefaultNamespace("llama"), LLAMA),
+            Map.entry(ResourceLocation.withDefaultNamespace("panda"), PANDA),
+            Map.entry(ResourceLocation.withDefaultNamespace("polar_bear"), POLAR_BEAR),
+            Map.entry(ResourceLocation.withDefaultNamespace("wolf"), WOLF));
 
     private MobOrigins() {
     }

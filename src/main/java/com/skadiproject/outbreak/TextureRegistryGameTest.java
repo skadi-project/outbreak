@@ -87,8 +87,8 @@ public class TextureRegistryGameTest {
         // 19 видов и боссов + база + двойник = 21; носителей 16 (без жителя).
         helper.assertTrue(TextureRegistry.variantCount() == 21,
                 "ожидалось 21 запись видов/боссов, получено " + TextureRegistry.variantCount());
-        helper.assertTrue(TextureRegistry.carrierCount() == 16,
-                "ожидалось 16 носителей, получено " + TextureRegistry.carrierCount());
+        helper.assertTrue(TextureRegistry.carrierCount() == 24,
+                "ожидалось 24 носителя (9 враждебных + 14 животных + зомби), получено " + TextureRegistry.carrierCount());
         helper.succeed();
     }
 

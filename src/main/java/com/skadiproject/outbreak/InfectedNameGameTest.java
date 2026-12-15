@@ -71,7 +71,7 @@ public class InfectedNameGameTest {
                     InfectedNameGameTest.class.getResourceAsStream(path)), StandardCharsets.UTF_8)) {
                 var translations = JsonParser.parseReader(reader).getAsJsonObject();
                 var zombie = new InfectedZombie(helper.getLevel());
-                for (String origin : MobOrigins.idsInRange(1, 30)) {
+                for (String origin : MobOrigins.idsInRange(1, 40)) {
                     zombie.setOrigin(MobOrigins.codeForId(origin));
                     helper.assertTrue(translations.has(key(zombie.getName())), locale + ": missing origin " + origin);
                 }

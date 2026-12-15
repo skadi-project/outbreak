@@ -32,17 +32,23 @@ public class SupplyDropGameTest {
      */
     @GameTest(template = "empty_test", batch = "s92Supply")
     public static void crateLootHasMedicineAndFood(GameTestHelper helper) {
-        java.util.List<ItemStack> loot = SupplyDropHandler.buildCrateLoot();
+        String savedMode = Config.SUPPLY_LOOT_MODE.get();
+        try {
+            Config.SUPPLY_LOOT_MODE.set("guaranteed");
+            java.util.List<ItemStack> loot = SupplyDropHandler.buildCrateLoot();
 
-        boolean hasMed = loot.stream().anyMatch(s -> !s.isEmpty()
-                && (s.is(Outbreak.BANDAGE.get()) || s.is(Outbreak.PILLS.get()) || s.is(Outbreak.MEDKIT.get())));
-        boolean hasFood = loot.stream().anyMatch(s -> !s.isEmpty()
-                && !com.skadiproject.outbreak.MedicalItem.class.isInstance(s.getItem())
-                && s.has(net.minecraft.core.component.DataComponents.FOOD));
+            boolean hasMed = loot.stream().anyMatch(s -> !s.isEmpty()
+                    && (s.is(Outbreak.BANDAGE.get()) || s.is(Outbreak.PILLS.get()) || s.is(Outbreak.MEDKIT.get())));
+            boolean hasFood = loot.stream().anyMatch(s -> !s.isEmpty()
+                    && !com.skadiproject.outbreak.MedicalItem.class.isInstance(s.getItem())
+                    && s.has(net.minecraft.core.component.DataComponents.FOOD));
 
-        helper.assertTrue(hasMed, "Лут должен содержать лекарства");
-        helper.assertTrue(hasFood, "Лут должен содержать еду");
-        helper.assertTrue(loot.size() >= 2, "Лут должен содержать минимум 2 стака, а не " + loot.size());
+            helper.assertTrue(hasMed, "Лут должен содержать лекарства");
+            helper.assertTrue(hasFood, "Лут должен содержать еду");
+            helper.assertTrue(loot.size() >= 2, "Лут должен содержать минимум 2 стака, а не " + loot.size());
+        } finally {
+            Config.SUPPLY_LOOT_MODE.set(savedMode);
+        }
         helper.succeed();
     }
 

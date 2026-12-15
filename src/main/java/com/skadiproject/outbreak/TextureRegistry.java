@@ -165,6 +165,15 @@ public final class TextureRegistry {
         carrier(MobOrigins.CHICKEN, "origin_chicken", Archetype.HUMANOID);
         carrier(MobOrigins.HORSE, "origin_horse", Archetype.HUMANOID);
         carrier(MobOrigins.RABBIT, "origin_rabbit", Archetype.HUMANOID);
+        // S75.1: восемь «остальных мирных» видов — текстуры checks/infected_zombie/origin_*.png → assets
+        carrier(MobOrigins.BEE, "origin_bee", Archetype.HUMANOID);
+        carrier(MobOrigins.DOLPHIN, "origin_dolphin", Archetype.HUMANOID);
+        carrier(MobOrigins.FOX, "origin_fox", Archetype.HUMANOID);
+        carrier(MobOrigins.GOAT, "origin_goat", Archetype.HUMANOID);
+        carrier(MobOrigins.LLAMA, "origin_llama", Archetype.HUMANOID);
+        carrier(MobOrigins.PANDA, "origin_panda", Archetype.HUMANOID);
+        carrier(MobOrigins.POLAR_BEAR, "origin_polar_bear", Archetype.HUMANOID);
+        carrier(MobOrigins.WOLF, "origin_wolf", Archetype.HUMANOID);
     }
 
     private TextureRegistry() {
@@ -176,6 +185,12 @@ public final class TextureRegistry {
             return BY_VARIANT.get("infected_zombie");
         }
         return BY_VARIANT.get(variantId);
+    }
+
+    /** S75.1: id носителя текстуры (origin_bee/...) по коду происхождения (21-34), null — без носителя. */
+    public static String carrierIdForOrigin(int origin) {
+        Entry entry = BY_ORIGIN.get(origin);
+        return entry == null ? null : entry.id();
     }
 
     /** Запись по коду origin; null — код неизвестен или это житель. */

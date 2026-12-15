@@ -287,6 +287,13 @@ public class MobReplacementHandler {
 
             if (spawned instanceof InfectedZombie zombie) {
                 zombie.setOrigin(r.origin());
+                // S75.1: вариация животного происхождения (21-34) — текстура носителя origin_<вид> вместо базового
+                if (r.origin() >= 21 && r.origin() <= 34) {
+                    String carrierId = TextureRegistry.carrierIdForOrigin(r.origin());
+                    if (carrierId != null) {
+                        zombie.setVariantId(carrierId);
+                    }
+                }
                 // Базовые характеристики оригинала (S3.2): здоровье, скорость, урон
                 copyAttribute(zombie.getAttribute(Attributes.MAX_HEALTH), r.maxHealth());
                 zombie.setHealth((float) Math.min(r.maxHealth(), r.health()));

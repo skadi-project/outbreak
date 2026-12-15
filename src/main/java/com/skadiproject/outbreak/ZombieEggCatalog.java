@@ -60,9 +60,9 @@ public final class ZombieEggCatalog {
                 .toList();
     }
 
-    /** Носители — животные (коды origin 21–30), по коду. */
+    /** Носители — животные (коды origin 21–34: 6 прежних + 8 «остальных мирных» S75.1), по коду. */
     public static List<String> carriersAnimal() {
-        return MobOrigins.idsInRange(21, 30);
+        return MobOrigins.idsInRange(21, 34);
     }
 
     /** Все записи каталога в порядке вкладки: базовый, виды, боссы, носители. */

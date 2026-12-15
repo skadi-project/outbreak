@@ -142,7 +142,7 @@ public class ZombieEggGameTest {
         List<String> carriers = ZombieEggCatalog.carriersHostile();
         List<String> animals = ZombieEggCatalog.carriersAnimal();
         // носитель-зомби исключён (дубль базового яйца, решение 25): 10 - 1 = 9
-        if (carriers.size() != 9 || animals.size() != 6) {
+        if (carriers.size() != 9 || animals.size() != 14) {
             helper.fail("Число носителей не совпало: враждебные=" + carriers.size() + ", животные=" + animals.size());
             return;
         }
@@ -408,8 +408,8 @@ public class ZombieEggGameTest {
             return;
         }
         // носитель — механизм реестра origin: диапазон кодов, а не список
-        if (ZombieEggCatalog.carriersAnimal().size() != 6
-                || MobOrigins.idsInRange(21, 30).size() != 6) {
+        if (ZombieEggCatalog.carriersAnimal().size() != 14
+                || MobOrigins.idsInRange(21, 40).size() != 14) {
             helper.fail("Реестр носителей не соответствует диапазону кодов");
             return;
         }

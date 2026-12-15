@@ -104,7 +104,7 @@ public class AntidoteCureGameTest {
         ServerLevel level = helper.getLevel();
         prepareWorld(level);
         try {
-            int[] unknown = { 0, 12, 15, 20, 27, 28, 29, 30 };
+            int[] unknown = { 0, 12, 15, 20, 41, 42, 43, 44 };
             for (int code : unknown) {
                 var zombie = spawnInfected(level, helper, code);
                 var cured = AntidoteHandler.cureInfectedZombie(zombie);

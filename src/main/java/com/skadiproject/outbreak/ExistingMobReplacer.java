@@ -64,7 +64,8 @@ public class ExistingMobReplacer implements WaveEventListener {
             boolean target = (entity instanceof Enemy || entity instanceof Villager
                     || (animals && entity instanceof Animal animal
                         && !MobReplacementHandler.isTamed(entity)
-                        && MobReplacementHandler.hasCurableVariant(animal.getType())))
+                        && MobReplacementHandler.hasCurableVariant(animal.getType())
+                        && world.getRandom().nextDouble() < Config.INFECT_ANIMAL_CHANCE.get()))
                     && entity instanceof LivingEntity living;
             if (!target) {
                 continue;
