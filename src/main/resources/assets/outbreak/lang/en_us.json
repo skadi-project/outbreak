@@ -44,7 +44,7 @@
   "item.outbreak.boss_serum.desc": "Boss trophy. Cures any stage of player infection.",
   "item.outbreak.boss_serum.details": "Also removes wave debuffs on a successful cure.",
   "item.outbreak.antiseptic": "Antiseptic",
-  "item.outbreak.antiseptic.desc": "For crafting: cleans infected meat or turns rotten flesh into leather (4 uses).",
+  "item.outbreak.antiseptic.desc": "For crafting: cleans infected meat or turns 4 rotten flesh into 4 leather (4 uses).",
   "outbreak.wave_start": "WAVE %s",
   "outbreak.wave_start.madness": "MADNESS",
   "outbreak.wave_start.subtitle": "The outbreak intensifies…",

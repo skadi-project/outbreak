@@ -44,7 +44,7 @@
   "item.outbreak.boss_serum.desc": "Трофей боссов. Лечит игрока на любой стадии заражения.",
   "item.outbreak.boss_serum.details": "При излечении также снимает дебаффы волн.",
   "item.outbreak.antiseptic": "Антисептик",
-  "item.outbreak.antiseptic.desc": "В крафте очищает мясо или превращает гнилую плоть в кожу (4 применения).",
+  "item.outbreak.antiseptic.desc": "В крафте очищает мясо или превращает 4 гнилой плоти в 4 кожи (4 применения).",
   "outbreak.wave_start": "ВОЛНА %s",
   "outbreak.wave_start.madness": "БЕЗУМИЕ",
   "outbreak.wave_start.subtitle": "Эпидемия усиливается…",

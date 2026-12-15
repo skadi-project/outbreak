@@ -1,6 +1,8 @@
 package com.skadiproject.outbreak;
 
 import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -8,17 +10,21 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
- * 1.3.1 (S41.1): тесты рецепта «гнилая плоть + антисептик → кожа»
- * ({@code outbreak:leather_from_rotten_flesh}, PLAN.md 1.3.1 раздел 4).
- *
- * <p>Образец — {@code InfectionDataGameTest.antisepticCleansInfectedMeat}:
- * рецепт через {@code RecipeManager} (правило 17), остаток антисептика —
- * {@code getCraftingRemainingItem} (прочность −1, сломанный не возвращается).
+ * S61.1: рецепт «гнилая плоть + антисептик → кожа»
+ * ({@code outbreak:leather_from_rotten_flesh}, расход антисептика по
+ * PLAN.md 1.3.1 раздел 4): 4 плоти + 1 антисептик → 4 кожи; 3 плоти —
+ * без результата; 8 плоти без второго антисептика одним крафтом не
+ * сходятся (с одним остаётся 4 плоти); два крафта по 4 плоти + 2
+ * антисептика — 8 кожи. Остаток антисептика: прочность −1, сломанный
+ * не возвращается.
  *
  * <p>Запуск: {@code ./gradlew runGameTestServer}.
  */
@@ -26,32 +32,39 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public class LeatherRecipeGameTest {
 
-    /**
-     * Рецепт собирается из гнилой плоти и антисептика, даёт кожу;
-     * остаток антисептика — с прочностью −1, сломанный не возвращается.
-     */
-    @GameTest(template = "empty_test", batch = "s411Leather", timeoutTicks = 200)
+    /** S61.1: 4 плоти + 1 антисептик → 4 кожи; 3 — нет; 8 одним крафтом — нет. */
+    @GameTest(template = "empty_test", batch = "s611LeatherRecipe", timeoutTicks = 200)
     public static void rottenFleshCuresIntoLeather(GameTestHelper helper) {
-        var manager = helper.getLevel().getRecipeManager();
+        RecipeManager manager = helper.getLevel().getRecipeManager();
 
-        // --- Рецепт: rotten_flesh + antiseptic -> leather ---
-        var stacks = new ArrayList<ItemStack>();
-        stacks.add(new ItemStack(Items.ROTTEN_FLESH));
-        stacks.add(new ItemStack(Outbreak.ANTISEPTIC.get()));
-        while (stacks.size() < 9) {
-            stacks.add(ItemStack.EMPTY);
-        }
-        CraftingInput input = CraftingInput.of(3, 3, stacks);
-        var recipe = manager.getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel())
-                .filter(r -> r.id().getNamespace().equals(Outbreak.MODID)
-                        && r.id().getPath().equals("leather_from_rotten_flesh"));
+        // 4 плоти + 1 антисептик → 4 кожи
+        CraftingInput fourFlesh = craftingOf(rotten(4), antiseptic(1));
+        Optional<RecipeHolder<CraftingRecipe>> recipe = leatherRecipe(manager, helper, fourFlesh);
         helper.assertTrue(recipe.isPresent(),
-                "Рецепт outbreak:leather_from_rotten_flesh не найден или не совпадает");
-        if (recipe.isPresent()) {
-            ItemStack result = recipe.get().value().assemble(input, helper.getLevel().registryAccess());
-            helper.assertTrue(result.is(Items.LEATHER),
-                    "Рецепт должен давать кожу, получено " + result.getItem());
-        }
+                "Рецепт outbreak:leather_from_rotten_flesh: 4 плоти + 1 антисептик должен совпадать");
+        ItemStack result = recipe.map(r -> r.value().assemble(fourFlesh, helper.getLevel().registryAccess()))
+                .orElse(ItemStack.EMPTY);
+        helper.assertTrue(result.getCount() == 4 && result.is(Items.LEATHER),
+                "4 плоти + 1 антисептик дают 4 кожи, получено " + result.getCount() + " " + result.getItem());
+
+        // 3 плоти + антисептик — результата нет
+        helper.assertTrue(leatherRecipe(manager, helper, craftingOf(rotten(3), antiseptic(1))).isEmpty(),
+                "3 плоти с антисептиком результата не дают");
+
+        // 8 плоти + 1 антисептик одним крафтом не сходятся (2-й антисептик
+        // нужен на второй крафт; с одним — 4 кожи, 4 плоти остаются)
+        helper.assertTrue(leatherRecipe(manager, helper, craftingOf(rotten(8), antiseptic(1))).isEmpty(),
+                "8 плоти с одним антисептиком одним крафтом не сходятся (нужны 2 антисептика на два крафта)");
+
+        // Два крафта по 4 плоти + 2 антисептика — 8 кожи суммарно
+        ItemStack first = leatherRecipe(manager, helper, craftingOf(rotten(4), antiseptic(1)))
+                .map(r -> r.value().assemble(craftingOf(rotten(4), antiseptic(1)), helper.getLevel().registryAccess()))
+                .orElse(ItemStack.EMPTY);
+        ItemStack second = leatherRecipe(manager, helper, craftingOf(rotten(4), antiseptic(1)))
+                .map(r -> r.value().assemble(craftingOf(rotten(4), antiseptic(1)), helper.getLevel().registryAccess()))
+                .orElse(ItemStack.EMPTY);
+        helper.assertTrue(first.getCount() + second.getCount() == 8 && first.is(Items.LEATHER) && second.is(Items.LEATHER),
+                "8 плоти + 2 антисептика дают 8 кожи суммарно: " + first.getCount() + " + " + second.getCount());
 
         // --- Остаток антисептика: прочность -1 (универсальный getCraftingRemainingItem) ---
         ItemStack fresh = new ItemStack(Outbreak.ANTISEPTIC.get());
@@ -70,7 +83,7 @@ public class LeatherRecipeGameTest {
                 "Сломанный антисептик не возвращается после крафта кожи");
 
         // --- Рецепт не конфликтует с очисткой мяса: другой результат ---
-        var meatStacks = new ArrayList<ItemStack>();
+        List<ItemStack> meatStacks = new ArrayList<>();
         meatStacks.add(new ItemStack(Outbreak.INFECTED_MEAT.get()));
         meatStacks.add(new ItemStack(Outbreak.ANTISEPTIC.get()));
         while (meatStacks.size() < 9) {
@@ -87,7 +100,7 @@ public class LeatherRecipeGameTest {
     }
 
     /** Ачивка книги рецептов зарегистрирована и ссылается на рецепт (образец infected_meat_clean). */
-    @GameTest(template = "empty_test", batch = "s411Leather")
+    @GameTest(template = "empty_test", batch = "s611LeatherRecipe")
     public static void leatherRecipeAdvancementExists(GameTestHelper helper) {
         var server = helper.getLevel().getServer();
         var advancement = server.getAdvancements()
@@ -96,5 +109,38 @@ public class LeatherRecipeGameTest {
         helper.assertTrue(advancement != null,
                 "Ачивка книги рецептов leather_from_rotten_flesh зарегистрирована");
         helper.succeed();
+    }
+
+    private static Optional<RecipeHolder<CraftingRecipe>> leatherRecipe(RecipeManager manager, GameTestHelper helper,
+            CraftingInput input) {
+        return manager.getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel())
+                .filter(r -> r.id().getNamespace().equals(Outbreak.MODID)
+                        && r.id().getPath().equals("leather_from_rotten_flesh"));
+    }
+
+    private static List<ItemStack> rotten(int count) {
+        List<ItemStack> out = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            out.add(new ItemStack(Items.ROTTEN_FLESH));
+        }
+        return out;
+    }
+
+    private static List<ItemStack> antiseptic(int count) {
+        List<ItemStack> out = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            out.add(new ItemStack(Outbreak.ANTISEPTIC.get()));
+        }
+        return out;
+    }
+
+    private static CraftingInput craftingOf(List<ItemStack> flesh, List<ItemStack> antiseptic) {
+        List<ItemStack> all = new ArrayList<>();
+        all.addAll(flesh);
+        all.addAll(antiseptic);
+        while (all.size() < 9) {
+            all.add(ItemStack.EMPTY);
+        }
+        return CraftingInput.of(3, 3, all);
     }
 }
