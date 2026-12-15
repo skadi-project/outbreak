@@ -9,6 +9,12 @@ commit: ab31e21
 
 # Журнал документатора
 
+### 2026-12-15 · документатор: About-Creative-Tab (S-релиз 1.4.2)
+- Статус: 73/73 страниц, 0 ошибок check (Ref-Config: добавлены densityWaveStart/densityWaveIncrement/densityDayMultiplier, hordeRingWidth/hordePlacementAttempts, villageRaidVillagerRadius/villageRaidMaxCandidates), 64 устаревших в бэклоге.
+- `docs_check.py status` назвал следующую страницу `docs/wiki/About-Creative-Tab.md` (устарела, 3 коммита с 2026-12-11). Сверено с Outbreak.java (регистрация вкладки `outbreak`, withTabsBefore(SPAWN_EGGS), withSearchBar), CreativeTabContent (группы по реестрам, без дублей), ZombieEggCatalog (35 яиц: базовый/14 видов/5 боссов/9 враждебных носителей/6 животных), InfectedZombieEggItem (ПКМ соседняя клетка, раздатчик, SPAWN_EGG вне лимита), WarnOnce.
+- Фактов-правок не потребовалось (каталог и правила вкладки не менялись в 1.4.2: добавка рецепта кожи не меняет состав вкладки — он строится по namespace). Страница перештампована (updated/commit).
+- README обновлён на 1.4.2 (бейдж, NOTE, путь JAR, чек-лист релиза) — отдельный коммит a71b53a.
+- Предупреждения check про source «PROGRESS.md» (Dev-Known-Issues, Dev-Testing) — бэклог прежних сессий, не трогал.
 ### 2026-12-15 · релиз 1.4.2 + документатор
 
 - README: версия 1.4.2 (бейдж, NOTE-блок: рейд по живым жителям, один анонс луны, толпа ящика по первому открытию, рецепт 4 плоти+1 антисептик→4 кожи), путь сборки build/libs/outbreak-1.4.2.jar, чек-лист релиза 1.4.2, требования к 1.4.2.

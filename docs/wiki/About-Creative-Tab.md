@@ -3,8 +3,8 @@ title: Креатив и вкладка мода
 audience: all
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/Outbreak.java, src/main/java/com/skadiproject/outbreak/CreativeTabContent.java, src/main/java/com/skadiproject/outbreak/InfectedZombieEggItem.java, src/main/java/com/skadiproject/outbreak/ZombieEggCatalog.java, src/main/java/com/skadiproject/outbreak/ZombieSpawn.java, src/main/java/com/skadiproject/outbreak/EggColors.java, docs/_meta/creative/TAB_SPEC.md, docs/_meta/creative/INVENTORY.md]
-updated: 2026-12-11
-commit: 68551ff
+updated: 2026-12-15
+commit: a71b53a
 ---
 
 # Креатив и вкладка мода
