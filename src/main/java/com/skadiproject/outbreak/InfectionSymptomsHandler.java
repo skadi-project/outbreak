@@ -106,10 +106,42 @@ public class InfectionSymptomsHandler {
     }
 
     /**
+     * S63.1: таймер до перехода следующей стадии (секунды). Показывается при
+     * идущем заражении (stage>0) в ЛЮБОМ мире (Верхний мир и Нижний одинаково);
+     * в Нижнем мире до первого заражения вместо него — таймер Nether exposure
+     * ({@link #renderNetherExposureTimer}). Значение — из
+     * {@link #clientStageTicksLeft}, приходящего с сервера.
+     */
+    private static void renderInfectionTimer(GuiGraphics gui, Minecraft mc) {
+        if (!ClientConfig.INFECTION_TIMER_ENABLED.get()) {
+            return;
+        }
+        if (clientStage <= 0) {
+            return;
+        }
+        // Таймеры в Нижнем мире — в верхнем левом углу (без пустого места сверху)
+        int posX = Mth.clamp(ClientConfig.HUD_X.get(), 0, gui.guiWidth() - 16);
+        int posY = Mth.clamp(ClientConfig.HUD_Y.get(), 0, gui.guiHeight() - 16);
+
+        int secondsLeft = Math.max(0, (clientStageTicksLeft + 19) / 20);
+        String label = net.minecraft.network.chat.Component.translatable("hud.outbreak.infection_timer", secondsLeft).getString();
+        int color = 0xFFFF4040;
+
+        gui.pose().pushPose();
+        gui.pose().translate(posX, posY, 0);
+        gui.pose().scale(ClientConfig.HUD_SCALE.get().floatValue(), ClientConfig.HUD_SCALE.get().floatValue(), 1.0F);
+        int textWidth = mc.font.width(label);
+        gui.fill(-2, -2, textWidth + 2, 10, 0x80000000);
+        gui.drawString(mc.font, label, 0, 0, color, true);
+        gui.pose().popPose();
+    }
+
+    /**
      * S63.1: таймер Nether exposure до первого заражения в Нижнем мире
      * (секунды до порога {@code netherInfectionThresholdMinutes}). Показывается
-     * только в Нижнем мире, пока заражение ещё не началось (stage<=0), и
-     * только при включённом индикаторе. Значение — из
+     * только в Нижнем мире (флажок {@code infectionTimerNetherOnly} относится
+     * именно к нему), пока заражение ещё не началось (stage<=0). Нижний левый
+     * угол — верхний левый, без пустого места сверху. Значение — из
      * {@link #clientNetherTicks}, приходящего с сервера раз в секунду.
      */
     private static void renderNetherExposureTimer(GuiGraphics gui, Minecraft mc, boolean inNether) {
@@ -123,45 +155,12 @@ public class InfectionSymptomsHandler {
         int leftTicks = Math.max(0, thresholdTicks - clientNetherTicks);
         int secondsLeft = Math.max(0, (leftTicks + 19) / 20);
 
+        // Таймеры в Нижнем мире — в верхнем левом углу (без пустого места сверху)
         int posX = Mth.clamp(ClientConfig.HUD_X.get(), 0, gui.guiWidth() - 16);
-        int posY = Mth.clamp(ClientConfig.HUD_Y.get() + 36, 0, gui.guiHeight() - 24);
+        int posY = Mth.clamp(ClientConfig.HUD_Y.get(), 0, gui.guiHeight() - 16);
 
         String label = net.minecraft.network.chat.Component.translatable("hud.outbreak.nether_exposure_timer", secondsLeft).getString();
         int color = 0xFFE0A030; // тускло-оранжевый: накопление, а не активная стадия
-
-        gui.pose().pushPose();
-        gui.pose().translate(posX, posY, 0);
-        gui.pose().scale(ClientConfig.HUD_SCALE.get().floatValue(), ClientConfig.HUD_SCALE.get().floatValue(), 1.0F);
-        int textWidth = mc.font.width(label);
-        gui.fill(-2, -2, textWidth + 2, 10, 0x80000000);
-        gui.drawString(mc.font, label, 0, 0, color, true);
-        gui.pose().popPose();
-    }
-
-    /**
-     * S63.1: индикатор заражения в Нижнем мире — таймер до перехода стадии
-     * (секунды). Показывается только при идущем заражении и (по умолчанию)
-     * только в {@code minecraft:the_nether}; значение берётся из
-     * {@link #clientStageTicksLeft}, приходящего с сервера.
-     */
-    private static void renderInfectionTimer(GuiGraphics gui, Minecraft mc) {
-        if (!ClientConfig.INFECTION_TIMER_ENABLED.get()) {
-            return;
-        }
-        if (ClientConfig.INFECTION_TIMER_NETHER_ONLY.get()
-                && mc.level != null
-                && mc.level.dimension() != net.minecraft.world.level.Level.NETHER) {
-            return;
-        }
-        if (clientStage <= 0) {
-            return;
-        }
-        int posX = Mth.clamp(ClientConfig.HUD_X.get(), 0, gui.guiWidth() - 16);
-        int posY = Mth.clamp(ClientConfig.HUD_Y.get() + 24, 0, gui.guiHeight() - 24);
-
-        int secondsLeft = Math.max(0, (clientStageTicksLeft + 19) / 20);
-        String label = net.minecraft.network.chat.Component.translatable("hud.outbreak.infection_timer", secondsLeft).getString();
-        int color = 0xFFFF4040;
 
         gui.pose().pushPose();
         gui.pose().translate(posX, posY, 0);
