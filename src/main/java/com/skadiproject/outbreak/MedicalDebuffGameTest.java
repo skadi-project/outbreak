@@ -44,8 +44,12 @@ public class MedicalDebuffGameTest {
         try {
             chance.set(0.0);
             helper.assertTrue(!AntidoteHandler.tryCurePlayerEffects(player), "A failed antidote must leave the infection active");
-            helper.assertTrue(player.getEffect(MobEffects.WEAKNESS).isInfiniteDuration() && data.getDebuffs().size() == 1,
-                    "A failed antidote must leave the permanent effect and its record");
+            helper.assertTrue(player.getEffect(MobEffects.WEAKNESS) != null
+                            && !player.getEffect(MobEffects.WEAKNESS).isInfiniteDuration()
+                            && player.getEffect(MobEffects.WEAKNESS).getDuration() > 0
+                            && player.getEffect(MobEffects.WEAKNESS).getDuration() <= Config.DEBUFF_MAX_SECONDS.get() * 20
+                            && data.getDebuffs().size() == 1,
+                    "S70.1: неудачный антидот оставляет конечный (≤ потолка) эффект и его запись");
             chance.set(100.0);
             helper.assertTrue(AntidoteHandler.tryCurePlayerEffects(player), "Antidote should succeed");
             helper.assertTrue(data.getStage() == 0 && data.getStageTicksLeft() == 0 && data.getNetherTicks() == 0,
@@ -64,7 +68,10 @@ public class MedicalDebuffGameTest {
         player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 144000, 0));
         applyWave(player, "weakness", -1, 0);
         applyWave(player, "weakness", -1, 1);
-        helper.assertTrue(player.getEffect(MobEffects.WEAKNESS).isInfiniteDuration(), "Wave weakness must take precedence");
+        helper.assertTrue(player.getEffect(MobEffects.WEAKNESS) != null
+                        && !player.getEffect(MobEffects.WEAKNESS).isInfiniteDuration()
+                        && player.getEffect(MobEffects.WEAKNESS).getDuration() <= Config.DEBUFF_MAX_SECONDS.get() * 20,
+                "S70.1: волновая слабость конечна (потолок) и имеет приоритет над независимой (длительность ≠ 144000)");
 
         var saved = player.saveWithoutId(new CompoundTag());
         var loaded = helper.makeMockPlayer(GameType.SURVIVAL);

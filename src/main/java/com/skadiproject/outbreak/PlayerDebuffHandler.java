@@ -108,16 +108,21 @@ public class PlayerDebuffHandler {
      * дальше не растёт; в Безумии — своё значение (таблица 0.3: debuff.hitChance).
      */
     public static double debuffChance(int wave, boolean madness) {
+        double base;
         if (madness) {
-            return Config.DEBUFF_HIT_CHANCE_MADNESS.get();
+            base = Config.DEBUFF_HIT_CHANCE_MADNESS.get();
+        } else {
+            double wave1 = Config.DEBUFF_HIT_CHANCE_WAVE1.get();
+            double wave9 = Config.DEBUFF_HIT_CHANCE_WAVE9.get();
+            if (wave <= 1) {
+                base = wave1;
+            } else {
+                double t = Math.min(wave, 9);
+                base = wave1 + (wave9 - wave1) * (t - 1.0) / 8.0;
+            }
         }
-        double wave1 = Config.DEBUFF_HIT_CHANCE_WAVE1.get();
-        double wave9 = Config.DEBUFF_HIT_CHANCE_WAVE9.get();
-        if (wave <= 1) {
-            return wave1;
-        }
-        double t = Math.min(wave, 9);
-        return wave1 + (wave9 - wave1) * (t - 1.0) / 8.0;
+        // S70.1: шанс наложения ниже 1.4.2 — множитель из конфига (debuffApplyChance).
+        return Math.min(100.0, base * Config.DEBUFF_APPLY_CHANCE.get());
     }
 
     /**
@@ -169,15 +174,21 @@ public class PlayerDebuffHandler {
         return 0;
     }
 
-    /** Слепота и Тошнота ограничены по времени, остальные — постоянные. */
+    /** Слепота и Тошнота ограничены по времени, остальные — постоянные (до
+     * лечения). S70.1: НИ ОДИН боевой дебафф не бесконечен — потолок
+     * {@code debuffMaxSeconds} (по умолчанию 60 с) применяется к любому
+     * источнику, включая ранее «постоянные» (WITHER/Слабость/Замедление…). */
     private static int durationFor(Holder<MobEffect> effect) {
+        int maxTicks = Math.max(1, Config.DEBUFF_MAX_SECONDS.get() * 20);
+        int base;
         if (effect == BLINDNESS) {
-            return Config.DEBUFF_BLINDNESS_SECONDS.get() * 20;
+            base = Config.DEBUFF_BLINDNESS_SECONDS.get() * 20;
+        } else if (effect == NAUSEA) {
+            base = Config.DEBUFF_NAUSEA_SECONDS.get() * 20;
+        } else {
+            base = maxTicks;
         }
-        if (effect == NAUSEA) {
-            return Config.DEBUFF_NAUSEA_SECONDS.get() * 20;
-        }
-        return InfectionData.DebuffEntry.PERMANENT;
+        return Math.min(base, maxTicks);
     }
 
     /** Накладывает эффект и запоминает его в данных игрока. */
@@ -198,7 +209,10 @@ public class PlayerDebuffHandler {
             }
             return;
         }
-        int duration = entry.isPermanent() ? MobEffectInstance.INFINITE_DURATION : entry.durationTicks();
+        // S70.1: потолок длительности и для «постоянных» записей из старых сохранений
+        // (PERMANENT/-1) и для любого источника — эффект конечен по debuffMaxSeconds.
+        int maxTicks = Math.max(1, Config.DEBUFF_MAX_SECONDS.get() * 20);
+        int duration = entry.isPermanent() ? maxTicks : Math.min(entry.durationTicks(), maxTicks);
         var holder = BuiltInRegistries.MOB_EFFECT.wrapAsHolder(effect);
         var instance = new MobEffectInstance(holder, duration, entry.amplifier());
         var active = player.getEffect(holder);

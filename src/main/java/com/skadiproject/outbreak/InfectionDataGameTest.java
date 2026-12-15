@@ -121,14 +121,14 @@ public class InfectionDataGameTest {
      */
     @GameTest(template = "empty_test", batch = "s41Data")
     public static void debuffPoolAndLevelsMatchTable(GameTestHelper helper) {
-        helper.assertTrue(PlayerDebuffHandler.debuffChance(1, false) == 5.0,
-                "Волна 1: 5% (получено " + PlayerDebuffHandler.debuffChance(1, false) + ")");
-        helper.assertTrue(PlayerDebuffHandler.debuffChance(9, false) == 50.0,
-                "Волна 9: 50% (получено " + PlayerDebuffHandler.debuffChance(9, false) + ")");
-        helper.assertTrue(PlayerDebuffHandler.debuffChance(12, false) == 50.0,
-                "Волна 12 не растёт дальше 50% (получено " + PlayerDebuffHandler.debuffChance(12, false) + ")");
-        helper.assertTrue(PlayerDebuffHandler.debuffChance(1, true) == 60.0,
-                "Безумие: 60% (получено " + PlayerDebuffHandler.debuffChance(1, true) + ")");
+        helper.assertTrue(PlayerDebuffHandler.debuffChance(1, false) == 2.5,
+                "Волна 1: 2.5% = 5%×0.5 (debuffApplyChance; получено " + PlayerDebuffHandler.debuffChance(1, false) + ")");
+        helper.assertTrue(PlayerDebuffHandler.debuffChance(9, false) == 25.0,
+                "Волна 9: 25% = 50%×0.5 (получено " + PlayerDebuffHandler.debuffChance(9, false) + ")");
+        helper.assertTrue(PlayerDebuffHandler.debuffChance(12, false) == 25.0,
+                "Волна 12 не растёт дальше 25% (получено " + PlayerDebuffHandler.debuffChance(12, false) + ")");
+        helper.assertTrue(PlayerDebuffHandler.debuffChance(1, true) == 30.0,
+                "Безумие: 30% = 60%×0.5 (получено " + PlayerDebuffHandler.debuffChance(1, true) + ")");
 
         var random = net.minecraft.util.RandomSource.create(42L);
 
@@ -173,6 +173,49 @@ public class InfectionDataGameTest {
         helper.assertTrue(dataMax.getDebuffs().size() == 5,
                 "Должно быть не больше maxDebuffs=5, накоплено " + dataMax.getDebuffs().size());
         helper.assertTrue(full.size() > 5, "Часть бросков после лимита должна возвращать null (было " + full.size() + ")");
+
+        helper.succeed();
+    }
+
+    /**
+     * S70.1: дебаффы от удара конечны — «постоянная» длительность (PERMANENT/-1)
+     * и большие значения режутся потолком {@code debuffMaxSeconds} (по умолчанию
+     * 60 с = 1200 тиков), эффект на игроке конечен.
+     */
+    @GameTest(template = "empty_test", batch = "s701DebuffCap")
+    public static void debuffDurationsCappedAtOneMinute(GameTestHelper helper) {
+        int maxTicks = Config.DEBUFF_MAX_SECONDS.get() * 20;
+        helper.assertTrue(maxTicks == 60 * 20, "По умолчанию потолок 60 с (1200 тиков), получено " + maxTicks);
+
+        Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        var data = InfectionData.get(player);
+
+        // «Постоянный» дебафф (минус один тик) → конечный, ≤ 1200 тиков
+        var permanentEntry = InfectionData.DebuffEntry.permanent("minecraft:weakness", 0);
+        PlayerDebuffHandler.applyDebuff(player, data, permanentEntry);
+        var weaknessEffect = net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT
+                .get(net.minecraft.resources.ResourceLocation.withDefaultNamespace("weakness"));
+        var weaknessHolder = net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.wrapAsHolder(weaknessEffect);
+        helper.assertTrue(weaknessEffect != null, "Эффект слабости существует");
+        MobEffectInstance applied = player.getEffect(weaknessHolder);
+        helper.assertTrue(applied != null, "Дебафф должен быть наложен");
+        helper.assertTrue(applied.getDuration() <= maxTicks && applied.getDuration() > 0,
+                "Постоянный дебафф должен стать конечным ≤ " + maxTicks + " тиков, получено " + applied.getDuration());
+        helper.assertTrue(data.getDebuffs().size() == 1, "Запись дебаффа в данных игрока есть");
+
+        // Явно большая длительность (99999 тиков) режется потолком
+        Player player2 = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        var data2 = InfectionData.get(player2);
+        var hugeEntry = new InfectionData.DebuffEntry("minecraft:slowness", 0, 99999);
+        PlayerDebuffHandler.applyDebuff(player2, data2, hugeEntry);
+        var slownessEffect = net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT
+                .get(net.minecraft.resources.ResourceLocation.withDefaultNamespace("slowness"));
+        var slownessHolder = net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.wrapAsHolder(slownessEffect);
+        MobEffectInstance applied2 = player2.getEffect(slownessHolder);
+        helper.assertTrue(applied2 != null && applied2.getDuration() <= maxTicks
+                        && applied2.getDuration() >= maxTicks - 1,
+                "Дебафф с 99999 тиками должен быть ужат до потолка, получено "
+                        + (applied2 == null ? "null" : applied2.getDuration()));
 
         helper.succeed();
     }

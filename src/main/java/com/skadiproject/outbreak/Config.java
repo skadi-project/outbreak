@@ -273,6 +273,14 @@ public class Config {
             .comment("Nausea duration in seconds (permanent effects are unplayable; Nausea is time-limited).")
             .defineInRange("debuffNauseaSeconds", 10, 1, 120);
 
+    // S70.1: боевые дебаффы конечны (потолок длительности) и шанс наложения ниже
+    public static final ModConfigSpec.IntValue DEBUFF_MAX_SECONDS = BUILDER
+            .comment("Debuff duration cap in seconds: any combat debuff (incl. previously 'permanent') lasts at most this long (S70.1).")
+            .defineInRange("debuffMaxSeconds", 60, 1, 120);
+    public static final ModConfigSpec.DoubleValue DEBUFF_APPLY_CHANCE = BUILDER
+            .comment("Multiplier applied to the hit-debuff chance (S70.1): lower than 1.4.2. 1.0 = old chance.")
+            .defineInRange("debuffApplyChance", 0.5, 0.0, 1.0);
+
     // S5.3: время применения лекарств (таблица 0.3: items.useTime)
     public static final ModConfigSpec.IntValue USE_TIME_BANDAGE_SECONDS = BUILDER
             .comment("Bandage use duration in seconds.")
