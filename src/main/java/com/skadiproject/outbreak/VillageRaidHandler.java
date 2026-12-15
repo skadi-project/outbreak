@@ -10,6 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.tags.PoiTypeTags;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.npc.Villager;
@@ -124,6 +125,19 @@ public final class VillageRaidHandler {
             }
         }
         return false;
+    }
+
+    // S73.1: шлем зомби пути заражённой деревни (предмет/шанс из конфига)
+    public static boolean villageInfectedHelmetEnabled() {
+        return Config.VILLAGE_INFECTED_HELMET_ENABLED.get();
+    }
+
+    public static double villageInfectedHelmetChance() {
+        return Config.VILLAGE_INFECTED_HELMET_CHANCE.get();
+    }
+
+    public static ItemStack villageInfectedHelmetStack() {
+        return Config.villageInfectedHelmetItem();
     }
 
     // ------------------------------------------------------------------
@@ -327,7 +341,11 @@ public final class VillageRaidHandler {
             zombie.setOrigin(MobOrigins.ZOMBIE);
             zombie.setVariantId(ZombieVariants.BASE_ID);
             ZombieSkillManager.applySkills(zombie, wave);
-            // Цель: ближайший игрок или житель деревни
+            // S73.1: зомби ночного рейда на деревню — шлем от солнца (шанс/предмет из конфига)
+            if (villageInfectedHelmetEnabled() && random.nextDouble() < villageInfectedHelmetChance()
+                    && !villageInfectedHelmetStack().isEmpty()) {
+                zombie.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, villageInfectedHelmetStack());
+            }
             var target = nearestVillagerOrPlayer(level, village);
             if (target != null) {
                 zombie.setTarget(target);

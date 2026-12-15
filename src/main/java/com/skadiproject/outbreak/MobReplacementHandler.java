@@ -6,12 +6,14 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 
 import com.skadiproject.outbreak.entity.InfectedZombie;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
@@ -75,7 +77,10 @@ public class MobReplacementHandler {
             int villagerLevel,
             boolean baby,
             LivingEntity original,
-            boolean ordinary) {
+            boolean ordinary,
+            // S73.1: путь «заражённой деревни» (удалённое заражение RemoteVillageInfection,
+            // ночной рейд через forceInfect с деревенским происхождением) — зомби получает шлем.
+            boolean villageOrigin) {
     }
 
     private static final Queue<Replacement> PENDING = new ConcurrentLinkedQueue<>();
@@ -206,7 +211,7 @@ public class MobReplacementHandler {
         }
 
         event.setCanceled(true);
-        PENDING.add(snapshot(living, level, null, true));
+        PENDING.add(snapshot(living, level, null, true, false));
         if (Config.DEBUG.get()) {
             Outbreak.LOGGER.info("[Outbreak] Queued replacement of {} at ({}, {}, {})",
                     entity.getType(), entity.getX(), entity.getY(), entity.getZ());
@@ -275,6 +280,10 @@ public class MobReplacementHandler {
                 continue;
             }
             spawned.moveTo(x, y, z, original != null ? original.getYRot() : r.yRot(), 0.0F);
+            // S73.1: зомби пути заражённой деревни (удалённое заражение, ночной рейд) — шлем от солнца
+            if (r.villageOrigin()) {
+                maybeEquipVillageHelmet(spawned);
+            }
 
             if (spawned instanceof InfectedZombie zombie) {
                 zombie.setOrigin(r.origin());
@@ -322,6 +331,10 @@ public class MobReplacementHandler {
             if (!level.addFreshEntity(spawned)) {
                 continue;
             }
+            // S73.1: шлем после добавления в мир — если экипировка списалась при добавлении
+            if (r.villageOrigin()) {
+                maybeEquipVillageHelmet(spawned);
+            }
             if (original != null) {
                 original.discard();
             }
@@ -335,9 +348,11 @@ public class MobReplacementHandler {
     /**
      * Снимок характеристик исходного моба. Для жителя — превращение в зомби-жителя
      * с сохранением профессии; для остальных — InfectedZombie.
+     *
+     * @param villageOrigin путь «заражённой деревни» (S73.1): зомби получит шлем
      */
     private static Replacement snapshot(LivingEntity original, ServerLevel level,
-            LivingEntity originalToReplace, boolean ordinary) {
+            LivingEntity originalToReplace, boolean ordinary, boolean villageOrigin) {
         EntityType<? extends LivingEntity> kind = Outbreak.INFECTED_ZOMBIE.get();
         int origin = MobOrigins.codeFor(original.getType());
         double maxHealth = valueOf(original.getAttribute(Attributes.MAX_HEALTH));
@@ -370,7 +385,37 @@ public class MobReplacementHandler {
                 attackDamage,
                 profession,
                 villagerLevel,
-                original.isBaby(), originalToReplace, ordinary);
+                original.isBaby(), originalToReplace, ordinary, villageOrigin);
+    }
+
+    /**
+     * S73.1: шлем зомби пути заражённой деревни (только InfectedZombie/зомби-житель
+     * из этой очереди; шанс/предмет из конфига, 0 = старое поведение). Неизвестный
+     * id предмета — без шлема (разовое предупреждение). Действует на слот головы:
+     * ванильный Zombie.isSunSensitive() при непустом слое головы — не загорается.
+     */
+    private static void maybeEquipVillageHelmet(LivingEntity spawned) {
+        if (!Config.VILLAGE_INFECTED_HELMET_ENABLED.get()) {
+            return;
+        }
+        double chance = Config.VILLAGE_INFECTED_HELMET_CHANCE.get();
+        if (chance <= 0.0 || spawned.getRandom().nextDouble() >= chance) {
+            return;
+        }
+        ItemStack helmet = Config.villageInfectedHelmetItem();
+        if (helmet.isEmpty()) {
+            return;
+        }
+        spawned.setItemSlot(EquipmentSlot.HEAD, helmet);
+        if (Config.DEBUG.get()) {
+            Outbreak.LOGGER.info("[Outbreak] Village-infection zombie helmet: {} (chance {})",
+                    helmet.getItem().toString(), chance);
+        }
+    }
+
+    /** S73.1 (тесты): прямая выдача шлема в обход очереди. */
+    public static void maybeEquipVillageHelmetForTests(LivingEntity spawned) {
+        maybeEquipVillageHelmet(spawned);
     }
 
     /**
@@ -378,15 +423,21 @@ public class MobReplacementHandler {
      * «жители, которых не защитили, заражаются»). Ставит сущность в очередь
      * замен как если бы она только что заспавнилась: житель превращается в
      * зомби-жителя с сохранением профессии.
+     *
+     * @param villageOrigin S73.1: true — деревенский путь (зомби со шлемом)
      */
     public static void forceInfect(LivingEntity entity, ServerLevel level) {
+        forceInfect(entity, level, false);
+    }
+
+    public static void forceInfect(LivingEntity entity, ServerLevel level, boolean villageOrigin) {
         if (level.isClientSide() || entity.isRemoved()) return;
         if (entity instanceof InfectedZombie || entity instanceof ZombieVillager) return;
         // 1.3.1 (S40.4, правило 14): иммунная сущность не заражается
         // принудительно и замены в очереди не оставляет
         if (InfectionImmunity.has(entity)) return;
         if (ZombieCapHandler.capReached(level, entity.getX(), entity.getY(), entity.getZ())) return;
-        PENDING.add(snapshot(entity, level, entity, false));
+        PENDING.add(snapshot(entity, level, entity, false, villageOrigin));
         if (Config.DEBUG.get()) {
             Outbreak.LOGGER.info("[Outbreak] Force infect {} at ({}, {}, {})",
                     entity.getType(), entity.getX(), entity.getY(), entity.getZ());
@@ -402,11 +453,11 @@ public class MobReplacementHandler {
      * оригинал удаляется только после успешного добавления замены.
      */
     static void queueExisting(LivingEntity original, ServerLevel level) {
-        PENDING.add(snapshot(original, level, original, true));
+        PENDING.add(snapshot(original, level, original, true, false));
     }
 
     static void queueAnimalConversion(Animal animal, ServerLevel level) {
-        PENDING.add(snapshot(animal, level, animal, false));
+        PENDING.add(snapshot(animal, level, animal, false, false));
     }
 
     /**
@@ -448,7 +499,8 @@ public class MobReplacementHandler {
         if (VillageRaidHandler.vanillaRaidActiveAt(level, villager.blockPosition())) {
             return false;
         }
-        queueExisting(villager, level);
+        // S73.1: путь «заражённой деревни» — зомби-житель получает шлем из конфига
+        PENDING.add(snapshot(villager, level, villager, false, true));
         return true;
     }
 

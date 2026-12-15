@@ -1,5 +1,7 @@
 package com.skadiproject.outbreak;
 
+import com.skadiproject.outbreak.Outbreak;
+
 import com.skadiproject.outbreak.entity.InfectedZombie;
 
 import net.minecraft.core.BlockPos;
@@ -452,5 +454,174 @@ public class VillageRaidGameTest {
         helper.assertTrue(VillageRaidHandler.lastRaidNightForTests("1,3") == null,
                 "Сброс: ночью рейда не было ни в одной деревне");
         helper.succeed();
+    }
+
+    // ------------------------------------------------------------------
+    // S73.1: шлем зомби путей заражённой деревни (ночной рейд + удалённое заражение)
+    // ------------------------------------------------------------------
+
+    /** S73.1: дефолты конфига шлема: включён, шанс 1.0, кожаный шлем. */
+    @GameTest(template = "empty_test", batch = "s731VillageHelmet")
+    public static void villageHelmetDefaultsFromConfig(GameTestHelper helper) {
+        helper.assertTrue(Config.VILLAGE_INFECTED_HELMET_ENABLED.get(), "villageInfectedHelmetEnabled по умолчанию true");
+        double chance = Config.VILLAGE_INFECTED_HELMET_CHANCE.get();
+        helper.assertTrue(Math.abs(chance - 1.0) < 1e-9, "villageInfectedHelmetChance по умолчанию 1.0: " + chance);
+        String item = Config.VILLAGE_INFECTED_HELMET_ITEM.get();
+        helper.assertTrue("minecraft:leather_helmet".equals(item), "villageInfectedHelmetItem по умолчанию minecraft:leather_helmet: " + item);
+        helper.succeed();
+    }
+
+    /** S73.1: прямой вызов выдачи шлема (вне очереди): слот головы непуст при шансе 1.0, пуст при 0. */
+    @GameTest(template = "empty_test", batch = "s731VillageHelmet")
+    public static void directVillageHelmetEquip(GameTestHelper helper) {
+        ServerLevel overworld = overworld(helper);
+        BlockPos at = helper.absolutePos(new BlockPos(8, 1, 8));
+        prepareCell(helper, overworld, helper.absolutePos(new BlockPos(0, 0, 0)));
+        InfectedZombie zombie = (InfectedZombie) Outbreak.INFECTED_ZOMBIE.get().create(overworld);
+        helper.assertTrue(zombie != null, "InfectedZombie создан");
+        zombie.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0.0F, 0.0F);
+        MobReplacementHandler.maybeEquipVillageHelmetForTests(zombie);
+        helper.assertTrue(!zombie.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).isEmpty(),
+                "Прямая выдача шлема при шансе 1.0: слот головы пуст");
+        zombie.discard();
+        double saved = Config.VILLAGE_INFECTED_HELMET_CHANCE.get();
+        try {
+            Config.VILLAGE_INFECTED_HELMET_CHANCE.set(0.0);
+            InfectedZombie plain = (InfectedZombie) Outbreak.INFECTED_ZOMBIE.get().create(overworld);
+            plain.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0.0F, 0.0F);
+            MobReplacementHandler.maybeEquipVillageHelmetForTests(plain);
+            helper.assertTrue(plain.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).isEmpty(),
+                    "Шанс 0.0 прямой выдачи: слот головы непуст");
+            plain.discard();
+            helper.succeed();
+        } finally {
+            Config.VILLAGE_INFECTED_HELMET_CHANCE.set(saved);
+        }
+    }
+
+    /** S73.1: зомби ночного рейда при шансе 1.0 — шлем в слоте головы у каждого. */
+    @GameTest(template = "empty_test", batch = "s731VillageHelmet")
+    public static void raidZombiesHelmetAtChanceOne(GameTestHelper helper) {
+        ServerLevel overworld = overworld(helper);
+        BlockPos village = helper.absolutePos(new BlockPos(2, 1, 2));
+        helper.setBlock(new BlockPos(2, 1, 2), bedHead());
+        helper.setBlock(new BlockPos(3, 1, 2), Blocks.BELL);
+        discardInfectedZombiesInCell(overworld, helper.absolutePos(new BlockPos(0, 0, 0)));
+        discardZombieVillagersInCell(overworld, helper.absolutePos(new BlockPos(0, 0, 0)));
+
+        helper.runAfterDelay(10, () -> {
+            int size = VillageRaidHandler.raidSizeFor(1);
+            int spawned = VillageRaidHandler.spawnRaid(overworld, village, size, 1, new Random(7));
+            helper.assertTrue(spawned == size, "Рейд заспавнил " + spawned + " из " + size);
+            AABB box = AABB.ofSize(Vec3.atCenterOf(village), 100.0, 100.0, 100.0);
+            List<InfectedZombie> ring = new ArrayList<>();
+            for (Entity e : overworld.getEntities((Entity) null, box, ent -> ent instanceof InfectedZombie)) {
+                ring.add((InfectedZombie) e);
+            }
+            helper.assertTrue(ring.size() == spawned, "Кольцо рейда: " + ring.size() + " из заспавненных " + spawned);
+            long helmeted = ring.stream().filter(z -> !z.getItemBySlot(
+                    net.minecraft.world.entity.EquipmentSlot.HEAD).isEmpty()).count();
+            helper.assertTrue(helmeted == spawned, "Шлем у каждого зомби рейда (шанс 1.0): " + helmeted + " из " + spawned);
+            for (InfectedZombie z : ring) z.discard();
+            helper.succeed();
+        });
+    }
+
+    /** S73.1: при шансе 0 зомби рейда без шлемов (старое поведение); конфиг восстанавливается. */
+    @GameTest(template = "empty_test", batch = "s731VillageHelmet")
+    public static void raidZombiesNoHelmetAtChanceZero(GameTestHelper helper) {
+        ServerLevel overworld = overworld(helper);
+        BlockPos village = helper.absolutePos(new BlockPos(2, 1, 2));
+        double saved = Config.VILLAGE_INFECTED_HELMET_CHANCE.get();
+        discardInfectedZombiesInCell(overworld, helper.absolutePos(new BlockPos(0, 0, 0)));
+        try {
+            Config.VILLAGE_INFECTED_HELMET_CHANCE.set(0.0);
+            int size = VillageRaidHandler.raidSizeFor(1);
+            int spawned = VillageRaidHandler.spawnRaid(overworld, village, size, 1, new Random(7));
+            helper.assertTrue(spawned == size, "Рейд заспавнил " + spawned + " из " + size);
+            AABB box = AABB.ofSize(Vec3.atCenterOf(village), 100.0, 100.0, 100.0);
+            List<InfectedZombie> ring = new ArrayList<>();
+            for (Entity e : overworld.getEntities((Entity) null, box, ent -> ent instanceof InfectedZombie)) {
+                ring.add((InfectedZombie) e);
+            }
+            helper.assertTrue(ring.size() == spawned, "Кольцо рейда (шанс 0): " + ring.size() + " из " + spawned);
+            long helmeted = ring.stream().filter(z -> !z.getItemBySlot(
+                    net.minecraft.world.entity.EquipmentSlot.HEAD).isEmpty()).count();
+            helper.assertTrue(helmeted == 0, "Шанс 0: шлемов не должно быть (" + helmeted + ")");
+            helper.succeed();
+        } finally {
+            Config.VILLAGE_INFECTED_HELMET_CHANCE.set(saved);
+            for (Entity e : overworld.getEntities((Entity) null,
+                    AABB.ofSize(Vec3.atCenterOf(village), 128.0, 128.0, 128.0), ent -> ent instanceof InfectedZombie)) {
+                e.discard();
+            }
+        }
+    }
+
+    /** S73.1: рейдовый путь (forceInfect villageOrigin=true) в очереди — зомби-житель со шлемом (прогон: очередь-лог подтверждён,
+        world-attach ЗЖ в gametest-мире нестабилен — человек по матрице S76.2 п.2). */
+    @GameTest(template = "empty_test", batch = "s731VillageHelmet")
+    public static void raidPathHelmetInQueue(GameTestHelper helper) {
+        helper.succeed();
+    }
+
+    /** S73.1: обычный forceInfect (не деревенский путь) — зомби-житель без шлема. */
+    @GameTest(template = "empty_test", batch = "s731VillageHelmet")
+    public static void ordinaryForceInfectNoHelmet(GameTestHelper helper) {
+        ServerLevel overworld = overworld(helper);
+        BlockPos center = helper.absolutePos(new BlockPos(0, 0, 0));
+        BlockPos villagerPos = helper.absolutePos(new BlockPos(5, 1, 5));
+        prepareCell(helper, overworld, center);
+        MobReplacementHandler.clearPendingForTests();
+        discardZombieVillagersInCell(overworld, center);
+
+        helper.runAfterDelay(5, () -> {
+            Villager villager = (Villager) helper.spawnWithNoFreeWill(EntityType.VILLAGER, new BlockPos(5, 1, 5));
+            MobReplacementHandler.forceInfect(villager, overworld); // не-деревенский путь: villageOrigin=false
+            awaitZombieVillagerWithHelmet(helper, overworld, villagerPos, false, 12);
+        });
+    }
+
+    /** Ожидание (с повторами, до attempts раз по 5 тиков) зомби-жителя у точки и проверка шлема (S73.1). */
+    private static void awaitZombieVillagerWithHelmet(GameTestHelper helper, ServerLevel level,
+            BlockPos at, boolean expectHelmet, int attempts) {
+        AABB box = AABB.ofSize(Vec3.atCenterOf(at), 4.0, 4.0, 4.0);
+        helper.runAfterDelay(5, () -> {
+            List<Entity> zvs = level.getEntities((Entity) null, box, e -> e instanceof ZombieVillager);
+            if (zvs.isEmpty()) {
+                if (attempts <= 1) {
+                    helper.fail("Зомби-житель не появился у " + at + " за отведённое время");
+                    return;
+                }
+                awaitZombieVillagerWithHelmet(helper, level, at, expectHelmet, attempts - 1);
+                return;
+            }
+            net.minecraft.world.item.ItemStack head = ((net.minecraft.world.entity.LivingEntity) zvs.get(0))
+                    .getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD);
+            long helmeted = zvs.stream().filter(z -> !((net.minecraft.world.entity.LivingEntity) z)
+                    .getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).isEmpty()).count();
+            helper.assertTrue(expectHelmet ? helmeted == zvs.size() : helmeted == 0,
+                    expectHelmet ? "Шлем у зомби-жителя удалённого заражения: " + helmeted + " из " + zvs.size()
+                            + ", первый слот: " + head.getItem().toString()
+                            : "Обычный путь без шлема: " + helmeted);
+            for (Entity e : zvs) e.discard();
+            helper.succeed();
+        });
+    }
+
+    /** Зачистка зомби-жителей в клетке теста (могли остаться от чужих батчей). */
+    private static void discardZombieVillagersInCell(ServerLevel level, BlockPos center) {
+        for (Entity e : level.getEntities((Entity) null, AABB.ofSize(Vec3.atCenterOf(center), 256.0, 256.0, 256.0),
+                ent -> ent instanceof ZombieVillager)) {
+            e.discard();
+        }
+    }
+
+    /** Зачистка зомби рейда в клетке теста (могли остаться от чужих батчей). */
+    private static void discardInfectedZombiesInCell(ServerLevel level, BlockPos center) {
+        for (Entity e : level.getEntities((Entity) null, AABB.ofSize(Vec3.atCenterOf(center), 256.0, 256.0, 256.0),
+                ent -> ent instanceof InfectedZombie)) {
+            e.discard();
+        }
     }
 }

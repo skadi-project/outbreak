@@ -2,6 +2,9 @@ package com.skadiproject.outbreak;
 
 import java.util.List;
 
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.config.ModConfigEvent;
@@ -742,6 +745,16 @@ public class Config {
     public static final ModConfigSpec.BooleanValue VILLAGE_RAID_REQUIRE_PLAYER_NEAR = BUILDER
             .comment("Start a raid only when a player is near the village (radius villageRaidPlayerRadius).")
             .define("villageRaidRequirePlayerNear", true);
+    // S73.1: шлем зомби заражённых деревень (удалённое заражение + ночной рейд) — не сгорают моментально на солнце
+    public static final ModConfigSpec.BooleanValue VILLAGE_INFECTED_HELMET_ENABLED = BUILDER
+            .comment("Give zombies of infected-village paths (remote infection, night raid) a helmet so they do not burn instantly in the sun.")
+            .define("villageInfectedHelmetEnabled", true);
+    public static final ModConfigSpec.DoubleValue VILLAGE_INFECTED_HELMET_CHANCE = BUILDER
+            .comment("Chance (0..1) to give a helmet to an infected-village zombie (0 = old behaviour).")
+            .defineInRange("villageInfectedHelmetChance", 1.0, 0.0, 1.0);
+    public static final ModConfigSpec.ConfigValue<String> VILLAGE_INFECTED_HELMET_ITEM = BUILDER
+            .comment("Item id for the infected-village zombie helmet (vanilla id, e.g. minecraft:leather_helmet).")
+            .define("villageInfectedHelmetItem", "minecraft:leather_helmet");
 
     // S10.3: Нижний мир (PLAN.md раздел 9: стержни ифрита только из сундуков крепостей)
     public static final ModConfigSpec.IntValue NETHER_BLAZE_ROD_COUNT = BUILDER
@@ -789,5 +802,25 @@ public class Config {
             Outbreak.LOGGER.warn("[Outbreak] {} = {} is above the warning threshold {}: "
                     + "too many zombies may cause freezes, lag and game crashes", key, value, threshold);
         }
+    }
+
+    // S73.1: кэш предмета шлема зомби заражённых деревень (конфиг без reload — парс по требованию)
+    private static String lastHelmetItemId = "";
+    private static ItemStack lastHelmetStack = ItemStack.EMPTY;
+
+    /** S73.1: предмет шлема для зомби путей заражённой деревни (конфиг villageInfectedHelmetItem). */
+    public static ItemStack villageInfectedHelmetItem() {
+        String id = VILLAGE_INFECTED_HELMET_ITEM.get();
+        if (!lastHelmetItemId.equals(id)) {
+            lastHelmetItemId = id;
+            var item = BuiltInRegistries.ITEM.get(ResourceLocation.tryParse(id));
+            if (item == null || item == net.minecraft.world.item.Items.AIR) {
+                lastHelmetStack = ItemStack.EMPTY;
+                Outbreak.LOGGER.warn("[Outbreak] villageInfectedHelmetItem '{}' unknown — infected-village zombies spawn without a helmet", id);
+            } else {
+                lastHelmetStack = new ItemStack(item);
+            }
+        }
+        return lastHelmetStack;
     }
 }
