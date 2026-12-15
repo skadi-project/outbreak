@@ -4,12 +4,12 @@ audience: all
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/EventState.java, src/main/java/com/skadiproject/outbreak/SupplyDropHandler.java, src/main/java/com/skadiproject/outbreak/BloodMoonHandler.java, src/main/java/com/skadiproject/outbreak/WaveEventSubscriber.java, src/main/java/com/skadiproject/outbreak/Outbreak.java, src/main/java/com/skadiproject/outbreak/EventSyncPacket.java, src/main/java/com/skadiproject/outbreak/mixin/client/BloodMoonSkyMixin.java]
 updated: 2026-12-15
-commit: cf2ad87
+commit: 9af27ba
 ---
 
 # События мира
 
-Пять случайных событий, которые запускаются утром с растущим с волнами шансом (5% на 1-й волне, +2% за волну, максимум 40%). Луны не идут одновременно. Управление: `/outbreak event start|stop|list`.
+Пять случайных событий, которые запускаются утром с растущим с волнами шансом (5% на 1-й волне, +2% за волну, максимум 40%). **Луны не сосуществуют:** запуск второй луны при активной первой *замещает* её — первая штатно останавливается (без отдельного анонса), у новой один анонс перехода (раздел 15 PLAN); утренний бросок и команда идут через единый `EventState.start`. При загрузке сохранения с обеими лунами остаётся одна (больший остаток дней; при равенстве — Кровавая). Управление: `/outbreak event start|stop|list`.
 
 ## Ящик с припасами (`supply_drop`)
 
@@ -29,7 +29,7 @@ commit: cf2ad87
 ## Голубая луна (`blue_moon`)
 
 - **Длительность:** 3 суток в начале игры, сокращается с волнами (1 в Безумии)
-- **Что происходит:** передышка — зомби мирны, пока их не спровоцировать (атака по зомби включает агрессию)
+- **Что происходит:** передышка — зомби мирны, пока их не спровоцировать (S69.1). При активной луне цель-игрок не назначается и сбрасывается у **любого** `Zombie` (не только заражённые зомби мода: ванильные `Zombie`/`ZombieVillager`, джокки на курице и страйдере тоже) — `InfectedZombie.setTarget` отвергает назначение сразу, тикер сбрасывает цель у `Zombie.class` **каждый тик** и останавливает навигацию (нет преследования и замаха); `LivingIncomingDamageEvent` отменяет первый урон зомби по игроку (урон из путей мимо `canAttack`); удар игрока по зомби ставит общий NBT-флаг провокации и возвращает цель-игрока; `VariantAbilities.spit` не бросает зелье по игроку при луне (спровоцированный и цели не-игроки не тронуты). Кровавая луна нейтральности не даёт.
 - **Совет:** используйте для дальних походов и сбора ресурсов
 
 ## Орда (`horde`)

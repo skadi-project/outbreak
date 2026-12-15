@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/EventState.java, src/main/java/com/skadiproject/outbreak/WaveEventSubscriber.java, src/main/java/com/skadiproject/outbreak/Outbreak.java, src/main/java/com/skadiproject/outbreak/OutbreakStateReset.java, src/main/java/com/skadiproject/outbreak/EventSyncPacket.java, src/main/java/com/skadiproject/outbreak/EventClientHandler.java, src/main/java/com/skadiproject/outbreak/EventClientState.java, src/main/java/com/skadiproject/outbreak/mixin/client/BloodMoonSkyMixin.java]
 updated: 2026-12-15
-commit: cf2ad87
+commit: 9af27ba
 ---
 
 # Система событий
@@ -25,14 +25,16 @@ commit: cf2ad87
 
 ## Конфликты и длительность
 
-Кровавая и Голубая луны взаимоисключающие (`EventState.CONFLICTS`). Длительности: `eventBloodMoonDays` (1), `eventBlueMoonDays` (3, сокращается: `max(1, base − (волна−1)/2)`, в Безумии 1), `eventFogDays` (1); `supply_drop` и `horde` — разовые (1 день).
+Кровавая и Голубая луны взаимоисключающие (`EventState.CONFLICTS`, S68.1). Запуск второй луны при активной первой **замещает** её: `EventState.start` штатно останавливает конфликтующие активные события (без отдельного анонса уходящего — у нового ровно один анонс перехода через `announceOnStart` с guard `announcedDay`; сообщение «Событие началось» для уходящей луны не дублируется), обновляет флаги через `EventSyncPacket`. Утренний бросок `onNewDay` и команда `/outbreak event start` идут через тот же `start` (проверка `conflicts()` из ролл-пути убрана — замена происходит внутри `start`). Если в сохранении оказались обе луны (наследие), `EventState.load` сводит к одной: больший остаток дней, при равенстве — `blood_moon` (допущение записано в журнал). Событие не может держать два флага одновременно ни командой, ни броском, ни после загрузки.
+
+Длительности: `eventBloodMoonDays` (1), `eventBlueMoonDays` (3, сокращается: `max(1, base − (волна−1)/2)`, в Безумии 1), `eventFogDays` (1); `supply_drop` и `horde` — разовые (1 день).
 
 ## Эффекты событий
 
 | Событие | Обработчик | Эффект |
 |---|---|---|
 | `blood_moon` | `BloodMoonHandler`, `BloodMoonSkyMixin` | ×`bloodMoonHealthMult` (1.5) здоровье, ×1.5 урон, ×2 спавн, ×2 толпы. Клиентский mixin тонирует результат `ClientLevel.getSkyColor` после ванильной обработки дождя и грозы |
-| `blue_moon` | `BlueMoonHandler` | зомби мирны; урон по зомби провоцирует (`LivingIncomingDamageEvent`) |
+| `blue_moon` | `BlueMoonHandler` | зомби мирны (S69.1): цель-игрок не назначается у **любого** `Zombie` — `InfectedZombie.setTarget` отвергает назначение сразу (все пути: спавн-контроллер, Орда, ночная толпа, вход в мир, повторный тик), тикер сбрасывает цель у `Zombie.class` каждый тик и останавливает навигацию (преследование и замах без цели не начинаются), `LivingIncomingDamageEvent` отменяет первый урон зомби по игроку (пути мимо `canAttack`); удар игрока по зомби ставит общий NBT-флаг провокации (у всех `Zombie`) и возвращает цель-игрока; `VariantAbilities.spit` (спиттер, бросок яда по игроку) при луне не выполняется (спровоцированный и цели не-игроки не тронуты). `InfectedZombie.canAttack` — ранний гейт цели-гола. Кровавая луна нейтральности не даёт. |
 | `horde` | `HordeHandler` | `hordeBaseSize + hordePerWave*(волна−1)` зомби в кольце от `hordeInnerRadius` |
 | `fog` | `EventClientHandler` | густой туман (визуал) |
 | `supply_drop` | `SupplyDropHandler`, `SupplyCrateBlockEntity` | ящик: `supplyMedItems` лекарств, `supplyFoodItems` еды, шанс `supplyAntidoteChance` антидота; через `supplyCrowdTimerMinutes` после вскрытия сходится толпа `supplyCrowdCount` |

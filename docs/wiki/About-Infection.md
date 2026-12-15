@@ -3,8 +3,8 @@ title: Заражение игрока
 audience: all
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/PlayerInfectionHandler.java, src/main/java/com/skadiproject/outbreak/PlayerDebuffHandler.java, src/main/java/com/skadiproject/outbreak/AntidoteHandler.java, src/main/java/com/skadiproject/outbreak/InfectionImmunity.java, src/main/java/com/skadiproject/outbreak/ZombieVillagerCure.java, src/main/java/com/skadiproject/outbreak/LimbDamageHandler.java, src/main/java/com/skadiproject/outbreak/MedicalItemEffects.java, src/main/java/com/skadiproject/outbreak/WaveDebuffEffects.java]
-updated: 2026-12-13
-commit: ab31e21
+updated: 2026-12-15
+commit: 9af27ba
 ---
 
 # Заражение игрока
@@ -17,7 +17,7 @@ commit: ab31e21
 |---|---|
 | Удар заражённого зомби | 3% на 1-й волне → 20% к 9-й волне; в Безумии 30% |
 | Съедание сырого заражённого мяса | 50% |
-| Нижний мир | 20 накопленных минут реального времени → стадия 1; счётчик тает в Верхнем мире |
+| Нижний мир | 20 накопленных минут реального времени → стадия 1; счётчик тает в Верхнем мире. **До первого заражения** в Нижнем мире HUD показывает таймер exposure (секунды до порога `netherInfectionThresholdMinutes`; счётчик `netherTicks` синхронизируется с клиентом раз в секунду в аду при стадии 0); при идущем заражении — таймер до перехода следующей стадии (в любом мире; в аду оба таймера у верхнего левого угла, таймер стадии в Верхнем мире — после поля «Стадия заражения»). `/outbreakstate` выводит стадию, секунды до перехода и счётчик exposure (S63.1, S64.1) |
 | Смерть заражённого рядом с вами (виральная передача) | `viralChance` (50%) в радиусе 3 блоков |
 
 ## Стадии
@@ -52,6 +52,8 @@ commit: ab31e21
 | Безумие | + Иссушение |
 
 Слепота и Тошнота проходят сами (10 с), остальные держатся до лечения.
+
+**Дебаффы конечны (1.4.3, S70.1):** никакой боевой дебафф не бесконечен — длительность режется потолком `debuffMaxSeconds` (по умолчанию 60 с) при наложении и повторе, включая ранее «постоянные» записи из старых сохранений; «вечные» эффекты при ударе больше не создаются. Шанс наложения ниже, чем в 1.4.2: множитель `debuffApplyChance` (0.5 по умолчанию): 5 % → 2.5 % на волне 1, 50 % → 25 % на волне 9, 60 % → 30 % в Безумии. Лечебные эффекты (антисептик, шина, антидот) потолком не ограничиваются.
 
 ## Части тела — отдельный слой
 

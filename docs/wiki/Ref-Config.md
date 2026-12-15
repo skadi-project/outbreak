@@ -3,8 +3,8 @@ title: Справочник конфига
 audience: admin
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/Config.java, src/main/java/com/skadiproject/outbreak/ClientConfig.java]
-updated: 2026-12-13
-commit: ab31e21
+updated: 2026-12-15
+commit: 9af27ba
 ---
 
 # Справочник конфига
@@ -33,6 +33,9 @@ commit: ab31e21
 | `debuffHitChanceWave1` | Double | `5.0` | 0.0–100.0 | Debuff chance on hit by InfectedZombie at wave 1, percent. |
 | `debuffHitChanceWave9` | Double | `50.0` | 0.0–100.0 | Debuff chance on hit by InfectedZombie at wave 9 (linear between wave 1 and 9, capped after), percent. |
 | `debuffNauseaSeconds` | Int | `10` | 1–120 | Nausea duration in seconds (permanent effects are unplayable; Nausea is time-limited). |
+| `debuffMaxSeconds` | Int | `60` | 1–120 | S70.1: потолок длительности боевого дебаффа в секундах — любой источник (в т.ч. ранее «постоянные» записи PERMANENT и старые сохранения, INFINITE_DURATION больше не создаётся). |
+| `debuffApplyChance` | Double | `0.5, 0.0, 1.0` | 0.0–1.0 | S70.1: множитель шанса наложения дебаффа при ударе (дебафф ниже 1.4.2: 5/50/60 % → 2.5/25/30 % по умолчанию). 1.0 — прежний шанс. |
+| `spawnPreferPlayerHeight` | Boolean | `true` | — | S67.1: зомби спавнятся приоритетно на высоте целевого игрока (минимум |ΔY| среди валидных колонн кольца спавна); пещера под игроком — запасной вариант. `false` — прежнее поведение (первый валидный кандидат). |
 | `infectionHitChanceWave1` | Double | `3.0` | 0.0–100.0 | Infection chance on hit by InfectedZombie at wave 1, percent. |
 | `infectionHitChanceWave9` | Double | `20.0` | 0.0–100.0 | Infection chance on hit by InfectedZombie at wave 9 (linear between wave 1 and 9, capped after), percent. |
 | `protectedBlocks` | List<String> | `java.util.List.of("minecraft:bedrock", "minecraft:obsidian", "minecraft:crying_obsidian", "minecraft:end_portal_frame", "minecraft:end_portal", "minecraft:nether_portal", "minecraft:reinforced_deepslate", "minecraft:command_block", "minecraft:barrier", "minecraft:portal"), o -> true` | — |  |
@@ -231,6 +234,8 @@ commit: ab31e21
 | `limbHudEnabled` | Boolean | `true` | — | Show the limb silhouette HUD |
 | `limbHudX` | Int | `8, 0, 4096` | 0–4096 | Limb HUD X offset from the left screen edge (pixels) |
 | `limbHudY` | Int | `40, 0, 4096` | 0–4096 | Limb HUD Y offset (below the wave HUD and the infection stage badge) |
+| `infectionTimerEnabled` | Boolean | `true` | — | S63.1: индикатор заражения в HUD (в Нижнем мире таймер Nether exposure до первого заражения, при заражении — таймер до перехода стадии). |
+| `infectionTimerNetherOnly` | Boolean | `true` | — | S63.1: показывать exposure-таймер только в Нижнем мире (при stage<=0). Таймер стадии виден в любом измерении. |
 | `limbHudScale` | Double | `1.0, 0.5, 4.0` | 0.5–4.0 | Limb HUD silhouette scale |
 | `heartbeatEnabled` | Boolean | `true` | — | Play the infection heartbeat sound (faster and louder per stage) |
 | `screenEffectsEnabled` | Boolean | `true` | — | Screen darkening pulse while infected (red overlay at stage 3) |
