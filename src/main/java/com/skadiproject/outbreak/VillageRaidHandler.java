@@ -233,8 +233,12 @@ public final class VillageRaidHandler {
     /**
      * Кольцо зомби вокруг деревни на поверхности, цель — ближайший игрок
      * или житель. Образец — NightCrowdHandler/SupplyDropHandler.
+     *
+     * <p>Видна GameTest-проверкам S59.2: ночной тик вызывает именно эту
+     * функцию, тест прогоняет её же на выбранной цели (путь выбора цели
+     * тест не обходит).
      */
-    private static int spawnRaid(ServerLevel level, BlockPos village, int count, int wave, Random random) {
+    static int spawnRaid(ServerLevel level, BlockPos village, int count, int wave, Random random) {
         int spawned = 0;
         for (int i = 0; i < count; i++) {
             double angle = Math.PI * 2 * i / Math.max(1, count) + random.nextDouble() * 0.3;

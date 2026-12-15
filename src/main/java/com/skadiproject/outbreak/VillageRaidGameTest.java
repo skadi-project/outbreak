@@ -6,7 +6,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.monster.ZombieVillager;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Blocks;
@@ -16,6 +18,10 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
 
 /**
  * GameTest-проверки ночных рейдов на деревни (S10.1).
@@ -256,5 +262,129 @@ public class VillageRaidGameTest {
             }
             helper.succeed();
         });
+    }
+
+    // ------------------------------------------------------------------
+    // S59.2: рейд на настоящую деревню — выбор цели, начало, спавн
+    // участников, завершение (PLANv1_4_2: цель — населённая деревня)
+    // ------------------------------------------------------------------
+
+    /**
+     * S59.2: полный жизненный цикл рейда на населённой деревне: выбор цели
+     * гейтом живых жителей, начало со спавном участников кольцом вокруг
+     * деревни (та же {@code spawnRaid}, что и в ночном тике), заражение
+     * незащищённого жителя и штатное завершение — рейдеры устраняются,
+     * житель заменён зомби-жителем.
+     *
+     * <p>Полный тик с реальным игроком в GameTest не воспроизвести (мок-
+     * игрок ломает соседние батчи, {@code players()} в GameTestServer
+     * пусты), поэтому путь тика «выбор цели → spawnRaid → заражение
+     * жителей» проверяется по частям теми же функциями, что и тик;
+     * заражение проверяется через {@code forceInfect} — тот же механизм,
+     * что и в {@code infectUnprotectedVillagers} (игрока рядом нет, значит
+     * все жители незащищены). Игровой прогон запрошен отдельной проверкой.
+     */
+    @GameTest(template = "empty_test", batch = "s592RaidFlow")
+    public static void raidLifecycleOnPopulatedVillage(GameTestHelper helper) {
+        ServerLevel overworld = overworld(helper);
+        BlockPos center = helper.absolutePos(new BlockPos(0, 0, 0));
+        prepareCell(helper, overworld, center);
+
+        BlockPos bedPos = helper.absolutePos(new BlockPos(2, 1, 2));
+        helper.setBlock(new BlockPos(2, 1, 2), bedHead());
+        helper.setBlock(new BlockPos(3, 1, 2), Blocks.BELL);
+
+        // POI регистрируются через очередь сервера — ждём тиков
+        helper.runAfterDelay(10, () -> {
+            // Житель спавнится внутри колбэка (паттерн S59.1): между спавном
+            // и запросом другие батчи не выполняются. Иммунитет защищает его
+            // от RemoteVillageInfection соседних батчей на всём жизненном
+            // цикле теста.
+            Villager villager = (Villager) helper.spawnWithNoFreeWill(EntityType.VILLAGER,
+                    new BlockPos(4, 1, 3));
+            InfectionImmunity.grant(villager);
+            List<InfectedZombie> raiders = List.of();
+            try {
+                // 1. Выбор цели: гейт живых жителей выбирает населённую деревню
+                BlockPos village = VillageRaidHandler.findNearestVillage(overworld, center, 64, true);
+                helper.assertTrue(bedPos.equals(village),
+                        "Цель рейда — населённая деревня: " + village);
+
+                // 2. Начало и спавн участников: тот же spawnRaid, что и в тике
+                int wave = 1;
+                int size = VillageRaidHandler.raidSizeFor(wave);
+                AABB ringBox = AABB.ofSize(Vec3.atCenterOf(village), 96.0, 96.0, 96.0);
+                List<InfectedZombie> before = raidersIn(overworld, ringBox);
+                int spawned = VillageRaidHandler.spawnRaid(overworld, village, size, wave, new Random(142));
+                helper.assertTrue(spawned == size, "spawnRaid вернул число зомби: " + spawned);
+                raiders = raidersIn(overworld, ringBox);
+                raiders.removeAll(before);
+                helper.assertTrue(raiders.size() == size,
+                        "Участники рейда заспавнены кольцом: " + raiders.size() + " из " + size);
+                helper.assertTrue(raiders.stream().anyMatch(z -> z.getTarget() == villager),
+                        "Участники рейда целются в жителя деревни");
+
+                // 3. Завершение, часть 1: рейдеры устраняются
+                for (InfectedZombie z : raiders) {
+                    z.discard();
+                }
+                raiders = List.of();
+
+                // 4. Незащищённый житель заражается (игрока рядом нет — все
+                // жители незащищены): тот же forceInfect, что и в
+                // infectUnprotectedVillagers
+                InfectionImmunity.revoke(villager);
+                MobReplacementHandler.forceInfect(villager, overworld);
+
+                // 5. Завершение, часть 2: житель заменён зомби-жителем
+                awaitVillagerConversion(helper, overworld, villager, village, 20);
+            } catch (RuntimeException e) {
+                for (InfectedZombie z : raiders) {
+                    z.discard();
+                }
+                if (!villager.isRemoved()) {
+                    villager.discard();
+                }
+                throw e;
+            }
+        });
+    }
+
+    /** Заражённые зомби в коробке (через instanceof — подклассы учитываются). */
+    private static List<InfectedZombie> raidersIn(ServerLevel level, AABB box) {
+        List<InfectedZombie> out = new ArrayList<>();
+        for (Entity e : level.getEntities((Entity) null, box, ent -> ent instanceof InfectedZombie)) {
+            out.add((InfectedZombie) e);
+        }
+        return out;
+    }
+
+    /**
+     * Ожидание замены жителя зомби-жителем: очередь замен обрабатывается в
+     * конце тика. Если соседний батч очистил очередь ({@code
+     * clearPendingForTests}), житель переставляется в очередь —
+     * самовосстановление вместо жёсткого таймаута.
+     */
+    private static void awaitVillagerConversion(GameTestHelper helper, ServerLevel level,
+            Villager villager, BlockPos village, int attemptsLeft) {
+        if (villager.isRemoved()) {
+            List<Entity> zvs = level.getEntities((Entity) null,
+                    AABB.ofSize(Vec3.atCenterOf(village), 16.0, 16.0, 16.0),
+                    e -> e instanceof ZombieVillager);
+            helper.assertTrue(!zvs.isEmpty(), "Житель заменён зомби-жителем рядом с деревней");
+            for (Entity e : zvs) {
+                e.discard();
+            }
+            helper.succeed();
+            return;
+        }
+        if (attemptsLeft <= 0) {
+            helper.fail("Житель не заменён зомби-жителем за отведённое время");
+            return;
+        }
+        if (MobReplacementHandler.pendingCount() == 0) {
+            MobReplacementHandler.forceInfect(villager, level);
+        }
+        helper.runAfterDelay(5, () -> awaitVillagerConversion(helper, level, villager, village, attemptsLeft - 1));
     }
 }
