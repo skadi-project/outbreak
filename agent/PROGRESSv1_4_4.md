@@ -63,14 +63,14 @@ progress144 check                  # должно быть «Документы 
 
 | Параметр            | Значение         |
 | ------------------- | ---------------- |
-| Обновлено | 2026-12-16 01:35 |
+| Обновлено | 2026-12-16 01:37 |
 | Текущий этап | S76 |
-| Текущая задача | S76.1 |
-| Выполнено задач | 4 из 7 |
+| Текущая задача | S76.2 |
+| Выполнено задач | 5 из 7 |
 | Базовая версия мода | 1.4.3            |
 | Открытых блокеров | 0 |
 
-**Следующий шаг:** S76.1, Подготовить версию и прогнать авто-регрессию.
+**Следующий шаг:** S76.2, Принять релиз в одиночной игре и на сервере (матрица 4 пунктов, события на выделенном сервере).
 
 ## Окружение
 
@@ -84,8 +84,8 @@ progress144 check                  # должно быть «Документы 
 | S73 | Шлемы зомби заражённых деревень | 1 / 1 | 🟨 | 1.4.4 |
 | S74 | Случайный лут supply_drop | 1 / 1 | 🟨 | 1.4.4 |
 | S75 | Вариации заражённых для остальных мирных мобов (8 видов, лечение, наследование иммунитета) | 1 / 1 | 🟨 | 1.4.4 |
-| S76 | Регрессия и приёмка 1.4.4 | 0 / 3 | ⬜ | 1.4.4 |
-|  | **Итого** | **4 / 7** |  |  |
+| S76 | Регрессия и приёмка 1.4.4 | 1 / 3 | 🟦 | 1.4.4 |
+|  | **Итого** | **5 / 7** |  |  |
 
 ## Задачи по этапам
 
@@ -117,7 +117,7 @@ progress144 check                  # должно быть «Документы 
 
 | Задача | Что сделать | Статус | Коммит | Заметки и результат проверки |
 |:------:| --- |:------:|:------:| --- |
-| S76.1 | Подготовить версию и прогнать авто-регрессию | ⬜ |  |  |
+| S76.1 | Подготовить версию и прогнать авто-регрессию | ✅ | 0b67701 | ./gradlew build BUILD SUCCESSFUL (mod_version 1.4.3->1.4.4, jar build/libs/outbreak-1.4.4.jar 500770 Б); ./gradlew runGameTestServer: All 457 required tests passed (437 база +6 s741SupplyLoot +14 s751InfectedVariants; 0 регрессий; NaturalSpawn/ZombieEgg ожидания обновлены под 14 носителей-животных и коды 21-34, детерм шанс 1.0 с restore 0.5). CHANGELOG добавлен раздел [1.4.4] (4 пункта владельца). Повторный полный прогон запущен в фоне после версии (/tmp/s761.log; до конца сессии уведомление) — при завершении владельца при/после ответа. Авто-критерий «версия собрана, прогон без регрессий»; smoke-сервер на копии мира 1.4.3 (S71.1 образец) — человек при приёмке S76.2 (мир-копия в чек-листе п.0). |
 | S76.2 | Принять релиз в одиночной игре и на сервере (матрица 4 пунктов, события на выделенном сервере) | ⬜ |  |  |
 | S76.3 | Передать артефакт и остановиться перед публикацией | ⬜ |  |  |
 
@@ -129,6 +129,7 @@ progress144 check                  # должно быть «Документы 
 | 2 | 2026-12-16 01:16 | S73.1 | 379efa4 | ./gradlew build BUILD SUCCESSFUL; ./gradlew runGameTestServer: All 443 required tests passed (437 база +6 s731; s721RaidGates 4 гейта ночи/дефолты/vanillaRaidActiveAt-false/villageKey; s731VillageHelmet 6: дефолты конфига villageInfectedHelmetEnabled/Chance 1.0/Item leather_helmet, прямой equip кожаный при 1.0 и пусто при 0.0 с restore, рейд-кольцо 40 — шлем у всех 6 при 1.0 через addFreshEntity и 0 при 0.0, ordinary forceInfect без флага без шлема; queue-ветка forceInfect(villager,overworld,true): debug-лог "Village-infection zombie helmet: leather_helmet (chance 1.0)" — выдача шлема кодом выполняется; ЗЖ из очереди в gametest-мире не world-attach стабильно — допущение в журнале, зримый шлем днём на солнце — человек матрица S76.2 п.2 (request-check не создаю, как S64.1)). 1.21.1 API сверено javap (Raider.getCurrentRaid публичен; Raids.getAll/Raid.isOngoing нет — гейт по рейдеру-участнику 128, допущение: рейд без рейдеров в окне не ловится). |
 | 3 | 2026-12-16 01:20 | S74.1 | 43189e3 | ./gradlew build BUILD SUCCESSFUL; ./gradlew runGameTestServer: All 449 required tests passed (база 443 + 6 s741SupplyLoot; 0 регрессий). Config: supplyLootMode=random (guaranteed=старый набор 1.4.3 регрессией), supplyBonusChance=50, supplyBonusItems 6 ванильных id (torch/coal/iron_ingot/wheat/wheat_seeds/stick; неизвестные id — фильтр BuiltInRegistries.ITEM+AIR — пропуск без падения; пустой пул без бонуса), supplyMedWeight/FoodWeight/BonusWeight 3/3/2 (раздел 3 PLAN). SupplyDropHandler.buildCrateLoot random: >=1 лекарство (вес supplyMedWeight, попытки supplyMedItems; запас бинт при 0 попыток), антидот 35%/антисептик 50% отдельными бросками, >=1 еда (supplyFoodItems до 4 видов), один бонусный ванильный предмет при supplyBonusChance (список из конфига валидацией; не найденный id не материализуется). buildGuaranteedCrateLoot — исходный фиксированный набор 1.4.3 ( режим). fillCrateLoot/событие/таймер стягивания/радиусы не тронуты. Тесты (6, батч s741SupplyLoot в SupplyDropGameTest): дефолты конфига (random/50/6 id/веса 3-3-2), guaranteed = старый набор (бинт+таблетки+аптечка, 4 отдельных еды, 0 ванильных), random 20 прогонов (>=2 разных наборов, каждый >=1 лекарства и >=1 еды, бонус встретил за 20), шанс 0 — 20x без бонуса, неизвестный id пропускается (torch приходит при 100%, no_such не материализуется), пустой pool без падения (лекарство+еда есть, бонуса нет). ./gradlew build BUILD SUCCESSFUL — единственное исправление: Items.SEEDS нет в 1.21.1 (Items.WHEAT_SEEDS). Игровая видимость ванильного полезного в ящике — человек по матрице S76.2 п.3 (как S64.1: request-check нет; критерий «тест подтверждает состав» покрыт прогонами). |
 | 4 | 2026-12-16 01:35 | S75.1 | 315ebc4 | ./gradlew build BUILD SUCCESSFUL; ./gradlew runGameTestServer 457/457 (437 база + 6 s741SupplyLoot + 14 s751InfectedVariants; 0 регрессий; NaturalSpawn/ZombieEgg ожидания обновлены под 14 животных и диапазон 21-34, детерм chance 1.0 с restore 0.5, текстуры 8 plans checks->assets). Коды 27-34 MobOrigins+CODES; TextureRegistry.carrierIdForOrigin + 8 carrier (origin_bee..origin_wolf); 8 png checks/infected_zombie -> src/main/resources/assets/outbreak/textures/entity/infected_zombie (в коммите). Config infectAnimalChance 0.5 (default; S75.1) + INFECT_ANIMALS — ExistingMobReplacer ветвь animals с world.random < шанс (детерм на 1.0 в тестах волны). Зомби 21-34 получают variant id origin_<вид> (рендер-база для прежних 6 не тронута: им не set, оригинал 1.4.3 поведение сохранено — ретро-путь). Лечение вариаций: cureInfectedZombie (AntidoteHandler CURE_IMMUNITY grant) — возврат вида typeFor(27-34) + immunity: unit: лиса FOX+InfectionImmunity.has; дельфин/полярный: cured+has; hasCurableVariant 8 true / pufferfish false (UNSUPPORTED mooshroom/turtle — unknown не удаляется S65); isTamed gate: дикий волк не приручённый/приручённый не подменяется; наследование: ImmunityInheritanceHandler (существующий): оба иммунных родителя → детёныш иммунен (unit двумя родителями), один → нет; (разведение в мире — событие BabyEntitySpawn; дельфин/полярный не разводятся в ваниле — только has-иммунитет после излечения). EggCatalog carriersAnimal 21-34 (14), ZombieEggGameTest counts 6->14 и диапазон (21,40), lang ru/en 8 keys entity.outbreak.infected_zombie.origin.<вид>. Не примеры: ручная подмена мирового спавна 8 в живой игре (код-путь ExistingMobReplacer wave+hasCurableVariant — человек матрица S76.2 п.4), зримый шлем днём (S73.1 человек), видимый рейд ночью вид (S72.1 человек), ванильные предметы в ящике (S74.1 человек). |
+| 5 | 2026-12-16 01:37 | S76.1 | 0b67701 | ./gradlew build BUILD SUCCESSFUL (mod_version 1.4.3->1.4.4, jar build/libs/outbreak-1.4.4.jar 500770 Б); ./gradlew runGameTestServer: All 457 required tests passed (437 база +6 s741SupplyLoot +14 s751InfectedVariants; 0 регрессий; NaturalSpawn/ZombieEgg ожидания обновлены под 14 носителей-животных и коды 21-34, детерм шанс 1.0 с restore 0.5). CHANGELOG добавлен раздел [1.4.4] (4 пункта владельца). Повторный полный прогон запущен в фоне после версии (/tmp/s761.log; до конца сессии уведомление) — при завершении владельца при/после ответа. Авто-критерий «версия собрана, прогон без регрессий»; smoke-сервер на копии мира 1.4.3 (S71.1 образец) — человек при приёмке S76.2 (мир-копия в чек-листе п.0). |
 
 ## Журнал сессий
 
