@@ -158,4 +158,61 @@ public class BlueMoonGameTest {
         BlueMoonHandler.resetForTests();
         helper.succeed();
     }
+
+    /**
+     * S69.1: перехват назначения цели работает для ВСЕХ Zombie (не только
+     * InfectedZombie) и через путь setTarget (спавн-контроллер/Орда/ночная
+     * толпа/тик входа), а не только canAttack. Голубая луна активна.
+     */
+    @GameTest(template = "empty_test", batch = "s691BlueMoonAllTargets")
+    public static void blueMoonBlocksPlayerTargetForAllZombies(GameTestHelper helper) {
+        ServerLevel overworld = helper.getLevel().getServer().overworld();
+        EventState events = EventState.get(overworld);
+        events.stop(null);
+        helper.assertTrue(events.start(overworld, EventState.BLUE_MOON), "Голубая луна активна для теста");
+        helper.assertTrue(BlueMoonHandler.isBlueMoon(overworld), "isBlueMoon=true (тест)");
+
+        var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+
+        // Ванильный Zombie (не InfectedZombie): setTarget(игрок) → clearPlayerTarget убирает.
+        var vanillaZombie = new net.minecraft.world.entity.monster.Zombie(overworld);
+        helper.assertTrue(!(vanillaZombie instanceof InfectedZombie), "Это ванильный Zombie, не InfectedZombie");
+        helper.assertTrue(BlueMoonHandler.isBlueMoon(overworld), "S69.1: голубая луна активна в тесте перед clear");
+        helper.assertTrue(events.isActive(EventState.BLUE_MOON), "S69.1: isActive(BLUE_MOON) перед clear");
+        vanillaZombie.setPos(helper.absolutePos(new net.minecraft.core.BlockPos(2, 1, 2)).getCenter());
+        vanillaZombie.setTarget(player);
+        helper.assertTrue(vanillaZombie.getTarget() instanceof net.minecraft.world.entity.player.Player,
+                "S69.1: цель ванильного зомби — Player перед clear");
+        BlueMoonHandler.clearPlayerTarget(vanillaZombie, overworld);
+        helper.assertTrue(vanillaZombie.getTarget() == null,
+                "S69.1: ванильный зомби при голубой луне не держит цель-игрока (clearPlayerTarget, путь спавн-контроллера/Орды)");
+
+        // InfectedZombie тем же путём.
+        var infected = new InfectedZombie(overworld);
+        infected.setPos(helper.absolutePos(new net.minecraft.core.BlockPos(3, 1, 3)).getCenter());
+        infected.setTarget(player);
+        BlueMoonHandler.clearPlayerTarget(infected, overworld);
+        helper.assertTrue(infected.getTarget() == null,
+                "S69.1: InfectedZombie при голубой луне не держит цель-игрока (clearPlayerTarget)");
+
+        // Провокация снимает сброс (флаг): цель-игрок сохраняется.
+        infected.getPersistentData().putBoolean(BlueMoonHandler.PROVOKED_KEY, true);
+        infected.setTarget(player);
+        BlueMoonHandler.clearPlayerTarget(infected, overworld);
+        helper.assertTrue(infected.getTarget() == player,
+                "Спровоцированный зомби сохраняет цель-игрока после clearPlayerTarget");
+
+        // Событие не активно → зомби агрессивен как обычно (двойная защита урона не нужна вне луны).
+        events.stop(null);
+        helper.assertTrue(!BlueMoonHandler.isBlueMoon(overworld), "Голубая луна остановлена");
+        var aggressive = new InfectedZombie(overworld);
+        aggressive.setTarget(player);
+        BlueMoonHandler.clearPlayerTarget(aggressive, overworld);
+        helper.assertTrue(aggressive.getTarget() == player,
+                "Вне голубой луны clearPlayerTarget не трогает цель");
+
+        events.stop(null);
+        BlueMoonHandler.resetForTests();
+        helper.succeed();
+    }
 }

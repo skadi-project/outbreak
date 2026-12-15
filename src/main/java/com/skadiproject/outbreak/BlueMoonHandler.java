@@ -6,7 +6,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.monster.piglin.Piglin;
 import net.minecraft.world.level.Level;
 
 import net.neoforged.bus.api.SubscribeEvent;
@@ -78,45 +80,49 @@ public final class BlueMoonHandler {
         if (!isBlueMoon(level)) return;
         announceIfNeeded(level);
 
-        for (var zombie : level.getEntitiesOfClass(InfectedZombie.class,
+        for (var zombie : level.getEntitiesOfClass(Zombie.class,
                 net.minecraft.world.phys.AABB.INFINITE)) {
-            if (zombie.getPersistentData().getBoolean(PROVOKED_KEY)) continue;
-            var target = zombie.getTarget();
-            if (target instanceof ServerPlayer) {
-                zombie.setTarget(null);
-            }
+            clearPlayerTarget(zombie, level);
         }
     }
 
     /**
-     * Новый зомби при голубой луне не берёт цель-игрока: цель ставится
-     * спавн-кодом после конструктора, поэтому сбрасываем при входе в мир.
+     * S69.1: сброс цели-игрока у одного зомби (любого Zombie, не только
+     * InfectedZombie) при нейтральной голубой луне; не-спровоцированного.
+     * Используется и 1-Гц тикером, и напрямую (тест ниже игрового мира).
      */
-    @SubscribeEvent
-    public static void onEntityJoin(EntityJoinLevelEvent event) {
-        if (event.getLevel().isClientSide()
-                || !(event.getLevel() instanceof ServerLevel level)) return;
-        if (event.loadedFromDisk()) return;
-        if (!(event.getEntity() instanceof InfectedZombie zombie)) return;
-        if (!isNeutral(zombie, level)) return;
-        if (zombie.getTarget() instanceof ServerPlayer) {
+    public static void clearPlayerTarget(Zombie zombie, ServerLevel level) {
+        if (!isBlueMoon(level)) return;
+        if (zombie.getPersistentData().getBoolean(PROVOKED_KEY)) return;
+        if (zombie.getTarget() instanceof net.minecraft.world.entity.player.Player) {
             zombie.setTarget(null);
         }
     }
 
     /**
-     * Удар игрока по зомби в голубую луну провоцирует его: зомби снова
-     * агрессивен к этому игроку. Отмены урона нет — только флаг.
+     * S69.1: единая точка нейтральности голубой луны на входящем уроне:
+     * 1) зомби НЕ может нанести первый урон игроку при активной голубой луне
+     *    (событие отменяется, пока зомби не спровоцирован); так блокируется
+     *    урон из всех путей, включая те, что не проходят canAttack цели
+     *    (ванильный Zombie и способности);
+     * 2) удар игрока по зомби в голубую луну СПРОВОЦИРУЕТ его: NBT-флаг
+     *    (общий для InfectedZombie и ванильного Zombie), цель-игрок
+     *    восстанавливается, гасящий тик его больше не сбрасывает.
      */
     @SubscribeEvent
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
-        if (!(event.getEntity() instanceof InfectedZombie zombie)) return;
-        if (event.getEntity().level().isClientSide()) return;
-        if (!(event.getEntity().level() instanceof ServerLevel level)) return;
+        LivingEntity hurt = event.getEntity();
+        if (hurt.level().isClientSide() || !(hurt.level() instanceof ServerLevel level)) return;
         if (!isBlueMoon(level)) return;
-        if (event.getSource().getEntity() instanceof ServerPlayer) {
+        var sourceEntity = event.getSource().getEntity();
+        if (hurt instanceof ServerPlayer && sourceEntity instanceof Zombie zombie) {
+            if (zombie.getPersistentData().getBoolean(PROVOKED_KEY)) return;
+            event.setCanceled(true);
+            return;
+        }
+        if (sourceEntity instanceof ServerPlayer && hurt instanceof Zombie zombie) {
             zombie.getPersistentData().putBoolean(PROVOKED_KEY, true);
-            zombie.setTarget((ServerPlayer) event.getSource().getEntity());
+            zombie.setTarget((ServerPlayer) sourceEntity);
         }
     }
 
