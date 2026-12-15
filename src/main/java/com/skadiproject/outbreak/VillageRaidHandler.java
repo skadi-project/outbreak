@@ -261,7 +261,7 @@ public final class VillageRaidHandler {
         for (ServerPlayer player : level.players()) {
             BlockPos village = findNearestVillage(level, player.blockPosition(), searchRadius);
             if (village == null) continue;
-            villages.putIfAbsent(villageKey(village), village);
+            villages.putIfAbsent(villageClusterKey(village), village);
         }
         if (villages.isEmpty()) return;
         for (var entry : villages.entrySet()) {
@@ -294,9 +294,16 @@ public final class VillageRaidHandler {
         }
     }
 
-    /** Ключ деревни «x,z» (как RemoteVillageInfection.villageKey — один рейд за ночь по деревне). */
-    static String villageKey(BlockPos pos) {
-        return pos.getX() + "," + pos.getZ();
+    /** S72.1/S76.2-fix: ключ ДЕРЕВНИ — не отдельной POI-точки, а POI-кластера (сетка 64).
+        POI одной деревни (кровать/колокол/рабочий блок разбросаны до ~48-56 блоков) дают один ключ:
+        одна деревня за ночь — один рейд (debug.txt: 4 POI одного села → 4 рейда за ночь 0).
+        Разные деревни — разные ключи (редкая большая деревня на границе 64-сетки может дать второй
+        кластер — крайний случай принят как допущение; журнал «Решения и допущения»). Y не учитывается. */
+    static String villageClusterKey(BlockPos pos) {
+        long x = pos.getX(), z = pos.getZ();
+        long cx = x >= 0 ? x / 64 : (x - 63) / 64;
+        long cz = z >= 0 ? z / 64 : (z - 63) / 64;
+        return cx + "," + cz;
     }
 
     /** Ближайший игрок к точке (якорь рейда/анонса; null при пустом списке — рейд не начинается). */

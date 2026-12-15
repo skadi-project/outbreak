@@ -445,14 +445,21 @@ public class VillageRaidGameTest {
      * S72.1: ключ деревни стабилен и без Y (один рейд за ночь на деревню).
      */
     @GameTest(template = "empty_test", batch = "s721RaidGates")
-    public static void villageKeyStable(GameTestHelper helper) {
-        helper.assertTrue("1,3".equals(VillageRaidHandler.villageKey(new BlockPos(1, 2, 3))),
-                "Ключ деревни — x,z без Y");
-        helper.assertTrue("1,3".equals(VillageRaidHandler.villageKey(new BlockPos(1, 99, 3))),
-                "Y не влияет на ключ деревни");
+    public static void villageClusterKeyStable(GameTestHelper helper) {
+        // S72.1/S76.2-fix: ключ ДЕРЕВНИ = POI-кластер сетки 64 (без Y). 4 POI одного села — один рейд за ночь.
+        helper.assertTrue("0,0".equals(VillageRaidHandler.villageClusterKey(new BlockPos(1, 2, 3))),
+                "кластер (1,2,3) = 0,0; Y игнорируется");
+        helper.assertTrue("0,0".equals(VillageRaidHandler.villageClusterKey(new BlockPos(49, 99, 3))),
+                "49,3 — тот же кластер 64 (одна деревня, POI разбросаны)");
+        helper.assertTrue("1,1".equals(VillageRaidHandler.villageClusterKey(new BlockPos(65, 1, 65))),
+                "65,65 → кластер 1,1 (другая деревня)");
+        helper.assertTrue("-1,0".equals(VillageRaidHandler.villageClusterKey(new BlockPos(-1, 2, 3))),
+                "отрицательный x: floorDiv 64 → -1,0 (не 0,0)");
+        helper.assertTrue("-1,-1".equals(VillageRaidHandler.villageClusterKey(new BlockPos(-2, 1, -2))),
+                "отрицательный z: -1,-1");
         VillageRaidHandler.resetForTests();
-        helper.assertTrue(VillageRaidHandler.lastRaidNightForTests("1,3") == null,
-                "Сброс: ночью рейда не было ни в одной деревне");
+        helper.assertTrue(VillageRaidHandler.lastRaidNightForTests("0,0") == null,
+                "Сброс: ночью рейда не было ни в одном кластере деревни");
         helper.succeed();
     }
 

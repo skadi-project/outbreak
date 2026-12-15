@@ -967,7 +967,7 @@ public class InfectionDataGameTest {
         // Генерации сундука: в части должен появиться медикамент (шанс из конфига,
         // статистика в допуске 3σ). Модификаторы уже загружены (resources loaded).
         int withLoot = 0;
-        final int trials = 50;
+        final int trials = 400;
         double chance = Config.CHEST_MEDICAL_LOOT_CHANCE.get() / 100.0;
         for (int i = 0; i < trials; i++) {
             var items = lootTables.getRandomItems(params);
