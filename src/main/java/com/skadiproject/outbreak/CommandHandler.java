@@ -231,6 +231,61 @@ public class CommandHandler {
                 )
             )
         );
+
+        // S64.1: состояние своих конечностей и заражения без прав оператора.
+        // Отдельный литерал (не под op-гейтом /outbreak, который требует
+        // permission 2); цель всегда сам отправитель.
+        dispatcher.register(Commands.literal("outbreakstate")
+                .requires(source -> true)
+                .executes(CommandHandler::showMyState));
+    }
+
+    /**
+     * S64.1: /outbreakstate — состояние конечностей и заражения самого игрока,
+     * без прав оператора (доступно обычному игроку и в одиночной игре).
+     * Цель всегда отправитель; чужие данные не показывает и не принимает
+     * аргумент цели. Ничего не меняет в мире и не запускает события.
+     */
+    private static int showMyState(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        CommandSourceStack source = context.getSource();
+        ServerPlayer self = source.getPlayer();
+        if (self == null) {
+            source.sendFailure(Component.literal("§cКоманда доступна игроку в мире (не консоли)."));
+            return 0;
+        }
+
+        // Конечности — тот же формат, что /outbreak limbs, но только отправитель.
+        LimbData limbs = LimbData.get(self);
+        source.sendSuccess(() -> Component.literal("§e" + self.getName().getString()
+                + (limbs.isBleeding() ? " §c(кровотечение!)" : "")), false);
+        for (Limb limb : Limb.values()) {
+            int hp = limbs.hp(limb);
+            String color = limbs.isBroken(limb) ? "§c"
+                    : limbs.isCriticallyInjured(limb) ? "§6"
+                    : limbs.isInjured(limb) ? "§e" : "§a";
+            String state = limbs.isBroken(limb) ? " СЛОМАНА"
+                    : limbs.isCriticallyInjured(limb) ? " тяжело"
+                    : limbs.isInjured(limb) ? " ранена" : "";
+            source.sendSuccess(() -> Component.literal(color + "  " + limb.serialName()
+                    + ": " + hp + "/" + limb.maxHp() + state), false);
+        }
+
+        // Заражение и таймер до перехода стадии / exposure в Нижнем мире.
+        InfectionData inf = InfectionData.get(self);
+        int stage = inf.getStage();
+        if (stage > 0) {
+            int secs = Math.max(0, (inf.getStageTicksLeft() + 19) / 20);
+            source.sendSuccess(() -> Component.literal("§cЗаражение: стадия " + stage
+                    + " · до перехода ~" + secs + " с"), false);
+        } else {
+            source.sendSuccess(() -> Component.literal("§aЗаражения нет (стадия 0)"), false);
+        }
+        int threshold = Config.NETHER_INFECTION_THRESHOLD_MINUTES.get() * 60 * 20;
+        int exposureSecs = Math.max(0, (threshold - inf.getNetherTicks() + 19) / 20);
+        source.sendSuccess(() -> Component.literal("§7Нижний мир: счётчик " + inf.getNetherTicks()
+                + " т · exposure ~" + exposureSecs + " с до порога"), false);
+
+        return 1;
     }
 
     /**
