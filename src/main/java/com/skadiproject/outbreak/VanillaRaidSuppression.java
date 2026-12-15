@@ -10,6 +10,8 @@ import net.minecraft.world.entity.raid.Raider;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
+import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 import java.util.HashSet;
@@ -42,6 +44,39 @@ public final class VanillaRaidSuppression {
     /** S76.2v4: дурное знамение снимается КАЖДЫЙ серверный тик ДО фазы сущностей (ServerTickEvent.Pre):
      *  ServerPlayer.tick ванильного триггера рейда эффекта не найдёт — ванильный рейд не стартует
      *  (полоса/волны/победа рейда не создаются). Список игроков overworld мал — нулевая нагрузка (правило 6). */
+    /** S76.2v5: дурное знамение при ЗАВЕРШЕНИИ употребления (зелье дурного знамения /
+     *  усиление знамения — drink finish): эффект применяется в этом же вызове — снять НЕМЕДЛЕННО,
+     *  НЕ дожидаясь тика: следующего ServerPlayer.tick для ванильного триггера рейда при входе
+     *  в деревню эффекта не найдёт (рейд не создаётся с нуля = полосы нет). Плюс слои: MobEffectEvent.Added + Pre-тик. */
+    @SubscribeEvent
+    public static void onLivingEntityUseItemFinish(LivingEntityUseItemEvent.Finish event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        if (player.hasEffect(MobEffects.BAD_OMEN)) {
+            player.removeEffect(MobEffects.BAD_OMEN);
+            if (Config.DEBUG.get()) {
+                Outbreak.LOGGER.info("[Outbreak] BAD_OMEN снят при финише употребления у {} (S76.2v5: ванильный рейд запрещён)",
+                        player.getGameProfile().getName());
+            }
+        }
+    }
+
+    /** S76.2v5: дурное знамение снимается при применении (слой 2: путь MobEffectEvent, если сзобытие fire'ится
+     *  в 1.21.1; удалить вреда нет — идемпотентно). */
+    @SubscribeEvent
+    public static void onMobEffectAdded(MobEffectEvent.Added event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        if (event.getEffectInstance().getEffect() == MobEffects.BAD_OMEN) {
+            player.removeEffect(MobEffects.BAD_OMEN);
+            if (Config.DEBUG.get()) {
+                Outbreak.LOGGER.info("[Outbreak] BAD_OMEN снят на Added у {} (S76.2v5)", player.getGameProfile().getName());
+            }
+        }
+    }
+
     @SubscribeEvent
     public static void onServerTickPre(ServerTickEvent.Pre event) {
         ServerLevel level = event.getServer().overworld();
