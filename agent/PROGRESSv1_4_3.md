@@ -63,14 +63,14 @@ progress143 check                  # должно быть «Документы 
 
 | Параметр            | Значение         |
 | ------------------- | ---------------- |
-| Обновлено | 2026-12-15 19:36 |
+| Обновлено | 2026-12-15 20:23 |
 | Текущий этап | S71 |
-| Текущая задача | S71.1 |
-| Выполнено задач | 8 из 11 |
+| Текущая задача | S71.2 |
+| Выполнено задач | 9 из 11 |
 | Базовая версия мода | 1.4.2            |
 | Открытых блокеров | 0 |
 
-**Следующий шаг:** S71.1, Подготовить версию и прогнать авто-регрессию.
+**Следующий шаг:** S71.2, Принять релиз в одиночной игре и на сервере.
 
 ## Окружение
 
@@ -88,8 +88,8 @@ progress143 check                  # должно быть «Документы 
 | S68 | Взаимоисключение Кровавой и Голубой луны | 1 / 1 | 🟨 | 1.4.3 |
 | S69 | Нейтральность всех зомби при Голубой луне | 1 / 1 | 🟨 | 1.4.3 |
 | S70 | Конечные дебаффы и сниженный шанс | 1 / 1 | 🟨 | 1.4.3 |
-| S71 | Регрессия и приёмка 1.4.3 | 0 / 3 | ⬜ | 1.4.3 |
-|  | **Итого** | **8 / 11** |  |  |
+| S71 | Регрессия и приёмка 1.4.3 | 1 / 3 | 🟦 | 1.4.3 |
+|  | **Итого** | **9 / 11** |  |  |
 
 ## Задачи по этапам
 
@@ -145,7 +145,7 @@ progress143 check                  # должно быть «Документы 
 
 | Задача | Что сделать                                        | Статус | Коммит | Заметки и результат проверки |
 |:------:| -------------------------------------------------- |:------:|:------:| ---------------------------- |
-| S71.1  | Подготовить версию и прогнать авто-регрессию       | ⬜      |        |                              |
+| S71.1 | Подготовить версию и прогнать авто-регрессию | ✅ | dee3a0f | ./gradlew clean build BUILD SUCCESSFUL; ./gradlew runGameTestServer 433/433 GameTest passed (без регрессий после доводок голубой луны; батчи s701DebuffCap, s681MoonExclusive, s691BlueMoonAllTargets и др.); артефакт build/libs/outbreak-1.4.3.jar 482982 Б md5 fd19b38ccda830cf7e63084158e7727f (md5 для S71.3). mod_version=1.4.3, CHANGELOG [1.4.3] — восемь исправлений. Авто-регрессия пройдена; приёмка в игре и на сервере (S71.2) — человек по checks/CHECK-S7*.md (матрица 8 пунктов, чистый мир/копия 1.4.2, события на сервере); публикация не выполнялась. |
 | S71.2  | Принять релиз в одиночной игре и на сервере        | ⬜      |        |                              |
 | S71.3  | Передать артефакт и остановиться перед публикацией | ⬜      |        |                              |
 
@@ -162,6 +162,7 @@ progress143 check                  # должно быть «Документы 
 | 7 | 2026-12-15 18:52 | S68.1 | 693ab1e | ./gradlew build BUILD SUCCESSFUL; runGameTestServer 430/430 (батчи s681MoonExclusive: moonsMutuallyExclusiveAndReplace, bothMoonsInSaveResolveToOne; обновлён conflictWithBloodMoon в BlueMoonGameTest и кровь/голубая часть EventSchedulerGameTest). EventState.start: запуск второго лунного события при конфликте ЗАМЕНЯЕТ активное (удаление из active+setDirty, stop без отдельного анонса -> один анонс перехода у нового через announceOnStart guard; обработан и утренний бросок onNewDay, и /outbreak event start — единый путь start()). EventState.load: наследие blood_moon+blue_moon сводится к одной активной (больший остаток дней; при равенстве blood_moon — допущение). Вариант замены — раздел 15 PLAN. Игровая проверка перехода/анонса — человек (вне автопрогона). |
 | 8 | 2026-12-15 19:13 | S70.1 | e58cd8f | Владелец: дебаффы от ударов всё ещё бесконечные. ./gradlew build BUILD SUCCESSFUL; runGameTestServer 431/431. InfectionData.durationFor: все ветви ограничены потолком debuffMaxSeconds*20 (PERMANENT больше не возвращается); applyDebuff: duration = isPermanent?maxTicks : min(entryTicks,maxTicks) — покрывает и записи PERMANENT из старых сохранений; PlayerDebuffHandler.debuffChance итог × Config.DEBUFF_APPLY_CHANCE.get() (по умолчанию 0.5: 5/50/60 -> 2.5/25/30). Конфиг: debuffMaxSeconds (1..120, default 60), debuffApplyChance (0..1, default 0.5). Тест s701DebuffCap (PERMANENT и 99999 тиков режутся до 1200, конечные), обновлены debuffPoolAndLevelsMatchTable (2.5/25/25/30) и MedicalDebuff isInfiniteDuration -> конечная ≤ потолка (wave-слабость/неудачный антидот). Видимые игровые длительности — человек (CHECK-S70.1-01 создан). |
 | 9 | 2026-12-15 19:36 | S69.1 | bf6d41b | ./gradlew build BUILD SUCCESSFUL; runGameTestServer 432/432 (новая партия s691BlueMoonAllTargetsclearPlayerTarget для ванильного Zombie и InfectedZombie, провокация сохраняет цель, вне луны цель не трогается). Нейтральность голубой луны: с InfectedZombie.canAttack распространена на ВСЕ пути назначения цели — BlueMoonHandler.clearPlayerTarget(Zombie,ServerLevel) (публичный, 1-Гц тикер теперь сканирует Zombie.class, а не InfectedZombie): сбрасывает цель-игрока (instanceof Player) неспровоцированного зомби любого типа (ванильный Zombie/ZombieVillager джокки + InfectedZombie; Орда/ночная толпа/спавн-контроллер/вход — все идут через setTarget, тикер ≤1 с). LivingIncomingDamageEvent: (1) зомби НЕ наносит первый урон игроку при луне (setCanceled, пока !provoked) — пути без canAttack (ванильные зомби, способности); (2) удар игрока по любому Zombie ставит общий PROVOKED NBT-флаг и восстанавливает цель-игрока. canAttack-переопределение InfectedZombie оставлено ранним гейтом. Кровавая луна и боевые характеристики не тронуты. Игровая проверка (зомби не нападают первыми при голубой луне, включая ванильных/Орду/джокки) — человек (CHECK-S69.1-01 существует). |
+| 10 | 2026-12-15 20:23 | S71.1 | dee3a0f | ./gradlew clean build BUILD SUCCESSFUL; ./gradlew runGameTestServer 433/433 GameTest passed (без регрессий после доводок голубой луны; батчи s701DebuffCap, s681MoonExclusive, s691BlueMoonAllTargets и др.); артефакт build/libs/outbreak-1.4.3.jar 482982 Б md5 fd19b38ccda830cf7e63084158e7727f (md5 для S71.3). mod_version=1.4.3, CHANGELOG [1.4.3] — восемь исправлений. Авто-регрессия пройдена; приёмка в игре и на сервере (S71.2) — человек по checks/CHECK-S7*.md (матрица 8 пунктов, чистый мир/копия 1.4.2, события на сервере); публикация не выполнялась. |
 
 ## Журнал сессий
 
