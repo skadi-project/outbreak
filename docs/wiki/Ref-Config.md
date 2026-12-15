@@ -47,6 +47,9 @@ commit: ab31e21
 | `throttleMinTps` | Double | `16.0, 1.0, 20.0` | 1.0–20.0 | Ниже этого TPS рост приостанавливается |
 | `throttleResumeTps` | Double | `18.0, 1.0, 20.0` | 1.0–20.0 | Выше этого TPS рост возобновляется |
 | `densityBase` | Int | `20, 0, Integer.MAX_VALUE` | 0–`Integer.MAX_VALUE` | Цель плотности зомби вокруг игрока на волне 1 |
+| `densityWaveStart` | Int | `100, 0, Integer.MAX_VALUE` | 0–`Integer.MAX_VALUE` | Ночная цель обычного спавна на одного игрока в первый день волны 1 (порог появления волн) |
+| `densityWaveIncrement` | Int | `100, 0, Integer.MAX_VALUE` | 0–`Integer.MAX_VALUE` | Прирост ночной цели на одного игрока за полную волну, размазанный по её дням |
+| `densityDayMultiplier` | Double | `0.5, 0.0, 1.0` | 0.0–1.0 | Дневная доля обычной ночной цели, округляется вверх; цель дня по умолчанию ≈ 70 зомби (половина ночных 100) |
 | `densityPerWave` | Int | `6, 0, Integer.MAX_VALUE` | 0–`Integer.MAX_VALUE` | Прирост цели плотности за каждую волну выше первой |
 | `perfTpsTarget` | Double | `18.0, 1.0, 20.0` | 1.0–20.0 | Целевой TPS при штатной плотности зомби (используется в отчётах о производительности) |
 | `forcedMadness` | Boolean | `false` | — | Force madness mode (overrides natural progression). |
@@ -176,9 +179,13 @@ commit: ab31e21
 | `hordeBaseSize` | Int | `8, 1, 64` | 1–64 | Horde size per player at wave 1. |
 | `hordePerWave` | Int | `2, 0, 16` | 0–16 | Horde size added per wave above 1. |
 | `hordeInnerRadius` | Double | `20.0, 8.0, 64.0` | 8.0–64.0 | Inner radius (blocks) of the horde spawn ring around a player. |
+| `hordeRingWidth` | Double | `12.0, 1.0, 32.0` | 1.0–32.0 | Ширина кольца спавна Орды (блоков) вокруг игрока |
+| `hordePlacementAttempts` | Int | `6, 1, 16` | 1–16 | Максимум попыток позиции на каждого зомби Орды в стартовой группе |
 | `villageRaidsEnabled` | Boolean | `true` | — | Enable night village raids (wave 1+, player near a village). |
 | `villageRaidStartWave` | Int | `1, 1, 100` | 1–100 | Wave number when village raids become possible. |
 | `villageRaidPlayerRadius` | Int | `128, 16, 1024` | 16–1024 | Player must be within this radius (blocks) of village POIs for a raid. |
+| `villageRaidVillagerRadius` | Int | `32, 1, 128` | 1–128 | POI-точка деревни считается целью рейда, только если в этом радиусе (блоков) от неё есть живой житель; зомби-житель не считается |
+| `villageRaidMaxCandidates` | Int | `8, 1, 64` | 1–64 | Максимум кандидатов POI-точек деревни, просматриваемых при поиске цели рейда (по близости) |
 | `villageRaidProtectRadius` | Int | `24, 4, 128` | 4–128 | Villagers within this radius of a player are protected from infection. |
 | `villageRaidBase` | Int | `6, 1, 64` | 1–64 | Zombies per village raid at the starting wave. |
 | `villageRaidPerWave` | Int | `2, 0, 16` | 0–16 | Extra zombies per wave above the starting wave. |

@@ -3,8 +3,8 @@ title: Стиль документации
 audience: all
 status: draft
 source: [DOCS_AGENT.md]
-updated: 2026-12-05
-commit: 8824161
+updated: 2026-12-15
+commit: c122a47
 ---
 
 # Стиль документации

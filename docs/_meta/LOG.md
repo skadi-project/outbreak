@@ -9,6 +9,11 @@ commit: ab31e21
 
 # Журнал документатора
 
+### 2026-12-15 · релиз 1.4.2 + документатор
+
+- README: версия 1.4.2 (бейдж, NOTE-блок: рейд по живым жителям, один анонс луны, толпа ящика по первому открытию, рецепт 4 плоти+1 антисептик→4 кожи), путь сборки build/libs/outbreak-1.4.2.jar, чек-лист релиза 1.4.2, требования к 1.4.2.
+- Ref-Config: добавлены 7 ключей конфига, появившихся в коде 1.4.2 (плотность: densityWaveStart/densityWaveIncrement/densityDayMultiplier; Орда: hordeRingWidth/hordePlacementAttempts; рейд: villageRaidVillagerRadius/villageRaidMaxCandidates). docs_check.py check: ОШИБОК нет (были 7 — закрыты).
+- Состояние: 73/73 страниц, устаревших осталось 65 (бэклог прежних сессий; следующая по очереди — по статусу скрипта, style-guide заново проштампована). Игровой приёмки 1.4.2: владелец «всё ОК» (S60.2, S61.1, S62.2).
 ### 2026-12-05 · сессия 1
 - Страницы: созданы все 71 обязательных страниц. Наполнены полностью: `_meta/inventory.md` (инвентаризация кода), `docs/README.md` (оглавление), `06-reference` (7 справочников), `03-configuration` (9), `05-developer` (overview, getting-started, architecture, project-structure, code-map, 8 пакетов, 8 систем, 8 extending, testing, debugging, code-style, build-and-release, known-issues), `01-about` (9), `02-player-guide` (6), `_meta/REVIEW.md`, `_meta/screenshots-needed.md`, `_meta/style-guide.md`.
 - Расхождения код/PLAN.md: в Нижнем мире мобы не спавнятся вовсе (PLAN описывал заражение по времени — счётчик есть, но поле боя там запрещено кодом); сон заблокирован полностью с начала эпидемии (PLAN: «ограничение»); `pack_format` для 1.21.1 взят со сноской «проверьте по документации». Все отражены в страницах с фактами кода.
