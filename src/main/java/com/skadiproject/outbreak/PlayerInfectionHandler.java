@@ -184,6 +184,12 @@ public class PlayerInfectionHandler {
                     && !data.isInfected()) {
                 InfectionSyncPacket.sendCurrent(player);
             }
+            // S63.1: таймер стадии (до следующего перехода) на клиенте должен
+            // обновляться каждую секунду, пока заражение идёт, а не только
+            // при смене стадии — иначе отсчёт на HUD «замирает».
+            if (data.isInfected()) {
+                InfectionSyncPacket.sendCurrent(player);
+            }
 
             // S4.7: счётчик Нижнего мира — растёт там, убывает в Верхнем (1:1).
             // Порог (по умолчанию 20 накопленных минут) — заражение 1-й стадии.

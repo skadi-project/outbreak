@@ -119,9 +119,12 @@ public class InfectionSymptomsHandler {
         if (clientStage <= 0) {
             return;
         }
-        // Таймеры в Нижнем мире — в верхнем левом углу (без пустого места сверху)
+        // В Нижнем мире таймер — у верхнего левого угла (HUD_X/HUD_Y, без
+        // пустого места сверху); в Верхнем мире — ниже поля «Стадия заражения»
+        // (значок стадии на HUD_Y+12): таймер после поля стадии.
+        boolean inNether = mc.level != null && mc.level.dimension() == net.minecraft.world.level.Level.NETHER;
         int posX = Mth.clamp(ClientConfig.HUD_X.get(), 0, gui.guiWidth() - 16);
-        int posY = Mth.clamp(ClientConfig.HUD_Y.get(), 0, gui.guiHeight() - 16);
+        int posY = Mth.clamp(ClientConfig.HUD_Y.get() + (inNether ? 0 : 24), 0, gui.guiHeight() - 16);
 
         int secondsLeft = Math.max(0, (clientStageTicksLeft + 19) / 20);
         String label = net.minecraft.network.chat.Component.translatable("hud.outbreak.infection_timer", secondsLeft).getString();
@@ -155,7 +158,8 @@ public class InfectionSymptomsHandler {
         int leftTicks = Math.max(0, thresholdTicks - clientNetherTicks);
         int secondsLeft = Math.max(0, (leftTicks + 19) / 20);
 
-        // Таймеры в Нижнем мире — в верхнем левом углу (без пустого места сверху)
+        // Таймер Nether exposure — в верхнем левом углу (HUD_X/HUD_Y, без
+        // пустого места сверху). Здесь inNether всегда true.
         int posX = Mth.clamp(ClientConfig.HUD_X.get(), 0, gui.guiWidth() - 16);
         int posY = Mth.clamp(ClientConfig.HUD_Y.get(), 0, gui.guiHeight() - 16);
 
