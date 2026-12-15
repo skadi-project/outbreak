@@ -118,6 +118,13 @@ public class MobReplacementHandler {
         if (entity instanceof ZombieVillager) {
             return;
         }
+        // S72.1 (полевой фикс S76.2-ответ): участник ванильного рейда разбойников
+        // при появлении (SpawnReason.RAID: волна рейда) НЕ подменяется —
+        // иначе полоса рейда есть, а рейдеры превращаются в заражённых зомби.
+        if (entity instanceof net.minecraft.world.entity.raid.Raider raider
+                && raider.getCurrentRaid() != null) {
+            return;
+        }
 
         // 1.3.1 (S40.4, правило 14): иммунитет во всех путях заражения —
         // иммунная сущность не заменяется ни при спавне, ни при загрузке
