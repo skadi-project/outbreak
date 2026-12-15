@@ -32,6 +32,9 @@ public class InfectionSymptomsHandler {
     /** Стадия заражения локального игрока (синхронизируется сервером). */
     public static int clientStage;
 
+    /** S63.1: остаток времени текущей стадии в тиках (сервер → клиент). */
+    public static int clientStageTicksLeft;
+
     /** Тик клиента, когда в последний раз играл звук сердцебиения. */
     private static long lastHeartbeatTick;
 
@@ -90,6 +93,41 @@ public class InfectionSymptomsHandler {
         }
 
         renderStageBadge(gui, mc, stage);
+        renderInfectionTimer(gui, mc);
+    }
+
+    /**
+     * S63.1: индикатор заражения в Нижнем мире — таймер до перехода стадии
+     * (секунды). Показывается только при идущем заражении и (по умолчанию)
+     * только в {@code minecraft:the_nether}; значение берётся из
+     * {@link #clientStageTicksLeft}, приходящего с сервера.
+     */
+    private static void renderInfectionTimer(GuiGraphics gui, Minecraft mc) {
+        if (!ClientConfig.INFECTION_TIMER_ENABLED.get()) {
+            return;
+        }
+        if (ClientConfig.INFECTION_TIMER_NETHER_ONLY.get()
+                && mc.level != null
+                && mc.level.dimension() != net.minecraft.world.level.Level.NETHER) {
+            return;
+        }
+        if (clientStage <= 0) {
+            return;
+        }
+        int posX = Mth.clamp(ClientConfig.HUD_X.get(), 0, gui.guiWidth() - 16);
+        int posY = Mth.clamp(ClientConfig.HUD_Y.get() + 24, 0, gui.guiHeight() - 24);
+
+        int secondsLeft = Math.max(0, (clientStageTicksLeft + 19) / 20);
+        String label = net.minecraft.network.chat.Component.translatable("hud.outbreak.infection_timer", secondsLeft).getString();
+        int color = 0xFFFF4040;
+
+        gui.pose().pushPose();
+        gui.pose().translate(posX, posY, 0);
+        gui.pose().scale(ClientConfig.HUD_SCALE.get().floatValue(), ClientConfig.HUD_SCALE.get().floatValue(), 1.0F);
+        int textWidth = mc.font.width(label);
+        gui.fill(-2, -2, textWidth + 2, 10, 0x80000000);
+        gui.drawString(mc.font, label, 0, 0, color, true);
+        gui.pose().popPose();
     }
 
     /**

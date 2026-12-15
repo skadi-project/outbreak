@@ -226,7 +226,7 @@ public class MedicalItem extends Item {
                     if (entity instanceof Player player && InfectionData.get(player).isInfected()) {
                         MedicalItemEffects.clearInfection(player);
                         if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
-                            InfectionSyncPacket.send(serverPlayer, 0);
+                            InfectionSyncPacket.sendStage(serverPlayer, 0);
                         }
                     }
                 });

@@ -81,7 +81,7 @@ public class PlayerInfectionHandler {
         if (infected) {
             data.setStage(1);
             data.setStageTicksLeft(Config.INFECTION_STAGE_SECONDS.get() * 20);
-            InfectionSyncPacket.send(player, 1);
+            InfectionSyncPacket.sendStage(player, 1);
         }
     }
 
@@ -114,7 +114,7 @@ public class PlayerInfectionHandler {
         if (player.getRandom().nextDouble() * 100.0 < chance) {
             data.setStage(1);
             data.setStageTicksLeft(stageDurationTicks());
-            InfectionSyncPacket.send(player, 1);
+            InfectionSyncPacket.sendStage(player, 1);
             if (Config.DEBUG.get()) {
                 Outbreak.LOGGER.info("[Outbreak] Infected meat eaten: {} got infected (chance {}%)",
                         player.getName().getString(), chance);
@@ -187,7 +187,7 @@ public class PlayerInfectionHandler {
                 data.setStageTicksLeft(stageDurationTicks());
                 player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                         "§5Заражение: стадия 1 §7(Нижний мир)"));
-                InfectionSyncPacket.send(player, 1);
+                InfectionSyncPacket.sendStage(player, 1);
                 if (Config.DEBUG.get()) {
                     Outbreak.LOGGER.info("[Outbreak] Nether exposure threshold reached: player={} infected (stage 1)",
                             player.getName().getString());
@@ -218,7 +218,7 @@ public class PlayerInfectionHandler {
                 // Таймер только что перезапущен — стадия сменилась
                 player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                         "§cЗаражение: стадия " + data.getStage()));
-                InfectionSyncPacket.send(player, data.getStage());
+                InfectionSyncPacket.sendStage(player, data.getStage());
                 if (Config.DEBUG.get()) {
                     Outbreak.LOGGER.info("[Outbreak] Infection stage advanced to {} for {}",
                             data.getStage(), player.getName().getString());
@@ -296,7 +296,7 @@ public class PlayerInfectionHandler {
             // Смерть от другой причины (моб, лава и т.д.): двойник не появляется,
             // но заражение обязано сброситься — игрок возрождается здоровым
             data.clearAll();
-            InfectionSyncPacket.send(player, 0);
+            InfectionSyncPacket.sendStage(player, 0);
             return;
         }
 
@@ -312,7 +312,7 @@ public class PlayerInfectionHandler {
         level.addFreshEntity(zombie);
         data.clearAll();
         // Клиент должен убрать симптомы (HUD, звуки, затемнение)
-        InfectionSyncPacket.send(player, 0);
+        InfectionSyncPacket.sendStage(player, 0);
 
         if (Config.DEBUG.get()) {
             Outbreak.LOGGER.info("[Outbreak] Player {} died of infection: zombie double spawned at ({}, {}, {})",

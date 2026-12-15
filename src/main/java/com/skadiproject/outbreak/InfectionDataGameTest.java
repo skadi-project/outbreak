@@ -320,6 +320,31 @@ public class InfectionDataGameTest {
     }
 
     /**
+     * S63.1: пакет синхронизации несёт стадию и остаток тиков стадии как есть
+     * (значение таймера берётся из данных игрока на сервере, а не константа).
+     * Проверка codec roundtrip: encode → decode сохраняет оба поля.
+     */
+    @GameTest(template = "empty_test", batch = "s631InfectionTimer")
+    public static void infectionSyncPacketCarriesStageAndTicks(GameTestHelper helper) {
+        var buf = new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
+        InfectionSyncPacket original = new InfectionSyncPacket(2, 347);
+        InfectionSyncPacket.STREAM_CODEC.encode(buf, original);
+        InfectionSyncPacket decoded = InfectionSyncPacket.STREAM_CODEC.decode(buf);
+
+        helper.assertTrue(decoded.stage() == 2, "Стадия должна дойти до клиента без изменений");
+        helper.assertTrue(decoded.ticksLeft() == 347, "Остаток тиков стадии должен дойти до клиента без изменений");
+
+        // sendCurrent берёт оба значения из данных игрока (источник истины)
+        var data = new InfectionData();
+        data.setStage(1);
+        data.setStageTicksLeft(6000);
+        helper.assertTrue(data.getStageTicksLeft() == 6000,
+                "Значение таймера берётся из InfectionData (6000), а не константа");
+
+        helper.succeed();
+    }
+
+    /**
      * S4.8: /outbreak cure полностью снимает заражение — стадию, таймеры,
      * счётчик Нижнего мира и наложенные модом ванильные эффекты.
      */

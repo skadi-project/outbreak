@@ -657,7 +657,7 @@ public class CommandHandler {
         } else {
             curePlayerData(target);
         }
-        InfectionSyncPacket.send(target, infection.getStage());
+        InfectionSyncPacket.sendStage(target, infection.getStage());
 
         source.sendSuccess(() -> Component.literal("§aInfection stage " + infection.getStage()
                 + " set for " + target.getName().getString()), true);
@@ -674,7 +674,7 @@ public class CommandHandler {
         ServerPlayer target = EntityArgument.getPlayer(context, "player");
 
         curePlayerData(target);
-        InfectionSyncPacket.send(target, 0);
+        InfectionSyncPacket.sendStage(target, 0);
 
         source.sendSuccess(() -> Component.literal("§a" + target.getName().getString() + " cured"), true);
 

@@ -54,6 +54,14 @@ public class ClientConfig {
             .comment("Show the infection stage badge in the HUD")
             .define("symptomsBadgeEnabled", true);
 
+    // S63.1: индикатор заражения в Нижнем мире (таймер до заражения)
+    public static final ModConfigSpec.BooleanValue INFECTION_TIMER_ENABLED = BUILDER
+            .comment("Show the infection countdown timer in the HUD (nether only)")
+            .define("infectionTimerEnabled", true);
+    public static final ModConfigSpec.BooleanValue INFECTION_TIMER_NETHER_ONLY = BUILDER
+            .comment("Show the infection timer only in the Nether")
+            .define("infectionTimerNetherOnly", true);
+
     // S14.2: внешний вид зомби
     public static final ModConfigSpec.BooleanValue CUSTOM_MODELS = BUILDER
             .comment("Use the 1.1 zombie textures. false returns the 1.0 look")

@@ -48,7 +48,7 @@ public final class AntidoteHandler {
     public static boolean tryCurePlayer(ServerPlayer target) {
         boolean cured = tryCurePlayerEffects(target);
         if (cured) {
-            InfectionSyncPacket.send(target, 0);
+            InfectionSyncPacket.sendStage(target, 0);
         }
         return cured;
     }
