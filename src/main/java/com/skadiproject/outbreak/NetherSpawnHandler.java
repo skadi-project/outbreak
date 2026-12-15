@@ -1,8 +1,11 @@
 package com.skadiproject.outbreak;
 
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.monster.piglin.Piglin;
+import net.minecraft.world.entity.monster.Strider;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -29,6 +32,13 @@ public class NetherSpawnHandler {
             return;
         }
         if (level.dimension() != Level.NETHER) {
+            return;
+        }
+        // S66.1: пиглины (включая детёнышей и джокков — пиглин верхом на
+        // страйдере/курице) и страйдеры в Нижнем мире не блокируются:
+        // иначе из ада пропадают маленькие пиглины и пиглины верхом на
+        // страйдере (ванильные нейтральные мобы Нижнего мира, не "поле боя").
+        if (mob instanceof Piglin || mob instanceof Strider) {
             return;
         }
         if (!(mob instanceof Enemy)) {
