@@ -730,6 +730,18 @@ public class Config {
     public static final ModConfigSpec.IntValue VILLAGE_RAID_MAX_CANDIDATES = BUILDER
             .comment("Maximum number of village POI candidates examined per raid target search (nearest first).")
             .defineInRange("villageRaidMaxCandidates", 8, 1, 64);
+    // S72.1: не начинать модовый рейд деревни, у которой идёт ванильный рейд разбойников
+    public static final ModConfigSpec.BooleanValue VILLAGE_RAID_SKIP_DURING_VANILLA_RAID = BUILDER
+            .comment("Do not start a mod village raid at a village with an active vanilla pillager raid.")
+            .define("villageRaidSkipDuringVanillaRaid", true);
+    // S72.1: титул/анонс/звук рейда — «замашки на сюжет о выжившей цивилизации» (оставлены)
+    public static final ModConfigSpec.BooleanValue VILLAGE_RAID_ANNOUNCE = BUILDER
+            .comment("Announce a village raid (title, sound, chat with coordinates). Story flair kept on.")
+            .define("villageRaidAnnounce", true);
+    // S72.1: рейд только при игроке рядом с деревней (по умолчанию старое поведение 1.4.3)
+    public static final ModConfigSpec.BooleanValue VILLAGE_RAID_REQUIRE_PLAYER_NEAR = BUILDER
+            .comment("Start a raid only when a player is near the village (radius villageRaidPlayerRadius).")
+            .define("villageRaidRequirePlayerNear", true);
 
     // S10.3: Нижний мир (PLAN.md раздел 9: стержни ифрита только из сундуков крепостей)
     public static final ModConfigSpec.IntValue NETHER_BLAZE_ROD_COUNT = BUILDER

@@ -14,6 +14,7 @@ import net.minecraft.tags.PoiTypeTags;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
@@ -23,6 +24,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Random;
 
@@ -92,6 +94,36 @@ public final class VillageRaidHandler {
     /** Рейды включены (конфиг). */
     public static boolean raidsEnabled() {
         return Config.VILLAGE_RAIDS_ENABLED.get();
+    }
+
+    /** Пропускать модовый рейд у деревни с активным ванильным рейдом разбойников (S72.1, конфиг). */
+    public static boolean villageRaidSkipDuringVanillaRaid() {
+        return Config.VILLAGE_RAID_SKIP_DURING_VANILLA_RAID.get();
+    }
+
+    /** Анонсировать рейд титулом/звуком/чатом (S72.1, конфиг; по умолчанию — сюжетная замашка включена). */
+    public static boolean villageRaidAnnounce() {
+        return Config.VILLAGE_RAID_ANNOUNCE.get();
+    }
+
+    /** Требовать игрока рядом с деревней для начала рейда (S72.1, конфиг; по умолчанию старое поведение). */
+    public static boolean villageRaidRequirePlayerNear() {
+        return Config.VILLAGE_RAID_REQUIRE_PLAYER_NEAR.get();
+    }
+
+    /** Активен ли ванильный рейд разбойников у позиции (S72.1): рейдер-участник
+     *  текущего рейда в радиусе деревни. Без Raids-итератора (API 1.21.1
+     *  не даёт публичного обхода рейдов) — по сущности в радиусе (частота
+     *  уже ограничена гейтом раз в секунду, радиус 128 — правило 6). */
+    public static boolean vanillaRaidActiveAt(ServerLevel level, BlockPos pos) {
+        var box = AABB.ofSize(new net.minecraft.world.phys.Vec3(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5),
+                128.0, 64.0, 128.0);
+        for (Raider raider : level.getEntitiesOfClass(Raider.class, box, r -> true)) {
+            if (raider.getCurrentRaid() != null) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // ------------------------------------------------------------------
@@ -183,7 +215,10 @@ public final class VillageRaidHandler {
 
     /**
      * Тик сервера: раз в секунду, ночью, волна от пороговой — для каждой
-     * деревни с игроком рядом начинается рейд (один на ночь на деревню).
+     * деревни с игроком рядом начинается рейд (один на ночь на деревню,
+     * S72.1: флаг ночи по деревне, а не глобальный; при активном ванильном
+     * рейде разбойников у деревни модовый рейд не стартует; анонс по
+     * villageRaidAnnounce, игрок рядом по villageRaidRequirePlayerNear).
      */
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
@@ -198,37 +233,74 @@ public final class VillageRaidHandler {
         int wave = WaveState.get(level).getWave();
         if (wave < raidStartWave()) return;
 
-        long night = nightKey(level);
-        if (lastRaidNight == night) return; // рейд этой ночи уже был
-        lastRaidNight = night;
-
         int size = raidSizeFor(wave);
         // S30.3: 0 = без лимита
         int worldBudget = ZombieLimits.remainingInWorld(level);
         if (worldBudget <= 0) return;
-        size = ZombieLimits.boundedBy(size, worldBudget);
 
+        int searchRadius = villageRaidRequirePlayerNear() ? playerVillageRadius() : Math.max(playerVillageRadius(), 512);
         Random random = new Random();
         boolean anyRaid = false;
         int raided = 0;
+        // Деревни-кандидаты: уникальные по ключу (один рейд за ночь на деревню)
+        Map<String, BlockPos> villages = new LinkedHashMap<>();
         for (ServerPlayer player : level.players()) {
-            BlockPos village = findNearestVillage(level, player.blockPosition(), playerVillageRadius());
+            BlockPos village = findNearestVillage(level, player.blockPosition(), searchRadius);
             if (village == null) continue;
+            villages.putIfAbsent(villageKey(village), village);
+        }
+        if (villages.isEmpty()) return;
+        for (var entry : villages.entrySet()) {
+            String key = entry.getKey();
+            BlockPos village = entry.getValue();
+            long night = nightKey(level);
+            if (lastRaidNightByVillage.getOrDefault(key, -1L) == night) continue; // рейд этой ночи в этой деревне уже был
+            if (villageRaidSkipDuringVanillaRaid() && vanillaRaidActiveAt(level, village)) {
+                if (Config.DEBUG.get()) {
+                    Outbreak.LOGGER.info("[Outbreak] Village raid skipped (vanilla raid active) at {}", village.toShortString());
+                }
+                continue; // ванильный рейд разбойников не трогаем: модовый рейд не стартует поверх него
+            }
             // S30.7: рейд уважает и лимит игрока из /outbreak cap
-            int forPlayer = ZombieLimits.remainingForPlayer(level, player);
-            int raidSize = ZombieLimits.boundedBy(size,
-                    Math.min(worldBudget - raided, forPlayer));
+            int forPlayer = ZombieLimits.remainingForPlayer(level, nearestPlayerTo(level, village));
+            int raidSize = ZombieLimits.boundedBy(size, Math.max(0, Math.min(worldBudget - raided, forPlayer)));
             if (raidSize <= 0) continue;
-            spawnRaid(level, village, raidSize, wave, random);
-            raided += raidSize;
+            int spawned = spawnRaid(level, village, raidSize, wave, random);
+            if (spawned <= 0) continue;
+            lastRaidNightByVillage.put(key, night);
+            raided += spawned;
             anyRaid = true;
-            announce(player, village);
+            if (villageRaidAnnounce()) {
+                announce(nearestPlayerTo(level, village), village);
+            }
             infectUnprotectedVillagers(level, village);
         }
         if (anyRaid) {
-            Outbreak.LOGGER.info("[Outbreak] Village raids executed (night {}, wave {})", night, wave);
+            Outbreak.LOGGER.info("[Outbreak] Village raids executed (night {}, wave {})", nightKey(level), wave);
         }
     }
+
+    /** Ключ деревни «x,z» (как RemoteVillageInfection.villageKey — один рейд за ночь по деревне). */
+    static String villageKey(BlockPos pos) {
+        return pos.getX() + "," + pos.getZ();
+    }
+
+    /** Ближайший игрок к точке (якорь рейда/анонса; null при пустом списке — рейд не начинается). */
+    private static ServerPlayer nearestPlayerTo(ServerLevel level, BlockPos pos) {
+        ServerPlayer best = null;
+        double bestDist = Double.MAX_VALUE;
+        for (ServerPlayer p : level.players()) {
+            double d = p.blockPosition().distSqr(pos);
+            if (d < bestDist) {
+                bestDist = d;
+                best = p;
+            }
+        }
+        return best;
+    }
+
+    /** Ночь последнего рейда по ключу деревни (S72.1: один рейд за ночь на деревню). */
+    private static final Map<String, Long> lastRaidNightByVillage = new HashMap<>();
 
     /**
      * Кольцо зомби вокруг деревни на поверхности, цель — ближайший игрок
@@ -239,6 +311,9 @@ public final class VillageRaidHandler {
      * тест не обходит).
      */
     static int spawnRaid(ServerLevel level, BlockPos village, int count, int wave, Random random) {
+        if (villageRaidSkipDuringVanillaRaid() && vanillaRaidActiveAt(level, village)) {
+            return 0; // S72.1: деревня с активным ванильным рейдом — модовый рейд не стартует
+        }
         int spawned = 0;
         for (int i = 0; i < count; i++) {
             double angle = Math.PI * 2 * i / Math.max(1, count) + random.nextDouble() * 0.3;
@@ -336,5 +411,11 @@ public final class VillageRaidHandler {
     public static void resetForTests() {
         lastRaidNight = -1;
         lastCheckTick = -1;
+        lastRaidNightByVillage.clear();
+    }
+
+    /** Последняя ночь рейда, записанная для деревни (GameTest/отладка; null при отсутствии). */
+    public static Long lastRaidNightForTests(String villageKey) {
+        return lastRaidNightByVillage.get(villageKey);
     }
 }

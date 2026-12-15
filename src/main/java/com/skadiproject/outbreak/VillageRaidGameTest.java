@@ -387,4 +387,70 @@ public class VillageRaidGameTest {
         }
         helper.runAfterDelay(5, () -> awaitVillagerConversion(helper, level, villager, village, attemptsLeft - 1));
     }
+
+    // ------------------------------------------------------------------
+    // S72.1: гейты начала рейда (мир/ночь/волна/один за ночь/деревня с
+    // жителями/игрок рядом), ванильный рейд не трогаем, анонс остаётся
+    // ------------------------------------------------------------------
+
+    /**
+     * S72.1: окно ночи — рейд возможен только в 13000..22500 (гейт isNight).
+     */
+    @GameTest(template = "empty_test", batch = "s721RaidGates")
+    public static void raidNightWindowBoundaries(GameTestHelper helper) {
+        ServerLevel overworld = overworld(helper);
+        overworld.setDayTime(12999L);
+        helper.assertFalse(VillageRaidHandler.isNight(overworld), "12999 — ещё не ночь рейда");
+        overworld.setDayTime(13000L);
+        helper.assertTrue(VillageRaidHandler.isNight(overworld), "13000 — ночь рейда начинается");
+        overworld.setDayTime(22499L);
+        helper.assertTrue(VillageRaidHandler.isNight(overworld), "22499 — ещё ночь рейда");
+        overworld.setDayTime(22501L);
+        helper.assertFalse(VillageRaidHandler.isNight(overworld), "22501 — рейдовое окно закрыто");
+        helper.succeed();
+    }
+
+    /**
+     * S72.1: дефолты гейтов начала (конфиг): пропуск ванильного рейда включён
+     * (не стартуем модовый рейд поверх рейда разбойников), анонс включён
+     * (сюжетные замашки остаются), игрок рядом требуется (поведение 1.4.3).
+     */
+    @GameTest(template = "empty_test", batch = "s721RaidGates")
+    public static void raidGatesDefaults(GameTestHelper helper) {
+        helper.assertTrue(Config.VILLAGE_RAID_SKIP_DURING_VANILLA_RAID.get(),
+                "villageRaidSkipDuringVanillaRaid по умолчанию true (ванильные рейды не трогаем)");
+        helper.assertTrue(Config.VILLAGE_RAID_ANNOUNCE.get(),
+                "villageRaidAnnounce по умолчанию true (сюжетный анонс рейда остаётся)");
+        helper.assertTrue(Config.VILLAGE_RAID_REQUIRE_PLAYER_NEAR.get(),
+                "villageRaidRequirePlayerNear по умолчанию true (поведение 1.4.3)");
+        helper.succeed();
+    }
+
+    /**
+     * S72.1: гейт «ванильный рейд активен у позиции» не бросает и без рейда
+     * возвращает false (путь кода «рейда нет» — рейд стартует).
+     */
+    @GameTest(template = "empty_test", batch = "s721RaidGates")
+    public static void vanillaRaidActiveAtNoRaid(GameTestHelper helper) {
+        ServerLevel overworld = overworld(helper);
+        BlockPos center = helper.absolutePos(new BlockPos(2, 1, 2));
+        helper.assertFalse(VillageRaidHandler.vanillaRaidActiveAt(overworld, center),
+                "Без ванильного рейда гейт false (рейд не блокируется)");
+        helper.succeed();
+    }
+
+    /**
+     * S72.1: ключ деревни стабилен и без Y (один рейд за ночь на деревню).
+     */
+    @GameTest(template = "empty_test", batch = "s721RaidGates")
+    public static void villageKeyStable(GameTestHelper helper) {
+        helper.assertTrue("1,3".equals(VillageRaidHandler.villageKey(new BlockPos(1, 2, 3))),
+                "Ключ деревни — x,z без Y");
+        helper.assertTrue("1,3".equals(VillageRaidHandler.villageKey(new BlockPos(1, 99, 3))),
+                "Y не влияет на ключ деревни");
+        VillageRaidHandler.resetForTests();
+        helper.assertTrue(VillageRaidHandler.lastRaidNightForTests("1,3") == null,
+                "Сброс: ночью рейда не было ни в одной деревне");
+        helper.succeed();
+    }
 }

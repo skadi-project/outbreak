@@ -444,6 +444,10 @@ public class MobReplacementHandler {
         if (villager.isRemoved() || InfectionImmunity.has(villager) || replacementBlocked(level, villager)) {
             return false;
         }
+        // S72.1: житель с активным ванильным рейдом разбойников у позиции не заражается силой
+        if (VillageRaidHandler.vanillaRaidActiveAt(level, villager.blockPosition())) {
+            return false;
+        }
         queueExisting(villager, level);
         return true;
     }

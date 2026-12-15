@@ -12,6 +12,7 @@ import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.ZombieVillager;
 import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.level.Level;
 
 /**
@@ -52,7 +53,14 @@ public class ExistingMobReplacer implements WaveEventListener {
                 continue;
             }
             // Враждебные мобы и жители — с волны 1, животные кроме прирученных — с волны 2.
-            // S58.2: вид без излечимого варианта (MobOrigins) не собирается и не удаляется
+            // S72.1: участник активного ванильного рейда разбойников не подменяется (рейд не ломаем)
+            if (entity instanceof Raider raider && raider.getCurrentRaid() != null) {
+                continue;
+            }
+            // S72.1: житель с активным ванильным рейдом у своей позиции не подменяется
+            if (entity instanceof Villager v && VillageRaidHandler.vanillaRaidActiveAt(world, v.blockPosition())) {
+                continue;
+            }
             boolean target = (entity instanceof Enemy || entity instanceof Villager
                     || (animals && entity instanceof Animal animal
                         && !MobReplacementHandler.isTamed(entity)
