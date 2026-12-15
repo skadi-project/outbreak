@@ -37,7 +37,9 @@ public final class BlueMoonHandler {
     /** NBT-флаг «зомби спровоцирован игроком» (агрессия восстановлена). */
     public static final String PROVOKED_KEY = "outbreak_blue_moon_provoked";
 
-    /** Проверка не каждый тик (правило 6). */
+    /** Проверка не каждый тик (правило 6). Нейтральный сброс — каждый тик в луну,
+     *  чтобы ванильные Zombie (без setTarget-переопределения) не успевали
+     *  «поймать» цель-игрока между сбросами (преследование/замах). */
     private static long lastCheckTick = -1;
 
     /** Ключ суток, на которые уже был анонс. */
@@ -82,13 +84,14 @@ public final class BlueMoonHandler {
     public static void onServerTick(ServerTickEvent.Post event) {
         ServerLevel level = event.getServer().overworld();
         if (level == null) return;
-        long now = level.getGameTime();
-        if (lastCheckTick > 0 && now - lastCheckTick < 20L) return;
-        lastCheckTick = now;
-
         if (!isBlueMoon(level)) return;
         announceIfNeeded(level);
 
+        // S69.1/FU2: сброс цели-игрока у ВСЕХ Zombie (ванильных и InfectedZombie)
+        // каждый тик, а не раз в секунду — иначе между сбросами ванильный
+        // Zombie успевает заново выбрать цель (NearestAttackableTargetGoal) и
+        // физически «идти/замахиваться» на игрока. clearPlayerTarget ещё и
+        // гасит навигацию, что убирает преследование полностью.
         for (var zombie : level.getEntitiesOfClass(Zombie.class,
                 net.minecraft.world.phys.AABB.INFINITE)) {
             clearPlayerTarget(zombie, level);
@@ -105,6 +108,10 @@ public final class BlueMoonHandler {
         if (zombie.getPersistentData().getBoolean(PROVOKED_KEY)) return;
         if (zombie.getTarget() instanceof net.minecraft.world.entity.player.Player) {
             zombie.setTarget(null);
+            // S69.1 (FU2): полностью гасим преследование — путь к цели-игроку не
+            // продолжается до следующего выбора цели (иначе ванильный Zombie
+            // добирает ход в тике и «преследует/замахивается»).
+            zombie.getNavigation().stop();
         }
     }
 
