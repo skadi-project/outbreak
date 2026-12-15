@@ -147,4 +147,63 @@ public class BloodMoonGameTest {
                 "Дневной оттенок должен быть слабее ночного");
         helper.succeed();
     }
+
+    // ------------------------------------------------------------------
+    // S60.1: один анонс на старт, повторов нет
+    // ------------------------------------------------------------------
+
+    /**
+     * Кровавая луна анонсируется ровно один раз на старт события: ночные
+     * тики, переходы суток (ночь→день, день→ночь, следующая ночь события)
+     * и восстановление после рестарта сервера не повторяют анонс.
+     * Очередной старт (после stop) добавляет ровно ещё один.
+     */
+    @GameTest(template = "empty_test", batch = "s601BloodMoonAnnounce")
+    public static void bloodMoonAnnounceOncePerStart(GameTestHelper helper) {
+        ServerLevel overworld = helper.getLevel().getServer().overworld();
+        EventState events = events(helper);
+        BloodMoonHandler.resetForTests();
+        events.stop(null);
+
+        helper.assertTrue(BloodMoonHandler.announceCount() == 0, "До старта объявлений нет");
+        helper.assertTrue(events.start(overworld, EventState.BLOOD_MOON), "blood_moon запускается");
+        helper.assertTrue(BloodMoonHandler.announceCount() == 1,
+                "Ровно одно объявление на старт: " + BloodMoonHandler.announceCount());
+
+        // Ночь события: ночные тики не повторяют анонс
+        overworld.setDayTime(15000L);
+        helper.runAfterDelay(8, () -> {
+            helper.assertTrue(BloodMoonHandler.announceCount() == 1,
+                    "Ночной тик не повторяет объявление: " + BloodMoonHandler.announceCount());
+
+            // Переход ночь → день → ночь: повторов нет
+            overworld.setDayTime(5000L);
+            helper.runAfterDelay(8, () -> {
+                helper.assertTrue(BloodMoonHandler.announceCount() == 1,
+                        "Переход ночь→день не повторяет объявление: " + BloodMoonHandler.announceCount());
+                overworld.setDayTime(15000L);
+                helper.runAfterDelay(8, () -> {
+                    helper.assertTrue(BloodMoonHandler.announceCount() == 1,
+                            "Следующая ночь события не повторяет объявление: " + BloodMoonHandler.announceCount());
+
+                    // Очередной запуск события: ровно ещё одно объявление
+                    events.stop(null);
+                    helper.assertTrue(events.start(overworld, EventState.BLOOD_MOON), "blood_moon перезапущен");
+                    helper.assertTrue(BloodMoonHandler.announceCount() == 2,
+                            "Очередной старт — ровно одно объявление: " + BloodMoonHandler.announceCount());
+
+                    // Восстановление после рестарта сервера: ре-анонса нет
+                    OutbreakStateReset.resetAll();
+                    BloodMoonHandler.resumeAnnouncements(overworld);
+                    helper.runAfterDelay(8, () -> {
+                        helper.assertTrue(BloodMoonHandler.announceCount() == 0,
+                                "После рестарта сервера повторного анонса нет: " + BloodMoonHandler.announceCount());
+                        events.stop(null);
+                        BloodMoonHandler.resetForTests();
+                        helper.succeed();
+                    });
+                });
+            });
+        });
+    }
 }

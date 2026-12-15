@@ -18,10 +18,12 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * (клиентский оттенок через {@link EventClientState}), зомби больше
  * (спавн-шанс усилен) и сильнее (множители здоровья/урона из конфига).
  *
- * <p>Событие стартует утренним броском или командой; в ночь события
- * всем игрокам приходит звуковой сигнал и сообщение. Усиление новых
- * зомби — в {@link #enhanceAtSpawn}; уже живые зомби усиливаются один раз
- * при наступлении ночи события (флаг в NBT зомби).
+ * <p>Событие стартует утренним броском или командой; при старте — один
+ * звуковой сигнал и сообщение всем игрокам (S60.1: ровно один анонс на
+ * старт, повторов при смене суток и повторном запуске нет — анонс делает
+ * только {@link #announceOnStart}). Усиление новых зомби — в
+ * {@link #enhanceAtSpawn}; уже живые зомби усиливаются один раз при
+ * наступлении ночи события (флаг в NBT зомби).
  */
 @EventBusSubscriber(modid = Outbreak.MODID)
 public final class BloodMoonHandler {
@@ -35,8 +37,8 @@ public final class BloodMoonHandler {
     /** Проверка ночи не каждый тик (правило 6). */
     private static long lastCheckTick = -1;
 
-    /** Ключ ночи, на которую уже был анонс кровавой луны. */
-    private static long announcedNight = -1;
+    /** Счётчик анонсов (только для проверок: ровно один анонс на старт). */
+    private static int announceCount = 0;
 
     // ------------------------------------------------------------------
     // Множители (тестируемые гейты)
@@ -119,13 +121,13 @@ public final class BloodMoonHandler {
     }
 
     // ------------------------------------------------------------------
-    // Ночной тик: анонс + усиление живых зомби
+    // Ночной тик: усиление живых зомби (анонс делает только announceOnStart)
     // ------------------------------------------------------------------
 
     /**
-     * Тик сервера: раз в секунду проверяем ночь кровавой луны. В первый
-     * ночной тик — звук и сообщение всем игрокам, затем усиление живых
-     * зомби (по одному разу на зомби, флаг в NBT).
+     * Тик сервера: раз в секунду проверяем ночь кровавой луны; анонс при
+     * старте (S60.1) — повторов на смене суток и повторных запусках нет.
+     * Затем усиление живых зомби (по одному разу на зомби, флаг в NBT).
      */
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
@@ -136,11 +138,6 @@ public final class BloodMoonHandler {
         lastCheckTick = now;
 
         if (!isBloodMoon(level) || !isNight(level)) return;
-        long nightKey = NightCrowdHandler.nightKey(level);
-        if (announcedNight != nightKey) {
-            announcedNight = nightKey;
-            announce(level);
-        }
         // Усиление живых зомби (первые ночные тики события)
         for (var zombie : level.getEntitiesOfClass(InfectedZombie.class,
                 net.minecraft.world.phys.AABB.INFINITE)) {
@@ -162,7 +159,12 @@ public final class BloodMoonHandler {
         }
     }
 
+    /**
+     * Анонс: титул + звук + сообщение всем игрокам. Ровно один вызов на
+     * старт события — счётчик только для проверок (S60.1).
+     */
     private static void announce(ServerLevel level) {
+        announceCount++;
         for (ServerPlayer p : level.players()) {
             // Крупная надпись + громкий звук прямым пакетом (volume 64):
             // событие мода outbreak:blood_moon_bell
@@ -177,22 +179,28 @@ public final class BloodMoonHandler {
             p.sendSystemMessage(Component.literal(
                     "§4[Outbreak]§c КРОВАВАЯ ЛУНА! Зомби этой ночи сильнее и их больше — продержись до рассвета!"));
         }
-        Outbreak.LOGGER.info("[Outbreak] Blood moon announced (night {})", NightCrowdHandler.nightKey(level));
+        Outbreak.LOGGER.info("[Outbreak] Blood moon announced");
     }
 
     /**
      * Немедленный анонс при старте события (команда или утренний бросок):
-     * игрок, запустивший кровавую луну днём, сразу видит титул и слышит
-     * звон. Ночное усиление (announce в тике) остаётся: при наступлении
-     * ночи толпа усиливается и announce повторно напомнит.
+     * игрок, запустивший кровавую луну, сразу видит титул и слышит звон.
+     * Единственный путь анонса — повторов на смене суток нет (S60.1).
      */
     public static void announceOnStart(ServerLevel level) {
-        if (isNight(level)) announcedNight = NightCrowdHandler.nightKey(level);
         announce(level);
     }
 
+    /**
+     * Восстановление после рестарта сервера: активного ре-анонса нет
+     * (S60.1 — один анонс на старт; при переподключении титул не дублируется).
+     */
     static void resumeAnnouncements(ServerLevel level) {
-        if (isBloodMoon(level) && isNight(level)) announcedNight = NightCrowdHandler.nightKey(level);
+    }
+
+    /** Счётчик анонсов (только для проверок S60.1). */
+    public static int announceCount() {
+        return announceCount;
     }
 
     // ------------------------------------------------------------------
@@ -202,6 +210,6 @@ public final class BloodMoonHandler {
     /** Сброс состояния (GameTest). */
     public static void resetForTests() {
         lastCheckTick = -1;
-        announcedNight = -1;
+        announceCount = 0;
     }
 }
