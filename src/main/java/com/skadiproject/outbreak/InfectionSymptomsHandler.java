@@ -35,6 +35,9 @@ public class InfectionSymptomsHandler {
     /** S63.1: остаток времени текущей стадии в тиках (сервер → клиент). */
     public static int clientStageTicksLeft;
 
+    /** S63.1: счётчик пребывания в Нижнем мире в тиках (для таймера exposure). */
+    public static int clientNetherTicks;
+
     /** Тик клиента, когда в последний раз играл звук сердцебиения. */
     private static long lastHeartbeatTick;
 
@@ -69,13 +72,18 @@ public class InfectionSymptomsHandler {
             return;
         }
         int stage = clientStage;
-        if (stage <= 0) {
-            return;
-        }
 
         GuiGraphics gui = event.getGuiGraphics();
         int width = gui.guiWidth();
         int height = gui.guiHeight();
+        boolean inNether = mc.level != null && mc.level.dimension() == net.minecraft.world.level.Level.NETHER;
+
+        // Вне Нижнего мира без заражения индикатор не рисуем; в Нижнем мире
+        // при stage<=0 рисуется таймер Nether exposure до первого заражения.
+        if (!inNether && stage <= 0) {
+            return;
+        }
+
         // Пульсация: период ~2 секунды, привязана к игровому времени
         float pulse = 0.5F + 0.5F * Mth.sin((mc.level.getGameTime() % 24000) * 0.1F);
 
@@ -94,6 +102,40 @@ public class InfectionSymptomsHandler {
 
         renderStageBadge(gui, mc, stage);
         renderInfectionTimer(gui, mc);
+        renderNetherExposureTimer(gui, mc, inNether);
+    }
+
+    /**
+     * S63.1: таймер Nether exposure до первого заражения в Нижнем мире
+     * (секунды до порога {@code netherInfectionThresholdMinutes}). Показывается
+     * только в Нижнем мире, пока заражение ещё не началось (stage<=0), и
+     * только при включённом индикаторе. Значение — из
+     * {@link #clientNetherTicks}, приходящего с сервера раз в секунду.
+     */
+    private static void renderNetherExposureTimer(GuiGraphics gui, Minecraft mc, boolean inNether) {
+        if (!ClientConfig.INFECTION_TIMER_ENABLED.get()) {
+            return;
+        }
+        if (!inNether || clientStage > 0) {
+            return;
+        }
+        int thresholdTicks = Config.NETHER_INFECTION_THRESHOLD_MINUTES.get() * 60 * 20;
+        int leftTicks = Math.max(0, thresholdTicks - clientNetherTicks);
+        int secondsLeft = Math.max(0, (leftTicks + 19) / 20);
+
+        int posX = Mth.clamp(ClientConfig.HUD_X.get(), 0, gui.guiWidth() - 16);
+        int posY = Mth.clamp(ClientConfig.HUD_Y.get() + 36, 0, gui.guiHeight() - 24);
+
+        String label = net.minecraft.network.chat.Component.translatable("hud.outbreak.nether_exposure_timer", secondsLeft).getString();
+        int color = 0xFFE0A030; // тускло-оранжевый: накопление, а не активная стадия
+
+        gui.pose().pushPose();
+        gui.pose().translate(posX, posY, 0);
+        gui.pose().scale(ClientConfig.HUD_SCALE.get().floatValue(), ClientConfig.HUD_SCALE.get().floatValue(), 1.0F);
+        int textWidth = mc.font.width(label);
+        gui.fill(-2, -2, textWidth + 2, 10, 0x80000000);
+        gui.drawString(mc.font, label, 0, 0, color, true);
+        gui.pose().popPose();
     }
 
     /**
@@ -136,6 +178,9 @@ public class InfectionSymptomsHandler {
     private static void renderStageBadge(GuiGraphics gui, Minecraft mc, int stage) {
         if (!ClientConfig.SYMPTOMS_BADGE_ENABLED.get()) {
             return;
+        }
+        if (stage <= 0) {
+            return; // до заражения значок стадии не рисуем (в аду — таймер exposure)
         }
         int posX = Mth.clamp(ClientConfig.HUD_X.get(), 0, gui.guiWidth() - 16);
         int posY = Mth.clamp(ClientConfig.HUD_Y.get() + 12, 0, gui.guiHeight() - 24);

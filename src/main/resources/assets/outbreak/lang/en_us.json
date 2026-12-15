@@ -5,6 +5,8 @@
   "hud.outbreak.wave_madness": "Madness · Day %s · next in %s days",
   "hud.outbreak.cap": "Zombie limit: %s",
   "hud.outbreak.infection_stage": "Infection stage: %s",
+  "hud.outbreak.infection_timer": "Infection: %ss",
+  "hud.outbreak.nether_exposure_timer": "Nether exposure: %ss",
   "entity.outbreak.infected_zombie": "Infected Zombie",
   "entity.outbreak.infected_zombie.origin.skeleton": "Infected Skeleton",
   "entity.outbreak.infected_zombie.origin.creeper": "Infected Creeper",

@@ -325,21 +325,34 @@ public class InfectionDataGameTest {
      * Проверка codec roundtrip: encode → decode сохраняет оба поля.
      */
     @GameTest(template = "empty_test", batch = "s631InfectionTimer")
-    public static void infectionSyncPacketCarriesStageAndTicks(GameTestHelper helper) {
+    public static void infectionSyncPacketCarriesStageTicksAndNether(GameTestHelper helper) {
         var buf = new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
-        InfectionSyncPacket original = new InfectionSyncPacket(2, 347);
+        InfectionSyncPacket original = new InfectionSyncPacket(2, 347, 770);
         InfectionSyncPacket.STREAM_CODEC.encode(buf, original);
         InfectionSyncPacket decoded = InfectionSyncPacket.STREAM_CODEC.decode(buf);
 
         helper.assertTrue(decoded.stage() == 2, "Стадия должна дойти до клиента без изменений");
         helper.assertTrue(decoded.ticksLeft() == 347, "Остаток тиков стадии должен дойти до клиента без изменений");
+        helper.assertTrue(decoded.netherTicks() == 770, "Счётчик Нижнего мира должен дойти до клиента без изменений");
 
-        // sendCurrent берёт оба значения из данных игрока (источник истины)
+        // sendCurrent берёт все три значения из данных игрока (источник истины)
         var data = new InfectionData();
         data.setStage(1);
         data.setStageTicksLeft(6000);
+        data.addNetherTicks(770);
         helper.assertTrue(data.getStageTicksLeft() == 6000,
-                "Значение таймера берётся из InfectionData (6000), а не константа");
+                "Значение таймера стадии берётся из InfectionData (6000), а не константа");
+        helper.assertTrue(data.getNetherTicks() == 770,
+                "Счётчик Нижнего мира берётся из InfectionData (770), а не константа");
+
+        // Таймер Nether exposure до первого заражения: порог известен на клиенте,
+        // остаток = порог − netherTicks; до заражения (stage 0) именно его HUD и рисует.
+        int thresholdTicks = Config.NETHER_INFECTION_THRESHOLD_MINUTES.get() * 60 * 20;
+        helper.assertTrue(thresholdTicks > 0, "Порог заражения в Нижнем мире должен быть положительным");
+        data.setStage(0);
+        int exposureLeft = Math.max(0, thresholdTicks - data.getNetherTicks());
+        helper.assertTrue(exposureLeft == thresholdTicks - 770,
+                "Остаток exposure до порога = порог − счётчик Нижнего мира");
 
         helper.succeed();
     }

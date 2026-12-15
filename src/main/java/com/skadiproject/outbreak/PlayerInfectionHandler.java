@@ -177,6 +177,14 @@ public class PlayerInfectionHandler {
             }
             InfectionData data = InfectionData.get(player);
 
+            // S63.1: таймер Nether exposure до первого заражения — клиент
+            // раз в секунду видит актуальный счётчик Нижнего мира
+            // (HUD обновляет «Nether exposure: Ns»).
+            if (player.level().dimension() == net.minecraft.world.level.Level.NETHER
+                    && !data.isInfected()) {
+                InfectionSyncPacket.sendCurrent(player);
+            }
+
             // S4.7: счётчик Нижнего мира — растёт там, убывает в Верхнем (1:1).
             // Порог (по умолчанию 20 накопленных минут) — заражение 1-й стадии.
             boolean netherTrigger = advanceNether(data,
