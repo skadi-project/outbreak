@@ -3,8 +3,8 @@ title: Спавн и замена мобов
 audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/MobReplacementHandler.java, src/main/java/com/skadiproject/outbreak/ZombieCapHandler.java, src/main/java/com/skadiproject/outbreak/ZombieLimits.java, src/main/java/com/skadiproject/outbreak/ZombieDensityController.java, src/main/java/com/skadiproject/outbreak/Config.java, src/main/java/com/skadiproject/outbreak/ExistingMobReplacer.java, src/main/java/com/skadiproject/outbreak/NightCrowdHandler.java, src/main/java/com/skadiproject/outbreak/BossSpawnHandler.java, src/main/java/com/skadiproject/outbreak/NetherSpawnHandler.java, src/main/java/com/skadiproject/outbreak/ModelGallery.java]
-updated: 2026-12-15
-commit: 9af27ba
+updated: 2026-12-16
+commit: 4e372ca
 ---
 
 # Спавн и замена мобов
@@ -13,7 +13,12 @@ commit: 9af27ba
 
 ## Замена при спавне
 
-`MobReplacementHandler.onEntityJoin` (`EntityJoinLevelEvent`), с волны 1 (`replaceHostileMobs`): враждебный моб Верхнего мира заменяется `outbreak:infected_zombie`. С 1-й волны жители → зомби-жители (`infectVillagers`, интеракция — `onEntityInteract`), со 2-й — животные → зомби-версии (`infectAnimals`, кроме приручённых). `ExistingMobReplacer` (слушатель `onWaveStart`) заменяет уже живущих мобов при старте волны.
+`MobReplacementHandler.onEntityJoin` (`EntityJoinLevelEvent`), с волны 1 (`replaceHostileMobs`): враждебный моб Верхнего мира заменяется `outbreak:infected_zombie`. С 1-й волны жители → зомби-жители (`infectVillagers`, интеракция — `onEntityInteract`), со 2-й — животные → зомби-версии (`infectAnimals`, кроме приручённых).
+
+С 1.4.4 (S75.1): восемь «остальных мирных» кодов происхождения 27–34 (пчела `MobOrigins.BEE`, дельфин 28, лиса 29, коза 30, лама 31, панда 32, полярный медведь 33, волк 34; `CODES` + записи `TextureRegistry` `origin_bee`…`origin_wolf`). Подмена только `OVERWORLD` (гейт `animalConversionAllowed`) со 2-й волны (`infectAnimals`), **не приручённых** (`isTamed`: приручённый волк не заменяется и не удаляется), шанс `infectAnimalChance` (0.5 по умолчанию). Уже живущие при старте волны заменяются `ExistingMobReplacer` как прочие (S58.1). Вариация — зомби с `variantId` = `carrierIdForOrigin(origin)` (текстура `assets/.../infected_zombie/origin_<вид>.png`, 8 файлов). Код без записи в `CODES` не подменяется и не удаляется (`hasCurableVariant` false).
+
+С 1.4.4 (S75.1): восемь «остальных мирных» кодов происхождения 27–34 (пчела `MobOrigins.BEE`, дельфин 28, лиса 29, коза 30, лама 31, панда 32, полярный медведь 33, волк 34; `CODES` + записи `TextureRegistry` `origin_bee`…`origin_wolf`). Подмена только `OVERWORLD` (гейт `animalConversionAllowed`) со 2-й волны (`infectAnimals`), **не приручённых** (`isTamed`: приручённый волк не заменяется и не удаляется), шанс `infectAnimalChance` (0.5 по умолчанию, бросок в `ExistingMobReplacer.onWaveStart` до гейта isTamed). Уже живущие при старте волны заменяются `ExistingMobReplacer` как прочие (S58.1). Вариация — зомби с `variantId` = `carrierIdForOrigin(origin)` (текстура `assets/.../infected_zombie/origin_<вид>.png`, 8 файлов из `checks/infected_zombie`). Код без записи в `CODES` не подменяется и не удаляется (`hasCurableVariant` false: `typeFor(codeFor(type)) != type`).
+ `ExistingMobReplacer` (слушатель `onWaveStart`) заменяет уже живущих мобов при старте волны.
 
 ## Лимиты
 
@@ -57,7 +62,7 @@ commit: 9af27ba
 | Босс из яйца | Боссбар (`BossSpawnHandler.attachBossBar`), звук `boss_appear`, без записи в `WaveState.bossWave` |
 | Раздатчик | Регистрируется в `commonSetup` (`DispenserBlock.registerBehavior`), расходует яйцо |
 
-### Высота спавна — приоритет игрока (1.4.3, S67.1)
+### Высота спавна — приоритет игрока
 
 Валидные кандидаты (колонна загружена, поверхность `MOTION_BLOCKING_NO_LEAVES`+1, свободно сверху, лимиты и цель по точным координатам, чанк загружен до чтения высоты) собираются по всему кольцу 12–40; при `spawnPreferPlayerHeight` (по умолчанию включено, конфиг `spawnPreferPlayerHeight` в общем toml) выбирается кандидат с минимальным `|ΔY|` к высоте блока целевого игрока (`player.getBlockY()`) — колонна на высоте игрока (поверхность) приоритетна, пещера под игроком — запасной вариант (первый кандидат при равенстве). Без переключателя — прежнее поведение (первый валидный). Не обходит лимиты/правила позиции (правило 6): только выбор из уже валидных колонн; Орда и ночная толпа идут тем же путём (`spawnOne`).
 
@@ -65,7 +70,7 @@ commit: 9af27ba
 
 `NetherSpawnHandler`: враждебные мобы не спавнятся в Нижнем мире вообще (командные спавны и яйца призыва работают) — Нижний мир источник заражения, а не поле боя.
 
-### Пиглины и страйдеры в аду не пропадают (1.4.3, S66.1)
+### Пиглины и страйдеры в аду не пропадают
 
 - Животные в Нижнем мире не превращаются и не удаляются: ветка превращения животных `MobReplacementHandler.onEntityJoin` (курица-маунт джокки — `Animal`, со 2-й волны при `infectAnimals`) разрешена только в `OVERWORLD` (`animalConversionAllowed` — гейт в начале животной ветки). Раньше ветка не была ограничена измерением, курица-маунт уходила в `queueAnimalConversion` → `original.discard()` уносил пассажира-пиглина (`little`/джокки на курице). `ExistingMobReplacer` (старт волны) и враждебная ветка уже overworld-only.
 - `NetherSpawnHandler.onFinalizeSpawn` пропускает ванильных нейтральных мобов Нижнего мира до отбраковки `Enemy`: `instanceof Piglin` (детёныш/джокки) и `instanceof Strider` (джокки на страйдере) — не блокируются. Враждебные по-прежнему не спавнятся; курица-джокки держит и гейта превращения (1-я причина), и пиглин-джокки — не блокировки спавна (2-я причина).

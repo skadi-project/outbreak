@@ -3,8 +3,8 @@ title: Серверный конфиг по разделам
 audience: admin
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/Config.java, src/main/java/com/skadiproject/outbreak/Limb.java, src/main/java/com/skadiproject/outbreak/LimbData.java, src/main/java/com/skadiproject/outbreak/ZombieDensityController.java, src/main/java/com/skadiproject/outbreak/InfectedDrops.java]
-updated: 2026-12-13
-commit: ab31e21
+updated: 2026-12-16
+commit: 4e372ca
 ---
 
 # Серверный конфиг по разделам
@@ -13,7 +13,7 @@ commit: ab31e21
 
 ## Спавн и лимиты зомби
 
-Ключи `spawnInfected`, `spawnChance`, `maxZombiesPerPlayer`, `maxZombiesPerWorld`, `replaceHostileMobs`, `infectVillagers`, `infectAnimals`, `removedBosses` — управляют тем, кто и сколько появляется. `spawnChance` — вероятность естественного спавна заражённого в процентах; `replaceHostileMobs` заменяет ванильных враждебных мобов Верхнего мира заражёнными с 1-й волны. Список `removedBosses` удаляет из мира и блокирует спавн указанных сущностей (по умолчанию дракон и Иссушитель).
+Ключи `spawnInfected`, `spawnChance`, `maxZombiesPerPlayer`, `maxZombiesPerWorld`, `replaceHostileMobs`, `infectVillagers`, `infectAnimals` (коды 21–34; 8 «остальных мирных» 27–34 со 2-й волны, OVERWORLD, не приручённые; шанс `infectAnimalChance` 0.5), `removedBosses` — управляют тем, кто и сколько появляется. `spawnChance` — вероятность естественного спавна заражённого в процентах; `replaceHostileMobs` заменяет ванильных враждебных мобов Верхнего мира заражёнными с 1-й волны. Список `removedBosses` удаляет из мира и блокирует спавн указанных сущностей (по умолчанию дракон и Иссушитель).
 
 ### Лимиты без верхних границ
 
@@ -111,11 +111,11 @@ commit: ab31e21
 
 ## События
 
-Базовые шансы утром: `eventSupplyDropBase`, `eventBloodMoonBase`, `eventBlueMoonBase`, `eventHordeBase`, `eventFogBase`; рост с волной: `eventChancePerWave`, потолок `eventChanceMax`; длительности: `eventBloodMoonDays`, `eventBlueMoonDays` (сокращается с волнами), `eventFogDays`. Ящик: `supplyDropMinRadius/MaxRadius/Attempts`, `supplyMedItems`, `supplyFoodItems`, `supplyAntidoteChance`, `supplyCrowdTimerMinutes`, `supplyCrowdCount`. Кровавая луна: `bloodMoonHealthMult/DamageMult/SpawnMult/CrowdMult`. Орда: `hordeBaseSize`, `hordePerWave`, `hordeInnerRadius`.
+Базовые шансы утром: `eventSupplyDropBase`, `eventBloodMoonBase`, `eventBlueMoonBase`, `eventHordeBase`, `eventFogBase`; рост с волной: `eventChancePerWave`, потолок `eventChanceMax`; длительности: `eventBloodMoonDays`, `eventBlueMoonDays` (сокращается с волнами), `eventFogDays`. Ящик: `supplyDropMinRadius/MaxRadius/Attempts`, `supplyMedItems`, `supplyFoodItems`, `supplyAntidoteChance`, `supplyCrowdTimerMinutes`, `supplyCrowdCount`. С 1.4.4: `supplyLootMode` (random|guaranteed — случайный лут с весами 3/3/2 и ванильным бонусом `supplyBonusChance` 50% из `supplyBonusItems`, или прежний фиксированный набор), `supplyBonusChance` (0–100), `supplyBonusItems` (6 id по умолчанию torch/coal/iron_ingot/wheat/wheat_seeds/stick), `supplyBonusWeight` (2), `supplyMedWeight` (3, ≥1 лекарство всегда), `supplyFoodWeight` (3, ≥1 еда всегда). Кровавая луна: `bloodMoonHealthMult/DamageMult/SpawnMult/CrowdMult`. Орда: `hordeBaseSize`, `hordePerWave`, `hordeInnerRadius`.
 
 ## Мир
 
-Рейды на деревни: `villageRaidsEnabled`, `villageRaidStartWave`, `villageRaidPlayerRadius`, `villageRaidProtectRadius`, `villageRaidBase`, `villageRaidPerWave`. Нижний мир: `netherBlazeRodCount`. Энд: `endBlocked`, `endermanPearlCount`, `endermanPearlChance`.
+Рейды на деревни: `villageRaidsEnabled`, `villageRaidStartWave`, `villageRaidPlayerRadius`, `villageRaidProtectRadius`, `villageRaidBase`, `villageRaidPerWave`. Гейты 1.4.4: `villageRaidAnnounce` (титул+звук+координаты при старте), `villageRaidRequirePlayerNear` (игрок в `villageRaidPlayerRadius` от деревни), `villageRaidSkipDuringVanillaRaid` (модовый рейд не стартует при активном ванильном рейде). Шлемы заражённой деревни: `villageInfectedHelmetEnabled` (true), `villageInfectedHelmetChance` (1.0), `villageInfectedHelmetItem` (minecraft:leather_helmet) — зомби путей заражённой деревни не горят моментально на солнце. Нижний мир: `netherBlazeRodCount`. Энд: `endBlocked`, `endermanPearlCount`, `endermanPearlChance`.
 
 ## Производительность
 

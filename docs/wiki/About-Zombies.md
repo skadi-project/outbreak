@@ -3,8 +3,8 @@ title: Заражённые зомби и виды
 audience: all
 status: draft
 source: [src/main/resources/data/outbreak/zombie_variants, src/main/java/com/skadiproject/outbreak/ZombieSkill.java, src/main/java/com/skadiproject/outbreak/ZombieSkillManager.java, src/main/java/com/skadiproject/outbreak/VariantAbilities.java, src/main/java/com/skadiproject/outbreak/BossSpawnHandler.java, src/main/java/com/skadiproject/outbreak/Config.java, src/main/java/com/skadiproject/outbreak/TextureRegistry.java, src/main/java/com/skadiproject/outbreak/ZombieDimensions.java, src/main/java/com/skadiproject/outbreak/entity/InfectedZombie.java, src/main/java/com/skadiproject/outbreak/MobOrigins.java, src/main/java/com/skadiproject/outbreak/ZombieEggCatalog.java, src/main/resources/assets/outbreak/lang, agent/PLANv1_0_0.md]
-updated: 2026-12-13
-commit: 29a55ab
+updated: 2026-12-16
+commit: 4e372ca
 ---
 
 # Заражённые зомби и виды
@@ -22,7 +22,9 @@ commit: 29a55ab
 
 ## Имя в Jade и сообщении о смерти
 
-С 1.4.1 заражённый, у которого есть имя с бирки, показывается под этим именем. Иначе показывается исходный моб, если это не обычный зомби: например, «Заражённый крипер» или «Заражённая ведьма», даже если носителю выпал вид «Бегун». Для обычного зомби показывается имя известного вида или босса, а без такого вида остаётся общее имя «Заражённый зомби».
+С 1.4.1 заражённый, у которого есть имя с бирки, показывается под этим именем. Иначе показывается исходный моб, если это не обычный зомби: например, «Заражённый крипер» или «Заражённая ведьма», даже если носителю выпал вид «Бегун». Для обычного зомби показывается имя известного вида или босса, а без такого вида остаётся общее имя «Заражённый зомби». С 1.4.4 носители-животные — 14 кодов происхождения 21–34: шесть прежних (21–26) и восемь «остальных мирных» 27–34 (пчела, дельфин, лиса, коза, лама, панда, полярный медведь, волк; подмена только в Верхнем мире со 2-й волны, не приручённых, шанс `infectAnimalChance` 0.5; приручённый волк остаётся питомцем). Лечение вариации штатным средством возвращает исходный вид и ставит `InfectionImmunity`; детёныш двух иммунных родителей иммунен. Вариация рисуется текстурой носителя `origin_<вид>` (8 png). Яйцо призыва: у пчелы, панды, лисы, козы и ламы префикс «Заражённая» (`carrier_f`, `CarrierGrammar` жен. род: bee/panda/fox/goat/llama; дельфин/волк/полярный медведь — «Заражённый»).
+
+С 1.4.4 носители-животные — 14 кодов происхождения 21–34: шесть прежних (21–26) и восемь «остальных мирных» 27–34 (пчела, дельфин, лиса, коза, лама, панда, полярный медведь, волк; подмена только в Верхнем мире со 2-й волны, не приручённых, шанс `infectAnimalChance` 0.5; у приручённого волка гейта нет — он остаётся питомцем). Лечение вариации штатным средством возвращает исходный вид (код 27–34 → соответствующий тип) и ставит `InfectionImmunity`; детёныш двух иммунных родителей иммунен (`ImmunityInheritanceHandler`). Вариация рисуется текстурой носителя `origin_<вид>` (8 png в `assets/outbreak/textures/entity/infected_zombie`; коды 21–26 базовым видом не сломаны). Яйцо призыва: у пчелы, панды, лисы, козы и ламы префикс «Заражённая» (`item.outbreak.infected_zombie_egg.carrier_f`, `CarrierGrammar` жен. род: bee/panda/fox/goat/llama; дельфин/волк/полярный медведь — «Заражённый»).
 
 Имена переведены на русский и английский. Jade показывает имя при наведении; для имени убийцы в сообщении о смерти Jade не нужен. Тексты имён см. в [справочнике локализации](Ref-Lang-Keys).
 
@@ -137,6 +139,38 @@ commit: 29a55ab
 #### Кролик
 
 ![Кролик](images/zombies/infected-rabbit.png)
+
+#### Пчела
+
+![Пчела](images/zombies/infected-bee.png)
+
+#### Дельфин
+
+![Дельфин](images/zombies/infected-dolphin.png)
+
+#### Лиса
+
+![Лиса](images/zombies/infected-fox.png)
+
+#### Коза
+
+![Коза](images/zombies/infected-goat.png)
+
+#### Лама
+
+![Лама](images/zombies/infected-lama.png)
+
+#### Панда
+
+![Панда](images/zombies/infected-panda.png)
+
+#### Белый медведь
+
+![Белый медведь](images/zombies/infected-polar-bear.png)
+
+#### Волк
+
+![Волк](images/zombies/infected-wolf.png)
 
 #### Лошадь
 

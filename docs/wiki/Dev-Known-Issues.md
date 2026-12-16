@@ -2,9 +2,9 @@
 title: Известные проблемы
 audience: developer
 status: draft
-source: [CHANGELOG.md, PROGRESS.md, src/main/java/com/skadiproject/outbreak/TextureRegistry.java, src/main/java/com/skadiproject/outbreak/TextureFallback.java, src/main/java/com/skadiproject/outbreak/LimbData.java]
-updated: 2026-12-11
-commit: 6e9b98b
+source: [CHANGELOG.md, agent/PROGRESSv1_4_4.md, src/main/java/com/skadiproject/outbreak/TextureRegistry.java, src/main/java/com/skadiproject/outbreak/TextureFallback.java, src/main/java/com/skadiproject/outbreak/LimbData.java]
+updated: 2026-12-16
+commit: 4e372ca
 ---
 
 # Известные проблемы

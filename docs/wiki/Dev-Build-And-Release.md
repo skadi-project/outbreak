@@ -3,8 +3,8 @@ title: Сборка и публикация
 audience: developer
 status: draft
 source: [build.gradle, gradle.properties, CHANGELOG.md, agent/PROGRESSv1_4_1.md, src/main/java/com/skadiproject/outbreak/TextureRegistry.java]
-updated: 2026-12-15
-commit: 9af27ba
+updated: 2026-12-16
+commit: 4e372ca
 ---
 
 # Сборка и публикация
@@ -25,9 +25,11 @@ commit: 9af27ba
 
 Сборка 1.4.3 (по итогам игры, S63–S70): `build/libs/outbreak-1.4.3.jar` — 482 982 байта, md5 `fd19b38ccda830cf7e63084158e7727f`; `./gradlew clean build` и `./gradlew runGameTestServer` — 433 из 433. Версия мода `mod_version = 1.4.3` в `gradle.properties` (jar и `neoforge.mods.toml`, S12.1). Публикация в Modrinth/CurseForge/GitHub Release не выполнялась — отдельное явное разрешение владельца (правило 10, S71.3).
 
+Сборка 1.4.4 (правки владельца по итогам игры, S76.2v7; события честные тики, 5 яиц «Заражённая», козий рог 10%, ванильный рейд знамения запрещён): `build/libs/outbreak-1.4.4.jar` — 500 770 байт; `./gradlew clean build` и `./gradlew runGameTestServer` — 459 из 459. Версия мода `mod_version = 1.4.4` в `gradle.properties` (jar и `neoforge.mods.toml`). Публикация не выполнялась — отдельное явное разрешение владельца (правило 10).
+
 ## Версии
 
-- `gradle.properties: mod_version = 1.4.3` — единый источник версии (jar и `neoforge.mods.toml`, S12.1).
+- `gradle.properties: mod_version = 1.4.4` — единый источник версии (jar и `neoforge.mods.toml`, S12.1); история 1.4.3 сохранена выше.
 - Обновление версии — один ключ; `neoforge.mods.toml` подставляет из шаблона `src/main/templates/`.
 
 ## CHANGELOG.md

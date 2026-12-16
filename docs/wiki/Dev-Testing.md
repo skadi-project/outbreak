@@ -2,9 +2,9 @@
 title: Тестирование
 audience: developer
 status: draft
-source: [build.gradle, src/main/java/com/skadiproject/outbreak, src/test/java/com/skadiproject/outbreak, PROGRESS.md, src/main/java/com/skadiproject/outbreak/TextureRegistryGameTest.java, src/main/java/com/skadiproject/outbreak/ModelGalleryGameTest.java, src/main/java/com/skadiproject/outbreak/PerfVerdictGameTest.java, src/main/java/com/skadiproject/outbreak/LimbDataGameTest.java, src/main/java/com/skadiproject/outbreak/LimbDamageGameTest.java, src/main/java/com/skadiproject/outbreak/LimbEffectGameTest.java]
-updated: 2026-12-11
-commit: 6e9b98b
+source: [build.gradle, src/main/java/com/skadiproject/outbreak, src/test/java/com/skadiproject/outbreak, agent/PROGRESSv1_4_4.md, src/main/java/com/skadiproject/outbreak/TextureRegistryGameTest.java, src/main/java/com/skadiproject/outbreak/ModelGalleryGameTest.java, src/main/java/com/skadiproject/outbreak/PerfVerdictGameTest.java, src/main/java/com/skadiproject/outbreak/LimbDataGameTest.java, src/main/java/com/skadiproject/outbreak/LimbDamageGameTest.java, src/main/java/com/skadiproject/outbreak/LimbEffectGameTest.java]
+updated: 2026-12-16
+commit: 4e372ca
 ---
 
 # Тестирование

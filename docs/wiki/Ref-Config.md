@@ -3,8 +3,8 @@ title: Справочник конфига
 audience: admin
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/Config.java, src/main/java/com/skadiproject/outbreak/ClientConfig.java]
-updated: 2026-12-15
-commit: 9af27ba
+updated: 2026-12-16
+commit: 4e372ca
 ---
 
 # Справочник конфига
@@ -71,7 +71,7 @@ commit: 9af27ba
 | `nightOnly` | Boolean | `false` | — | Should infection spread only at night? |
 | `replaceHostileMobs` | Boolean | `true` | — | At wave 1+ replace vanilla hostile mobs in the Overworld with InfectedZombie. |
 | `infectVillagers` | Boolean | `true` | — | At wave 1+ villagers become zombie villagers (S3.4). |
-| `infectAnimals` | Boolean | `true` | — | At wave 2+ passive and neutral animals (except tamed pets) become infected zombies (S3.5). |
+| `infectAnimals` | Boolean | `true` | — | At wave 2+ passive and neutral animals (except tamed pets) become infected zombies (S3.5). Codes 21-34 carriers (8 «остальных мирных» 27-34 добавлены в S75.1, шанс `infectAnimalChance`). |
 | `infectionHitChanceMadness` | Double | `30.0, 0.0, 100.0` | 0.0–100.0 | Infection chance on hit by InfectedZombie in Madness, percent. |
 | `infectionStageSeconds` | Int | `300, 5, 7200` | 5–7200 | Duration of one infection stage in real seconds (default 300 = 5 minutes, 3 stages total = 15 minutes). |
 | `netherInfectionThresholdMinutes` | Int | `20, 1, 600` | 1–600 | Accumulated real minutes in the Nether before infection stage 1 starts. Counter decays in the Overworld at the same rate. |
@@ -169,6 +169,13 @@ commit: 9af27ba
 | `eventFogDays` | Int | `1, 1, 30` | 1–30 | Duration of the fog event in days. |
 | `supplyDropMinRadius` | Int | `200, 0, 4000` | 0–4000 | Minimum distance (blocks) from the player to search for a supply crate spot. |
 | `supplyDropMaxRadius` | Int | `1000, 16, 4000` | 16–4000 | Maximum distance (blocks) from the player to search for a supply crate spot. |
+| `supplyLootMode` | String | `random` | random|guaranteed | S74.1: случайный лут ящика (random — веса 3/3/2, ванильное полезное с supplyBonusChance) или guaranteed — прежний фиксированный набор 1.4.3 (режим `guaranteed` — регрессия к набору 1.4.3; в 1.4.4 по умолчанию `random`). |
+| `supplyBonusChance` | Int | `50` | 0–100 | Шанс (%) добавить ванильный полезный предмет (supplyBonusItems) к случайному луту ящика. |
+| `supplyBonusItems` | String list | `minecraft:torch,minecraft:coal,minecraft:iron_ingot,minecraft:wheat,minecraft:wheat_seeds,minecraft:stick` | — | ID ванильных полезных предметов для случайного бонуса ящика; неизвестные id пропускаются, пустой пул — без бонуса. |
+| `supplyBonusWeight` | Int | `2` | 1–10 | Вес пула «полезное ванильное» случайного лута. |
+| `supplyMedWeight` | Int | `3` | 1–10 | Вес пула лекарств случайного лута (>=1 лекарство всегда). |
+| `supplyFoodWeight` | Int | `3` | 1–10 | Вес пула еды случайного лута (>=1 еда всегда). |
+
 | `supplyDropAttempts` | Int | `20, 1, 100` | 1–100 | Random spot attempts before giving up (performance guard, rule 6). |
 | `supplyMedItems` | Int | `3, 1, 3` | 1–3 | Guaranteed medicine kinds in a supply crate (1 = bandage only). |
 | `supplyFoodItems` | Int | `4, 1, 4` | 1–4 | Guaranteed food kinds in a supply crate (up to 4 vanilla foods). |
@@ -185,6 +192,10 @@ commit: 9af27ba
 | `hordeRingWidth` | Double | `12.0, 1.0, 32.0` | 1.0–32.0 | Ширина кольца спавна Орды (блоков) вокруг игрока |
 | `hordePlacementAttempts` | Int | `6, 1, 16` | 1–16 | Максимум попыток позиции на каждого зомби Орды в стартовой группе |
 | `villageRaidsEnabled` | Boolean | `true` | — | Enable night village raids (wave 1+, player near a village). |
+| `villageRaidAnnounce` | Boolean | `true` | — | Титул «Рейд на деревню!» + звук VILLAGE_RAID + координаты при старте (S72.1). |
+| `villageRaidRequirePlayerNear` | Boolean | `true` | — | Рейд только при игроке в villageRaidPlayerRadius от деревни (S72.1). |
+| `villageRaidSkipDuringVanillaRaid` | Boolean | `true` | — | Модовый рейд не стартует, пока активен ванильный рейд разбойников в радиусе рейда (S72.1). |
+
 | `villageRaidStartWave` | Int | `1, 1, 100` | 1–100 | Wave number when village raids become possible. |
 | `villageRaidPlayerRadius` | Int | `128, 16, 1024` | 16–1024 | Player must be within this radius (blocks) of village POIs for a raid. |
 | `villageRaidVillagerRadius` | Int | `32, 1, 128` | 1–128 | POI-точка деревни считается целью рейда, только если в этом радиусе (блоков) от неё есть живой житель; зомби-житель не считается |
@@ -192,6 +203,10 @@ commit: 9af27ba
 | `villageRaidProtectRadius` | Int | `24, 4, 128` | 4–128 | Villagers within this radius of a player are protected from infection. |
 | `villageRaidBase` | Int | `6, 1, 64` | 1–64 | Zombies per village raid at the starting wave. |
 | `villageRaidPerWave` | Int | `2, 0, 16` | 0–16 | Extra zombies per wave above the starting wave. |
+| `villageInfectedHelmetEnabled` | Boolean | `true` | — | S73.1: зомби путей заражённой деревни (удалённое заражение, ночной рейд) получают шлем (не горят моментально на солнце). |
+| `villageInfectedHelmetChance` | Double | `1.0` | 0.0–1.0 | Шанс шлема у зомби заражённой деревни (0 = старое поведение). |
+| `villageInfectedHelmetItem` | String | `minecraft:leather_helmet` | — | ID предмета шлема (unknown id — без шлема, разовый warn). |
+
 | `netherBlazeRodCount` | Int | `2, 0, 16` | 0–16 | Blaze rods added to each nether fortress chest (0 = disable). |
 | `endBlocked` | Boolean | `true` | — | Block the End dimension entirely (portal activation and travel). |
 | `endermanPearlCount` | Int | `1, 0, 8` | 0–8 | Ender pearls dropped by an infected enderman zombie (origin=enderman). |

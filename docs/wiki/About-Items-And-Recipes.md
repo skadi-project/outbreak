@@ -3,8 +3,8 @@ title: Предметы лечения и рецепты
 audience: all
 status: draft
 source: [src/main/resources/data/outbreak/recipe, src/main/java/com/skadiproject/outbreak/Outbreak.java, src/main/java/com/skadiproject/outbreak/MedicalItemEffects.java, src/main/java/com/skadiproject/outbreak/InfectedDrops.java, src/main/java/com/skadiproject/outbreak/AntisepticItem.java, src/main/java/com/skadiproject/outbreak/LimbsMedicalEffects.java, src/main/resources/data/outbreak/loot_modifiers, src/main/resources/data/outbreak/loot_table/chests/medical_loot.json]
-updated: 2026-12-15
-commit: cf2ad87
+updated: 2026-12-16
+commit: 4e372ca
 ---
 
 # Предметы лечения и рецепты
@@ -112,7 +112,7 @@ commit: cf2ad87
 
 ## Дроп заражённых носителей
 
-Заражённые мобы-носители при смерти дают материалы оригинала — один бросок
+Заражённые мобы-носители при смерти дают материалы оригинала — один бросок (с 1.4.4 заражённая коза, код происхождения 31 `GOAT`, роняет козий рог `Items.GOAT_HORN` маленьким шансом 10% — отдельная ветка `InfectedDrops.dropMaterial`, без конфиг-пункта). Яиц призыва: 24 носителя (9 враждебных + 14 животных 21–34 + базовый зомби исключён); у 5 женских видов (пчела/панда/лиса/коза/лама) имя «Заражённая …» (`carrier_f`).
 шанса `drops.extraChance` (35% по умолчанию) на весь набор материалов, а не по броску на каждый предмет. Кость и паучий глаз добавлены в 1.4.1; базовый дроп не изменился.
 
 | Носитель | Материал | Число |

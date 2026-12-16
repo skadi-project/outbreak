@@ -3,8 +3,8 @@ title: О моде
 audience: all
 status: draft
 source: [README.md, src/main/java/com/skadiproject/outbreak/Outbreak.java, gradle.properties, src/main/java/com/skadiproject/outbreak/TextureRegistry.java, src/main/java/com/skadiproject/outbreak/Limb.java, src/main/java/com/skadiproject/outbreak/Config.java, src/main/java/com/skadiproject/outbreak/ClientConfig.java, CHANGELOG.md, agent/PROGRESSv1_4_1.md]
-updated: 2026-12-15
-commit: 9af27ba
+updated: 2026-12-16
+commit: 4e372ca
 ---
 
 # О моде
@@ -28,16 +28,8 @@ commit: 9af27ba
 - 📦 5 случайных событий: ящик с припасами, Кровавая луна, Голубая луна, орда, туман
 - 🏘️ Рейды на деревни, заражение в Нижнем мире, заблокированный Энд
 - ⚙️ Общий и клиентский конфиги: [справочник всех ключей](Ref-Config)
-- 🎮 Одиночная игра и мультиплеер; в регрессии 1.4.3 прошли 433 из 433 обязательных GameTest (jar `build/libs/outbreak-1.4.3.jar`)
+- 🎮 Одиночная игра и мультиплеер; в регрессии 1.4.4 прошли 459 из 459 обязательных GameTest (jar `build/libs/outbreak-1.4.4.jar`, 500770 Б)
 - ⚡ Потеря FPS при новых текстурах — 8,9% на 100 зомби при бюджете 15%
-
-## В 1.4.3 — исправления по итогам игры
-
-- 🖥️ Индикатор заражения: в Нижнем мире до первого заражения таймер Nether exposure, при заражении таймер до перехода стадии в любом мире; `/outbreakstate` без прав оператора (S63.1, S64.1)
-- 🌙 Луны не сосуществуют (вторая заменяет первую, один анонс перехода); при Голубой луне все зомби (включая ванильных, джокков и броски зелий) не преследуют и не атакуют первыми (S68.1, S69.1)
-- ⛰️ Спавн зомби приоритетно на высоте игрока (`spawnPreferPlayerHeight`), не в пещере под ним (S67.1)
-- 🐷 Пиглины (детёныши, джокки на курице/страйдере) не пропадают из Нижнего мира (S66.1)
-- ⏱️ Боевые дебаффы конечны (до 60 с, включая «постоянные» из старых сохранений) и накладываются реже (`debuffMaxSeconds` 60, `debuffApplyChance` 0.5); лечение не тронуто (S70.1)
 
 ## Требования
 
@@ -46,7 +38,7 @@ commit: 9af27ba
 | Minecraft | 1.21.1 |
 | Загрузчик | NeoForge 21.1.x |
 | Java | 21 |
-| Версия мода | 1.4.3 |
+| Версия мода | 1.4.4 |
 
 ## Режимы
 

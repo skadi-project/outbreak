@@ -3,8 +3,8 @@ title: Система событий
 audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/EventState.java, src/main/java/com/skadiproject/outbreak/WaveEventSubscriber.java, src/main/java/com/skadiproject/outbreak/Outbreak.java, src/main/java/com/skadiproject/outbreak/OutbreakStateReset.java, src/main/java/com/skadiproject/outbreak/EventSyncPacket.java, src/main/java/com/skadiproject/outbreak/EventClientHandler.java, src/main/java/com/skadiproject/outbreak/EventClientState.java, src/main/java/com/skadiproject/outbreak/mixin/client/BloodMoonSkyMixin.java]
-updated: 2026-12-15
-commit: 9af27ba
+updated: 2026-12-16
+commit: 4e372ca
 ---
 
 # Система событий
@@ -13,7 +13,7 @@ commit: 9af27ba
 
 ## Шаги
 
-1. При смене номера суток вперёд `WaveEventSubscriber` вызывает `EventState.onNewDay(world, rollChances)`. Первый тик после запуска и перевод времени назад только запоминают номер суток.
+1. При смене номера суток вперёд `WaveEventSubscriber` вызывает `EventState.onNewDay(world, rollChances)`. Первый тик после запуска и перевод времени назад только запоминают номер суток. Длительность события — честные тики от старта: `activeStart` (абсолютный `level.getGameTime()`) + `activeTicks` (сутки конфига × 24000; `onNewDay` не гасит: конец при `now-start >= ticks`). Наследие «осталось дней» из сохранений до 1.4.4 — маркер старта −1: срок идёт от первого дня после загрузки (не мгновенный конец); новый формат NBT `тип:старт:тики`, roundtrip стабилен (`fog:-1:24000` не теряется). Ванильный рейд дурного знамения гасится причиной (снятие `BAD_OMEN` в 3 слоя: `LivingEntityUseItemEvent.Finish` питья зелья / `MobEffectEvent.Added` / `ServerTickEvent.Pre` перед фазой сущностей) — рейд не создаётся (про рейдеров и полосу: событие мира `About-World-Rules`, обработчик `VanillaRaidSuppression`, не `EventState`).
 2. Уменьшаются таймеры активных событий, даже если игроков нет. Завершение вызывает сообщение и обновление флагов через `EventSyncPacket` в Верхнем мире.
 3. Только если в Верхнем мире есть игроки: бросок шанса по каждому неактивному и неконфликтному событию по формуле `min(eventChanceMax, base + eventChancePerWave * (волна − 1))`, где `base` — соответствующий ключ `event*Base`.
 4. При старте `start(world, type)`:
