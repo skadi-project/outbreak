@@ -339,6 +339,21 @@ public class InfectedDropsGameTest {
         helper.succeed();
     }
 
+    /** S76.2 (владелец): заражённая коза (origin GOAT) роняет козий рог маленьким шансом (10%). */
+    @GameTest(template = "empty_test", batch = "s762GoatHornDrop")
+    public static void infectedGoatDropsGoatHornRarely(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        var zombie = spawnZombie(level, helper, MobOrigins.GOAT);
+        int dropped = 0;
+        for (int i = 0; i < 200; i++) {
+            InfectedDrops.dropFor(zombie, level);
+        }
+        long horns = countDrops(level, zombie, Items.GOAT_HORN);
+        zombie.discard();
+        helper.assertTrue(horns >= 1 && horns < 200, "Коза должна редко (10%) дропать козий рог: " + horns);
+        helper.succeed();
+    }
+
     /** Общий каркас теста смерти: спавн, урон, немедленная проверка дропа. */
     private static void deathDropTest(GameTestHelper helper, int origin,
             net.minecraft.world.item.Item item, String message) {

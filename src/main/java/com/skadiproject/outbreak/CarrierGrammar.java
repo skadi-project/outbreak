@@ -22,7 +22,8 @@ public final class CarrierGrammar {
      * Носители женского рода в русском. Лошадь, корова, овца, курица, свинья —
      * существительные женского рода; кролик — мужского («Заражённый кролик»).
      */
-    private static final Set<String> FEMININE = Set.of("cow", "sheep", "chicken", "pig", "horse");
+    private static final Set<String> FEMININE = Set.of("cow", "sheep", "chicken", "pig", "horse",
+            "bee", "panda", "fox", "goat", "llama");
 
     private CarrierGrammar() {
     }

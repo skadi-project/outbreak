@@ -46,8 +46,19 @@ public class EventState extends SavedData {
             BLOOD_MOON, List.of(BLUE_MOON),
             BLUE_MOON, List.of(BLOOD_MOON));
 
-    /** Активные события: тип -> оставшиеся дни. */
-    private final java.util.Map<String, Integer> active = new java.util.HashMap<>();
+    /** Активные события: тип -> абсолютный gameTime старта (монотонный, не время суток,
+     *  не «осталось дней»; смена дня/утро НЕ гасит событие — только истёкший срок в тиках от старта). */
+    private final java.util.Map<String, Long> activeStart = new java.util.HashMap<>();
+    /** Активные события: тип -> длительность в тиках (дни конфига * 24000). */
+    private final java.util.Map<String, Long> activeTicks = new java.util.HashMap<>();
+
+    /** Метка «старт неизвестен» — наследие сохранений со счётом «осталось дней» (S33/S35):
+     *  срок такого события идёт от первой проверки (первое наступление дня после загрузки). */
+    private static final long START_UNKNOWN = -1L; // -1 в NBT = «старт неизвестен/legacy» (срок идёт от первого наступления дня после)
+
+    private java.util.Set<String> keys() {
+        return activeStart.keySet();
+    }
 
     public static EventState get(ServerLevel world) {
         return world.getServer().overworld().getDataStorage()
@@ -61,21 +72,20 @@ public class EventState extends SavedData {
     // ------------------------------------------------------------------
 
     /** Конфликтует ли событие с кем-то из активных. */
-    public boolean conflicts(String type) {
-        List<String> bad = CONFLICTS.get(type);
-        if (bad == null) return false;
-        for (String other : bad) {
-            if (active.containsKey(other)) return true;
-        }
-        return false;
-    }
-
-    /** S68.1: взаимоисключение лун — конфликт в обе стороны (a конфликтует с b и наоборот). */
     private static boolean conflictsPair(String a, String b) {
         List<String> aBad = CONFLICTS.get(a);
         if (aBad != null && aBad.contains(b)) return true;
         List<String> bBad = CONFLICTS.get(b);
         return bBad != null && bBad.contains(a);
+    }
+
+    public boolean conflicts(String type) {
+        List<String> bad = CONFLICTS.get(type);
+        if (bad == null) return false;
+        for (String other : bad) {
+            if (keys().contains(other)) return true;
+        }
+        return false;
     }
 
     /** Длительность события в днях (правило 4: числа в конфиге). */
@@ -114,27 +124,29 @@ public class EventState extends SavedData {
      */
     public boolean start(ServerLevel world, String type) {
         if (!ALL_TYPES.contains(type)) return false;
-        if (active.containsKey(type)) return false;
+        if (keys().contains(type)) return false;
         // S68.1: взаимоисключение лун. Запуск второго штатно завершает первое
         // (замена) с одним анонсом перехода — это анонс уходящего события не
         // дублируется (stop без анонса), новый анонсируется один раз ниже.
         java.util.List<String> replaced = new java.util.ArrayList<>();
-        for (String t : active.keySet()) {
+        for (String t : keys()) {
             if (conflictsPair(t, type)) {
                 replaced.add(t);
             }
         }
         for (String t : replaced) {
-            active.remove(t);
+            activeStart.remove(t);
+            activeTicks.remove(t);
         }
         if (!replaced.isEmpty()) {
             setDirty();
             Outbreak.LOGGER.info("[Events] S68.1 replaced conflicting {} with {}", replaced, type);
         }
-        int days = effectiveDurationDays(world, type);
-        active.put(type, Math.max(1, days));
+        int days = Math.max(1, effectiveDurationDays(world, type));
+        activeStart.put(type, world.getGameTime());
+        activeTicks.put(type, days * 24000L);
         setDirty();
-        Outbreak.LOGGER.info("[Events] Started {} for {} day(s)", type, days);
+        Outbreak.LOGGER.info("[Events] Started {} for {} day(s) ({} ticks honest game-time)", type, days, days * 24000L);
         // S9.2: при старте supply_drop ставим ящик с припасами и сообщаем координаты
         if (SUPPLY_DROP.equals(type)) {
             BlockPos cratePos = SupplyDropHandler.spawnCrate(world);
@@ -155,7 +167,7 @@ public class EventState extends SavedData {
         }
         for (ServerPlayer p : world.getServer().overworld().players()) {
             p.sendSystemMessage(Component.literal(
-                    "§6[Outbreak]§f Событие началось: §e" + type + "§f (осталось " + days + " дн.)"));
+                    "§6[Outbreak]§f Событие началось: §e" + type + "§f (осталось " + Math.max(1, remainingWholeDays(world, type)) + " дн.)"));
         }
         // S9.3: синхронизация событий с клиентами (визуальные эффекты)
         EventSyncPacket.sendToAll(world);
@@ -165,30 +177,55 @@ public class EventState extends SavedData {
     /** Остановить событие (все, если тип не задан). */
     public boolean stop(String type) {
         if (type == null || type.isEmpty()) {
-            boolean any = !active.isEmpty();
-            active.clear();
+            boolean any = !keys().isEmpty();
+            activeStart.clear();
+            activeTicks.clear();
             if (any) setDirty();
             return any;
         }
-        boolean removed = active.remove(type) != null;
+        boolean removed = activeStart.remove(type) != null;
+        activeTicks.remove(type);
         if (removed) setDirty();
         return removed;
     }
 
     public boolean isActive(String type) {
-        return active.containsKey(type);
+        return keys().contains(type);
     }
 
     /** Активные события (копия). */
-    public List<String> activeTypes() {
-        return new ArrayList<>(active.keySet());
+    public java.util.List<String> activeTypes() {
+        return new java.util.ArrayList<>(keys());
+    }
+
+    /** Оставшиеся целые дни по честному сроку (тики от старта; START_UNKNOWN → 1 на первый день). */
+    public long remainingWholeDays(ServerLevel world, String type) {
+        Long start = activeStart.get(type);
+        Long ticks = activeTicks.get(type);
+        if (start == null || ticks == null) return 0;
+        if (start == START_UNKNOWN) return 1;
+        long left = start + ticks - world.getGameTime();
+        return Math.max(0L, (left + 23999L) / 24000L);
+    }
+
+    /** Только тесты: сдвиг старта активного события в прошлое (симуляция истёкших честных тиков). */
+    public void shiftActiveStartForTests(String type, long gameTimeStart) {
+        if (activeStart.containsKey(type)) {
+            activeStart.put(type, gameTimeStart);
+            setDirty();
+        }
+    }
+
+    /** Только тесты (обёртка от storage-синглтона мира). */
+    public static void setActiveStartForTests(ServerLevel world, String type, long gameTimeStart) {
+        get(world).shiftActiveStartForTests(type, gameTimeStart);
     }
 
     /** Status for an arriving player, without replaying any start effects. */
-    List<Component> activeNotices() {
-        return ALL_TYPES.stream().filter(active::containsKey)
+    java.util.List<Component> activeNotices(ServerLevel world) {
+        return ALL_TYPES.stream().filter(keys()::contains)
                 .map(type -> (Component) Component.translatable("event.outbreak.active",
-                        Component.translatable("event.outbreak.name." + type), active.get(type)))
+                        Component.translatable("event.outbreak.name." + type), remainingWholeDays(world, type)))
                 .toList();
     }
 
@@ -211,22 +248,34 @@ public class EventState extends SavedData {
      * стартов событий и их побочных эффектов: ящик/орда).
      */
     public void onNewDay(ServerLevel world, boolean rollChances) {
-        // 1. Тикаем длительность активных
+        // 1. Честный срок в тиках от старта: смена дня/утро само по себе событие НЕ гасит.
+        //    Событие заканчивается, когда от старта прошло durationTicks (дни конфига * 24000)
+        //    монотонно по gameTime мира — без пауз по фазам суток.
         boolean ended = false;
-        var it = active.entrySet().iterator();
+        long now = world.getGameTime();
+        var it = activeStart.entrySet().iterator();
         while (it.hasNext()) {
             var e = it.next();
-            int left = e.getValue() - 1;
-            if (left <= 0) {
+            String type = e.getKey();
+            long start = e.getValue();
+            Long ticks = activeTicks.get(type);
+            if (ticks == null) {
+                continue;
+            }
+            if (start == START_UNKNOWN || start < 0) {
+                // наследие «осталось дней» (или -1/-MIN_VALUE из NBT): срок честно от первого дня после загрузки
+                e.setValue(now);
+                continue;
+            }
+            if (now - start >= ticks) {
                 it.remove();
+                activeTicks.remove(type);
                 ended = true;
-                Outbreak.LOGGER.info("[Events] Ended {}", e.getKey());
+                Outbreak.LOGGER.info("[Events] Ended {} (honest {} ticks elapsed)", type, now - start);
                 for (ServerPlayer p : world.getServer().overworld().players()) {
                     p.sendSystemMessage(Component.literal(
-                            "§6[Outbreak]§f Событие закончилось: §e" + e.getKey()));
+                            "§6[Outbreak]§f Событие закончилось: §e" + type));
                 }
-            } else {
-                e.setValue(left);
             }
         }
         setDirty();
@@ -238,7 +287,7 @@ public class EventState extends SavedData {
         int wave = WaveState.get(world).getWave();
         java.util.Random random = new java.util.Random();
         for (String type : ALL_TYPES) {
-            if (active.containsKey(type)) continue;
+            if (keys().contains(type)) continue;
             // S68.1: конфликтующее активное событие заменяется в start() (один анонс перехода)
             int chance = chanceFor(type, wave);
             if (chance <= 0) continue;
@@ -273,34 +322,49 @@ public class EventState extends SavedData {
         ListTag list = tag.getList("active", Tag.TAG_STRING);
         for (int i = 0; i < list.size(); i++) {
             String[] parts = list.getString(i).split(":");
-            if (parts.length != 2) {
+            if (parts.length < 2 || parts.length > 3) {
                 continue;
             }
             // S31.4: мусор в сохранении не должен давать активных событий.
-            // Известный тип, остаток дней больше нуля — иначе запись мусорная
-            // (например «fog:-5» или «unknown_type:2»).
+            // Известный тип, срок больше нуля — иначе запись мусорная
+            // (например «fog:-5», «unknown_type:2» или неизвестные части).
             if (!ALL_TYPES.contains(parts[0])) {
                 continue;
             }
             try {
-                int days = Integer.parseInt(parts[1]);
-                if (days > 0) {
-                    state.active.put(parts[0], days);
+                if (parts.length == 3) {
+                    // новый формат: тип:gameTimeСтарта:тики
+                    long start = Long.parseLong(parts[1]);
+                    long ticks = Long.parseLong(parts[2]);
+                    if (ticks > 0) {
+                        state.activeStart.put(parts[0], start);
+                        state.activeTicks.put(parts[0], ticks);
+                    }
+                } else {
+                    // наследие S33/S35: «тип:осталось дней» — срок идёт от первого дня после загрузки
+                    int days = Integer.parseInt(parts[1]);
+                    if (days > 0) {
+                        state.activeStart.put(parts[0], START_UNKNOWN);
+                        state.activeTicks.put(parts[0], days * 24000L);
+                    }
                 }
             } catch (NumberFormatException ignored) {
-                // Нечисловой остаток дней — запись мусорная
+                // Нечисловая часть (старта/дней/тиков) — запись мусорная
             }
         }
         // S68.1: наследие — обе луны в одном сохранении. Держим одну активную:
-        // больший остаток дней; при равенстве — Кровавую (записано в допущения).
-        if (state.active.containsKey(BLOOD_MOON) && state.active.containsKey(BLUE_MOON)) {
-            int bloodDays = state.active.get(BLOOD_MOON);
-            int blueDays = state.active.get(BLUE_MOON);
-            String keep = blueDays > bloodDays ? BLUE_MOON : BLOOD_MOON;
-            state.active.remove(BLOOD_MOON);
-            state.active.remove(BLUE_MOON);
-            state.active.put(keep, Math.max(bloodDays, blueDays));
-            Outbreak.LOGGER.info("[Events] S68.1 both moons in save, kept {} (blood {}d, blue {}d)", keep, bloodDays, blueDays);
+        // больший честный срок (тики); при равенстве — Кровавую (записано в допущения).
+        if (state.keys().contains(BLOOD_MOON) && state.keys().contains(BLUE_MOON)) {
+            long bloodTicks = state.activeTicks.getOrDefault(BLOOD_MOON, 0L);
+            long blueTicks = state.activeTicks.getOrDefault(BLUE_MOON, 0L);
+            String keep = blueTicks > bloodTicks ? BLUE_MOON : BLOOD_MOON;
+            state.activeStart.remove(BLOOD_MOON);
+            state.activeTicks.remove(BLOOD_MOON);
+            state.activeStart.remove(BLUE_MOON);
+            state.activeTicks.remove(BLUE_MOON);
+            state.activeStart.put(keep, START_UNKNOWN);
+            state.activeTicks.put(keep, Math.max(bloodTicks, blueTicks));
+            Outbreak.LOGGER.info("[Events] S68.1 both moons in save, kept {} (blood {}t, blue {}t)", keep, bloodTicks, blueTicks);
         }
         return state;
     }
@@ -308,8 +372,16 @@ public class EventState extends SavedData {
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider provider) {
         ListTag list = new ListTag();
-        for (var e : active.entrySet()) {
-            list.add(StringTag.valueOf(e.getKey() + ":" + e.getValue()));
+        for (String type : keys()) {
+            Long start = activeStart.get(type);
+            Long ticks = activeTicks.get(type);
+            if (start == null || ticks == null) {
+                continue;
+            }
+            // START_UNKNOWN (-1 и legacy MIN_VALUE) пишется как «-1»: roundtrip не теряет активность,
+            // первый onNewDay после загрузки начинает честный срок от этого дня (не мгновенный конец).
+            long writeStart = start == START_UNKNOWN || start < 0 ? START_UNKNOWN : start;
+            list.add(StringTag.valueOf(type + ":" + writeStart + ":" + ticks));
         }
         tag.put("active", list);
         return tag;

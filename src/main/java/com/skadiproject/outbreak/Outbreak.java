@@ -345,7 +345,7 @@ public class Outbreak {
             ServerLevel overworld = player.serverLevel().getServer().overworld();
             EventSyncPacket.sendToPlayer(player, overworld);
             if (player.serverLevel() == overworld) {
-                EventState.get(overworld).activeNotices().forEach(player::sendSystemMessage);
+                EventState.get(overworld).activeNotices(overworld).forEach(player::sendSystemMessage);
             }
         }
     }

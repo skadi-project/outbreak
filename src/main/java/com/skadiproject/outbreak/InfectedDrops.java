@@ -97,6 +97,10 @@ public final class InfectedDrops {
 
     /** Материал носителя: бросок extraChance, число в границах материала (SPEC 1.2). */
     private static void dropMaterial(InfectedZombie zombie, net.minecraft.server.level.ServerLevel level) {
+        // S76.2 (владелец): заражённая коза (origin GOAT) роняет козий рог маленьким шансом (10%)
+        if (zombie.getOrigin() == MobOrigins.GOAT && level.getRandom().nextInt(100) < 10) {
+            zombie.spawnAtLocation(new ItemStack(net.minecraft.world.item.Items.GOAT_HORN));
+        }
         var materials = MATERIALS.get(zombie.getOrigin());
         if (materials == null) {
             return;

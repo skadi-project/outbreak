@@ -21,9 +21,10 @@ public class CarrierGrammarGameTest {
     /** Женские роды распознаются, мужские — нет. */
     @GameTest(template = "empty_test", batch = "s312Grammar")
     public static void genderDetection(GameTestHelper helper) {
-        for (String id : new String[] {"cow", "sheep", "chicken", "pig", "horse"}) {
+        for (String id : new String[] {"cow", "sheep", "chicken", "pig", "horse",
+                "bee", "panda", "fox", "goat", "llama"}) {
             helper.assertTrue(CarrierGrammar.isFeminine(id),
-                    "У «" + id + "» прилагательное должно быть женского рода");
+                    "У «" + id + "» прилагательное должно быть женского рода («Заражённая …» — S76.2 яйца призыва)");
         }
         for (String id : new String[] {"rabbit", "zombie", "skeleton", "villager", "creeper"}) {
             helper.assertFalse(CarrierGrammar.isFeminine(id),

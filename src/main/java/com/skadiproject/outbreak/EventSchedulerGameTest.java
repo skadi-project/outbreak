@@ -44,13 +44,23 @@ public class EventSchedulerGameTest {
         saved.put("active", active);
         var restored = EventState.load(saved, registry);
 
-        helper.assertTrue(new EventState().activeNotices().isEmpty(), "В пустом мире нечего объявлять");
-        helper.assertTrue(restored.activeNotices().size() == 1, "Входящий должен получить статус тумана");
-        helper.assertTrue(restored.activeNotices().size() == 1, "Повторный вход читает тот же статус");
-        helper.assertTrue(saved.equals(restored.save(new net.minecraft.nbt.CompoundTag(), registry)),
-                "Чтение статуса не меняет длительность сохранённого события");
+        helper.assertTrue(new EventState().activeNotices(null).isEmpty(), "В пустом мире нечего объявлять");
+        helper.assertTrue(restored.activeNotices(null).size() == 1, "Входящий должен получить статус тумана");
+        helper.assertTrue(restored.activeNotices(null).size() == 1, "Повторный вход читает тот же статус");
+
+        // Честный срок в тиках: формат сохранения другой (тип:старт:тики), roundtrip стабилен:
+        // legacy «fog:1» → старт неизвестен (маркер) → при первом onNewDay срок честно идёт от загрузки.
+        var saved2 = restored.save(new net.minecraft.nbt.CompoundTag(), registry);
+        helper.assertTrue(saved2.getList("active", net.minecraft.nbt.Tag.TAG_STRING).stream()
+                        .map(s -> ((net.minecraft.nbt.StringTag) s).getAsString()).anyMatch(s -> s.contains("fog:")),
+                "Статус не теряется при записи (новый формат: fog есть)");
+        var roundtrip = EventState.load(saved2, registry);
+        helper.assertTrue(roundtrip.isActive(EventState.FOG), "Чтение/запись/чтение оставляет событие активным");
+
+        // «Настоящий рассвет» (onNewDay) не гасит сам по себе: закончиться должно, когда срок истёк.
+        restored.shiftActiveStartForTests(EventState.FOG, helper.getLevel().getServer().overworld().getGameTime() - 86400L - 8L);
         restored.onNewDay(helper.getLevel(), false);
-        helper.assertFalse(restored.isActive(EventState.FOG), "На настоящем рассвете однодневный туман заканчивается");
+        helper.assertFalse(restored.isActive(EventState.FOG), "Туман заканчивается, когда 86400 тиков (3.6 дня) честно прошли после старта (утро само не гасит)");
         helper.succeed();
     }
 
@@ -196,26 +206,28 @@ public class EventSchedulerGameTest {
         helper.assertTrue(events.start(overworld, EventState.FOG), "fog должен запуститься");
         helper.assertTrue(events.isActive(EventState.FOG), "fog активен перед тиком дня");
 
-        // onNewDay уменьшает длительность: fog длится 1 день — должен закончиться.
-        // Без броска шанса (rollChances=false): случайные старты событий внутри
-        // onNewDay делали тест недетерминированным (blue_moon мог запуститься
-        // броском до явного start в тесте).
+        // S33/S35-v: утро само по себе событие НЕ гасит: срок идёт честными тиками от старта.
+        // На первом же onNewDay (игрок «проснулся утром») однодневное событие остаться активным,
+        // пока от старта не прошло 24000 тиков. Симулируем прошедшее время сдвигом старта в прошлое.
         events.onNewDay(overworld, false);
-        helper.assertTrue(!events.isActive(EventState.FOG), "Однодневное событие должно закончиться после onNewDay");
+        helper.assertTrue(events.isActive(EventState.FOG), "Однодневное событие НЕ заканчивается просто наступлением утра (onNewDay без истёкшего срока)");
+        events.shiftActiveStartForTests(EventState.FOG, overworld.getGameTime() - 86400L - 8L);
+        events.onNewDay(overworld, false);
+        helper.assertTrue(!events.isActive(EventState.FOG), "Однодневное событие закончилось, когда честно прошли 86400 тиков (3.6 дня — запас от дилея тиков прогона)");
 
-        // Длительное событие живёт несколько дней. Берём фактическую
-        // длительность из эффективной формулы (волна в Test Level может
-        // отличаться от 1 — состояние мира сохраняется между прогонами).
+        // Длительное событие: пока не прошло base дней (base*24000 тиков) — активно; после — кончилось.
         helper.assertTrue(events.start(overworld, EventState.BLUE_MOON), "blue_moon должен запуститься");
         int base = events.effectiveDurationDays(overworld, EventState.BLUE_MOON);
-        for (int i = 0; i < base - 1; i++) {
-            events.onNewDay(overworld, false);
-            helper.assertTrue(events.isActive(EventState.BLUE_MOON),
-                    "blue_moon должен остаться активным после " + (i + 1) + "-го дня (длительность " + base + ")");
-        }
+        helper.assertTrue(base >= 1, "базовая длительность blue_moon >= 1: " + base);
+        helper.assertTrue(events.isActive(EventState.BLUE_MOON), "blue_moon активен сразу после старта");
+        events.shiftActiveStartForTests(EventState.BLUE_MOON, overworld.getGameTime() - (long) (base - 1) * 24000L - 3L);
         events.onNewDay(overworld, false);
-        helper.assertTrue(!events.isActive(EventState.BLUE_MOON), "blue_moon должен закончиться по истечении срока");
-
+        helper.assertTrue(events.isActive(EventState.BLUE_MOON),
+                "blue_moon должен остаться активным: прошло base-1 дней, срок base дней ещё не истёк (тики честные)");
+        events.shiftActiveStartForTests(EventState.BLUE_MOON, overworld.getGameTime() - (long) base * 24000L - 2L);
+        events.onNewDay(overworld, false);
+        helper.assertTrue(!events.isActive(EventState.BLUE_MOON), "blue_moon закончился по истечении честного срока (base дней тиками)");
+        helper.assertTrue(!events.isActive(EventState.FOG), "fog остаётся неактивен после честного окончания срока");
         stopAll(events);
         helper.succeed();
     }
