@@ -63,7 +63,7 @@ progress150 check
 
 | Параметр            | Значение         |
 | ------------------- | ---------------- |
-| Обновлено | 2026-12-20 18:11 |
+| Обновлено | 2026-12-20 18:13 |
 | Текущий этап | S81 |
 | Текущая задача | S81.2 |
 | Выполнено задач | 12 из 14 |
@@ -184,7 +184,7 @@ progress150 check
 | Задача | Что сделать | Статус | Коммит | Заметки и результат проверки |
 |:------:| --- |:------:|:------:| --- |
 | S81.1 | Версия 1.5.0, clean build, test, GameTest (2 прогона), сервер на чистом мире и копии 1.4.4, все скрипты, JAR + md5, окружение | ✅ | f17527f | mod_version=1.5.0; ./gradlew clean build BUILD SUCCESSFUL; build/libs/outbreak-1.5.0.jar 506765 Б, md5 115f012c11a8273e4b8c955953aaacd6; neoforge.mods.toml version=1.5.0, LICENSE в jar; ./gradlew test 36 тестов 0 падений 15 skipped; ./gradlew runGameTestServer All 468 required tests passed (18m03s; второй полный зелёный прогон после S79.3); smoke runServer во временных каталогах: чистый мир Done 3.836s + консольные cap/cap 100/cap, копия мира 1.4.4 (Новый мир (17)) Done 0.709s — NBT wave day=1 wave=3 сохранены, event supply_drop:1 сохранён, limb_data/infection_data без изменений, 0 ERROR; доп. копия мира 1.4.2 (Новый мир (8)) Done 0.780s — wave=5, blue_moon:3, травмы частей и Stage 1 сохранены; test_compat 4/4, test_zombie_textures 46/46, creative_inventory check OK 11/11, model_catalog check OK 46, docs_check check Документация согласована, stale пуст, локальные ссылки 0 битых. Окружение/журнал обновлены. |
-| S81.2 | Приёмка человеком по матрице (структура/документы, исправленные дефекты, регрессия 1.4.4, мультиплеер), request-check → check-result → done | ⬜ |  |  |
+| S81.2 | Приёмка человеком по матрице (структура/документы, исправленные дефекты, регрессия 1.4.4, мультиплеер), request-check → check-result → done | 🟨 |  | ждёт проверки человеком: checks/CHECK-S81.2-01.md |
 | S81.3 | Передача локального JAR 1.5.0, md5 и заметок; публикация не выполняется без разрешения | ⬜ |  |  |
 
 > _не заполнено_
@@ -214,6 +214,7 @@ progress150 check
 | ---------- | --- | --- | --- |
 | 2026-12-20 | Подготовлен и уточнён по замечаниям владельца комплект документов 1.5.0 (PLAN/AGENT_PLAN/PROGRESS/ROADMAP в `agent/`): порядок в рабочих файлах (исторические `agent/`/`checks/`/`reports/` не трогать, папки запуска/сборки `run-gametest/`/`run/`/`bin/`/`.eclipse/` пропускать; переносы только корневых служебных документов и `docs/_meta`); отдельный этап S79 — ревизия `src/` (логика, синтаксис, возможные баги, безопасные упрощения для разработчиков без вреда производительности); S80 — wiki обновляет документатор по `DOCS_AGENT.md`, затем основной агент независимо проверяет актуальность и отсутствие несуществующих данных. Задачи S77–S81 (14 задач), база 1.4.4 (`49b2821`), ветка `dev-1.5.0`; изучены фактические файлы, `docs_check.py status/check/stale` (73 обязательных страницы, 63 устаревших, 0 ошибок, 11 предупреждений), известные дефекты README/Ref-Config/wiki зафиксированы в PLAN раздел 4.3. Правки кода/файлов не выполнялись; комплект утверждён владельцем. | `progress150 check` после создания/уточнения комплекта; `python3 scripts/docs_check.py status/check/stale` (только чтение). | S77.1: подтвердить базу 1.4.4, поставить `1.5.0-dev`, прогнать clean build/test/GameTest и зафиксировать окружение. |
 | 2026-12-20 | S77.1: подтверждена база 1.4.4 (`49b2821`, тег `v1.4.4`, ветка `dev-1.5.0`), установлена версия `1.5.0-dev`; выполнены `./gradlew clean build` (успех, 2 предупреждения `EventBusSubscriber.Bus.MOD` deprecated + unchecked), `./gradlew test` (36 тестов, 0 падений, 15 skipped), `./gradlew runGameTestServer` (460 тестов, 459 прошло, 1 упал: `daytimehordestartswithonebudgetedbatch`, флейк `HordeFogGameTest`), `docs_check.py` (0 ошибок, 63 stale, 11 предупреждений), `test_compat.py` (FAIL: `LimbHUDState.java`), `test_zombie_textures.py` (46 OK), `creative_inventory.py check` (FAIL: каталог без `splint` и 8 носителей). Факты зафиксированы в «Окружение»; базовые расхождения не маскируются, назначены в S79/S80. | `./gradlew clean build` BUILD SUCCESSFUL; `./gradlew test` 36/0/15; `./gradlew runGameTestServer` 460, 1 failed (флейк); `docs_check` 0 ошибок/63 stale; `test_compat` 1 fail; `test_zombie_textures` 46 OK; `creative_inventory check` fail. | S77.2: инвентаризация файлов и реестры `FILE_INVENTORY.md`, `AUDIT_CODE.md`, `AUDIT_DOCS.md`. |
+| 2026-12-20 | Сессия релиза 1.5.0 (S77.1–S81.2): S77 база 1.4.4/инвентаризация; S78 уборка и переносы (`docs/_meta`, `audit/`, `.gitignore`, удалены `__pycache__`); S79 ревизия `src/` (исправлены F01–F08, F10, F13, F14 + `AuditFixesGameTest`; упрощения S01–S05, отклонён S06; F09 отложен; 468/468 GameTest); S80 прогон докуменатора и независимая сверка всех 77 страниц, README/CHANGELOG/[1.5.0], ENV/PERF/DOCS_AGENT/inventory/TAB_SPEC, генераторы `INVENTORY.md`/`Ref-Model-Catalog.md`, локальные ссылки; S81.1 `mod_version=1.5.0`, clean build, 36 юнит-тестов, 468/468 GameTest, smoke чистого мира и копий 1.4.4/1.4.2 (0 ERROR, NBT сохранён), JAR 506765 Б md5 `115f012c11a8273e4b8c955953aaacd6`; S81.2 создан чек-лист `checks/CHECK-S81.2-01.md` и запрос проверки человеком (S81.2 🟨, остановка до ответа). | `./gradlew clean build` BUILD SUCCESSFUL; `runGameTestServer` All 468 required tests passed; `test_compat` 4/4; `test_zombie_textures` 46/46; `creative_inventory` OK; `model_catalog` OK; `docs_check` чисто/`stale` пуст; smoke server 0 ERROR; `progress150 check` — Документы согласованы. | Ждать ответа владельца по `checks/CHECK-S81.2-01.md`; при ОК — `check-result S81.2 --result ok` → `done S81.2` → S81.3 (передача JAR без публикации). При замечаниях — `check-result --result fail --error ...`, исправить и повторить проверку. |
 
 ## Решения и допущения
 
@@ -230,6 +231,7 @@ progress150 check
 | Критерий документации | `python3 scripts/docs_check.py check` печатает «Документация согласована.» (0 ошибок, 0 предупреждений); `stale` пуст. | S80.2 |
 | Базовая линия тестов | Фиксируется на S77.1 по факту (ожидается 459/459 GameTest и 36 юнит-тестов); расхождение записывается в «Окружение» и «Журнал сессий». | S77.1 |
 | Публикация | Не выполняется; S81.3 — остановка и передача локального JAR 1.5.0. | S81.3 |
+| F15: галерея носителей | Найдено в S80.3: `ModelGallery.CARRIER_IDS`/`originFor` не знают 8 носителей 27–34 (`/outbreak gallery carriers` показывает 16, `/outbreak model origin_bee` даёт origin 0). В 1.5.0 код не менялся (документация и `audit/TODO.md` это фиксируют); исправление — после решения владельца в 1.5.x. | S80.3 |
 
 ## Сценарии воспроизведения на 1.4.4
 
@@ -247,7 +249,7 @@ progress150 check
 
 | №   | Дата       | Цель  | Файл | Запрос | Статус | Результат |
 |:---:| ---------- | ----- | --- | --- | -------- | --- |
-| — | — | — | — | _пока нет_ | — | — |
+| 1 | 2026-12-20 | S81.2 | checks/CHECK-S81.2-01.md | Приёмка релиза Outbreak 1.5.0: уборка, ревизия src и документации, регрессия 1.4.4, сервер | ожидает ответа |  |
 
 ## Попытки исправления ошибок
 
