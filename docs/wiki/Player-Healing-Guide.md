@@ -4,7 +4,7 @@ audience: player
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/MedicalItemEffects.java, src/main/java/com/skadiproject/outbreak/PlayerInfectionHandler.java, src/main/java/com/skadiproject/outbreak/LimbsMedicalEffects.java, src/main/java/com/skadiproject/outbreak/LimbData.java]
 updated: 2026-12-20
-commit: a932512
+commit: 74161c0
 ---
 
 # Как лечиться

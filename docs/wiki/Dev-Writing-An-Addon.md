@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/Outbreak.java, src/main/templates/META-INF/neoforge.mods.toml, build.gradle, gradle.properties]
 updated: 2026-12-20
-commit: a932512
+commit: 74161c0
 ---
 
 # Свой мод-дополнение

@@ -4,7 +4,7 @@ audience: all
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/Outbreak.java, src/main/java/com/skadiproject/outbreak/CreativeTabContent.java, src/main/java/com/skadiproject/outbreak/InfectedZombieEggItem.java, src/main/java/com/skadiproject/outbreak/ZombieEggCatalog.java, src/main/java/com/skadiproject/outbreak/ZombieSpawn.java, src/main/java/com/skadiproject/outbreak/EggColors.java, docs/_meta/creative/TAB_SPEC.md, docs/_meta/creative/INVENTORY.md]
 updated: 2026-12-20
-commit: a932512
+commit: 74161c0
 ---
 
 # Креатив и вкладка мода

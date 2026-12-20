@@ -4,7 +4,7 @@ audience: admin
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/Config.java, src/main/java/com/skadiproject/outbreak/CommandHandler.java, src/main/java/com/skadiproject/outbreak/ClientConfig.java]
 updated: 2026-12-20
-commit: a932512
+commit: 74161c0
 ---
 
 # Проблемы настройки

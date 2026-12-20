@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/ZombieSkill.java, src/main/java/com/skadiproject/outbreak/ZombieSkillManager.java, src/main/java/com/skadiproject/outbreak/ZombieJumpGoal.java]
 updated: 2026-12-20
-commit: a932512
+commit: 74161c0
 ---
 
 # Как добавить умение ИИ

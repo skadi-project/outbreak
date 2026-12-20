@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/resources]
 updated: 2026-12-20
-commit: a932512
+commit: 74161c0
 ---
 
 # Файлы данных

@@ -4,7 +4,7 @@ audience: all
 status: draft
 source: [DOCS_AGENT.md]
 updated: 2026-12-20
-commit: a932512
+commit: 74161c0
 ---
 
 # Стиль документации

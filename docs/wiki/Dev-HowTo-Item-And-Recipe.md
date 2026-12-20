@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/Outbreak.java, src/main/java/com/skadiproject/outbreak/MedicalItem.java, src/main/resources/data/outbreak/recipe]
 updated: 2026-12-20
-commit: a932512
+commit: 74161c0
 ---
 
 # Как добавить предмет и рецепт

@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [build.gradle, gradle.properties, CHANGELOG.md, agent/PROGRESSv1_4_1.md, src/main/java/com/skadiproject/outbreak/TextureRegistry.java]
 updated: 2026-12-20
-commit: a932512
+commit: 74161c0
 ---
 
 # Сборка и публикация
