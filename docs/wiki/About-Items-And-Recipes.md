@@ -4,7 +4,7 @@ audience: all
 status: draft
 source: [src/main/resources/data/outbreak/recipe, src/main/java/com/skadiproject/outbreak/Outbreak.java, src/main/java/com/skadiproject/outbreak/MedicalItemEffects.java, src/main/java/com/skadiproject/outbreak/InfectedDrops.java, src/main/java/com/skadiproject/outbreak/AntisepticItem.java, src/main/java/com/skadiproject/outbreak/LimbsMedicalEffects.java, src/main/resources/data/outbreak/loot_modifiers, src/main/resources/data/outbreak/loot_table/chests/medical_loot.json]
 updated: 2026-12-20
-commit: 6e5d211
+commit: caf1715
 ---
 
 # Предметы лечения и рецепты

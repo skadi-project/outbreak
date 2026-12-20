@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/WaveState.java, src/main/java/com/skadiproject/outbreak/EventState.java, src/main/java/com/skadiproject/outbreak/InfectionData.java, src/main/java/com/skadiproject/outbreak/LimbData.java, src/main/java/com/skadiproject/outbreak/entity/InfectedZombie.java]
 updated: 2026-12-20
-commit: 6e5d211
+commit: caf1715
 ---
 
 # Данные и сохранение

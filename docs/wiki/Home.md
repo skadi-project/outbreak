@@ -4,7 +4,7 @@ audience: all
 status: draft
 source: [gradle.properties, CHANGELOG.md, src/main/java/com/skadiproject/outbreak/Outbreak.java, src/main/java/com/skadiproject/outbreak/WaveCalculator.java, src/main/java/com/skadiproject/outbreak/Config.java]
 updated: 2026-12-20
-commit: 6e5d211
+commit: caf1715
 ---
 
 # Outbreak — документация

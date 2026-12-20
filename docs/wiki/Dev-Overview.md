@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak, build.gradle, src/main/java/com/skadiproject/outbreak/TextureRegistry.java, src/main/java/com/skadiproject/outbreak/Limb.java, src/main/java/com/skadiproject/outbreak/LimbDamageHandler.java]
 updated: 2026-12-20
-commit: 6e5d211
+commit: caf1715
 ---
 
 # Раздел для разработчиков

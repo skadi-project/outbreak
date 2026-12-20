@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak, src/main/java/com/skadiproject/outbreak/InfectedZombieClient.java, src/main/java/com/skadiproject/outbreak/ClientPerfHandler.java, src/main/java/com/skadiproject/outbreak/LimbDamageHandler.java, src/main/java/com/skadiproject/outbreak/LimbEffectHandler.java, src/main/java/com/skadiproject/outbreak/LimbHUD.java]
 updated: 2026-12-20
-commit: 6e5d211
+commit: caf1715
 ---
 
 # События NeoForge

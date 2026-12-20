@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [build.gradle, gradle.properties, src/main/resources, README.md, docs/_meta/ENV.md, scripts/progress.py, scripts/docs_check.py]
 updated: 2026-12-20
-commit: 6e5d211
+commit: caf1715
 ---
 
 # Структура проекта

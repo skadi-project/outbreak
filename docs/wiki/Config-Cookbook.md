@@ -4,7 +4,7 @@ audience: admin
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/Config.java]
 updated: 2026-12-20
-commit: 6e5d211
+commit: caf1715
 ---
 
 # Рецепты настроек

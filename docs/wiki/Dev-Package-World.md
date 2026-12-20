@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/SunRuleHandler.java, src/main/java/com/skadiproject/outbreak/SleepRestrictionHandler.java, src/main/java/com/skadiproject/outbreak/VillageRaidHandler.java, src/main/java/com/skadiproject/outbreak/EndBlockHandler.java, src/main/java/com/skadiproject/outbreak/StorageEvents.java, src/main/java/com/skadiproject/outbreak/StorageIndex.java, src/main/java/com/skadiproject/outbreak/NetherSpawnHandler.java]
 updated: 2026-12-20
-commit: 6e5d211
+commit: caf1715
 ---
 
 # Пакет world
