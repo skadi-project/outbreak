@@ -65,12 +65,12 @@ progress150 check
 | ------------------- | ---------------- |
 | Обновлено | 2026-12-20 17:28 |
 | Текущий этап | S80 |
-| Текущая задача | S80.1 |
-| Выполнено задач | 8 из 14 |
+| Текущая задача | S80.2 |
+| Выполнено задач | 9 из 14 |
 | Базовая версия мода | 1.4.4            |
 | Открытых блокеров | 0 |
 
-**Следующий шаг:** S80.1, Инвентаризация документации и структурная сверка: `AUDIT_DOCS.md`, front matter/source/ссылки/маркеры, 0 ошибок `docs_check`.
+**Следующий шаг:** S80.2, Прогон докуменатора по `DOCS_AGENT.md`: сверка всех страниц wiki с кодом 1.5.0, генерация справочников, исправление расхождений, `stamp`, `docs_check` чистый, `stale` пуст.
 
 ## Окружение
 
@@ -100,10 +100,10 @@ progress150 check
 |:----:| ---------------------------------------------- |:----------:|:------:|:-----:|
 | S77 | Подготовка: база 1.4.4, инвентаризация, реестры ревизии | 2 / 2 | ✅ | 1.5.0 |
 | S78 | Порядок в файлах проекта | 3 / 3 | ✅ | 1.5.0 |
-| S79 | Ревизия кода | 3 / 3 | 🟨 | 1.5.0 |
-| S80 | Ревизия документации | 0 / 3 | ⬜ | 1.5.0 |
+| S79 | Ревизия кода | 3 / 3 | ✅ | 1.5.0 |
+| S80 | Ревизия документации | 1 / 3 | 🟦 | 1.5.0 |
 | S81 | Регрессия, приёмка, релиз 1.5.0 | 0 / 3 | ⬜ | 1.5.0 |
-|  | **Итого** | **8 / 14** |  |  |
+|  | **Итого** | **9 / 14** |  |  |
 
 ## Задачи по этапам
 
@@ -140,7 +140,7 @@ progress150 check
 
 ### S79. Ревизия `src/`: логика, синтаксис, баги, упрощения
 
-**Статус этапа:** 🟨 · **Начат:** 2026-12-20 · **Закончен:** —
+**Статус этапа:** ✅ · **Начат:** 2026-12-20 · **Закончен:** 2026-12-20
 
 | Задача | Что сделать | Статус | Коммит | Заметки и результат проверки |
 |:------:| --- |:------:|:------:| --- |
@@ -148,7 +148,7 @@ progress150 check
 | S79.2 | Исправление подтверждённых P0–P2 в `src/` с регрессионными тестами; P3 в TODO/журнал; обновить `AUDIT_CODE.md`; build/test/GameTest | ✅ | 3489cb6 | ./gradlew build BUILD SUCCESSFUL; ./gradlew runGameTestServer: All 467 required tests passed (5.64 мин тесты, общий 18m39s, сохранение мира ~13m); python3 scripts/test_compat.py OK (4 tests). Исправлены F01 дефолт wheat_seeds (тест getDefault), F02 копия стека шлема, F03 tryParse id дебаффа, F04 guard #тега StorageIndex, F05 regex test_compat HUDState, F06 HordeFogGameTest 7x7 соседи/cleanup/timeout 900, F07 interruptUseOnMovement в PlayerTickEvent.Post, F08 variantWeightScale в pick, F10 stack.copy в dropTrophy, F13 убран bus=Bus.MOD (предупреждения ушли), F14 EventState legacy только START_UNKNOWN (-1); F09 (веса лута) отложено записью в audit/TODO.md и Решения; новый батч AuditFixesGameTest s79Audit (7 тестов). Первый прогон 467 с 5 падениями выявил F14 и соседей F06 — повторный 467/467. |
 | S79.3 | Безопасные упрощения кода (отдельные `refactor`-коммиты) без вреда поведению/производительности; производительность, персистентность, старые миры, сервер/мультиплеер, GameTest дважды; отчёт и окружение | ✅ | bc4d75c | ./gradlew build BUILD SUCCESSFUL; python3 scripts/test_compat.py 4/4 OK; test_zombie_textures 46/46 OK; ./gradlew runGameTestServer: All 468 required tests passed (тесты 15.00s, общий BUILD SUCCESSFUL 17m07s — сохранение тестового мира). S79.3: F11 очистка PENDING/LAST_SENT/PerformanceBudget в OutbreakStateReset (+тест resetAllClearsStaticQueues), S01 удалено мёртвое поле cumulativeWeights/импорты ZombieVariants, S02 дубль импорта/формат/неиспользуемые импорты Outbreak, S03 комментарии LimbHUD, S04 гейт NightCrowdHandler раз в секунду, S05 применено; S06 отклонён без изменения поведения; HordeFogGameTest(F06) перенесён на чанк тестовой структуры с кольцом 8/1 и восстановлением конфига (безforced-чанков, флейк устранён). Старые миры/NBT/персистентность покрыты GameTest; GameTestServer — серверная проверка; мультиплеер человеком в S81.2. Всего в S79: 467/467 затем 468/468. |
 
-> _не заполнено_
+> S79 завершён: ревизия src/ (177 классов, 162 ресурса) дала F01–F14; исправлены F01–F08, F10, F13, F14 с тестами, F09 отложено по решению владельца; P3 F11–F13 и S01–S05 применены в S79.3, S06 отклонён; build/test_compat/test_zombie_textures зелёные, полный GameTest 468/468 (и 467/467 после S79.2); поведение/идентификаторы не менялись, старые миры совместимы.
 
 **Проверка этапа:** ревизия `src/` завершена, подтверждённые P0–P2 исправлены и покрыты тестами, безопасные упрощения применены без регрессий поведения/производительности, сборка/тесты/сервер/старые миры проверены.
 
@@ -156,11 +156,11 @@ progress150 check
 
 ### S80. Ревизия документации: документатор + независимая проверка
 
-**Статус этапа:** ⬜ · **Начат:** — · **Закончен:** —
+**Статус этапа:** 🟦 · **Начат:** 2026-12-20 · **Закончен:** —
 
 | Задача | Что сделать | Статус | Коммит | Заметки и результат проверки |
 |:------:| --- |:------:|:------:| --- |
-| S80.1 | Инвентаризация документации и структурная сверка: `AUDIT_DOCS.md`, front matter/source/ссылки/маркеры, 0 ошибок `docs_check` | ⬜ |  |  |
+| S80.1 | Инвентаризация документации и структурная сверка: `AUDIT_DOCS.md`, front matter/source/ссылки/маркеры, 0 ошибок `docs_check` | ✅ | ed83a82 | Обновлён audit/AUDIT_DOCS.md: полная таблица 94 файлов (77 wiki + 17 meta), 73 обязательных страницы созданы, 74 stale, 5 reviewed, 15 без статуса; docs_check.py check: 0 ошибок, 11 предупреждений (все stale), source-файлы существуют, битых ссылок/сирот/маркеров нет; docs/ содержит только wiki/ и _meta/. Зафиксированы новые известные расхождения (удалённые densityBase/densityPerWave в 6 страницах, Dev-Getting-Started 313 GameTest/1.4.1, Ref-Config 140 некорректных строк/неверный maxZombiesPerPlayer, устаревшие INVENTORY/Ref-Model-Catalog, README/CHANGELOG). Структурные ошибки отсутствуют. |
 | S80.2 | Прогон докуменатора по `DOCS_AGENT.md`: сверка всех страниц wiki с кодом 1.5.0, генерация справочников, исправление расхождений, `stamp`, `docs_check` чистый, `stale` пуст | ⬜ |  |  |
 | S80.3 | Независимая проверка основным агентом всех страниц/служебных документов на устаревшие и несуществующие данные 1.5.0 + README, CHANGELOG [1.5.0], перенесённые ENV/PERF/DOCS_AGENT/TODO, docs/_meta, локальные ссылки, `docs_check` чистый | ⬜ |  |  |
 
@@ -196,6 +196,7 @@ progress150 check
 | 6 | 2026-12-20 15:39 | S79.1 | 84805a7 | Проведена статическая ревизия src/ (177 Java-файлов: 172 main + 5 test, 162 ресурса, build.gradle, вспомогательные скрипты; сборка/предупреждения компилятора, логика, безопасность, персистентность, производительность, архитектура). В audit/AUDIT_CODE.md занесены F01–F12 (P2: неверный дефолт minecraft:seeds; общий mutable ItemStack шлема; строгий ResourceLocation.parse битого id дебаффа; null TagKey в StorageIndex; regex test_compat LimbHUDState; флейк/утечка forced-чанков HordeFogGameTest; неиспользуемые interruptUseOnMovement и variantWeightScale; неиспользуемые веса лута (отложено); общий ItemStack в дропе боссов; P3: очистка статических кэшей, мёртвый код/импорты/комментарии), H-01..H-09 проверены; кандидаты S01–S06. Код не менялся, ./gradlew build зелёный. |
 | 7 | 2026-12-20 16:27 | S79.2 | 3489cb6 | ./gradlew build BUILD SUCCESSFUL; ./gradlew runGameTestServer: All 467 required tests passed (5.64 мин тесты, общий 18m39s, сохранение мира ~13m); python3 scripts/test_compat.py OK (4 tests). Исправлены F01 дефолт wheat_seeds (тест getDefault), F02 копия стека шлема, F03 tryParse id дебаффа, F04 guard #тега StorageIndex, F05 regex test_compat HUDState, F06 HordeFogGameTest 7x7 соседи/cleanup/timeout 900, F07 interruptUseOnMovement в PlayerTickEvent.Post, F08 variantWeightScale в pick, F10 stack.copy в dropTrophy, F13 убран bus=Bus.MOD (предупреждения ушли), F14 EventState legacy только START_UNKNOWN (-1); F09 (веса лута) отложено записью в audit/TODO.md и Решения; новый батч AuditFixesGameTest s79Audit (7 тестов). Первый прогон 467 с 5 падениями выявил F14 и соседей F06 — повторный 467/467. |
 | 8 | 2026-12-20 17:28 | S79.3 | bc4d75c | ./gradlew build BUILD SUCCESSFUL; python3 scripts/test_compat.py 4/4 OK; test_zombie_textures 46/46 OK; ./gradlew runGameTestServer: All 468 required tests passed (тесты 15.00s, общий BUILD SUCCESSFUL 17m07s — сохранение тестового мира). S79.3: F11 очистка PENDING/LAST_SENT/PerformanceBudget в OutbreakStateReset (+тест resetAllClearsStaticQueues), S01 удалено мёртвое поле cumulativeWeights/импорты ZombieVariants, S02 дубль импорта/формат/неиспользуемые импорты Outbreak, S03 комментарии LimbHUD, S04 гейт NightCrowdHandler раз в секунду, S05 применено; S06 отклонён без изменения поведения; HordeFogGameTest(F06) перенесён на чанк тестовой структуры с кольцом 8/1 и восстановлением конфига (безforced-чанков, флейк устранён). Старые миры/NBT/персистентность покрыты GameTest; GameTestServer — серверная проверка; мультиплеер человеком в S81.2. Всего в S79: 467/467 затем 468/468. |
+| 9 | 2026-12-20 17:28 | S80.1 | ed83a82 | Обновлён audit/AUDIT_DOCS.md: полная таблица 94 файлов (77 wiki + 17 meta), 73 обязательных страницы созданы, 74 stale, 5 reviewed, 15 без статуса; docs_check.py check: 0 ошибок, 11 предупреждений (все stale), source-файлы существуют, битых ссылок/сирот/маркеров нет; docs/ содержит только wiki/ и _meta/. Зафиксированы новые известные расхождения (удалённые densityBase/densityPerWave в 6 страницах, Dev-Getting-Started 313 GameTest/1.4.1, Ref-Config 140 некорректных строк/неверный maxZombiesPerPlayer, устаревшие INVENTORY/Ref-Model-Catalog, README/CHANGELOG). Структурные ошибки отсутствуют. |
 
 ## Журнал сессий
 
