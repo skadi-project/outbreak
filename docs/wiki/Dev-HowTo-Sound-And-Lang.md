@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/OutbreakSounds.java, src/main/resources/assets/outbreak/sounds.json, src/main/resources/assets/outbreak/lang/ru_ru.json]
 updated: 2026-12-20
-commit: 6ec5598
+commit: d12bc7c
 ---
 
 # Как добавить звук и перевод

@@ -1,10 +1,10 @@
 ---
 title: Настройка мода
 audience: admin
-status: reviewed
+status: draft
 source: [src/main/java/com/skadiproject/outbreak/Outbreak.java, src/main/java/com/skadiproject/outbreak/Config.java, run/config/outbreak-common.toml]
 updated: 2026-12-20
-commit: 6ec5598
+commit: d12bc7c
 ---
 
 # Настройка мода

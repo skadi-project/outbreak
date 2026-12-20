@@ -4,7 +4,7 @@ audience: all
 status: draft
 source: [DOCS_AGENT.md]
 updated: 2026-12-20
-commit: 6ec5598
+commit: d12bc7c
 ---
 
 # Нужные скриншоты
@@ -15,7 +15,7 @@ commit: 6ec5598
 |---|---|---|
 | `images/hud-wave.png` | HUD волны в левом верхнем углу днём (волна 0) | `Player-Installation.md`, `About-Waves.md` |
 | `images/hud-madness.png` | HUD в Безумии (титул «БЕЗУМИЕ» или статус) | `About-Waves.md` |
-| `images/hud-infection.png` | Бейдж стадии заражения на HUD | `About-Infection.md` |
+| `images/ui/hud-infection.png` | Файл уже есть в `images/ui/`; проверить актуальность и вставить в `About-Infection.md` (бейдж стадии заражения на HUD) | `About-Infection.md` |
 | `images/cure-mob.png` | Лечение: зомби-корова с эффектом силы (шприц применён) — и та же корова с частицами счастья после таймера | `About-Infection.md` |
 | `images/cure-drops.png` | Дроп носителей: убитые паук/овца/кролик/курица с их материалами (нити, шерсть, лапка, перо) | `About-Items-And-Recipes.md` |
 | `images/leather-recipe.png` | Книга рецептов: «Кожа из гнилой плоти» + крафт на верстаке с остатком антисептика | `About-Items-And-Recipes.md` |

@@ -4,7 +4,7 @@ audience: player
 status: draft
 source: [README.md, CHANGELOG.md, src/main/java/com/skadiproject/outbreak/ClientConfig.java, src/main/java/com/skadiproject/outbreak/LimbEffectHandler.java]
 updated: 2026-12-20
-commit: 6ec5598
+commit: d12bc7c
 ---
 
 # Проблемы игрока

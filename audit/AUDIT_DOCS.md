@@ -162,3 +162,103 @@
 - Найдено при сверке (код в S80 не менялся): `ModelGallery.CARRIER_IDS`/`originFor` не знают 8 носителей 27–34 — занесено в `audit/TODO.md` (F15) и отражено в `docs/_meta/screenshots-needed.md`/`Dev-Known-Issues` (через `audit/TODO.md`).
 - Проверки: `creative_inventory.py check` — OK; `model_catalog.py check` — OK; `docs_check.py check` — 0 ошибок, 0 предупреждений, «Документация согласована.»; `docs_check.py stale` — пуст; локальные Markdown-ссылки и `git diff --check` — проверяются в S80.3.
 - Статусы `reviewed` не менялись; `stamp` обновил `updated`/`commit` после сверки.
+
+## 7. Независимая проверка S80.3 (основной агент, 2026-12-20)
+
+| Страница / документ | Проверено | Найдено | Исправлено |
+|---|---|---|---|
+| `About-Creative-Tab.md` | вкладка, яйца, цвета, тесты | 35 яиц/15 носителей, «креативный умирает от заражения», 16 носителей | 43 яйца/23 носителя, защита 1.2.1, цитаты |
+| `About-Events.md` | 5 событий, ящик, луны, хранение | старый фиксированный лут ящика | описан random/guaranteed |
+| `About-FAQ.md` | частые вопросы | 35 яиц, лимит на игрока 100, цель волны 6 = 50 | 43 яйца, лимиты 0, формула плотности |
+| `About-Glossary.md` | термины | лимиты 100/300, 35 яиц | 0=без лимита, 43 яйца |
+| `About-Infection.md` | стадии, источники, лечение | «остальные дебаффы до лечения» | потолок debuffMaxSeconds 60 с |
+| `About-Items-And-Recipes.md` | предметы, рецепты, лут, дроп | обрывок абзаца про козу/яйца, 45 таблиц, сумма 113, старый лут ящика, MAPPING.md, «8 лечебных» | исправлены дроп/лут/шина/ящик/ссылки |
+| `About-Limbs.md` | прочности, части, лечение, переход | опечатка «кровотечии» | исправлено |
+| `About-Overview.md` | обзор, счётчики, требования | 8 предметов вместо 9, старые максимумы как «новые» | актуализировано |
+| `About-Waves.md` | сверено с кодом/ресурсами 1.5.0 | устаревших/несуществующих данных не найдено | — |
+| `About-World-Rules.md` | рейды, Нижний мир, Энд, лимиты, блуждание | плотность 100→250, «стержни не падают с блейзов» | формула плотности; стержни дополнительно в сундуках |
+| `About-Zombies.md` | виды, боссы, текстуры, дроп | дубль абзаца 1.4.4, 39/35, 38 id, «в 1.4.1 не реализованы» | дубль удалён, 47/43/46, «на 1.5.0» |
+| `Config-Client.md` | 18 клиентских ключей | нет infectionTimerEnabled/NetherOnly | добавлены ключи и пример |
+| `Config-Commands.md` | примеры команд | нет cap/player/outbreakstate; cap назван лимитом игрока | исправлены примеры и раздел cap |
+| `Config-Cookbook.md` | рецепты настроек | битая строка crowdRepathTickticks | удалён битый пример, пояснение protectedBlocks |
+| `Config-Datapacks.md` | датапаки, 9 рецептов, loot_modifiers | нет splint/кожи/модификаторов/типов урона; reviewed→draft | дополнено, статус draft |
+| `Config-Overview.md` | файлы конфигов, reload, изменения версий | устаревшие densityBase; reviewed→draft после правок | исправлено, статус draft |
+| `Config-Presets.md` | пресеты TOML | все ключи/значения проверены парсером | — |
+| `Config-Server-Admin.md` | установка, нагрузка, бэкапы, обновления | jar 1.4.1, дефолты 100/300, event state «дни» | 1.5.0, 0/0, формат тип:старт:тики |
+| `Config-Server.md` | секции конфига, плотность, лут, рейды | densityBase/PerWave, пример cap=50, 1.4.2 вместо 1.4.3, веса 3/3/2 | актуальные ключи/формула/описание |
+| `Config-Troubleshooting.md` | частые проблемы настроек | ключи и команды сверены | — |
+| `Dev-Architecture.md` | слои, шины, потоки | 35 записей яиц | 43, уточнены классы/события |
+| `Dev-Build-And-Release.md` | сборка, версии, релизы | нет 1.5.0, 1.4.4/1.4.3 | добавлен блок 1.5.0; полный JAR подтверждается в S81.1 |
+| `Dev-Code-Map.md` | все классы и тесты | 55/381, 35 яиц, MAPPING.md, не было 6 классов | 63/468, 43, 46, классы добавлены, ссылки убраны |
+| `Dev-Code-Style.md` | соглашения | проверено, актуально | — |
+| `Dev-Debugging.md` | debug, команды, ошибки | нет cap/outbreakstate | добавлены |
+| `Dev-Extension-Points.md` | точки расширения | опечатка id `outbreak:summon` | `/outbreak summon` |
+| `Dev-Getting-Started.md` | сборка/запуск | 313 GameTest, jar 1.4.1 | 468 GameTest, jar 1.5.0 |
+| `Dev-HowTo-AI-Skill.md` | руководство | не проверялось сборкой | пометка «Не проверено сборкой» |
+| `Dev-HowTo-Config-Option.md` | руководство | defineEnum отсутствует, AGENT_PLAN.md путь | убрано, путь v1_5_0, пометка |
+| `Dev-HowTo-Event.md` | руководство | event_sync как список | boolean-флаги, пометка |
+| `Dev-HowTo-Item-And-Recipe.md` | руководство | пример splint конфликтовал/неверная вкладка/addCreative | новый пример salve, вкладка Outbreak, пометка |
+| `Dev-HowTo-Sound-And-Lang.md` | руководство | 61 ключ | 112 ключей, пометка |
+| `Dev-HowTo-Zombie-Variant.md` | руководство | не проверялось сборкой | пометка |
+| `Dev-Known-Issues.md` | известные проблемы | нет F09/F15, ссылка на отложенные задачи, PROGRESS.md | добавлены F09/F15 и актуальные ссылки |
+| `Dev-Model-Archetypes.md` | архетипы | 8 носителей | добавлены |
+| `Dev-Model-Performance.md` | бюджеты, замер | 39 текстур/624 КБ/29 КБ, 38 id, PROGRESS.md | 47/69, ≈1,1 МБ/37 КБ, 46 id |
+| `Dev-Model-Spec.md` | UV-раскладка | проверено, справочные архетипы помечены решением 18 | — |
+| `Dev-Model-Style.md` | стиль текстур | проверено, актуально | — |
+| `Dev-Model-Textures-V1.md` | история 1.0 | итоговые 39 текстур | 47 основных/69 PNG |
+| `Dev-Overview.md` | раздел разработчика | 381/55, 35 яиц, нет 1.4.1–1.5.0 | 468/63, 43, история и 1.5.0 |
+| `Dev-Package-Client.md` | клиент | нет timer-ключей/limb_sync | добавлены |
+| `Dev-Package-Config.md` | config | 181/16 ключей, «без секций», Bus.MOD | 204/18, секции, актуальная шина |
+| `Dev-Package-Core.md` | core | 35 яиц, неполный список событий/reset | 43, исправлено |
+| `Dev-Package-Event.md` | event | формат «оставшиеся дни», нет новых ключей/флагов | тип:старт:тики, ключи, поведение |
+| `Dev-Package-Infection.md` | infection | дебаффы до лечения, нет debuffMaxSeconds/ApplyChance | добавлены, потолок |
+| `Dev-Package-Item.md` | item | interruptUseOnMovement не описан | onPlayerTickPost добавлен |
+| `Dev-Package-Mob.md` | mob | проверено по InfectedZombie/ZombieVariants/ZombieDimensions | — |
+| `Dev-Package-World.md` | world | NetherSpawnHandler «спавн заражённых», стержни «только из сундуков», нет VanillaRaidSuppression/гейтов | исправлено, дополнено |
+| `Dev-Project-Structure.md` | структура/дерево | 177/~168 классов, нет ENV/PERF в дереве | 178, 110+63, дерево обновлено |
+| `Dev-System-Events.md` | планировщик событий | дубль supply_drop, старый NBT, «формат не менялся» | исправлено, формат тип:старт:тики |
+| `Dev-System-Infection.md` | заражение | LivingDamageEvent.Pre, дебаффы до лечения, нет ImmunityInheritanceHandler | Post, потолок, наследование |
+| `Dev-System-Limbs.md` | части тела | итог 65 тестов | 66 + 8 AuditFixes |
+| `Dev-System-Networking.md` | сеть | неверные поля infection/event, cap, «четырёх классов» | исправлено, 5 классов |
+| `Dev-System-Performance.md` | производительность | лимиты 100/300 | 0/0, добавлены density/throttle |
+| `Dev-System-Persistence.md` | хранение | EventState «дни», WaveEventState SavedData, нет CureTicks | исправлено |
+| `Dev-System-Spawning.md` | спавн/лимиты | дубль 1.4.4, maxZombiesPerPlayer 100, cap как на игрока | исправлено, формула плотности |
+| `Dev-System-Wave.md` | волны | WaveEventState как SavedData | исправлено |
+| `Dev-System-Zombie-AI.md` | ИИ | AbilityState через zombie_sync | synched entity data, variantWeightScale |
+| `Dev-Testing.md` | тесты | 381/55, старая таблица, MAPPING.md, PROGRESS.md | 468/63, добавлены классы/исправления, ссылки |
+| `Dev-Writing-An-Addon.md` | аддон | jar/version 1.4.1, versionRange 1.2.0 | 1.5.0 |
+| `Home.md` | оглавление, версии | блок 1.4.3/1.4.4 без 1.5.0; код козы 31 | добавлен блок 1.5.0, код 30 |
+| `Player-Events-Guide.md` | тактика событий | проверено, актуально | — |
+| `Player-First-Days.md` | советы новичку | reviewed, механики не менялись | — |
+| `Player-Healing-Guide.md` | лечение, дебаффы, части | проверено, актуально | — |
+| `Player-Installation.md` | установка, версия | jar 1.4.1 | 1.5.0 |
+| `Player-Singleplayer-Vs-Multiplayer.md` | режимы, лимиты | проверено, формулировки лимитов | — |
+| `Player-Troubleshooting.md` | симптомы игрока | «житель не лечится», cap только на игрока | лечение 1.3.1, cap player/world |
+| `Ref-Commands.md` | команды и синтаксис по CommandHandler | cap менял не тот лимит, нет /outbreakstate, неверные границы wave/day | исправлены cap/cap player/world, добавлен /outbreakstate |
+| `Ref-Config.md` | 222 ключа (204+18), дефолты/диапазоны, F09 | были артефакты, неверный maxZombiesPerPlayer, лишние density*, нет infectAnimalChance/отдельных limb.maxHp* | перегенерирована таблица; supplyLootMode уточнён |
+| `Ref-Data-Files.md` | файлы ресурсов, 112 lang, 44 таблицы, 9 рецептов | 102 ключа, 39 текстур, ссылки на удалённый MAPPING.md, 10 файлов item | 112 ключей, 47/69 PNG, 11 item PNG, ссылки убраны |
+| `Ref-Events.md` | все @SubscribeEvent и шины | сломанная таблица, LivingDamageEvent.Pre, пропущены VanillaRaidSuppression/Config/OutbreakStateReset/PlayerTickEvent.Post и др. | переписан по коду |
+| `Ref-Lang-Keys.md` | 112 ключей | неполный список, дубли | все ключи |
+| `Ref-Model-Catalog.md` | MobOrigins/ModelGallery/варианты/PNG | 38 записей, нет 8 носителей 27–34 | перегенерирован: 46 записей |
+| `Ref-Network.md` | 5 пакетов и поля | zombie_sync неверный запрос; не отмечены поля infection_sync/event_sync | уточнены поля и триггеры |
+| `Ref-Registry.md` | реестры, виды, звуки, текстуры | 35 стеков яиц, 39 текстур, неполный счёт слоёв | 43 яйца, 47+17+5=69 PNG |
+| `_Footer.md` | версия | 1.4.4 | 1.5.0 |
+| `_Sidebar.md` | сверено с кодом/ресурсами 1.5.0 | устаревших/несуществующих данных не найдено | — |
+| `README.md` | версия 1.5.0, ссылки, дерево, счётчики, roadmap | badge 1.4.4, битая ссылка Releases, ссылки на 1.4.3, 35/39/16, устаревшее дерево/конфиг/команды, код 31 | актуализирован |
+| `CHANGELOG.md` | история релизов 1.5.0 | не было [1.5.0], коза code 31, стержни «только из сундуков» | добавлен [1.5.0], исправлены 1.4.4/1.0 |
+| `DOCS_AGENT.md` | структура/пути инструкции | нет ENV/PERF/creative/archive и audit в дереве; PROGRESS.md | обновлено |
+| `docs/_meta/ENV.md` | инструкция окружения | Gradle 8.8+, runData как используемый, AGENT_PLAN.md | актуализировано под 1.5.0 |
+| `docs/_meta/PERF.md` | производительность | только 1.3.0 (10 текстур) | добавлен раздел 1.5.0 (11 item, 69 zombie PNG) и история |
+| `docs/_meta/inventory.md` | инвентаризация | 138/12 ключей, 177 файлов, 7 рецептов, 205 GameTest, старые регистрации/пакеты/события | переписана под 1.5.0 (110 классов, 204/18, 5 пакетов, 17 модификаторов и т.д.) |
+| `docs/_meta/LOG.md` | журнал документатора | не было записи S80.2 | добавлена запись S80.2 |
+| `docs/_meta/REVIEW.md` | чек-лист ревью | 39 текстур | 47/69; статусы reviewed не менялись |
+| `docs/_meta/screenshots-needed.md` | нужные скриншоты | 16 носителей без пояснения F15 | уточнено с F15; файл hud-infection оставлен как ожидаемый |
+| `docs/_meta/style-guide.md` | правила оформления | проверено, актуально | — |
+| `docs/_meta/creative/INVENTORY.md` | каталог вкладки | перегенерирован: 11/11 предметов, 43 яйца | обновлён генератором |
+| `docs/_meta/creative/TAB_SPEC.md` | спецификация вкладки | 35 яиц/6 животных, нет шины в составе, старые цвета | актуализировано |
+| `audit/TODO.md` | отложенные задачи | F09 без пометки о S80, нет F15 | добавлено, заголовок |
+| `audit/AUDIT_DOCS.md` | отчёт ревизии документации | итог S80.2 без независимой проверки | добавлены разделы 6–7 |
+
+### Неиспользуемые картинки (S80.3)
+
+Проверены все ссылки README/wiki/скриптов/ресурсов: `images/logo.png` используется в README; `images/ui/hud-infection.png` числится в `REVIEW.md`/`screenshots-needed.md` (оставлен до проверки/вставки); `images/items/egg_base.png`, `images/items/egg_spots.png` (копии слоёв яйца) и `images/zombies/infected-zombie.png` нигде не упоминаются — оставлены как материал вики, удаление не требуется (не влияют на сборку/проверки). Исторический `docs/_meta/archive/` не переписывался.

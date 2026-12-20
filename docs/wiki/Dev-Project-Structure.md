@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [build.gradle, gradle.properties, src/main/resources, README.md, docs/_meta/ENV.md, scripts/progress.py, scripts/docs_check.py]
 updated: 2026-12-20
-commit: 6ec5598
+commit: d12bc7c
 ---
 
 # Структура проекта
@@ -24,7 +24,7 @@ outbreak/
 ├── gradlew, gradlew.bat, gradle/   Gradle wrapper
 ├── src/
 │   ├── main/
-│   │   ├── java/com/skadiproject/outbreak/   плоский пакет: ~168 классов,
+│   │   ├── java/com/skadiproject/outbreak/   110 production-классов + 63 GameTest класса,
 │   │   │   ├── entity/InfectedZombie.java    сущность зомби
 │   │   │   └── mixin/ (MobEffectInstanceAccessor/Mixin, client/BloodMoonSkyMixin)
 │   │   ├── resources/      assets/ и data/ (см. Ref-Data-Files)
@@ -32,14 +32,14 @@ outbreak/
 │   └── test/java/          юнит-тесты JUnit 5 (5 классов, 36 тестов)
 ├── docs/
 │   ├── wiki/               публикуемая GitHub Wiki (77 .md + images/)
-│   ├── _meta/              служебное: LOG.md, REVIEW.md, style-guide.md, inventory.md,
-│   │   ├── screenshots-needed.md, creative/ (актуальные)
+│   ├── _meta/              служебное: ENV.md, PERF.md, LOG.md, REVIEW.md, style-guide.md,
+│   │   ├── inventory.md, screenshots-needed.md, creative/ (INVENTORY.md, TAB_SPEC.md)
 │   │   └── archive/        исторические fixes/ (1.2.1) и release-page.md
 ├── audit/                  рабочие документы ревизии 1.5.0:
 │   ├── FILE_INVENTORY.md   инвентаризация файлов
 │   ├── AUDIT_CODE.md       реестр ревизии src/ (F01–F14, S01–S06)
 │   ├── AUDIT_DOCS.md       реестр ревизии документации
-│   └── TODO.md             отложенные задачи и решения владельца
+│   └── audit/ — отложенные задачи и решения владельца
 ├── agent/                  активный комплект 1.5.0 (PLAN/AGENT_PLAN/PROGRESS/ROADMAPv1_5_0.md)
 │                           + исторические комплекты 1.0.0–1.4.4 (не трогаются)
 ├── checks/                 исторические чек-листы ручных проверок (не трогаются)
@@ -62,7 +62,7 @@ outbreak/
 - **зомби, спавн, ИИ, рейды:** `entity/InfectedZombie`, `MobOrigins`, `ZombieVariants/Variant`, `ZombieSkill(Manager)`, `VariantAbilities`, `Zombie*Goal`, `ZombieCapHandler`, `ZombieLimits`, `ZombieDensityController`, `ExistingMobReplacer`, `MobReplacementHandler`, `NightCrowdHandler`, `BossSpawnHandler`, `VillageRaidHandler`, `RemoteVillageInfection`, `VanillaRaidSuppression`, `SunRuleHandler`, `NetherSpawnHandler`, `EndBlockHandler`, `SleepRestrictionHandler`;
 - **внешний вид, сеть, клиент:** `TextureRegistry`, `TextureFallback`, `ModelGallery`, `Egg*`, `ZombieEggCatalog`, `*SyncPacket`, `WaveHUD*`, `LimbHUD(State)`, `InfectionSymptomsHandler`, `EventClient*`, `*Layer`, `*Renderer`, `ClientPerfHandler`.
 
-Полный перечень всех 177 Java-файлов с областями — в `audit/AUDIT_CODE.md` (приложение A).
+Полный перечень Java-файлов с областями — в `audit/AUDIT_CODE.md` (приложение A: на S79.1 было 177 файлов, в S79.2 добавлен `AuditFixesGameTest`, итого 178 = 173 `src/main` + 5 `src/test`; 63 из них — GameTest-классы). Классификация всех 110 production-классов — в `docs/_meta/inventory.md`.
 
 ## Служебные каталоги и исторические материалы
 

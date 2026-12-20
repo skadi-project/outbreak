@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/PerfVerdict.java, src/main/java/com/skadiproject/outbreak/ClientPerfHandler.java, src/main/java/com/skadiproject/outbreak/ClientConfig.java, scripts/zombie_textures.py]
 updated: 2026-12-20
-commit: 6ec5598
+commit: d12bc7c
 ---
 
 # Производительность внешнего вида
@@ -13,7 +13,7 @@ commit: 6ec5598
 
 ## Почему это дёшево
 
-В 1.1 геометрия ванильная (решение 12, `PROGRESS.md`): собственных кубов
+В 1.1 геометрия ванильная (решение 12, журнал релиза 1.1): собственных кубов
 нет, вид различается текстурой и слоями. Поэтому стоимость клиента почти
 не зависит от числа видов — один `ZombieModel` на всех.
 

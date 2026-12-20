@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/Config.java, src/main/java/com/skadiproject/outbreak/ClientConfig.java]
 updated: 2026-12-20
-commit: 6ec5598
+commit: d12bc7c
 ---
 
 # Как добавить ключ конфига
@@ -27,7 +27,7 @@ public static final ModConfigSpec.DoubleValue WALKER_ARMOR = BUILDER
 Правила:
 
 - Имя ключа — camelCase, совпадает с читаемым из TOML.
-- Значение по умолчанию — из таблицы 0.3 AGENT_PLAN.md (или обоснованное новое).
+- Значение по умолчанию — из таблицы 0.3 активного `agent/AGENT_PLANv1_5_0.md` (или обоснованное новое).
 - Диапазон обязателен для чисел — NeoForge валидирует и подставляет дефолт вне диапазона.
 - Комментарий `.comment(...)` попадает в TOML-файл.
 

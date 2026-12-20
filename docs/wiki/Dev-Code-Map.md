@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak, docs/_meta/inventory.md, src/main/java/com/skadiproject/outbreak/TextureRegistry.java, src/main/java/com/skadiproject/outbreak/PerfVerdict.java, src/main/java/com/skadiproject/outbreak/Limb.java, src/main/java/com/skadiproject/outbreak/LimbDamageHandler.java, src/main/java/com/skadiproject/outbreak/LimbEffectHandler.java, src/main/java/com/skadiproject/outbreak/LimbSyncPacket.java, src/main/java/com/skadiproject/outbreak/LimbHUD.java]
 updated: 2026-12-20
-commit: 6ec5598
+commit: d12bc7c
 ---
 
 # Карта кода
@@ -175,7 +175,7 @@ commit: 6ec5598
 | Класс / скрипт | Роль | Страница |
 |---|---|---|
 | 63 класса `*GameTest` | 468 методов игровых тестов (включая `AuditFixesGameTest` с регрессиями 1.5.0) | [testing](Dev-Testing) |
-| `ResourceTextureTest` | Юнит-тест JUnit 5: ресурсы 1.3.0 — границы PNG, отсутствие заполнителя, `.mcmeta`, отражение текстур в `docs/textures/MAPPING.md` | [testing](Dev-Testing) |
+| `ResourceTextureTest` | Юнит-тест JUnit 5: ресурсы 1.3.0 — границы PNG, отсутствие заполнителя, `.mcmeta`, соответствие текстур реестру предметов (журнал `MAPPING.md` удалён) | [testing](Dev-Testing) |
 | `scripts/texture_swap.py` | Замена текстур релиза 1.3.0: `inventory`, `check-files`, `preview`, `provenance`, `sheet`, `confirm`, `apply`, `verify` | [структура проекта](Dev-Project-Structure) |
 
 Генераторы `scripts/textures/` (инфицированное мясо, слои яйца) удалены в 1.3.0 — остались в истории git; их роль взяли на себя авторские файлы и `texture_swap.py`.

@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [CHANGELOG.md, agent/PROGRESSv1_5_0.md, audit/AUDIT_CODE.md, audit/TODO.md, src/main/java/com/skadiproject/outbreak/TextureRegistry.java, src/main/java/com/skadiproject/outbreak/TextureFallback.java, src/main/java/com/skadiproject/outbreak/LimbData.java, src/main/java/com/skadiproject/outbreak/Config.java, src/main/java/com/skadiproject/outbreak/SupplyDropHandler.java]
 updated: 2026-12-20
-commit: 6ec5598
+commit: d12bc7c
 ---
 
 # Известные проблемы
@@ -26,12 +26,12 @@ commit: 6ec5598
 - В 1.5.0 авто-регрессия: `./gradlew build`, `python3 scripts/test_compat.py` (4/4), `python3 scripts/test_zombie_textures.py` (46/46), `./gradlew runGameTestServer` — 468/468; отдельный серверный прогон — GameTestServer. Полноценная приёмка в одиночной игре и мультиплеере — S81.2 (человек).
 - Миры 1.0.0–1.4.4 открываются без конвертации: отсутствие `outbreak:infection_immunity` = нет иммунитета, отсутствие `outbreak:limb_data` = все части здоровы, старые форматы событий мигрируют по правилам 1.4.4 (маркер `−1` / тики от старта). NBT-устойчивость проверяется `ErrorHandlingGameTest` (`s117Errors`) и `InfectionDataGameTest`.
 
-## Исторические находки из PROGRESS.md
+## Исторические находки из журналов версий
 
 - «Гонки волны» в тестах S3/S6 были симптомом реального бага: детёныши Королевы наследовали вариант `queen` и размножались экспоненциально. Исправлено гвардией `isBaby()` в `onQueenTick` (fix b070133).
 - Потеря 39% FPS в 1.1: `TextureFallback` открывал PNG на каждый кадр для каждого зомби. Исправлено кэшем решения по id (`0c6a377`); GameTest `cacheAvoidsRepeatedFileChecks`. Разбор — на странице [производительность внешнего вида](Dev-Model-Performance).
 
-Новые проблемы фиксируйте через `PROGRESS.md` (для разработки) и `CHANGELOG.md` (для релиза); отложенные задачи — в отложенные задачи в `audit/`.
+Новые проблемы фиксируйте в журнале активной версии (`agent/PROGRESSv1_5_0.md`) и `CHANGELOG.md`; отложенные задачи — в `audit/` (отложенные задачи и решения владельца).
 
 ## См. также
 

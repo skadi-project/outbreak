@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [build.gradle, src/main/java/com/skadiproject/outbreak, src/test/java/com/skadiproject/outbreak, agent/PROGRESSv1_4_4.md, src/main/java/com/skadiproject/outbreak/TextureRegistryGameTest.java, src/main/java/com/skadiproject/outbreak/ModelGalleryGameTest.java, src/main/java/com/skadiproject/outbreak/PerfVerdictGameTest.java, src/main/java/com/skadiproject/outbreak/LimbDataGameTest.java, src/main/java/com/skadiproject/outbreak/LimbDamageGameTest.java, src/main/java/com/skadiproject/outbreak/LimbEffectGameTest.java]
 updated: 2026-12-20
-commit: 6ec5598
+commit: d12bc7c
 ---
 
 # Тестирование
@@ -88,7 +88,7 @@ public static void myCheck(GameHelper helper) {
 | `OutbreakTest` | 16 | Наличие `modId`, класса конфига и его ключей (`spawnInfected`, `viral*`, `infection*` и др.) |
 | `WaveCalculatorTest` | 10 | Расчёт волны и Безумия по суткам (0, 9, 10, 29, 30, 99, 100, 110) |
 | `ItemTextureTest` | 3 | Текстура сыворотки существует, PNG и с малой палитрой; модель каждого предмета указывает на существующую текстуру |
-| `ResourceTextureTest` | 5 | Ресурсы релиза 1.3.0: каждая текстура — квадратный PNG до 128×128 и 64 КБ, декодируется и не является чистым пурпурным заполнителем (248, 0, 248), `.mcmeta` структурно корректны, каждая текстура предметов отражена в `docs/textures/MAPPING.md`, текстуры модели блока разрешаются в файлы |
+| `ResourceTextureTest` | 5 | Ресурсы релиза 1.3.0: каждая текстура — квадратный PNG до 128×128 и 64 КБ, декодируется и не является чистым пурпурным заполнителем (248, 0, 248), `.mcmeta` структурно корректны, каждая текстура предметов соответствует зарегистрированному предмету или слою яйца (журнал `MAPPING.md` удалён в Clear `e7e700f`), текстуры модели блока разрешаются в файлы |
 | `SimpleTest` | 2 | Санитарная проверка окружения |
 
 ## Ручная проверка в игре
@@ -105,4 +105,4 @@ public static void myCheck(GameHelper helper) {
 
 - [Отладка](Dev-Debugging) — отладка
 - [Производительность внешнего вида](Dev-Model-Performance) — замер FPS
-- `PROGRESS.md` — журнал прогонов
+- `agent/PROGRESSv1_5_0.md` — журнал прогонов активной версии

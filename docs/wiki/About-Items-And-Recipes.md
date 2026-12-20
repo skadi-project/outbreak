@@ -4,7 +4,7 @@ audience: all
 status: draft
 source: [src/main/resources/data/outbreak/recipe, src/main/java/com/skadiproject/outbreak/Outbreak.java, src/main/java/com/skadiproject/outbreak/MedicalItemEffects.java, src/main/java/com/skadiproject/outbreak/InfectedDrops.java, src/main/java/com/skadiproject/outbreak/AntisepticItem.java, src/main/java/com/skadiproject/outbreak/LimbsMedicalEffects.java, src/main/resources/data/outbreak/loot_modifiers, src/main/resources/data/outbreak/loot_table/chests/medical_loot.json]
 updated: 2026-12-20
-commit: 6ec5598
+commit: d12bc7c
 ---
 
 # Предметы лечения и рецепты
@@ -36,7 +36,7 @@ commit: 6ec5598
 | Файлы | `assets/outbreak/textures/item/infected_meat.png` + модель `models/item/infected_meat.json` (родитель `item/generated`) |
 | Размер и палитра | 16×16, 10 цветов, прозрачный фон без полупрозрачных пикселей |
 | Образ | Кусок гнилого мяса на кости по диагонали: зеленовато-серая плоть, тёмные пятна гнили, красные прожилки, светлая кость |
-| Происхождение | С релиза 1.3.0 — файл человека из `checks/var-1` (журнал: `docs/textures/MAPPING.md`); в 1.2.0–1.2.1 генерировалась `scripts/textures/infected_meat.py`, генератор выведен из обращения |
+| Происхождение | С релиза 1.3.0 — авторский файл человека из `checks/var-1`; в 1.2.0–1.2.1 генерировалась `scripts/textures/infected_meat.py`, генератор выведен из обращения и удалён |
 
 ### Перелив редкой сыворотки
 
@@ -53,7 +53,7 @@ commit: 6ec5598
 
 ### Текстуры предметов 
 
-В 1.3.0 текстуры предметов заменены на авторские файлы человека из `checks/var-1`; игровые правила не менялись. Журнал замены с хэшами — `docs/textures/MAPPING.md`, происхождение — `docs/textures/PROVENANCE.md`.
+В 1.3.0 текстуры предметов заменены на авторские файлы человека из `checks/var-1`; игровые правила не менялись. Рабочие журналы замены (`docs/textures/MAPPING.md`, `PROVENANCE.md`) удалены при очистке репозитория (Clear `e7e700f`); текущие текстуры проверяет `ResourceTextureTest` по реестру предметов.
 
 | Параметр | Значение |
 |---|---|
@@ -64,7 +64,7 @@ commit: 6ec5598
 | Перелив сыворотки | сохранён (`enchantment_glint_override`) |
 | Формат | все файлы 16×16, анимаций (`.mcmeta`) нет |
 | Инструмент замены | `scripts/texture_swap.py` (`inventory`, `check-files`, `preview`, `provenance`, `sheet`, `confirm`, `apply`, `verify`); генераторы `scripts/textures/` удалены |
-| Проверка | юнит-тест `ResourceTextureTest` (границы PNG, отсутствие заполнителя, `.mcmeta`, отражение в `MAPPING.md`) |
+| Проверка | юнит-тест `ResourceTextureTest` (границы PNG, отсутствие заполнителя, `.mcmeta`, соответствие зарегистрированным предметам и слоям яйца) |
 
 ## Рецепты
 
