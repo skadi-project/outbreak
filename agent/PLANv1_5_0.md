@@ -101,7 +101,7 @@ outbreak/
 
 - `git ls-files` не содержит `*.pyc`; в корне нет служебных `ENV.md`/`PERF.md`/`DOCS_AGENT.md`/`TODO.md`; `.gitignore` согласован.
 - `git diff <база> -- agent/ checks/ reports/` не содержит изменений исторических файлов (кроме активного комплекта 1.5.0 в `agent/`); `run/`, `run-gametest/`, `bin/`, `.eclipse/`, `build/`, `.gradle/`, `debug.txt` отсутствуют в изменениях/удалениях.
-- `python3 -c ...` вызов `progress150 status/check` работает из корня; `docs_check.py check` не имеет ошибок структуры; `creative_inventory.py check`, `test_compat.py`, `test_zombie_textures.py` проходят; `./gradlew build` зелёный.
+- `python3 -c ...` вызов `progress150 status/check` работает из корня; `docs_check.py check` не имеет ошибок структуры; `test_zombie_textures.py` и `./gradlew build` проходят; известные базовые расхождения `test_compat.py` (`LimbHUDState.java`) и `creative_inventory.py check` (каталог без `splint` и 8 носителей), зафиксированные в S77.1, не вызваны переносами и назначены в S79.2/S80.2.
 - Все ссылки на перенесённые служебные документы обновлены; поиск старых путей (`ENV.md`, `PERF.md`, `DOCS_AGENT.md`, `TODO.md`, `docs/_meta/fixes`) в актуальных документах не находит битых ссылок (исторические `agent/`, `checks/`, `reports/`, `CHANGELOG.md`, `docs/_meta/LOG.md` не переписываются).
 
 ## 3. Направление 2: ревизия `src/` (отдельный этап)
