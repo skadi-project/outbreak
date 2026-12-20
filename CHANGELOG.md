@@ -24,19 +24,16 @@ Minecraft 1.21.1, NeoForge 21.1.268, Java 21. Служебный релиз: и�
 - F07: `interruptUseOnMovement` снова работает — `MedicalInterruptHandler` проверяет горизонтальное движение на `PlayerTickEvent.Post` (по умолчанию выключен, поведение не изменилось).
 - F08: `variantWeightScale` применяется при выборе вида в пуле спавна.
 - F10: `dropTrophy` отдаёт копию стека, а не общий экземпляр.
+- F09 (по решению владельца в S81.2): задана формула весов лута ящика — `N = supplyMedItems + supplyFoodItems`, лекарств = `clamp(floor(N × supplyMedWeight / (supplyMedWeight + supplyFoodWeight)), 1, N−1)`, еды = `N − лекарств`; эффективный шанс бонуса = `clamp(round(supplyBonusChance × supplyBonusWeight / 2), 0, 100)` (дефолт 2 сохраняет шанс). Дефолтные веса 3/3/2 дают прежние 3 лекарства, 4 еды и 50% бонуса; тест `randomModeWeightFormula`.
+- F15 (по решению владельца в S81.2): `ModelGallery.CARRIER_IDS`/`originFor` дополнены 8 носителями 27–34 (bee, dolphin, fox, goat, llama, panda, polar_bear, wolf) — `/outbreak gallery carriers` и `/outbreak model origin_<вид>` теперь знают все 24 варианта носителей (16 прежних + 8 новых); `ModelGalleryGameTest` обновлён.
 - F14: `EventState` читает унаследованный формат `тип:дни` только как старт с неизвестным временем (`START_UNKNOWN`), не путая с новым `тип:старт:тики`.
 - Регрессионный батч `AuditFixesGameTest` (`s79Audit`): 8 тестов на исправления.
-- **Проверки:** `./gradlew build` — BUILD SUCCESSFUL; `./gradlew runGameTestServer` — **468 из 468**; юнит-тесты 36 (15 пропусков ресурсовых на машинах без клиента); `test_compat.py` 4/4; `test_zombie_textures.py` 46/46; `creative_inventory.py check` OK (11/11); `model_catalog.py check` OK (46 записей); `docs_check.py check` — «Документация согласована.».
+- **Проверки:** `./gradlew clean build` — BUILD SUCCESSFUL; `./gradlew runGameTestServer` — **469 из 469**; юнит-тесты 36 (15 пропусков ресурсовых на машинах без клиента); `test_compat.py` 4/4; `test_zombie_textures.py` 46/46; `creative_inventory.py check` OK (11/11); `model_catalog.py check` OK (46 записей); `docs_check.py check` — «Документация согласована.».
 
 ### Документация
 
 - Все 77 страниц вики сверены с кодом 1.5.0: `Ref-Config` перестроен по `Config.java`/`ClientConfig.java` (222 ключа = 204 + 18), обновлены команды (включая `cap`/`cap player` и `/outbreakstate`), плотность (100 + 100 × (волна − 1 + дни/10)), 43 яйца призыва, 47 основных + 17 свечения + 5 усиления = 69 PNG, 112 ключей локализации; перегенерированы `Ref-Model-Catalog.md` и `docs/_meta/creative/INVENTORY.md`, переписан `Ref-Events.md`; README, CHANGELOG и служебные документы актуализированы.
 - Рабочие журналы замены текстур (`docs/textures/*`) удалены ранее (Clear); ссылки на них из вики/README убраны.
-
-### Известные ограничения (отложено до решения владельца)
-
-- F09: ключи `supplyMedWeight`/`supplyFoodWeight`/`supplyBonusWeight` объявлены, но на случайный выбор лута ящика в 1.5.0 не влияют (описано в документации; баланс не менялся).
-- F15: `ModelGallery.CARRIER_IDS`/`originFor` не включают 8 носителей 27–34 — `/outbreak gallery carriers` и `/outbreak model origin_<вид>` показывают только прежние 16 носителей; текстуры и лечение работают (см. `audit/TODO.md`).
 
 ## [1.4.4] — 2026-12-16
 

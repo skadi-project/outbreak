@@ -663,10 +663,10 @@ public class Config {
             .comment("Random spot attempts before giving up (performance guard, rule 6).")
             .defineInRange("supplyDropAttempts", 20, 1, 100);
     public static final ModConfigSpec.IntValue SUPPLY_MED_ITEMS = BUILDER
-            .comment("Guaranteed medicine kinds in a supply crate (1 = bandage only).")
+            .comment("Random mode: part of N = supplyMedItems + supplyFoodItems medicine+food stacks (split by weights). Guaranteed mode: guaranteed medicine kinds (1 = bandage only).")
             .defineInRange("supplyMedItems", 3, 1, 3);
     public static final ModConfigSpec.IntValue SUPPLY_FOOD_ITEMS = BUILDER
-            .comment("Guaranteed food kinds in a supply crate (up to 4 vanilla foods).")
+            .comment("Random mode: part of N = supplyMedItems + supplyFoodItems medicine+food stacks (split by weights). Guaranteed mode: guaranteed food kinds (up to 4 vanilla foods).")
             .defineInRange("supplyFoodItems", 4, 1, 4);
     public static final ModConfigSpec.IntValue SUPPLY_ANTIDOTE_CHANCE = BUILDER
             .comment("Chance (%) of an antidote syringe in a supply crate.")
@@ -683,13 +683,13 @@ public class Config {
             .defineList("supplyBonusItems", List.of("minecraft:torch", "minecraft:coal", "minecraft:iron_ingot",
                     "minecraft:wheat", "minecraft:wheat_seeds", "minecraft:stick"), s -> true);
     public static final ModConfigSpec.IntValue SUPPLY_MED_WEIGHT = BUILDER
-            .comment("Random-mode medicine pool weight (relative; 1..10).")
+            .comment("Random-mode medicine pool weight (relative to supplyFoodWeight): medicine stacks = floor(N * medWeight / (medWeight + foodWeight)), clamped to 1..N-1; N = supplyMedItems + supplyFoodItems.")
             .defineInRange("supplyMedWeight", 3, 1, 10);
     public static final ModConfigSpec.IntValue SUPPLY_FOOD_WEIGHT = BUILDER
-            .comment("Random-mode food pool weight (relative; 1..10).")
+            .comment("Random-mode food pool weight (relative to supplyMedWeight): food stacks = N - medicine stacks; N = supplyMedItems + supplyFoodItems.")
             .defineInRange("supplyFoodWeight", 3, 1, 10);
     public static final ModConfigSpec.IntValue SUPPLY_BONUS_WEIGHT = BUILDER
-            .comment("Random-mode bonus pool weight (relative; 1..10).")
+            .comment("Random-mode bonus weight: effective bonus chance (%) = clamp(round(supplyBonusChance * weight / 2), 0, 100); default 2 = unchanged chance.")
             .defineInRange("supplyBonusWeight", 2, 1, 10);
     public static final ModConfigSpec.IntValue SUPPLY_CROWD_TIMER_MINUTES = BUILDER
             .comment("Minutes after the first crate opening before zombies converge on it.")

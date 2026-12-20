@@ -88,7 +88,9 @@ public final class ModelGallery {
             "origin_zombie", "origin_skeleton", "origin_creeper", "origin_spider",
             "origin_enderman", "origin_witch", "origin_drowned", "origin_husk",
             "origin_stray", "origin_cave_spider", "origin_cow", "origin_pig",
-            "origin_sheep", "origin_chicken", "origin_horse", "origin_rabbit");
+            "origin_sheep", "origin_chicken", "origin_horse", "origin_rabbit",
+            "origin_bee", "origin_dolphin", "origin_fox", "origin_goat",
+            "origin_llama", "origin_panda", "origin_polar_bear", "origin_wolf");
 
     /** Код origin по id носителя. */
     public static int originFor(String carrierId) {
@@ -109,6 +111,14 @@ public final class ModelGallery {
             case "origin_chicken" -> MobOrigins.CHICKEN;
             case "origin_horse" -> MobOrigins.HORSE;
             case "origin_rabbit" -> MobOrigins.RABBIT;
+            case "origin_bee" -> MobOrigins.BEE;
+            case "origin_dolphin" -> MobOrigins.DOLPHIN;
+            case "origin_fox" -> MobOrigins.FOX;
+            case "origin_goat" -> MobOrigins.GOAT;
+            case "origin_llama" -> MobOrigins.LLAMA;
+            case "origin_panda" -> MobOrigins.PANDA;
+            case "origin_polar_bear" -> MobOrigins.POLAR_BEAR;
+            case "origin_wolf" -> MobOrigins.WOLF;
             default -> 0;
         };
     }

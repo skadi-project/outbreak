@@ -22,7 +22,7 @@ commit: 27d4674
 | `images/dungeon-loot.png` | Открытый сундук данжа с предметами мода: бинт + заражённое мясо | `About-Items-And-Recipes.md` |
 | `images/gallery-all.png` | `/outbreak gallery all` — полный ряд зомби мода | `About-Zombies.md`, `Dev-System-Render.md` |
 | `images/gallery-bosses.png` | `/outbreak gallery bosses` — пять боссов | `About-Zombies.md` |
-| `images/gallery-carriers.png` | `/outbreak gallery carriers` — 16 отображаемых носителей (8 новых кодов 27–34 в галерею пока не входят, см. `audit/ (отложенные задачи)`) | `About-Zombies.md` |
+| `images/gallery-carriers.png` | `/outbreak gallery carriers` — 24 варианта носителей (включая `origin_zombie`; коды 1–10, 21–34) | `About-Zombies.md` |
 | `images/zombie-variants.png` | Коллаж/серия скриншотов видов: runner, brute, digger, screamer, climber | `About-Zombies.md` |
 | `images/zombie-glow-night.png` | Ночь, свечение глаз и вен у видов со свечением | `About-Zombies.md` |
 | `images/boss-empowered.png` | Босс второго круга в багровых шипах (`/outbreak model colossus 1`) | `About-Zombies.md` |

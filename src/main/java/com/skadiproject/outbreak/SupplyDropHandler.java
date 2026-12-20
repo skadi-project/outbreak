@@ -170,11 +170,46 @@ public final class SupplyDropHandler {
     // ------------------------------------------------------------------
 
     /**
-     * S74.1: случайный лут ящика (supplyLootMode=random по умолчанию): всегда >= 1 лекарство
-     * (модовое) с весом supplyMedWeight (бинт/таблетки/аптечка + антидот 35%/антисептик 50%
-     * отдельными шансами), >= 1 еда (ванильная, вес supplyFoodWeight) и один «полезный
-     * ванильный предмет» из supplyBonusItems с шансом supplyBonusChance (вес supplyBonusWeight).
-     * supplyLootMode=guaranteed — прежний фиксированный набор 1.4.3 (регрессия).
+     * S74.1 / F09 (S81.2): чистая формула F09 для random-режима.
+     *
+     * <p>N = supplyMedItems + supplyFoodItems (по умолчанию 3 + 4 = 7). Доля лекарств =
+     * floor(N * supplyMedWeight / (supplyMedWeight + supplyFoodWeight)), но не меньше 1 и
+     * не больше N - 1; остальное — еда. Поэтому веса задают относительное распределение
+     * стаков между пулами, а сумма supplyMedItems + supplyFoodItems — общее число стаков.
+     * При дефолтных весах 3/3 и N = 7 получается 3 лекарства и 4 еды (как в 1.4.4).
+     */
+    static int randomMedicineStacks(int medItems, int foodItems, int medWeight, int foodWeight) {
+        int total = Math.max(2, medItems + foodItems);
+        int wm = Math.max(1, medWeight);
+        int wf = Math.max(1, foodWeight);
+        int med = (int) ((long) total * wm / (wm + wf));
+        return Math.max(1, Math.min(total - 1, med));
+    }
+
+    /** F09: число стаков еды = N − randomMedicineStacks (минимум 1). */
+    static int randomFoodStacks(int medItems, int foodItems, int medWeight, int foodWeight) {
+        int total = Math.max(2, medItems + foodItems);
+        return total - randomMedicineStacks(medItems, foodItems, medWeight, foodWeight);
+    }
+
+    /**
+     * F09: эффективный шанс бонуса (%) = clamp(round(supplyBonusChance * supplyBonusWeight / 2), 0, 100).
+     * Дефолтный вес бонуса 2 сохраняет supplyBonusChance как есть (50 → 50 %); вес 1 — половина
+     * шанса, вес 4 и выше — двойной шанс с потолком 100 %.
+     */
+    static int effectiveBonusChance(int bonusChance, int bonusWeight) {
+        long value = Math.round(Math.max(0, bonusChance) * Math.max(0, bonusWeight) / 2.0);
+        return (int) Math.max(0, Math.min(100, value));
+    }
+
+    /**
+     * S74.1 / F09: случайный лут ящика (supplyLootMode=random по умолчанию).
+     * N = supplyMedItems + supplyFoodItems стаков лекарств/еды делятся по весам
+     * supplyMedWeight : supplyFoodWeight (формула F09 выше); в каждом пуле предмет выбирается
+     * равновероятно. Отдельно остаются антидот (supplyAntidoteChance %) и антисептик (50 %),
+     * а также один «полезный ванильный предмет» из supplyBonusItems с эффективным шансом
+     * effectiveBonusChance(supplyBonusChance, supplyBonusWeight). supplyLootMode=guaranteed —
+     * прежний фиксированный набор 1.4.3 (регрессия).
      */
     public static java.util.List<ItemStack> buildCrateLoot() {
         java.util.List<ItemStack> loot = new java.util.ArrayList<>();
@@ -183,25 +218,21 @@ public final class SupplyDropHandler {
         }
 
         java.util.Random random = new java.util.Random();
-        // Лекарства (модовые): всегда >= 1; число попыток = supplyMedItems, вид с весом med
+        int medItems = Config.SUPPLY_MED_ITEMS.get();
+        int foodItems = Config.SUPPLY_FOOD_ITEMS.get();
+        int medWeight = Config.SUPPLY_MED_WEIGHT.get();
+        int foodWeight = Config.SUPPLY_FOOD_WEIGHT.get();
+        int meds = randomMedicineStacks(medItems, foodItems, medWeight, foodWeight);
+        int food = randomFoodStacks(medItems, foodItems, medWeight, foodWeight);
+        // Лекарства (модовые): равновероятный выбор из пула, число стаков — по формуле F09
         java.util.List<java.util.function.Supplier<ItemStack>> medPool = List.of(
                 () -> stack(Outbreak.BANDAGE.get(), 1 + random.nextInt(2)),
                 () -> stack(Outbreak.PILLS.get(), 1 + random.nextInt(3)),
                 () -> stack(Outbreak.MEDKIT.get(), 1),
                 () -> stack(Outbreak.ANTIDOTE_SYRINGE.get(), 1),
                 () -> stack(Outbreak.ANTISEPTIC.get(), 1));
-        int meds = Config.SUPPLY_MED_ITEMS.get();
-        boolean medicineAdded = false;
         for (int i = 0; i < meds; i++) {
-            int medWeight = Config.SUPPLY_MED_WEIGHT.get();
-            boolean bandageBias = medWeight > 0 && random.nextInt(4) == 0;
-            loot.add((bandageBias ? medPool.get(0) : medPool.get(random.nextInt(medPool.size()))).get());
-            medicineAdded = true;
-        }
-        if (!medicineAdded) {
-            // запас: бинт всегда доступен (обязательное лекарство)
-            loot.add(stack(Outbreak.BANDAGE.get(), 1 + random.nextInt(2)));
-            medicineAdded = true;
+            loot.add(medPool.get(random.nextInt(medPool.size())).get());
         }
         // Антидот/антисептик: отдельные шансы (35% / 50%) как в фиксированном наборе
         if (random.nextInt(100) < Config.SUPPLY_ANTIDOTE_CHANCE.get()) {
@@ -211,25 +242,19 @@ public final class SupplyDropHandler {
             loot.add(stack(Outbreak.ANTISEPTIC.get(), 1));
         }
 
-        // Еда: ванильная, >= 1 вид (supplyFoodItems, до 4; вес food — равный выбор пула)
+        // Еда: ванильная, равновероятный выбор из пула, число стаков — по формуле F09
         java.util.List<java.util.function.Supplier<ItemStack>> foodPool = List.of(
                 () -> stack(net.minecraft.world.item.Items.BREAD, 2 + random.nextInt(3)),
                 () -> stack(net.minecraft.world.item.Items.COOKED_BEEF, 2 + random.nextInt(3)),
                 () -> stack(net.minecraft.world.item.Items.CARROT, 3 + random.nextInt(3)),
                 () -> stack(net.minecraft.world.item.Items.APPLE, 2 + random.nextInt(2)));
-        int food = Config.SUPPLY_FOOD_ITEMS.get();
-        boolean foodAdded = false;
         for (int i = 0; i < food; i++) {
             loot.add(foodPool.get(random.nextInt(foodPool.size())).get());
-            foodAdded = true;
-        }
-        if (!foodAdded) {
-            loot.add(foodPool.get(0).get());
-            foodAdded = true;
         }
 
-        // Полезное ванильное: один предмет с шансом supplyBonusChance (неизвестный id пропускается)
-        if (random.nextInt(100) < Config.SUPPLY_BONUS_CHANCE.get() && !Config.SUPPLY_BONUS_ITEMS.get().isEmpty()) {
+        // Полезное ванильное: один предмет с эффективным шансом F09 (неизвестный id пропускается)
+        int bonusChance = effectiveBonusChance(Config.SUPPLY_BONUS_CHANCE.get(), Config.SUPPLY_BONUS_WEIGHT.get());
+        if (random.nextInt(100) < bonusChance && !Config.SUPPLY_BONUS_ITEMS.get().isEmpty()) {
             java.util.List<String> bonusIds = new java.util.ArrayList<>();
             for (Object candidate : Config.SUPPLY_BONUS_ITEMS.get()) {
                 if (candidate instanceof String id) {

@@ -1,6 +1,6 @@
 # Подготовка окружения для разработки модов NeoForge 1.21.1 в VS Code
 
-> **Проект Outbreak 1.5.0.** Minecraft 1.21.1, NeoForge 21.1.268, Java 21, Gradle wrapper 9.2.1 (скачивается сам). Актуальные версии — в `gradle.properties`; сборка — `./gradlew clean build`, тесты — `./gradlew test` (36 юнит-тестов) и `./gradlew runGameTestServer` (468 GameTest, сервер без экрана). Инструкция ниже универсальна для модов NeoForge 1.21.1 в VS Code.
+> **Проект Outbreak 1.5.0.** Minecraft 1.21.1, NeoForge 21.1.268, Java 21, Gradle wrapper 9.2.1 (скачивается сам). Актуальные версии — в `gradle.properties`; сборка — `./gradlew clean build`, тесты — `./gradlew test` (36 юнит-тестов) и `./gradlew runGameTestServer` (469 GameTest, сервер без экрана). Инструкция ниже универсальна для модов NeoForge 1.21.1 в VS Code.
 
 Пошаговая инструкция «с нуля»: от установки Java до первого запуска мода в игре. Подходит для Windows, macOS и Linux (Ubuntu/Debian и Arch); отличия отмечены отдельно.
 

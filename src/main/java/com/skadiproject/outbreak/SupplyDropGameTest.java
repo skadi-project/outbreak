@@ -386,6 +386,95 @@ public class SupplyDropGameTest {
         }
     }
 
+    /** F09 (S81.2): формула весов — доли лекарств/еды и эффективный шанс бонуса. */
+    @GameTest(template = "empty_test", batch = "s741SupplyLoot")
+    public static void randomModeWeightFormula(GameTestHelper helper) {
+        // Чистые формулы F09
+        helper.assertTrue(SupplyDropHandler.randomMedicineStacks(3, 4, 3, 3) == 3,
+                "F09: дефолт N=7, веса 3:3 → 3 стака лекарств");
+        helper.assertTrue(SupplyDropHandler.randomFoodStacks(3, 4, 3, 3) == 4,
+                "F09: дефолт N=7, веса 3:3 → 4 стака еды");
+        helper.assertTrue(SupplyDropHandler.randomMedicineStacks(3, 4, 10, 1) == 6,
+                "F09: вес лекарств 10 против 1 → 6 стаков лекарств из 7");
+        helper.assertTrue(SupplyDropHandler.randomFoodStacks(3, 4, 10, 1) == 1,
+                "F09: вес лекарств 10 против 1 → 1 стак еды");
+        helper.assertTrue(SupplyDropHandler.randomMedicineStacks(3, 4, 1, 10) == 1,
+                "F09: вес лекарств 1 против 10 → 1 стак лекарств");
+        helper.assertTrue(SupplyDropHandler.randomFoodStacks(3, 4, 1, 10) == 6,
+                "F09: вес лекарств 1 против 10 → 6 стаков еды");
+        helper.assertTrue(SupplyDropHandler.randomMedicineStacks(1, 1, 5, 5) == 1
+                        && SupplyDropHandler.randomFoodStacks(1, 1, 5, 5) == 1,
+                "F09: минимум 1 лекарство и 1 еда при любых весах");
+        helper.assertTrue(SupplyDropHandler.effectiveBonusChance(50, 2) == 50,
+                "F09: дефолтный вес бонуса 2 сохраняет шанс 50%");
+        helper.assertTrue(SupplyDropHandler.effectiveBonusChance(50, 1) == 25,
+                "F09: вес бонуса 1 → половина шанса");
+        helper.assertTrue(SupplyDropHandler.effectiveBonusChance(50, 4) == 100,
+                "F09: вес бонуса 4 → двойной шанс, потолок 100%");
+        helper.assertTrue(SupplyDropHandler.effectiveBonusChance(80, 10) == 100,
+                "F09: вес бонуса 10 → потолок 100%");
+        helper.assertTrue(SupplyDropHandler.effectiveBonusChance(0, 10) == 0,
+                "F09: chance 0 → 0% независимо от веса");
+        helper.assertTrue(SupplyDropHandler.effectiveBonusChance(100, 1) == 50,
+                "F09: chance 100 при весе 1 → 50%");
+
+        // Проверка применения в buildCrateLoot: веса меняют число стаков, сохраняя минимумы
+        String savedMode = Config.SUPPLY_LOOT_MODE.get();
+        int savedMedItems = Config.SUPPLY_MED_ITEMS.get();
+        int savedFoodItems = Config.SUPPLY_FOOD_ITEMS.get();
+        int savedMedWeight = Config.SUPPLY_MED_WEIGHT.get();
+        int savedFoodWeight = Config.SUPPLY_FOOD_WEIGHT.get();
+        int savedAntidote = Config.SUPPLY_ANTIDOTE_CHANCE.get();
+        int savedBonusChance = Config.SUPPLY_BONUS_CHANCE.get();
+        int savedBonusWeight = Config.SUPPLY_BONUS_WEIGHT.get();
+        try {
+            Config.SUPPLY_LOOT_MODE.set("random");
+            Config.SUPPLY_MED_ITEMS.set(3);
+            Config.SUPPLY_FOOD_ITEMS.set(4);
+            Config.SUPPLY_ANTIDOTE_CHANCE.set(0);
+            Config.SUPPLY_BONUS_CHANCE.set(0);
+            Config.SUPPLY_MED_WEIGHT.set(10);
+            Config.SUPPLY_FOOD_WEIGHT.set(1);
+            for (int i = 0; i < 10; i++) {
+                java.util.List<ItemStack> loot = SupplyDropHandler.buildCrateLoot();
+                long food = loot.stream().filter(SupplyDropGameTest::isFood).count();
+                long med = loot.stream().filter(SupplyDropGameTest::isMedicine).count();
+                helper.assertTrue(food == 1, "F09 вес лекарств 10:1: еда = 1 стак, получено " + food);
+                helper.assertTrue(med >= 6 && med <= 7,
+                        "F09 вес лекарств 10:1: лекарств 6 (+1 отдельный антисептик 50%), получено " + med);
+            }
+            Config.SUPPLY_MED_WEIGHT.set(1);
+            Config.SUPPLY_FOOD_WEIGHT.set(10);
+            for (int i = 0; i < 10; i++) {
+                java.util.List<ItemStack> loot = SupplyDropHandler.buildCrateLoot();
+                long food = loot.stream().filter(SupplyDropGameTest::isFood).count();
+                long med = loot.stream().filter(SupplyDropGameTest::isMedicine).count();
+                helper.assertTrue(food == 6, "F09 вес лекарств 1:10: еда = 6 стаков, получено " + food);
+                helper.assertTrue(med >= 1 && med <= 2,
+                        "F09 вес лекарств 1:10: лекарств 1 (+1 отдельный антисептик 50%), получено " + med);
+            }
+            Config.SUPPLY_MED_WEIGHT.set(3);
+            Config.SUPPLY_FOOD_WEIGHT.set(3);
+            Config.SUPPLY_BONUS_CHANCE.set(50);
+            Config.SUPPLY_BONUS_WEIGHT.set(10);
+            for (int i = 0; i < 10; i++) {
+                java.util.List<ItemStack> loot = SupplyDropHandler.buildCrateLoot();
+                helper.assertTrue(loot.stream().anyMatch(SupplyDropGameTest::isVanillaBonus),
+                        "F09 вес бонуса 10 при chance 50 → эффективный 100%: бонус всегда (прогон " + i + ")");
+            }
+            helper.succeed();
+        } finally {
+            Config.SUPPLY_LOOT_MODE.set(savedMode);
+            Config.SUPPLY_MED_ITEMS.set(savedMedItems);
+            Config.SUPPLY_FOOD_ITEMS.set(savedFoodItems);
+            Config.SUPPLY_MED_WEIGHT.set(savedMedWeight);
+            Config.SUPPLY_FOOD_WEIGHT.set(savedFoodWeight);
+            Config.SUPPLY_ANTIDOTE_CHANCE.set(savedAntidote);
+            Config.SUPPLY_BONUS_CHANCE.set(savedBonusChance);
+            Config.SUPPLY_BONUS_WEIGHT.set(savedBonusWeight);
+        }
+    }
+
     /** S74.1: пустой пул полезного — ящик без бонуса, без падения (пустой список). */
     @GameTest(template = "empty_test", batch = "s741SupplyLoot")
     public static void emptyBonusPoolNoCrash(GameTestHelper helper) {

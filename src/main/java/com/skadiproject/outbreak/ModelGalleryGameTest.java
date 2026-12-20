@@ -43,7 +43,7 @@ public class ModelGalleryGameTest {
                 helper.absolutePos(new net.minecraft.core.BlockPos(2, 2, 2)).getY() + 1.0,
                 helper.absolutePos(new net.minecraft.core.BlockPos(2, 2, 2)).getCenter().z);
         int placed = ModelGallery.spawn(helper.getLevel(), player, ModelGallery.Group.CARRIERS, 1.0);
-        helper.assertTrue(placed == 16, "ожидалось 16 носителей, поставлено " + placed);
+        helper.assertTrue(placed == 24, "ожидалось 24 носителя (16 прежних + 8 новых 27–34), поставлено " + placed);
         helper.succeed();
     }
 
@@ -54,8 +54,8 @@ public class ModelGalleryGameTest {
                 helper.absolutePos(new net.minecraft.core.BlockPos(2, 2, 2)).getY() + 1.0,
                 helper.absolutePos(new net.minecraft.core.BlockPos(2, 2, 2)).getCenter().z);
         int placed = ModelGallery.spawn(helper.getLevel(), player, ModelGallery.Group.ALL, 1.0);
-        // 14 видов + 5 боссов + 16 носителей + зомби-житель = 36
-        helper.assertTrue(placed == 36, "в группе all ожидалось 36, поставлено " + placed);
+        // 14 видов + 5 боссов + 24 носителя + зомби-житель = 44
+        helper.assertTrue(placed == 44, "в группе all ожидалось 44, поставлено " + placed);
         helper.succeed();
     }
 
@@ -122,6 +122,14 @@ public class ModelGalleryGameTest {
         helper.assertTrue(ModelGallery.originFor("origin_cow") == MobOrigins.COW, "cow");
         helper.assertTrue(ModelGallery.originFor("origin_skeleton") == MobOrigins.SKELETON, "skeleton");
         helper.assertTrue(ModelGallery.originFor("origin_rabbit") == MobOrigins.RABBIT, "rabbit");
+        helper.assertTrue(ModelGallery.originFor("origin_bee") == MobOrigins.BEE, "bee");
+        helper.assertTrue(ModelGallery.originFor("origin_dolphin") == MobOrigins.DOLPHIN, "dolphin");
+        helper.assertTrue(ModelGallery.originFor("origin_fox") == MobOrigins.FOX, "fox");
+        helper.assertTrue(ModelGallery.originFor("origin_goat") == MobOrigins.GOAT, "goat");
+        helper.assertTrue(ModelGallery.originFor("origin_llama") == MobOrigins.LLAMA, "llama");
+        helper.assertTrue(ModelGallery.originFor("origin_panda") == MobOrigins.PANDA, "panda");
+        helper.assertTrue(ModelGallery.originFor("origin_polar_bear") == MobOrigins.POLAR_BEAR, "polar_bear");
+        helper.assertTrue(ModelGallery.originFor("origin_wolf") == MobOrigins.WOLF, "wolf");
         helper.assertTrue(ModelGallery.originFor("нет_такого") == 0, "неизвестный id → 0");
         helper.succeed();
     }

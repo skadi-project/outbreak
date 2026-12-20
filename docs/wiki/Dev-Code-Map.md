@@ -174,7 +174,7 @@ commit: 27d4674
 
 | Класс / скрипт | Роль | Страница |
 |---|---|---|
-| 63 класса `*GameTest` | 468 методов игровых тестов (включая `AuditFixesGameTest` с регрессиями 1.5.0) | [testing](Dev-Testing) |
+| 63 класса `*GameTest` | 469 методов игровых тестов (включая `AuditFixesGameTest` и `randomModeWeightFormula`) | [testing](Dev-Testing) |
 | `ResourceTextureTest` | Юнит-тест JUnit 5: ресурсы 1.3.0 — границы PNG, отсутствие заполнителя, `.mcmeta`, соответствие текстур реестру предметов (журнал `MAPPING.md` удалён) | [testing](Dev-Testing) |
 | `scripts/texture_swap.py` | Замена текстур релиза 1.3.0: `inventory`, `check-files`, `preview`, `provenance`, `sheet`, `confirm`, `apply`, `verify` | [структура проекта](Dev-Project-Structure) |
 

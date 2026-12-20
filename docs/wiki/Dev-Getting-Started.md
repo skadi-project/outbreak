@@ -25,7 +25,7 @@ commit: 27d4674
 ```bash
 ./gradlew build          # компиляция + jar в build/libs/
 ./gradlew test           # юнит-тесты (JUnit 5)
-./gradlew runGameTestServer  # 468 GameTest, сервер без экрана
+./gradlew runGameTestServer  # 469 GameTest, сервер без экрана
 ```
 
 Готовый jar: `build/libs/outbreak-1.5.0.jar` (имя берётся из `gradle.properties: mod_version`).

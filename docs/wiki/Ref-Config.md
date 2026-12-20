@@ -168,15 +168,15 @@ commit: 27d4674
 | `eventFogDays` | Int | `1` | 1–30 | Duration of the fog event in days. |
 | `supplyDropMinRadius` | Int | `200` | 0–4000 | Minimum distance (blocks) from the player to search for a supply crate spot. |
 | `supplyDropMaxRadius` | Int | `1000` | 16–4000 | Maximum distance (blocks) from the player to search for a supply crate spot. |
-| `supplyLootMode` | String | `random` | — | guaranteed | Режим лута ящика: `random` (по умолчанию) — случайный набор (≥1 лекарство из пула, отдельные шансы антидота/антисептика, ≥1 еда, бонус `supplyBonusItems` с шансом `supplyBonusChance`), `guaranteed` — прежний фиксированный набор 1.4.3. Веса `supply*Weight` на выбор в 1.5.0 не влияют (F09). |
+| `supplyLootMode` | String | `random` | — | guaranteed | Режим лута ящика: `random` (по умолчанию) — `N = supplyMedItems + supplyFoodItems` стаков лекарств/еды делятся весами `supplyMedWeight:supplyFoodWeight`, отдельные шансы антидота/антисептика, бонус `supplyBonusItems` с эффективным шансом `clamp(round(supplyBonusChance × supplyBonusWeight / 2), 0, 100)`; `guaranteed` — прежний фиксированный набор 1.4.3. |
 | `supplyBonusChance` | Int | `50` | 0–100 | Шанс (%) добавить ванильный полезный предмет (supplyBonusItems) к случайному луту ящика. |
 | `supplyBonusItems` | String | `minecraft:torch, minecraft:coal, minecraft:iron_ingot, minecraft:wheat, minecraft:wheat_seeds, minecraft:stick` | — | ID ванильных полезных предметов для случайного бонуса ящика; неизвестные id пропускаются, пустой пул — без бонуса. |
-| `supplyBonusWeight` | Int | `2` | 1–10 | Вес пула «полезное ванильное» (ключ объявлен в Config; в 1.5.0 на выбор лута не влияет — F09 отложен до решения владельца). |
-| `supplyMedWeight` | Int | `3` | 1–10 | Вес пула лекарств (ключ объявлен в Config; в 1.5.0 на выбор случайного лута не влияет — F09 отложен до решения владельца). |
-| `supplyFoodWeight` | Int | `3` | 1–10 | Вес пула еды (ключ объявлен в Config; в 1.5.0 на выбор случайного лута не влияет — F09 отложен до решения владельца). |
+| `supplyBonusWeight` | Int | `2` | 1–10 | Вес бонусного пула: эффективный шанс = `clamp(round(supplyBonusChance × supplyBonusWeight / 2), 0, 100)`; дефолт 2 сохраняет шанс, 1 — половина, 4+ — двойной с потолком 100%. |
+| `supplyMedWeight` | Int | `3` | 1–10 | Относительный вес пула лекарств против `supplyFoodWeight`: лекарств = `clamp(floor(N × supplyMedWeight / (supplyMedWeight + supplyFoodWeight)), 1, N−1)` стаков, где `N = supplyMedItems + supplyFoodItems`. |
+| `supplyFoodWeight` | Int | `3` | 1–10 | Относительный вес пула еды против `supplyMedWeight`: еды = `N − лекарств` стаков (минимум 1), где `N = supplyMedItems + supplyFoodItems`. |
 | `supplyDropAttempts` | Int | `20` | 1–100 | Random spot attempts before giving up (performance guard, rule 6). |
-| `supplyMedItems` | Int | `3` | 1–3 | Guaranteed medicine kinds in a supply crate (1 = bandage only). |
-| `supplyFoodItems` | Int | `4` | 1–4 | Guaranteed food kinds in a supply crate (up to 4 vanilla foods). |
+| `supplyMedItems` | Int | `3` | 1–3 | В `random`-режиме входит в `N = supplyMedItems + supplyFoodItems` (общее число стаков лекарств и еды, распределяемых по весам); в `guaranteed` — число обязательных видов лекарств (1 = только бинт). |
+| `supplyFoodItems` | Int | `4` | 1–4 | В `random`-режиме входит в `N = supplyMedItems + supplyFoodItems`; в `guaranteed` — число обязательных видов ванильной еды (до 4). |
 | `supplyAntidoteChance` | Int | `35` | 0–100 | Chance (%) of an antidote syringe in a supply crate. |
 | `supplyCrowdTimerMinutes` | Int | `5` | 1–60 | Minutes after the first crate opening before zombies converge on it. |
 | `supplyCrowdCount` | Int | `8` | 1–64 | Zombies that converge on an opened crate (capped by world budget). |

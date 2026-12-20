@@ -19,13 +19,13 @@ commit: 27d4674
 | Только юнит-тесты (JUnit 5) | `./gradlew test` |
 | Все GameTest (сервер без экрана) | `./gradlew runGameTestServer` |
 
-Последний прогон (1.5.0, S79.3): 468 методов `@GameTest` в 63 классах, 36 юнит-тестов
+Последний прогон (1.5.0, S81.2): 469 методов `@GameTest` в 63 классах, 36 юнит-тестов
 JUnit 5 в `src/test` (включая `ResourceTextureTest`) и модульные тесты
 скриптов `python3 -m unittest discover -s scripts -p "test_*.py"`.
 GameTest падает сборкой при провале (сервер крашится по умолчанию при
 отсутствии тестов — включено в run-конфигурации ModDevGradle).
 
-## Что покрыто GameTest (63 класса, 468 методов `@GameTest`)
+## Что покрыто GameTest (63 класса, 469 методов `@GameTest`)
 
 | Класс | Система |
 |---|---|
@@ -34,7 +34,7 @@ GameTest падает сборкой при провале (сервер кра�
 | `EventSchedulerGameTest` | Планировщик событий, конфликты, длительность |
 | `BloodMoonGameTest` / `BlueMoonGameTest` | Множители лун |
 | `HordeFogGameTest` | Орда и туман |
-| `SupplyDropGameTest` | Ящик с припасами |
+| `SupplyDropGameTest` | Ящик с припасами; `randomModeWeightFormula` — формула F09 весов лекарств/еды/бонуса; `ModelGalleryGameTest` — 24 носителя в галерее |
 | `VillageRaidGameTest` / `VillagerProtectionGameTest` / `RemoteVillageGameTest` | Деревни |
 | `EndBlockGameTest` / `NetherGameTest` | Измерения |
 | `DimensionConfigGameTest` / `ErrorHandlingGameTest` | Конфиги, устойчивость |

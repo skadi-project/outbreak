@@ -111,7 +111,7 @@
 | `ZombieGlowLayer` / `ZombieEmpoweredLayer` / `ZombieRotLayer` | Слои свечения (17 видов), усиленного облика боссов, гнили двойника |
 | `ClientPerfHandler` | Клиентские команды `/outbreak perf measure|models`, замер времени кадра |
 
-GameTest-классы: 63 класса `*GameTest` в `src/main/java/com/skadiproject/outbreak/` (468 методов `@GameTest`); полный список и покрытие — в `docs/wiki/Dev-Testing.md` и `audit/AUDIT_CODE.md`. Юнит-тесты: 5 классов, 36 `@Test` в `src/test/java/com/skadiproject/outbreak/`.
+GameTest-классы: 63 класса `*GameTest` в `src/main/java/com/skadiproject/outbreak/` (469 методов `@GameTest`); полный список и покрытие — в `docs/wiki/Dev-Testing.md` и `audit/AUDIT_CODE.md`. Юнит-тесты: 5 классов, 36 `@Test` в `src/test/java/com/skadiproject/outbreak/`.
 
 ## 2. Ключи конфига
 
