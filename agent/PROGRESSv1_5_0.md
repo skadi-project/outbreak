@@ -64,13 +64,13 @@ progress150 check
 | Параметр            | Значение         |
 | ------------------- | ---------------- |
 | Обновлено | 2026-12-20 20:32 |
-| Текущий этап | S81 |
-| Текущая задача | S81.3 |
-| Выполнено задач | 13 из 14 |
+| Текущий этап | все этапы выполнены |
+| Текущая задача | нет |
+| Выполнено задач | 14 из 14 |
 | Базовая версия мода | 1.4.4            |
 | Открытых блокеров | 0 |
 
-**Следующий шаг:** S81.3, Передача локального JAR 1.5.0, md5 и заметок; публикация не выполняется без разрешения.
+**Следующий шаг:** все задачи выполнены.
 
 ## Окружение
 
@@ -111,8 +111,8 @@ progress150 check
 | S78 | Порядок в файлах проекта | 3 / 3 | ✅ | 1.5.0 |
 | S79 | Ревизия кода | 3 / 3 | ✅ | 1.5.0 |
 | S80 | Ревизия документации | 3 / 3 | ✅ | 1.5.0 |
-| S81 | Регрессия, приёмка, релиз 1.5.0 | 2 / 3 | 🟦 | 1.5.0 |
-|  | **Итого** | **13 / 14** |  |  |
+| S81 | Регрессия, приёмка, релиз 1.5.0 | 3 / 3 | ✅ | 1.5.0 |
+|  | **Итого** | **14 / 14** |  |  |
 
 ## Задачи по этапам
 
@@ -181,15 +181,15 @@ progress150 check
 
 ### S81. Регрессия, приёмка, релиз 1.5.0
 
-**Статус этапа:** 🟦 · **Начат:** 2026-12-20 · **Закончен:** —
+**Статус этапа:** ✅ · **Начат:** 2026-12-20 · **Закончен:** 2026-12-20
 
 | Задача | Что сделать | Статус | Коммит | Заметки и результат проверки |
 |:------:| --- |:------:|:------:| --- |
 | S81.1 | Версия 1.5.0, clean build, test, GameTest (2 прогона), сервер на чистом мире и копии 1.4.4, все скрипты, JAR + md5, окружение | ✅ | f17527f | mod_version=1.5.0; ./gradlew clean build BUILD SUCCESSFUL; build/libs/outbreak-1.5.0.jar 506765 Б, md5 115f012c11a8273e4b8c955953aaacd6; neoforge.mods.toml version=1.5.0, LICENSE в jar; ./gradlew test 36 тестов 0 падений 15 skipped; ./gradlew runGameTestServer All 468 required tests passed (18m03s; второй полный зелёный прогон после S79.3); smoke runServer во временных каталогах: чистый мир Done 3.836s + консольные cap/cap 100/cap, копия мира 1.4.4 (Новый мир (17)) Done 0.709s — NBT wave day=1 wave=3 сохранены, event supply_drop:1 сохранён, limb_data/infection_data без изменений, 0 ERROR; доп. копия мира 1.4.2 (Новый мир (8)) Done 0.780s — wave=5, blue_moon:3, травмы частей и Stage 1 сохранены; test_compat 4/4, test_zombie_textures 46/46, creative_inventory check OK 11/11, model_catalog check OK 46, docs_check check Документация согласована, stale пуст, локальные ссылки 0 битых. Окружение/журнал обновлены. |
 | S81.2 | Приёмка человеком по матрице (структура/документы, исправленные дефекты, регрессия 1.4.4, мультиплеер), request-check → check-result → done | ✅ | 0c37c4a | Владелец подтвердил приёмку 1.5.0 («всё ок») по checks/CHECK-S81.2-02.md после доработок F09/F15. Авто-проверки: ./gradlew clean build BUILD SUCCESSFUL; 36 юнит-тестов; runGameTestServer All 469 required tests passed (10m23s); JAR build/libs/outbreak-1.5.0.jar 507569 Б md5 3c995c57f5f1f3e9a212eac3d3f15eff; smoke чистого мира 0 ERROR; docs_check — Документация согласована, stale пуст; creative_inventory/model_catalog/test_compat/test_zombie_textures OK. |
-| S81.3 | Передача локального JAR 1.5.0, md5 и заметок; публикация не выполняется без разрешения | 🟦 |  |  |
+| S81.3 | Передача локального JAR 1.5.0, md5 и заметок; публикация не выполняется без разрешения | ✅ | 227421b | Локальный артефакт передан: build/libs/outbreak-1.5.0.jar, 507569 байт, md5 3c995c57f5f1f3e9a212eac3d3f15eff; заметки к релизу — README.md, CHANGELOG.md [1.5.0], отчёты audit/ (FILE_INVENTORY.md, AUDIT_CODE.md, AUDIT_DOCS.md, TODO.md), чек-листы checks/CHECK-S81.2-01.md/02.md. Публикация (Modrinth/CurseForge/GitHub Release) не выполнялась — нужно отдельное разрешение владельца (правило 10). |
 
-> _не заполнено_
+> S81.1: clean build, 36 юнит-тестов, GameTest 469/469, smoke чистого мира и копий 1.4.4/1.4.2 без ERROR; S81.2: приёмка владельцем подтверждена («всё ок») после доработок F09 (формула весов лута) и F15 (8 носителей в галерее/моделях); S81.3: JAR build/libs/outbreak-1.5.0.jar (507569 Б, md5 3c995c57f5f1f3e9a212eac3d3f15eff) и заметки переданы локально, публикация не выполнялась.
 
 **Проверка этапа:** все проверки и пункты матрицы подтверждены, docs_check.py check чистый, артефакт 1.5.0 передан локально.
 
@@ -210,6 +210,7 @@ progress150 check
 | 11 | 2026-12-20 17:49 | S80.3 | 2e0646a | Независимо проверены все 77 страниц wiki, _meta, README, CHANGELOG, DOCS_AGENT/ENV/PERF/inventory/TAB_SPEC/audit. Исправлены: README (1.5.0, ссылки на v1_5_0, дерево, 43 яйца/23 носителя, 47+17+5=69 PNG, шина в вкладке, команды/лимиты/дефолты, Releases, удалены ссылки на docs/textures/*), CHANGELOG [1.5.0] (F01-F08/F10/F13/F14, S01-S05, уборка, документация, F09/F15), DOCS_AGENT (структура), ENV (версии/ссылки), PERF (раздел 1.5.0: 11 item/69 zombie PNG), inventory переписана (110 classes, 178 Java, 204/18 keys, 5 packets, 112 lang), TAB_SPEC (43 яйца), audit/TODO (F09/F15), About-Overview/Dev-Project-Structure/Dev-HowTo-Config, удалены ссылки на удалённый MAPPING.md; Config-Overview/Config-Datapacks возвращены в draft после stale/правок. Проверки: локальные ссылки README/docs/audit — 0 битых; docs_check check — Документация согласована, stale пуст; creative_inventory check OK; model_catalog check OK (46); test_compat 4/4; test_zombie_textures 46/46; ./gradlew build BUILD SUCCESSFUL; ./gradlew test — 36 тестов. F15: ModelGallery не знает 8 носителей 27-34 — записано в audit/TODO.md, CHANGELOG, Dev-Known-Issues; код не менялся. |
 | 12 | 2026-12-20 18:11 | S81.1 | f17527f | mod_version=1.5.0; ./gradlew clean build BUILD SUCCESSFUL; build/libs/outbreak-1.5.0.jar 506765 Б, md5 115f012c11a8273e4b8c955953aaacd6; neoforge.mods.toml version=1.5.0, LICENSE в jar; ./gradlew test 36 тестов 0 падений 15 skipped; ./gradlew runGameTestServer All 468 required tests passed (18m03s; второй полный зелёный прогон после S79.3); smoke runServer во временных каталогах: чистый мир Done 3.836s + консольные cap/cap 100/cap, копия мира 1.4.4 (Новый мир (17)) Done 0.709s — NBT wave day=1 wave=3 сохранены, event supply_drop:1 сохранён, limb_data/infection_data без изменений, 0 ERROR; доп. копия мира 1.4.2 (Новый мир (8)) Done 0.780s — wave=5, blue_moon:3, травмы частей и Stage 1 сохранены; test_compat 4/4, test_zombie_textures 46/46, creative_inventory check OK 11/11, model_catalog check OK 46, docs_check check Документация согласована, stale пуст, локальные ссылки 0 битых. Окружение/журнал обновлены. |
 | 13 | 2026-12-20 20:32 | S81.2 | 0c37c4a | Владелец подтвердил приёмку 1.5.0 («всё ок») по checks/CHECK-S81.2-02.md после доработок F09/F15. Авто-проверки: ./gradlew clean build BUILD SUCCESSFUL; 36 юнит-тестов; runGameTestServer All 469 required tests passed (10m23s); JAR build/libs/outbreak-1.5.0.jar 507569 Б md5 3c995c57f5f1f3e9a212eac3d3f15eff; smoke чистого мира 0 ERROR; docs_check — Документация согласована, stale пуст; creative_inventory/model_catalog/test_compat/test_zombie_textures OK. |
+| 14 | 2026-12-20 20:32 | S81.3 | 227421b | Локальный артефакт передан: build/libs/outbreak-1.5.0.jar, 507569 байт, md5 3c995c57f5f1f3e9a212eac3d3f15eff; заметки к релизу — README.md, CHANGELOG.md [1.5.0], отчёты audit/ (FILE_INVENTORY.md, AUDIT_CODE.md, AUDIT_DOCS.md, TODO.md), чек-листы checks/CHECK-S81.2-01.md/02.md. Публикация (Modrinth/CurseForge/GitHub Release) не выполнялась — нужно отдельное разрешение владельца (правило 10). |
 
 ## Журнал сессий
 
