@@ -63,14 +63,14 @@ progress150 check
 
 | Параметр            | Значение         |
 | ------------------- | ---------------- |
-| Обновлено | 2026-12-20 17:49 |
+| Обновлено | 2026-12-20 18:11 |
 | Текущий этап | S81 |
-| Текущая задача | S81.1 |
-| Выполнено задач | 11 из 14 |
+| Текущая задача | S81.2 |
+| Выполнено задач | 12 из 14 |
 | Базовая версия мода | 1.4.4            |
 | Открытых блокеров | 0 |
 
-**Следующий шаг:** S81.1, Версия 1.5.0, clean build, test, GameTest (2 прогона), сервер на чистом мире и копии 1.4.4, все скрипты, JAR + md5, окружение.
+**Следующий шаг:** S81.2, Приёмка человеком по матрице (структура/документы, исправленные дефекты, регрессия 1.4.4, мультиплеер), request-check → check-result → done.
 
 ## Окружение
 
@@ -109,8 +109,8 @@ progress150 check
 | S78 | Порядок в файлах проекта | 3 / 3 | ✅ | 1.5.0 |
 | S79 | Ревизия кода | 3 / 3 | ✅ | 1.5.0 |
 | S80 | Ревизия документации | 3 / 3 | 🟨 | 1.5.0 |
-| S81 | Регрессия, приёмка, релиз 1.5.0 | 0 / 3 | 🟦 | 1.5.0 |
-|  | **Итого** | **11 / 14** |  |  |
+| S81 | Регрессия, приёмка, релиз 1.5.0 | 1 / 3 | 🟦 | 1.5.0 |
+|  | **Итого** | **12 / 14** |  |  |
 
 ## Задачи по этапам
 
@@ -183,7 +183,7 @@ progress150 check
 
 | Задача | Что сделать | Статус | Коммит | Заметки и результат проверки |
 |:------:| --- |:------:|:------:| --- |
-| S81.1 | Версия 1.5.0, clean build, test, GameTest (2 прогона), сервер на чистом мире и копии 1.4.4, все скрипты, JAR + md5, окружение | 🟦 |  |  |
+| S81.1 | Версия 1.5.0, clean build, test, GameTest (2 прогона), сервер на чистом мире и копии 1.4.4, все скрипты, JAR + md5, окружение | ✅ | f17527f | mod_version=1.5.0; ./gradlew clean build BUILD SUCCESSFUL; build/libs/outbreak-1.5.0.jar 506765 Б, md5 115f012c11a8273e4b8c955953aaacd6; neoforge.mods.toml version=1.5.0, LICENSE в jar; ./gradlew test 36 тестов 0 падений 15 skipped; ./gradlew runGameTestServer All 468 required tests passed (18m03s; второй полный зелёный прогон после S79.3); smoke runServer во временных каталогах: чистый мир Done 3.836s + консольные cap/cap 100/cap, копия мира 1.4.4 (Новый мир (17)) Done 0.709s — NBT wave day=1 wave=3 сохранены, event supply_drop:1 сохранён, limb_data/infection_data без изменений, 0 ERROR; доп. копия мира 1.4.2 (Новый мир (8)) Done 0.780s — wave=5, blue_moon:3, травмы частей и Stage 1 сохранены; test_compat 4/4, test_zombie_textures 46/46, creative_inventory check OK 11/11, model_catalog check OK 46, docs_check check Документация согласована, stale пуст, локальные ссылки 0 битых. Окружение/журнал обновлены. |
 | S81.2 | Приёмка человеком по матрице (структура/документы, исправленные дефекты, регрессия 1.4.4, мультиплеер), request-check → check-result → done | ⬜ |  |  |
 | S81.3 | Передача локального JAR 1.5.0, md5 и заметок; публикация не выполняется без разрешения | ⬜ |  |  |
 
@@ -206,6 +206,7 @@ progress150 check
 | 9 | 2026-12-20 17:28 | S80.1 | ed83a82 | Обновлён audit/AUDIT_DOCS.md: полная таблица 94 файлов (77 wiki + 17 meta), 73 обязательных страницы созданы, 74 stale, 5 reviewed, 15 без статуса; docs_check.py check: 0 ошибок, 11 предупреждений (все stale), source-файлы существуют, битых ссылок/сирот/маркеров нет; docs/ содержит только wiki/ и _meta/. Зафиксированы новые известные расхождения (удалённые densityBase/densityPerWave в 6 страницах, Dev-Getting-Started 313 GameTest/1.4.1, Ref-Config 140 некорректных строк/неверный maxZombiesPerPlayer, устаревшие INVENTORY/Ref-Model-Catalog, README/CHANGELOG). Структурные ошибки отсутствуют. |
 | 10 | 2026-12-20 17:43 | S80.2 | 5170486 | Сверены все 77 страниц wiki и 4 _meta с кодом 1.5.0; исправлены Ref-Config (222 ключа=204+18, корректные дефолты/диапазоны, отдельные строки infectAnimalChance/maxHpArm/maxHpLeg, maxZombiesPerPlayer=0, F09 в supply*Weight), команды (cap/player/world, /outbreakstate), плотность (100+100x(волна-1+дни/10)), 43 яйца, 47+17+5=69 PNG, 112 ключей lang, 46 id каталога, 468 GameTest в 63 классах; Ref-Events переписан по @SubscribeEvent; event NBT тип:старт:тики; wave/event/persistence/network/config-страницы; перегенерированы INVENTORY.md (11/11) и Ref-Model-Catalog.md (46), скрипты дополнены 8 носителями 27-34; найдено F15 ModelGallery 8 новых носителей не в галерее — audit/TODO.md; ./gradlew build BUILD SUCCESSFUL; creative_inventory check OK; model_catalog check OK; docs_check check: Документация согласована, stale пуст. |
 | 11 | 2026-12-20 17:49 | S80.3 | 2e0646a | Независимо проверены все 77 страниц wiki, _meta, README, CHANGELOG, DOCS_AGENT/ENV/PERF/inventory/TAB_SPEC/audit. Исправлены: README (1.5.0, ссылки на v1_5_0, дерево, 43 яйца/23 носителя, 47+17+5=69 PNG, шина в вкладке, команды/лимиты/дефолты, Releases, удалены ссылки на docs/textures/*), CHANGELOG [1.5.0] (F01-F08/F10/F13/F14, S01-S05, уборка, документация, F09/F15), DOCS_AGENT (структура), ENV (версии/ссылки), PERF (раздел 1.5.0: 11 item/69 zombie PNG), inventory переписана (110 classes, 178 Java, 204/18 keys, 5 packets, 112 lang), TAB_SPEC (43 яйца), audit/TODO (F09/F15), About-Overview/Dev-Project-Structure/Dev-HowTo-Config, удалены ссылки на удалённый MAPPING.md; Config-Overview/Config-Datapacks возвращены в draft после stale/правок. Проверки: локальные ссылки README/docs/audit — 0 битых; docs_check check — Документация согласована, stale пуст; creative_inventory check OK; model_catalog check OK (46); test_compat 4/4; test_zombie_textures 46/46; ./gradlew build BUILD SUCCESSFUL; ./gradlew test — 36 тестов. F15: ModelGallery не знает 8 носителей 27-34 — записано в audit/TODO.md, CHANGELOG, Dev-Known-Issues; код не менялся. |
+| 12 | 2026-12-20 18:11 | S81.1 | f17527f | mod_version=1.5.0; ./gradlew clean build BUILD SUCCESSFUL; build/libs/outbreak-1.5.0.jar 506765 Б, md5 115f012c11a8273e4b8c955953aaacd6; neoforge.mods.toml version=1.5.0, LICENSE в jar; ./gradlew test 36 тестов 0 падений 15 skipped; ./gradlew runGameTestServer All 468 required tests passed (18m03s; второй полный зелёный прогон после S79.3); smoke runServer во временных каталогах: чистый мир Done 3.836s + консольные cap/cap 100/cap, копия мира 1.4.4 (Новый мир (17)) Done 0.709s — NBT wave day=1 wave=3 сохранены, event supply_drop:1 сохранён, limb_data/infection_data без изменений, 0 ERROR; доп. копия мира 1.4.2 (Новый мир (8)) Done 0.780s — wave=5, blue_moon:3, травмы частей и Stage 1 сохранены; test_compat 4/4, test_zombie_textures 46/46, creative_inventory check OK 11/11, model_catalog check OK 46, docs_check check Документация согласована, stale пуст, локальные ссылки 0 битых. Окружение/журнал обновлены. |
 
 ## Журнал сессий
 
