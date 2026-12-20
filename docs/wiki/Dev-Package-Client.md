@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/WaveHUD.java, src/main/java/com/skadiproject/outbreak/WaveHUDRenderer.java, src/main/java/com/skadiproject/outbreak/EventClientHandler.java, src/main/java/com/skadiproject/outbreak/InfectionSymptomsHandler.java, src/main/java/com/skadiproject/outbreak/InfectedZombieRenderer.java, src/main/java/com/skadiproject/outbreak/InfectedZombieClient.java, src/main/java/com/skadiproject/outbreak/InfectedZombieVillagerRenderer.java, src/main/java/com/skadiproject/outbreak/ZombieGlowLayer.java, src/main/java/com/skadiproject/outbreak/ZombieEmpoweredLayer.java, src/main/java/com/skadiproject/outbreak/ZombieRotLayer.java, src/main/java/com/skadiproject/outbreak/ClientPerfHandler.java, src/main/java/com/skadiproject/outbreak/LimbHUD.java, src/main/java/com/skadiproject/outbreak/LimbHUDState.java]
 updated: 2026-12-20
-commit: d12bc7c
+commit: 6e5d211
 ---
 
 # Пакет client

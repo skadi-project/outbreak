@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [build.gradle, src/main/java/com/skadiproject/outbreak, src/test/java/com/skadiproject/outbreak, agent/PROGRESSv1_4_4.md, src/main/java/com/skadiproject/outbreak/TextureRegistryGameTest.java, src/main/java/com/skadiproject/outbreak/ModelGalleryGameTest.java, src/main/java/com/skadiproject/outbreak/PerfVerdictGameTest.java, src/main/java/com/skadiproject/outbreak/LimbDataGameTest.java, src/main/java/com/skadiproject/outbreak/LimbDamageGameTest.java, src/main/java/com/skadiproject/outbreak/LimbEffectGameTest.java]
 updated: 2026-12-20
-commit: d12bc7c
+commit: 6e5d211
 ---
 
 # Тестирование

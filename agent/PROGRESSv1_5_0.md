@@ -92,6 +92,13 @@ progress150 check
 | `test_zombie_textures.py` | 46 тестов, OK |
 | `creative_inventory.py check` | **FAIL** (базовое расхождение): предметов/блоков в коде 11, в каталоге 10; в каталоге нет `outbreak:splint` и 8 носителей (bee, dolphin, fox, goat, llama, panda, polar_bear, wolf); обновить каталог в S80 |
 | `git status --ignored` | рабочее дерево до правок S77.1: `M gradle.properties`, `?? TODO.md`; игнорируются `.eclipse/`, `.gradle/`, `.vscode/`, `bin/`, `build/`, `checks/*`, `run/`, `run-gametest/`, `reports/*`, `scripts/__pycache__/`, `debug.txt` (исторические `agent/`, `checks/`, `reports/` не трогаем) |
+| S81.1: версия и сборка | `gradle.properties: mod_version=1.5.0`; `./gradlew clean build` — BUILD SUCCESSFUL; `build/libs/outbreak-1.5.0.jar` — 506 765 байт, md5 `115f012c11a8273e4b8c955953aaacd6`; `neoforge.mods.toml` в jar: version="1.5.0", LICENSE на месте |
+| S81.1: юнит-тесты | `./gradlew test` (в составе clean build): 36 тестов, 0 падений, 15 пропущено (рефлексивные OutbreakTest без NeoForge в classpath) |
+| S81.1: GameTest | `./gradlew runGameTestServer`: All 468 required tests passed :) (18m03s; тесты ~15с, долгое сохранение тестового мира); с полным прогоном S79.3 (468/468) — два полных зелёных прогона |
+| S81.1: smoke сервера (чистый мир) | Временный каталог вне репозитория (`/tmp/opencode/smoke-clean`), `runServer` с init-script: `Outbreak 1.5.0 (outbreak)`, `Done (3.836s)!`; консольные `/outbreak cap`, `cap 100`, `cap` — `Max zombies per world 100`, `∞` до; `Stopping server`, 0 ERROR/исключений |
+| S81.1: smoke копии мира 1.4.4 | Копия `run/saves/Новый мир (17)` (level.dat 1.4.4) в `/tmp/opencode/smoke-copy144`: `Done (0.709s)!`, 0 ERROR; NBT до/после: wave state `day=1, wave=3, madness=0, bossWave=0` и event `active=[supply_drop:1]` сохранены, playerdata `limb_data` (Hp/MaxHp) и `infection_data` (Stage 0) без изменений |
+| S81.1: smoke старого мира (1.4.2) | Доп. копия `run/saves/Новый мир (8)` в `/tmp/opencode/smoke-old142`: `Done (0.780s)!`, 0 ERROR; сохранены `wave=5`, `blue_moon:3`, травмы частей `Hp=[17,12,8,5,4,9]` и стадия заражения 1 (`StageTicksLeft=5580`) |
+| S81.1: скрипты | `test_compat.py` 4/4 OK; `test_zombie_textures.py` 46/46 OK; `creative_inventory.py check` OK (11/11); `model_catalog.py check` OK (46 записей); локальные ссылки README/docs/audit — 0 битых; `docs_check.py check` — см. финальную сверку |
 | Примечание по сети | во время S77.1 `maven.neoforged.net` через DNS отдавал недоступные CDN-IP (.44/.45); зависимости разрешены через временный локальный CONNECT-прокси на рабочий IP `37.19.202.47` (вне репозитория, в коммит не входит); после загрузки кэш Gradle заполнен |
 
 ## Сводка по этапам
@@ -102,7 +109,7 @@ progress150 check
 | S78 | Порядок в файлах проекта | 3 / 3 | ✅ | 1.5.0 |
 | S79 | Ревизия кода | 3 / 3 | ✅ | 1.5.0 |
 | S80 | Ревизия документации | 3 / 3 | 🟨 | 1.5.0 |
-| S81 | Регрессия, приёмка, релиз 1.5.0 | 0 / 3 | ⬜ | 1.5.0 |
+| S81 | Регрессия, приёмка, релиз 1.5.0 | 0 / 3 | 🟦 | 1.5.0 |
 |  | **Итого** | **11 / 14** |  |  |
 
 ## Задачи по этапам
@@ -172,11 +179,11 @@ progress150 check
 
 ### S81. Регрессия, приёмка, релиз 1.5.0
 
-**Статус этапа:** ⬜ · **Начат:** — · **Закончен:** —
+**Статус этапа:** 🟦 · **Начат:** 2026-12-20 · **Закончен:** —
 
 | Задача | Что сделать | Статус | Коммит | Заметки и результат проверки |
 |:------:| --- |:------:|:------:| --- |
-| S81.1 | Версия 1.5.0, clean build, test, GameTest (2 прогона), сервер на чистом мире и копии 1.4.4, все скрипты, JAR + md5, окружение | ⬜ |  |  |
+| S81.1 | Версия 1.5.0, clean build, test, GameTest (2 прогона), сервер на чистом мире и копии 1.4.4, все скрипты, JAR + md5, окружение | 🟦 |  |  |
 | S81.2 | Приёмка человеком по матрице (структура/документы, исправленные дефекты, регрессия 1.4.4, мультиплеер), request-check → check-result → done | ⬜ |  |  |
 | S81.3 | Передача локального JAR 1.5.0, md5 и заметок; публикация не выполняется без разрешения | ⬜ |  |  |
 

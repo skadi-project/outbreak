@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [build.gradle, gradle.properties, CHANGELOG.md, agent/PROGRESSv1_4_1.md, src/main/java/com/skadiproject/outbreak/TextureRegistry.java]
 updated: 2026-12-20
-commit: d12bc7c
+commit: 6e5d211
 ---
 
 # Сборка и публикация
@@ -27,7 +27,7 @@ commit: d12bc7c
 
 Сборка 1.4.4 (правки владельца по итогам игры, S76.2v7; события честные тики, 5 яиц «Заражённая», козий рог 10%, ванильный рейд знамения запрещён): `build/libs/outbreak-1.4.4.jar` — 500 770 байт; `./gradlew clean build` и `./gradlew runGameTestServer` — 459 из 459. Версия мода `mod_version = 1.4.4` в `gradle.properties` (jar и `neoforge.mods.toml`). Публикация не выполнялась — отдельное явное разрешение владельца (правило 10).
 
-Сборка 1.5.0 (служебный релиз: порядок в файлах, ревизия `src/`, ревизия документации): `build/libs/outbreak-1.5.0.jar`; `./gradlew clean build` и `./gradlew runGameTestServer` — 468 из 468; `python3 scripts/test_compat.py` — OK; `python3 scripts/docs_check.py check` — «Документация согласована.». Публикация не выполнялась (правило 10).
+Сборка 1.5.0 (служебный релиз: порядок в файлах, ревизия `src/`, ревизия документации): `build/libs/outbreak-1.5.0.jar` — 506 765 байт, md5 `115f012c11a8273e4b8c955953aaacd6`; `./gradlew clean build` — BUILD SUCCESSFUL (36 юнит-тестов: 21 выполнен, 15 пропущено рефлексивных без NeoForge в classpath); `./gradlew runGameTestServer` — All 468 required tests passed (S79.3: 468/468; S81.1: 468/468, 18m03s); `python3 scripts/test_compat.py` — 4/4 OK; `test_zombie_textures.py` — 46/46 OK; smoke выделенного сервера: чистый мир — `Done (3.836s)`, копия мира 1.4.4 — `Done (0.709s)` без сброса волн/событий/частей/заражения, 0 ERROR/исключений; `python3 scripts/docs_check.py check` — «Документация согласована.». Публикация не выполнялась (правило 10).
 
 ## Версии
 

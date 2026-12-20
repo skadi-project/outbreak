@@ -4,7 +4,7 @@ audience: admin
 status: reviewed
 source: [src/main/java/com/skadiproject/outbreak/Config.java]
 updated: 2026-12-20
-commit: d12bc7c
+commit: 6e5d211
 ---
 
 # Готовые пресеты

@@ -4,7 +4,7 @@ audience: all
 status: draft
 source: [README.md, src/main/java/com/skadiproject/outbreak/Outbreak.java, gradle.properties, src/main/java/com/skadiproject/outbreak/TextureRegistry.java, src/main/java/com/skadiproject/outbreak/Limb.java, src/main/java/com/skadiproject/outbreak/Config.java, src/main/java/com/skadiproject/outbreak/ClientConfig.java, CHANGELOG.md, agent/PROGRESSv1_4_1.md]
 updated: 2026-12-20
-commit: d12bc7c
+commit: 6e5d211
 ---
 
 # О моде

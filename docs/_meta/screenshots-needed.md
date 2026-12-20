@@ -4,7 +4,7 @@ audience: all
 status: draft
 source: [DOCS_AGENT.md]
 updated: 2026-12-20
-commit: d12bc7c
+commit: 6e5d211
 ---
 
 # Нужные скриншоты
