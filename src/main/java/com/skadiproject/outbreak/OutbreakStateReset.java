@@ -58,6 +58,8 @@ public final class OutbreakStateReset {
         // Индексы и очереди
         StorageIndex.clear();
         RemoteVillageInfection.resetForTests();
+        MobReplacementHandler.clearPendingForTests();
+        PerformanceBudget.resetForTests();
 
         // Лимиты и особенности видов
         ZombieCapHandler.resetForTests();
@@ -66,6 +68,7 @@ public final class OutbreakStateReset {
 
         // Прочие статические кэши мода
         TextureFallback.resetForTests();
+        LimbSyncPacket.clearCacheForTests();
         PlayerInfectionHandler.clearProtectedNotices();
 
         Outbreak.LOGGER.debug("[Outbreak] Static world state reset");

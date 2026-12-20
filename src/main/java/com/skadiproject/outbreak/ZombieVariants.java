@@ -9,14 +9,12 @@ import java.util.Map;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
-import com.mojang.serialization.JsonOps;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.profiling.ProfilerFiller;
-import net.neoforged.neoforge.resource.ContextAwareReloadListener;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
 
 /**
@@ -38,8 +36,6 @@ public final class ZombieVariants {
 
     private static volatile Map<String, ZombieVariant> byId = Map.of();
     private static volatile List<ZombieVariant> sorted = List.of();
-    /** Кумулятивные веса по волнам: волна → сумма весов видов с волной ≤ неё. */
-    private static volatile Map<Integer, Long> cumulativeWeights = Map.of();
 
     private ZombieVariants() {
     }

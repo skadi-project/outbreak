@@ -39,50 +39,34 @@ public class HordeFogGameTest {
         return EventState.get(overworld);
     }
 
-    @GameTest(template = "empty_test", batch = "s573DaytimeHorde", timeoutTicks = 900)
+    @GameTest(template = "empty_test", batch = "s573DaytimeHorde", timeoutTicks = 600)
     public static void daytimeHordeStartsWithOneBudgetedBatch(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        double outerRadius = Config.HORDE_INNER_RADIUS.get() + Config.HORDE_RING_WIDTH.get();
-        BlockPos center = helper.absolutePos(new BlockPos(2, 1, 2)).offset(0, 0, 512);
-        int chunkRadius = (int) Math.ceil(outerRadius / 16);
-        var chunks = new ArrayList<ChunkPos>();
-        var arenaChunks = new ArrayList<ChunkPos>();
-        ChunkPos centerChunk = new ChunkPos(center);
-        // F06: чанк становится ENTITY_TICKING, только когда загружены его соседи;
-        // форсируем окрестность на 1 чанк шире, а ждём/проверяем только арену (5x5).
-        int loadRadius = chunkRadius + 1;
-        for (int dx = -loadRadius; dx <= loadRadius; dx++) {
-            for (int dz = -loadRadius; dz <= loadRadius; dz++) {
-                var pos = new ChunkPos(centerChunk.x + dx, centerChunk.z + dz);
-                level.setChunkForced(pos.x, pos.z, true);
-                chunks.add(pos);
-                if (Math.abs(dx) <= chunkRadius && Math.abs(dz) <= chunkRadius) {
-                    arenaChunks.add(pos);
-                }
-            }
-        }
-        // Если условие не выполнится до таймаута, тест не дойдёт до thenExecute —
-        // освобождаем forced-чанки заранее (за 20 тиков до таймаута), чтобы не копить их.
-        helper.runAfterDelay(880, () -> releaseForcedChunks(level, chunks));
-        helper.startSequence().thenWaitUntil(() -> {
-            for (ChunkPos pos : arenaChunks) {
-                helper.assertTrue(level.areEntitiesLoaded(pos.toLong())
-                                && level.isPositionEntityTicking(pos.getWorldPosition()),
-                        "Horde test arena must be ticking entities: " + pos);
-            }
-        }).thenExecute(() -> {
-            try {
-                checkDaytimeBatch(helper, center, outerRadius);
-            } finally {
-                releaseForcedChunks(level, chunks);
-            }
-        }).thenSucceed();
-    }
-
-    private static void releaseForcedChunks(ServerLevel level, List<ChunkPos> chunks) {
-        for (ChunkPos pos : chunks) {
-            level.setChunkForced(pos.x, pos.z, false);
-        }
+        // F06: раньше тест форсировал 7x7 чанков на удалении 512 блоков и ждал их
+        // ENTITY_TICKING — на гигантских координатах GameTest промоция иногда не
+        // успевала за таймаут (флейк, зависание сохранения). Теперь арена — чанк
+        // самой тестовой структуры (уже ENTITY_TICKING), а кольцо орды уменьшено
+        // до минимальных значений конфига (8..9 блоков), чтобы не выходить за него.
+        BlockPos anchor = helper.absolutePos(new BlockPos(2, 1, 2));
+        ChunkPos arenaChunk = new ChunkPos(anchor);
+        BlockPos center = new BlockPos(arenaChunk.getMinBlockX() + 7, anchor.getY(),
+                arenaChunk.getMinBlockZ() + 7);
+        helper.startSequence().thenWaitUntil(() -> helper.assertTrue(
+                level.areEntitiesLoaded(arenaChunk.toLong()) && level.isPositionEntityTicking(center),
+                "Horde test arena chunk must be ticking entities: " + arenaChunk))
+                .thenExecute(() -> {
+                    double oldInner = Config.HORDE_INNER_RADIUS.get();
+                    double oldWidth = Config.HORDE_RING_WIDTH.get();
+                    try {
+                        Config.HORDE_INNER_RADIUS.set(8.0);
+                        Config.HORDE_RING_WIDTH.set(1.0);
+                        double outerRadius = Config.HORDE_INNER_RADIUS.get() + Config.HORDE_RING_WIDTH.get();
+                        checkDaytimeBatch(helper, center, outerRadius);
+                    } finally {
+                        Config.HORDE_INNER_RADIUS.set(oldInner);
+                        Config.HORDE_RING_WIDTH.set(oldWidth);
+                    }
+                }).thenSucceed();
     }
 
     private static void checkDaytimeBatch(GameTestHelper helper, BlockPos center, double outerRadius) {

@@ -45,7 +45,8 @@ public final class NightCrowdHandler {
             return;
         }
         long tick = level.getGameTime();
-        if (tick == lastCheckTick) {
+        // F12/S04: проверка раз в секунду (как у остальных ночных обработчиков, правило 6)
+        if (lastCheckTick > 0 && tick - lastCheckTick < 20L) {
             return;
         }
         lastCheckTick = tick;

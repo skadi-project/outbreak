@@ -132,6 +132,20 @@ public class AuditFixesGameTest {
         helper.succeed();
     }
 
+    /** F11/F12 (S79.3): resetAll очищает очередь замен и статические кэши, не падая. */
+    @GameTest(template = "empty_test", batch = "s79Audit")
+    public static void resetAllClearsStaticQueues(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel().getServer().overworld();
+        InfectedZombie zombie = new InfectedZombie(level);
+        zombie.setPos(helper.absolutePos(new BlockPos(2, 1, 2)).getCenter());
+        MobReplacementHandler.queueExisting(zombie, level);
+        helper.assertTrue(MobReplacementHandler.pendingCount() > 0, "F11: очередь замен непуста до сброса");
+        OutbreakStateReset.resetAll();
+        helper.assertTrue(MobReplacementHandler.pendingCount() == 0,
+                "F11: OutbreakStateReset.resetAll очищает очередь замен");
+        helper.succeed();
+    }
+
     /** F10: при количестве трофеев > 1 каждый ItemEntity получает независимый ItemStack. */
     @GameTest(template = "empty_test", batch = "s79Audit")
     public static void bossTrophyDropsUseIndependentStacks(GameTestHelper helper) {

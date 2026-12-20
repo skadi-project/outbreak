@@ -51,6 +51,11 @@ public final class PerformanceBudget {
         return true;
     }
 
+    /** Сброс бюджета при старте/остановке сервера (S79.3, F11). */
+    public static void resetForTests() {
+        REPATH_USAGE.clear();
+    }
+
     /**
      * Число зомби, прямо сейчас ломающих блок (есть активная цель ломки),
      * в радиусе от точки.
