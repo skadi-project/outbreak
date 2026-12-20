@@ -338,10 +338,10 @@ cd outbreak
 ```
 outbreak/
 ├── README.md
-├── ENV.md                # инструкция по настройке окружения
+├── docs/_meta/ENV.md           # инструкция по настройке окружения
 ├── AGENTS.md             # инструкции агенту
 ├── CHANGELOG.md          # история изменений
-├── DOCS_AGENT.md         # инструкции агенту по документации
+├── DOCS_AGENT.md    # инструкции агенту по документации
 ├── LICENSE               # MIT лицензия
 ├── scripts/progress.py   # учёт прогресса
 ├── scripts/docs_check.py # проверка документации 

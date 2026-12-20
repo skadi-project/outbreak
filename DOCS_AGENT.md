@@ -120,7 +120,7 @@ docs/
 │   │
 │   │   # ДЛЯ ПРОГРАММИСТОВ (префикс Dev-)
 │   ├── Dev-Overview.md                             для кого раздел, как его читать
-│   ├── Dev-Getting-Started.md                      окружение, сборка, запуск (ссылка на ENV.md)
+│   ├── Dev-Getting-Started.md                      окружение, сборка, запуск (ссылка на docs/_meta/ENV.md)
 │   ├── Dev-Architecture.md                         слои, потоки данных, диаграммы
 │   ├── Dev-Project-Structure.md                    дерево репозитория с пояснением каждой папки
 │   ├── Dev-Code-Map.md                             таблица «пакет → класс → роль»

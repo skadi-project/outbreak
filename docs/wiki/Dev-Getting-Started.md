@@ -2,14 +2,14 @@
 title: Начало работы
 audience: developer
 status: draft
-source: [ENV.md, build.gradle, gradle.properties]
+source: [docs/_meta/ENV.md, build.gradle, gradle.properties]
 updated: 2026-12-13
 commit: ab31e21
 ---
 
 # Начало работы
 
-Как собрать и запустить мод. Подробная инструкция по установке окружения — в `ENV.md` в корне репозитория.
+Как собрать и запустить мод. Подробная инструкция по установке окружения — в `docs/_meta/ENV.md`.
 
 ## Требования
 
