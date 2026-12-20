@@ -63,14 +63,14 @@ progress150 check
 
 | Параметр            | Значение         |
 | ------------------- | ---------------- |
-| Обновлено | 2026-12-20 15:27 |
-| Текущий этап | S77 |
-| Текущая задача | S77.2 |
-| Выполнено задач | 1 из 14 |
+| Обновлено | 2026-12-20 15:29 |
+| Текущий этап | S78 |
+| Текущая задача | S78.1 |
+| Выполнено задач | 2 из 14 |
 | Базовая версия мода | 1.4.4            |
 | Открытых блокеров | 0 |
 
-**Следующий шаг:** S77.2, Инвентаризация файлов (`FILE_INVENTORY.md`) и реестры ревизии (`AUDIT_CODE.md`, `AUDIT_DOCS.md`).
+**Следующий шаг:** S78.1, Целевая структура и переносы: `ENV.md`/`PERF.md`/`DOCS_AGENT.md`/`TODO.md` → `docs/`, `docs/_meta/fixes`/`release-page.md` → `docs/_meta/archive/`, обновить ссылки и `source`; `agent/` (кроме активного v1.5.0), `checks/`, `reports/`, `src/`, `docs/wiki` не трогать.
 
 ## Окружение
 
@@ -98,23 +98,23 @@ progress150 check
 
 | Этап | Название                                       | Выполнено  | Статус | Релиз |
 |:----:| ---------------------------------------------- |:----------:|:------:|:-----:|
-| S77 | Подготовка: база 1.4.4, инвентаризация, реестры ревизии | 1 / 2 | 🟦 | 1.5.0 |
+| S77 | Подготовка: база 1.4.4, инвентаризация, реестры ревизии | 2 / 2 | 🟨 | 1.5.0 |
 | S78 | Порядок в файлах проекта | 0 / 3 | ⬜ | 1.5.0 |
 | S79 | Ревизия кода | 0 / 3 | ⬜ | 1.5.0 |
 | S80 | Ревизия документации | 0 / 3 | ⬜ | 1.5.0 |
 | S81 | Регрессия, приёмка, релиз 1.5.0 | 0 / 3 | ⬜ | 1.5.0 |
-|  | **Итого** | **1 / 14** |  |  |
+|  | **Итого** | **2 / 14** |  |  |
 
 ## Задачи по этапам
 
 ### S77. Подготовка: база 1.4.4, инвентаризация, реестры ревизии
 
-**Статус этапа:** 🟦 · **Начат:** 2026-12-20 · **Закончен:** —
+**Статус этапа:** 🟨 · **Начат:** 2026-12-20 · **Закончен:** —
 
 | Задача | Что сделать | Статус | Коммит | Заметки и результат проверки |
 |:------:| --- |:------:|:------:| --- |
 | S77.1 | Проверка базы 1.4.4: ветка/коммит/версия 1.5.0-dev, clean build, test, runGameTestServer, docs_check, скрипты, окружение | ✅ | fead243 | База 1.4.4 подтверждена (49b2821, тег v1.4.4, dev-1.5.0), mod_version=1.5.0-dev; ./gradlew clean build BUILD SUCCESSFUL (2 warning deprecated EventBusSubscriber.Bus.MOD, unchecked LimbEffectGameTest); ./gradlew test 36 тестов 0 падений 15 skipped; ./gradlew runGameTestServer 460 тестов, 459 прошло, 1 упал daytimehordestartswithonebudgetedbatch (HordeFogGameTest, известный флейк Horde test arena must be ticking entities [326769,-434836]); docs_check 0 ошибок, 63 stale, 11 предупреждений; test_compat FAIL LimbHUDState.java; test_zombie_textures 46 OK; creative_inventory check FAIL каталог без splint и 8 носителей. Все факты в Окружение; расхождения назначены в S79/S80. |
-| S77.2 | Инвентаризация файлов (`FILE_INVENTORY.md`) и реестры ревизии (`AUDIT_CODE.md`, `AUDIT_DOCS.md`) | ⬜ |  |  |
+| S77.2 | Инвентаризация файлов (`FILE_INVENTORY.md`) и реестры ревизии (`AUDIT_CODE.md`, `AUDIT_DOCS.md`) | ✅ | 1036fea | Созданы docs/release150/FILE_INVENTORY.md (полный список 205 отслеживаемых файлов вне src/wiki-images, сводка каталогов, запретные/пропускаемые зоны), AUDIT_CODE.md (область src/ 177 Java-файлов, чек-лист, тяжесть P0-P3/S, исходные факты S77.1, подозрения H-01..H-09, полный перечень классов), AUDIT_DOCS.md (92 страницы/служебных файла, 73 обязательных, 63 stale, 5 reviewed, известные дефекты). Игровые файлы не изменялись. |
 
 > _не заполнено_
 
@@ -189,6 +189,7 @@ progress150 check
 | №   | Дата             | Задача | Коммит  | Что сделано и как проверено |
 |:---:| ---------------- |:------:|:-------:| --- |
 | 1 | 2026-12-20 15:27 | S77.1 | fead243 | База 1.4.4 подтверждена (49b2821, тег v1.4.4, dev-1.5.0), mod_version=1.5.0-dev; ./gradlew clean build BUILD SUCCESSFUL (2 warning deprecated EventBusSubscriber.Bus.MOD, unchecked LimbEffectGameTest); ./gradlew test 36 тестов 0 падений 15 skipped; ./gradlew runGameTestServer 460 тестов, 459 прошло, 1 упал daytimehordestartswithonebudgetedbatch (HordeFogGameTest, известный флейк Horde test arena must be ticking entities [326769,-434836]); docs_check 0 ошибок, 63 stale, 11 предупреждений; test_compat FAIL LimbHUDState.java; test_zombie_textures 46 OK; creative_inventory check FAIL каталог без splint и 8 носителей. Все факты в Окружение; расхождения назначены в S79/S80. |
+| 2 | 2026-12-20 15:29 | S77.2 | 1036fea | Созданы docs/release150/FILE_INVENTORY.md (полный список 205 отслеживаемых файлов вне src/wiki-images, сводка каталогов, запретные/пропускаемые зоны), AUDIT_CODE.md (область src/ 177 Java-файлов, чек-лист, тяжесть P0-P3/S, исходные факты S77.1, подозрения H-01..H-09, полный перечень классов), AUDIT_DOCS.md (92 страницы/служебных файла, 73 обязательных, 63 stale, 5 reviewed, известные дефекты). Игровые файлы не изменялись. |
 
 ## Журнал сессий
 
