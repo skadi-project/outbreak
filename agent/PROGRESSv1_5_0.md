@@ -63,14 +63,14 @@ progress150 check
 
 | Параметр            | Значение         |
 | ------------------- | ---------------- |
-| Обновлено | 2026-12-20 15:02 |
+| Обновлено | 2026-12-20 15:27 |
 | Текущий этап | S77 |
-| Текущая задача | S77.1 |
-| Выполнено задач | 0 из 14 |
+| Текущая задача | S77.2 |
+| Выполнено задач | 1 из 14 |
 | Базовая версия мода | 1.4.4            |
 | Открытых блокеров | 0 |
 
-**Следующий шаг:** S77.1, Проверка базы 1.4.4: ветка/коммит/версия 1.5.0-dev, clean build, test, runGameTestServer, docs_check, скрипты, окружение.
+**Следующий шаг:** S77.2, Инвентаризация файлов (`FILE_INVENTORY.md`) и реестры ревизии (`AUDIT_CODE.md`, `AUDIT_DOCS.md`).
 
 ## Окружение
 
@@ -98,12 +98,12 @@ progress150 check
 
 | Этап | Название                                       | Выполнено  | Статус | Релиз |
 |:----:| ---------------------------------------------- |:----------:|:------:|:-----:|
-| S77 | Подготовка: база 1.4.4, инвентаризация, реестры ревизии | 0 / 2 | 🟦 | 1.5.0 |
+| S77 | Подготовка: база 1.4.4, инвентаризация, реестры ревизии | 1 / 2 | 🟦 | 1.5.0 |
 | S78 | Порядок в файлах проекта | 0 / 3 | ⬜ | 1.5.0 |
 | S79 | Ревизия кода | 0 / 3 | ⬜ | 1.5.0 |
 | S80 | Ревизия документации | 0 / 3 | ⬜ | 1.5.0 |
 | S81 | Регрессия, приёмка, релиз 1.5.0 | 0 / 3 | ⬜ | 1.5.0 |
-|  | **Итого** | **0 / 14** |  |  |
+|  | **Итого** | **1 / 14** |  |  |
 
 ## Задачи по этапам
 
@@ -113,7 +113,7 @@ progress150 check
 
 | Задача | Что сделать | Статус | Коммит | Заметки и результат проверки |
 |:------:| --- |:------:|:------:| --- |
-| S77.1 | Проверка базы 1.4.4: ветка/коммит/версия 1.5.0-dev, clean build, test, runGameTestServer, docs_check, скрипты, окружение | 🟦 |  |  |
+| S77.1 | Проверка базы 1.4.4: ветка/коммит/версия 1.5.0-dev, clean build, test, runGameTestServer, docs_check, скрипты, окружение | ✅ | fead243 | База 1.4.4 подтверждена (49b2821, тег v1.4.4, dev-1.5.0), mod_version=1.5.0-dev; ./gradlew clean build BUILD SUCCESSFUL (2 warning deprecated EventBusSubscriber.Bus.MOD, unchecked LimbEffectGameTest); ./gradlew test 36 тестов 0 падений 15 skipped; ./gradlew runGameTestServer 460 тестов, 459 прошло, 1 упал daytimehordestartswithonebudgetedbatch (HordeFogGameTest, известный флейк Horde test arena must be ticking entities [326769,-434836]); docs_check 0 ошибок, 63 stale, 11 предупреждений; test_compat FAIL LimbHUDState.java; test_zombie_textures 46 OK; creative_inventory check FAIL каталог без splint и 8 носителей. Все факты в Окружение; расхождения назначены в S79/S80. |
 | S77.2 | Инвентаризация файлов (`FILE_INVENTORY.md`) и реестры ревизии (`AUDIT_CODE.md`, `AUDIT_DOCS.md`) | ⬜ |  |  |
 
 > _не заполнено_
@@ -188,7 +188,7 @@ progress150 check
 
 | №   | Дата             | Задача | Коммит  | Что сделано и как проверено |
 |:---:| ---------------- |:------:|:-------:| --- |
-| — | — | — | — | _пока нет_ |
+| 1 | 2026-12-20 15:27 | S77.1 | fead243 | База 1.4.4 подтверждена (49b2821, тег v1.4.4, dev-1.5.0), mod_version=1.5.0-dev; ./gradlew clean build BUILD SUCCESSFUL (2 warning deprecated EventBusSubscriber.Bus.MOD, unchecked LimbEffectGameTest); ./gradlew test 36 тестов 0 падений 15 skipped; ./gradlew runGameTestServer 460 тестов, 459 прошло, 1 упал daytimehordestartswithonebudgetedbatch (HordeFogGameTest, известный флейк Horde test arena must be ticking entities [326769,-434836]); docs_check 0 ошибок, 63 stale, 11 предупреждений; test_compat FAIL LimbHUDState.java; test_zombie_textures 46 OK; creative_inventory check FAIL каталог без splint и 8 носителей. Все факты в Окружение; расхождения назначены в S79/S80. |
 
 ## Журнал сессий
 
