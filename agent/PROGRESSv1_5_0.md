@@ -108,7 +108,7 @@ progress150 check
 | S77 | Подготовка: база 1.4.4, инвентаризация, реестры ревизии | 2 / 2 | ✅ | 1.5.0 |
 | S78 | Порядок в файлах проекта | 3 / 3 | ✅ | 1.5.0 |
 | S79 | Ревизия кода | 3 / 3 | ✅ | 1.5.0 |
-| S80 | Ревизия документации | 3 / 3 | 🟨 | 1.5.0 |
+| S80 | Ревизия документации | 3 / 3 | ✅ | 1.5.0 |
 | S81 | Регрессия, приёмка, релиз 1.5.0 | 1 / 3 | 🟦 | 1.5.0 |
 |  | **Итого** | **12 / 14** |  |  |
 
@@ -163,7 +163,7 @@ progress150 check
 
 ### S80. Ревизия документации: документатор + независимая проверка
 
-**Статус этапа:** 🟨 · **Начат:** 2026-12-20 · **Закончен:** —
+**Статус этапа:** ✅ · **Начат:** 2026-12-20 · **Закончен:** 2026-12-20
 
 | Задача | Что сделать | Статус | Коммит | Заметки и результат проверки |
 |:------:| --- |:------:|:------:| --- |
@@ -171,7 +171,7 @@ progress150 check
 | S80.2 | Прогон докуменатора по `DOCS_AGENT.md`: сверка всех страниц wiki с кодом 1.5.0, генерация справочников, исправление расхождений, `stamp`, `docs_check` чистый, `stale` пуст | ✅ | 5170486 | Сверены все 77 страниц wiki и 4 _meta с кодом 1.5.0; исправлены Ref-Config (222 ключа=204+18, корректные дефолты/диапазоны, отдельные строки infectAnimalChance/maxHpArm/maxHpLeg, maxZombiesPerPlayer=0, F09 в supply*Weight), команды (cap/player/world, /outbreakstate), плотность (100+100x(волна-1+дни/10)), 43 яйца, 47+17+5=69 PNG, 112 ключей lang, 46 id каталога, 468 GameTest в 63 классах; Ref-Events переписан по @SubscribeEvent; event NBT тип:старт:тики; wave/event/persistence/network/config-страницы; перегенерированы INVENTORY.md (11/11) и Ref-Model-Catalog.md (46), скрипты дополнены 8 носителями 27-34; найдено F15 ModelGallery 8 новых носителей не в галерее — audit/TODO.md; ./gradlew build BUILD SUCCESSFUL; creative_inventory check OK; model_catalog check OK; docs_check check: Документация согласована, stale пуст. |
 | S80.3 | Независимая проверка основным агентом всех страниц/служебных документов на устаревшие и несуществующие данные 1.5.0 + README, CHANGELOG [1.5.0], перенесённые ENV/PERF/DOCS_AGENT/TODO, docs/_meta, локальные ссылки, `docs_check` чистый | ✅ | 2e0646a | Независимо проверены все 77 страниц wiki, _meta, README, CHANGELOG, DOCS_AGENT/ENV/PERF/inventory/TAB_SPEC/audit. Исправлены: README (1.5.0, ссылки на v1_5_0, дерево, 43 яйца/23 носителя, 47+17+5=69 PNG, шина в вкладке, команды/лимиты/дефолты, Releases, удалены ссылки на docs/textures/*), CHANGELOG [1.5.0] (F01-F08/F10/F13/F14, S01-S05, уборка, документация, F09/F15), DOCS_AGENT (структура), ENV (версии/ссылки), PERF (раздел 1.5.0: 11 item/69 zombie PNG), inventory переписана (110 classes, 178 Java, 204/18 keys, 5 packets, 112 lang), TAB_SPEC (43 яйца), audit/TODO (F09/F15), About-Overview/Dev-Project-Structure/Dev-HowTo-Config, удалены ссылки на удалённый MAPPING.md; Config-Overview/Config-Datapacks возвращены в draft после stale/правок. Проверки: локальные ссылки README/docs/audit — 0 битых; docs_check check — Документация согласована, stale пуст; creative_inventory check OK; model_catalog check OK (46); test_compat 4/4; test_zombie_textures 46/46; ./gradlew build BUILD SUCCESSFUL; ./gradlew test — 36 тестов. F15: ModelGallery не знает 8 носителей 27-34 — записано в audit/TODO.md, CHANGELOG, Dev-Known-Issues; код не менялся. |
 
-> _не заполнено_
+> Wiki и служебные документы обновлены документатором (S80.2) и независимо проверены основным агентом (S80.3): 77 страниц + _meta + README/CHANGELOG/ENV/PERF/DOCS_AGENT/inventory/TAB_SPEC/audit; docs_check check — Документация согласована, stale пуст; creative_inventory OK 11/11; model_catalog OK 46; локальные ссылки 0 битых; README и CHANGELOG описывают 1.5.0; F09/F15 задокументированы.
 
 **Проверка этапа:** все страницы wiki обновлены документатором и независимо проверены основным агентом, `docs_check.py check` без ошибок и предупреждений, README/CHANGELOG описывают фактическую версию.
 
