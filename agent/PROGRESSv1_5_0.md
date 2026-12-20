@@ -63,14 +63,14 @@ progress150 check
 
 | Параметр            | Значение         |
 | ------------------- | ---------------- |
-| Обновлено | 2026-12-20 16:27 |
-| Текущий этап | S79 |
-| Текущая задача | S79.3 |
-| Выполнено задач | 7 из 14 |
+| Обновлено | 2026-12-20 17:28 |
+| Текущий этап | S80 |
+| Текущая задача | S80.1 |
+| Выполнено задач | 8 из 14 |
 | Базовая версия мода | 1.4.4            |
 | Открытых блокеров | 0 |
 
-**Следующий шаг:** S79.3, Безопасные упрощения кода (отдельные `refactor`-коммиты) без вреда поведению/производительности; производительность, персистентность, старые миры, сервер/мультиплеер, GameTest дважды; отчёт и окружение.
+**Следующий шаг:** S80.1, Инвентаризация документации и структурная сверка: `AUDIT_DOCS.md`, front matter/source/ссылки/маркеры, 0 ошибок `docs_check`.
 
 ## Окружение
 
@@ -100,10 +100,10 @@ progress150 check
 |:----:| ---------------------------------------------- |:----------:|:------:|:-----:|
 | S77 | Подготовка: база 1.4.4, инвентаризация, реестры ревизии | 2 / 2 | ✅ | 1.5.0 |
 | S78 | Порядок в файлах проекта | 3 / 3 | ✅ | 1.5.0 |
-| S79 | Ревизия кода | 2 / 3 | 🟦 | 1.5.0 |
+| S79 | Ревизия кода | 3 / 3 | 🟨 | 1.5.0 |
 | S80 | Ревизия документации | 0 / 3 | ⬜ | 1.5.0 |
 | S81 | Регрессия, приёмка, релиз 1.5.0 | 0 / 3 | ⬜ | 1.5.0 |
-|  | **Итого** | **7 / 14** |  |  |
+|  | **Итого** | **8 / 14** |  |  |
 
 ## Задачи по этапам
 
@@ -140,13 +140,13 @@ progress150 check
 
 ### S79. Ревизия `src/`: логика, синтаксис, баги, упрощения
 
-**Статус этапа:** 🟦 · **Начат:** 2026-12-20 · **Закончен:** —
+**Статус этапа:** 🟨 · **Начат:** 2026-12-20 · **Закончен:** —
 
 | Задача | Что сделать | Статус | Коммит | Заметки и результат проверки |
 |:------:| --- |:------:|:------:| --- |
 | S79.1 | Статическая ревизия `src/` (все классы, ресурсы, тесты): синтаксис/компиляция, логика, возможные баги, безопасность, персистентность, производительность, кандидаты на упрощение; заполнить `AUDIT_CODE.md` с тяжестью P0–P3/S и подтверждением | ✅ | 84805a7 | Проведена статическая ревизия src/ (177 Java-файлов: 172 main + 5 test, 162 ресурса, build.gradle, вспомогательные скрипты; сборка/предупреждения компилятора, логика, безопасность, персистентность, производительность, архитектура). В audit/AUDIT_CODE.md занесены F01–F12 (P2: неверный дефолт minecraft:seeds; общий mutable ItemStack шлема; строгий ResourceLocation.parse битого id дебаффа; null TagKey в StorageIndex; regex test_compat LimbHUDState; флейк/утечка forced-чанков HordeFogGameTest; неиспользуемые interruptUseOnMovement и variantWeightScale; неиспользуемые веса лута (отложено); общий ItemStack в дропе боссов; P3: очистка статических кэшей, мёртвый код/импорты/комментарии), H-01..H-09 проверены; кандидаты S01–S06. Код не менялся, ./gradlew build зелёный. |
 | S79.2 | Исправление подтверждённых P0–P2 в `src/` с регрессионными тестами; P3 в TODO/журнал; обновить `AUDIT_CODE.md`; build/test/GameTest | ✅ | 3489cb6 | ./gradlew build BUILD SUCCESSFUL; ./gradlew runGameTestServer: All 467 required tests passed (5.64 мин тесты, общий 18m39s, сохранение мира ~13m); python3 scripts/test_compat.py OK (4 tests). Исправлены F01 дефолт wheat_seeds (тест getDefault), F02 копия стека шлема, F03 tryParse id дебаффа, F04 guard #тега StorageIndex, F05 regex test_compat HUDState, F06 HordeFogGameTest 7x7 соседи/cleanup/timeout 900, F07 interruptUseOnMovement в PlayerTickEvent.Post, F08 variantWeightScale в pick, F10 stack.copy в dropTrophy, F13 убран bus=Bus.MOD (предупреждения ушли), F14 EventState legacy только START_UNKNOWN (-1); F09 (веса лута) отложено записью в audit/TODO.md и Решения; новый батч AuditFixesGameTest s79Audit (7 тестов). Первый прогон 467 с 5 падениями выявил F14 и соседей F06 — повторный 467/467. |
-| S79.3 | Безопасные упрощения кода (отдельные `refactor`-коммиты) без вреда поведению/производительности; производительность, персистентность, старые миры, сервер/мультиплеер, GameTest дважды; отчёт и окружение | ⬜ |  |  |
+| S79.3 | Безопасные упрощения кода (отдельные `refactor`-коммиты) без вреда поведению/производительности; производительность, персистентность, старые миры, сервер/мультиплеер, GameTest дважды; отчёт и окружение | ✅ | bc4d75c | ./gradlew build BUILD SUCCESSFUL; python3 scripts/test_compat.py 4/4 OK; test_zombie_textures 46/46 OK; ./gradlew runGameTestServer: All 468 required tests passed (тесты 15.00s, общий BUILD SUCCESSFUL 17m07s — сохранение тестового мира). S79.3: F11 очистка PENDING/LAST_SENT/PerformanceBudget в OutbreakStateReset (+тест resetAllClearsStaticQueues), S01 удалено мёртвое поле cumulativeWeights/импорты ZombieVariants, S02 дубль импорта/формат/неиспользуемые импорты Outbreak, S03 комментарии LimbHUD, S04 гейт NightCrowdHandler раз в секунду, S05 применено; S06 отклонён без изменения поведения; HordeFogGameTest(F06) перенесён на чанк тестовой структуры с кольцом 8/1 и восстановлением конфига (безforced-чанков, флейк устранён). Старые миры/NBT/персистентность покрыты GameTest; GameTestServer — серверная проверка; мультиплеер человеком в S81.2. Всего в S79: 467/467 затем 468/468. |
 
 > _не заполнено_
 
@@ -195,6 +195,7 @@ progress150 check
 | 5 | 2026-12-20 15:32 | S78.3 | 7ee8dbb | Проверки после переносов: progress150 check — Документы согласованы; docs_check check — 0 ошибок (только warnings stale до S80); test_zombie_textures 46 OK; ./gradlew build BUILD SUCCESSFUL; локальный проверщик Markdown-ссылок (README, docs вне wiki/archive, audit, активные agent v1.5.0) — 0 битых (исправлены README ссылки AGENT_PLANv1_4_3.md и ROADMAPv1_4_3.md); test_compat базово FAIL LimbHUDState.java и creative_inventory базово FAIL (splint+8 носителей) — без изменений, назначены в S79.2/S80.2; git diff 49b2821 -- checks/ reports/ пуст, agent/ изменены только активные v1_5_0 файлы. |
 | 6 | 2026-12-20 15:39 | S79.1 | 84805a7 | Проведена статическая ревизия src/ (177 Java-файлов: 172 main + 5 test, 162 ресурса, build.gradle, вспомогательные скрипты; сборка/предупреждения компилятора, логика, безопасность, персистентность, производительность, архитектура). В audit/AUDIT_CODE.md занесены F01–F12 (P2: неверный дефолт minecraft:seeds; общий mutable ItemStack шлема; строгий ResourceLocation.parse битого id дебаффа; null TagKey в StorageIndex; regex test_compat LimbHUDState; флейк/утечка forced-чанков HordeFogGameTest; неиспользуемые interruptUseOnMovement и variantWeightScale; неиспользуемые веса лута (отложено); общий ItemStack в дропе боссов; P3: очистка статических кэшей, мёртвый код/импорты/комментарии), H-01..H-09 проверены; кандидаты S01–S06. Код не менялся, ./gradlew build зелёный. |
 | 7 | 2026-12-20 16:27 | S79.2 | 3489cb6 | ./gradlew build BUILD SUCCESSFUL; ./gradlew runGameTestServer: All 467 required tests passed (5.64 мин тесты, общий 18m39s, сохранение мира ~13m); python3 scripts/test_compat.py OK (4 tests). Исправлены F01 дефолт wheat_seeds (тест getDefault), F02 копия стека шлема, F03 tryParse id дебаффа, F04 guard #тега StorageIndex, F05 regex test_compat HUDState, F06 HordeFogGameTest 7x7 соседи/cleanup/timeout 900, F07 interruptUseOnMovement в PlayerTickEvent.Post, F08 variantWeightScale в pick, F10 stack.copy в dropTrophy, F13 убран bus=Bus.MOD (предупреждения ушли), F14 EventState legacy только START_UNKNOWN (-1); F09 (веса лута) отложено записью в audit/TODO.md и Решения; новый батч AuditFixesGameTest s79Audit (7 тестов). Первый прогон 467 с 5 падениями выявил F14 и соседей F06 — повторный 467/467. |
+| 8 | 2026-12-20 17:28 | S79.3 | bc4d75c | ./gradlew build BUILD SUCCESSFUL; python3 scripts/test_compat.py 4/4 OK; test_zombie_textures 46/46 OK; ./gradlew runGameTestServer: All 468 required tests passed (тесты 15.00s, общий BUILD SUCCESSFUL 17m07s — сохранение тестового мира). S79.3: F11 очистка PENDING/LAST_SENT/PerformanceBudget в OutbreakStateReset (+тест resetAllClearsStaticQueues), S01 удалено мёртвое поле cumulativeWeights/импорты ZombieVariants, S02 дубль импорта/формат/неиспользуемые импорты Outbreak, S03 комментарии LimbHUD, S04 гейт NightCrowdHandler раз в секунду, S05 применено; S06 отклонён без изменения поведения; HordeFogGameTest(F06) перенесён на чанк тестовой структуры с кольцом 8/1 и восстановлением конфига (безforced-чанков, флейк устранён). Старые миры/NBT/персистентность покрыты GameTest; GameTestServer — серверная проверка; мультиплеер человеком в S81.2. Всего в S79: 467/467 затем 468/468. |
 
 ## Журнал сессий
 
