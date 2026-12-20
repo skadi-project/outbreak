@@ -63,14 +63,14 @@ progress150 check
 
 | Параметр            | Значение         |
 | ------------------- | ---------------- |
-| Обновлено | 2026-12-20 17:28 |
+| Обновлено | 2026-12-20 17:43 |
 | Текущий этап | S80 |
-| Текущая задача | S80.2 |
-| Выполнено задач | 9 из 14 |
+| Текущая задача | S80.3 |
+| Выполнено задач | 10 из 14 |
 | Базовая версия мода | 1.4.4            |
 | Открытых блокеров | 0 |
 
-**Следующий шаг:** S80.2, Прогон докуменатора по `DOCS_AGENT.md`: сверка всех страниц wiki с кодом 1.5.0, генерация справочников, исправление расхождений, `stamp`, `docs_check` чистый, `stale` пуст.
+**Следующий шаг:** S80.3, Независимая проверка основным агентом всех страниц/служебных документов на устаревшие и несуществующие данные 1.5.0 + README, CHANGELOG [1.5.0], перенесённые ENV/PERF/DOCS_AGENT/TODO, docs/_meta, локальные ссылки, `docs_check` чистый.
 
 ## Окружение
 
@@ -101,9 +101,9 @@ progress150 check
 | S77 | Подготовка: база 1.4.4, инвентаризация, реестры ревизии | 2 / 2 | ✅ | 1.5.0 |
 | S78 | Порядок в файлах проекта | 3 / 3 | ✅ | 1.5.0 |
 | S79 | Ревизия кода | 3 / 3 | ✅ | 1.5.0 |
-| S80 | Ревизия документации | 1 / 3 | 🟦 | 1.5.0 |
+| S80 | Ревизия документации | 2 / 3 | 🟦 | 1.5.0 |
 | S81 | Регрессия, приёмка, релиз 1.5.0 | 0 / 3 | ⬜ | 1.5.0 |
-|  | **Итого** | **9 / 14** |  |  |
+|  | **Итого** | **10 / 14** |  |  |
 
 ## Задачи по этапам
 
@@ -161,7 +161,7 @@ progress150 check
 | Задача | Что сделать | Статус | Коммит | Заметки и результат проверки |
 |:------:| --- |:------:|:------:| --- |
 | S80.1 | Инвентаризация документации и структурная сверка: `AUDIT_DOCS.md`, front matter/source/ссылки/маркеры, 0 ошибок `docs_check` | ✅ | ed83a82 | Обновлён audit/AUDIT_DOCS.md: полная таблица 94 файлов (77 wiki + 17 meta), 73 обязательных страницы созданы, 74 stale, 5 reviewed, 15 без статуса; docs_check.py check: 0 ошибок, 11 предупреждений (все stale), source-файлы существуют, битых ссылок/сирот/маркеров нет; docs/ содержит только wiki/ и _meta/. Зафиксированы новые известные расхождения (удалённые densityBase/densityPerWave в 6 страницах, Dev-Getting-Started 313 GameTest/1.4.1, Ref-Config 140 некорректных строк/неверный maxZombiesPerPlayer, устаревшие INVENTORY/Ref-Model-Catalog, README/CHANGELOG). Структурные ошибки отсутствуют. |
-| S80.2 | Прогон докуменатора по `DOCS_AGENT.md`: сверка всех страниц wiki с кодом 1.5.0, генерация справочников, исправление расхождений, `stamp`, `docs_check` чистый, `stale` пуст | 🟦 |  |  |
+| S80.2 | Прогон докуменатора по `DOCS_AGENT.md`: сверка всех страниц wiki с кодом 1.5.0, генерация справочников, исправление расхождений, `stamp`, `docs_check` чистый, `stale` пуст | ✅ | 5170486 | Сверены все 77 страниц wiki и 4 _meta с кодом 1.5.0; исправлены Ref-Config (222 ключа=204+18, корректные дефолты/диапазоны, отдельные строки infectAnimalChance/maxHpArm/maxHpLeg, maxZombiesPerPlayer=0, F09 в supply*Weight), команды (cap/player/world, /outbreakstate), плотность (100+100x(волна-1+дни/10)), 43 яйца, 47+17+5=69 PNG, 112 ключей lang, 46 id каталога, 468 GameTest в 63 классах; Ref-Events переписан по @SubscribeEvent; event NBT тип:старт:тики; wave/event/persistence/network/config-страницы; перегенерированы INVENTORY.md (11/11) и Ref-Model-Catalog.md (46), скрипты дополнены 8 носителями 27-34; найдено F15 ModelGallery 8 новых носителей не в галерее — audit/TODO.md; ./gradlew build BUILD SUCCESSFUL; creative_inventory check OK; model_catalog check OK; docs_check check: Документация согласована, stale пуст. |
 | S80.3 | Независимая проверка основным агентом всех страниц/служебных документов на устаревшие и несуществующие данные 1.5.0 + README, CHANGELOG [1.5.0], перенесённые ENV/PERF/DOCS_AGENT/TODO, docs/_meta, локальные ссылки, `docs_check` чистый | ⬜ |  |  |
 
 > _не заполнено_
@@ -197,6 +197,7 @@ progress150 check
 | 7 | 2026-12-20 16:27 | S79.2 | 3489cb6 | ./gradlew build BUILD SUCCESSFUL; ./gradlew runGameTestServer: All 467 required tests passed (5.64 мин тесты, общий 18m39s, сохранение мира ~13m); python3 scripts/test_compat.py OK (4 tests). Исправлены F01 дефолт wheat_seeds (тест getDefault), F02 копия стека шлема, F03 tryParse id дебаффа, F04 guard #тега StorageIndex, F05 regex test_compat HUDState, F06 HordeFogGameTest 7x7 соседи/cleanup/timeout 900, F07 interruptUseOnMovement в PlayerTickEvent.Post, F08 variantWeightScale в pick, F10 stack.copy в dropTrophy, F13 убран bus=Bus.MOD (предупреждения ушли), F14 EventState legacy только START_UNKNOWN (-1); F09 (веса лута) отложено записью в audit/TODO.md и Решения; новый батч AuditFixesGameTest s79Audit (7 тестов). Первый прогон 467 с 5 падениями выявил F14 и соседей F06 — повторный 467/467. |
 | 8 | 2026-12-20 17:28 | S79.3 | bc4d75c | ./gradlew build BUILD SUCCESSFUL; python3 scripts/test_compat.py 4/4 OK; test_zombie_textures 46/46 OK; ./gradlew runGameTestServer: All 468 required tests passed (тесты 15.00s, общий BUILD SUCCESSFUL 17m07s — сохранение тестового мира). S79.3: F11 очистка PENDING/LAST_SENT/PerformanceBudget в OutbreakStateReset (+тест resetAllClearsStaticQueues), S01 удалено мёртвое поле cumulativeWeights/импорты ZombieVariants, S02 дубль импорта/формат/неиспользуемые импорты Outbreak, S03 комментарии LimbHUD, S04 гейт NightCrowdHandler раз в секунду, S05 применено; S06 отклонён без изменения поведения; HordeFogGameTest(F06) перенесён на чанк тестовой структуры с кольцом 8/1 и восстановлением конфига (безforced-чанков, флейк устранён). Старые миры/NBT/персистентность покрыты GameTest; GameTestServer — серверная проверка; мультиплеер человеком в S81.2. Всего в S79: 467/467 затем 468/468. |
 | 9 | 2026-12-20 17:28 | S80.1 | ed83a82 | Обновлён audit/AUDIT_DOCS.md: полная таблица 94 файлов (77 wiki + 17 meta), 73 обязательных страницы созданы, 74 stale, 5 reviewed, 15 без статуса; docs_check.py check: 0 ошибок, 11 предупреждений (все stale), source-файлы существуют, битых ссылок/сирот/маркеров нет; docs/ содержит только wiki/ и _meta/. Зафиксированы новые известные расхождения (удалённые densityBase/densityPerWave в 6 страницах, Dev-Getting-Started 313 GameTest/1.4.1, Ref-Config 140 некорректных строк/неверный maxZombiesPerPlayer, устаревшие INVENTORY/Ref-Model-Catalog, README/CHANGELOG). Структурные ошибки отсутствуют. |
+| 10 | 2026-12-20 17:43 | S80.2 | 5170486 | Сверены все 77 страниц wiki и 4 _meta с кодом 1.5.0; исправлены Ref-Config (222 ключа=204+18, корректные дефолты/диапазоны, отдельные строки infectAnimalChance/maxHpArm/maxHpLeg, maxZombiesPerPlayer=0, F09 в supply*Weight), команды (cap/player/world, /outbreakstate), плотность (100+100x(волна-1+дни/10)), 43 яйца, 47+17+5=69 PNG, 112 ключей lang, 46 id каталога, 468 GameTest в 63 классах; Ref-Events переписан по @SubscribeEvent; event NBT тип:старт:тики; wave/event/persistence/network/config-страницы; перегенерированы INVENTORY.md (11/11) и Ref-Model-Catalog.md (46), скрипты дополнены 8 носителями 27-34; найдено F15 ModelGallery 8 новых носителей не в галерее — audit/TODO.md; ./gradlew build BUILD SUCCESSFUL; creative_inventory check OK; model_catalog check OK; docs_check check: Документация согласована, stale пуст. |
 
 ## Журнал сессий
 
