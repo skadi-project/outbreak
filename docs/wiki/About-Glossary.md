@@ -4,7 +4,7 @@ audience: all
 status: draft
 source: [src/main/java/com/skadiproject/outbreak, src/main/java/com/skadiproject/outbreak/TextureRegistry.java, src/main/java/com/skadiproject/outbreak/Limb.java, src/main/java/com/skadiproject/outbreak/LimbData.java]
 updated: 2026-12-20
-commit: 27d4674
+commit: a932512
 ---
 
 # Глоссарий

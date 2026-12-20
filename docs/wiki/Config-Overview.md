@@ -4,7 +4,7 @@ audience: admin
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/Outbreak.java, src/main/java/com/skadiproject/outbreak/Config.java, run/config/outbreak-common.toml]
 updated: 2026-12-20
-commit: 27d4674
+commit: a932512
 ---
 
 # Настройка мода

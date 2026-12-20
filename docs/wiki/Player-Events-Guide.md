@@ -4,7 +4,7 @@ audience: player
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/EventState.java, src/main/java/com/skadiproject/outbreak/Outbreak.java, src/main/java/com/skadiproject/outbreak/mixin/client/BloodMoonSkyMixin.java]
 updated: 2026-12-20
-commit: 27d4674
+commit: a932512
 ---
 
 # Как действовать при событиях

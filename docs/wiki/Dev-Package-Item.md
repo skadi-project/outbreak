@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/MedicalItem.java, src/main/java/com/skadiproject/outbreak/MedicalItemEffects.java, src/main/java/com/skadiproject/outbreak/AntisepticItem.java, src/main/java/com/skadiproject/outbreak/MedicalInterruptHandler.java, src/main/java/com/skadiproject/outbreak/MedicalLootModifier.java, src/main/java/com/skadiproject/outbreak/NetherLootModifier.java, src/main/java/com/skadiproject/outbreak/LimbsMedicalEffects.java, src/main/java/com/skadiproject/outbreak/Outbreak.java]
 updated: 2026-12-20
-commit: 27d4674
+commit: a932512
 ---
 
 # Пакет item

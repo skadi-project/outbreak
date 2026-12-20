@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/Config.java, src/main/java/com/skadiproject/outbreak/ClientConfig.java]
 updated: 2026-12-20
-commit: 27d4674
+commit: a932512
 ---
 
 # Как добавить ключ конфига

@@ -4,7 +4,7 @@ audience: all
 status: draft
 source: [src/main/resources/data/outbreak/zombie_variants, src/main/java/com/skadiproject/outbreak/ZombieSkill.java, src/main/java/com/skadiproject/outbreak/ZombieSkillManager.java, src/main/java/com/skadiproject/outbreak/VariantAbilities.java, src/main/java/com/skadiproject/outbreak/BossSpawnHandler.java, src/main/java/com/skadiproject/outbreak/Config.java, src/main/java/com/skadiproject/outbreak/TextureRegistry.java, src/main/java/com/skadiproject/outbreak/ZombieDimensions.java, src/main/java/com/skadiproject/outbreak/entity/InfectedZombie.java, src/main/java/com/skadiproject/outbreak/MobOrigins.java, src/main/java/com/skadiproject/outbreak/ZombieEggCatalog.java, src/main/resources/assets/outbreak/lang, agent/PLANv1_0_0.md]
 updated: 2026-12-20
-commit: 27d4674
+commit: a932512
 ---
 
 # Заражённые зомби и виды

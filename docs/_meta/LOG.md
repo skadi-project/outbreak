@@ -4,7 +4,7 @@ audience: all
 status: draft
 source: [DOCS_AGENT.md]
 updated: 2026-12-20
-commit: 27d4674
+commit: a932512
 ---
 
 # Журнал документатора

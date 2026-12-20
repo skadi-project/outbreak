@@ -4,7 +4,7 @@ audience: player
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/ClientConfig.java, src/main/java/com/skadiproject/outbreak/PerfVerdict.java, src/main/java/com/skadiproject/outbreak/LimbHUD.java]
 updated: 2026-12-20
-commit: 27d4674
+commit: a932512
 ---
 
 # Клиентский конфиг

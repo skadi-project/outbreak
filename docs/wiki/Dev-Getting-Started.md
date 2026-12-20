@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [docs/_meta/ENV.md, build.gradle, gradle.properties]
 updated: 2026-12-20
-commit: 27d4674
+commit: a932512
 ---
 
 # Начало работы

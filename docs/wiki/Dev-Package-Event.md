@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/EventState.java, src/main/java/com/skadiproject/outbreak/SupplyDropHandler.java, src/main/java/com/skadiproject/outbreak/BloodMoonHandler.java, src/main/java/com/skadiproject/outbreak/BlueMoonHandler.java, src/main/java/com/skadiproject/outbreak/HordeHandler.java, src/main/java/com/skadiproject/outbreak/WaveStartAnnouncer.java]
 updated: 2026-12-20
-commit: 27d4674
+commit: a932512
 ---
 
 # Пакет event
