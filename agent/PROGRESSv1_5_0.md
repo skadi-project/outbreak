@@ -65,12 +65,12 @@ progress150 check
 | ------------------- | ---------------- |
 | Обновлено | 2026-12-20 15:31 |
 | Текущий этап | S78 |
-| Текущая задача | S78.2 |
-| Выполнено задач | 3 из 14 |
+| Текущая задача | S78.3 |
+| Выполнено задач | 4 из 14 |
 | Базовая версия мода | 1.4.4            |
 | Открытых блокеров | 0 |
 
-**Следующий шаг:** S78.2, Удалить из git/диска `scripts/__pycache__/*.pyc`, согласовать `.gitignore`; пропустить `run/`, `run-gametest/`, `bin/`, `.eclipse/`, `build/`, `.gradle/`, `debug.txt`; исторические `agent/`/`checks/`/`reports/` не трогать; неиспользуемые картинки только зафиксировать для S80.
+**Следующий шаг:** S78.3, Проверка инструментов и ссылок после переезда: `progress150 check`, `docs_check` (без ошибок структуры/ссылок/source), `test_zombie_textures`, `./gradlew build`, локальные ссылки; базовые расхождения `test_compat`/`creative_inventory` из S77.1 зафиксированы и назначены в S79.2/S80.2; исторические папки не изменены.
 
 ## Окружение
 
@@ -99,11 +99,11 @@ progress150 check
 | Этап | Название                                       | Выполнено  | Статус | Релиз |
 |:----:| ---------------------------------------------- |:----------:|:------:|:-----:|
 | S77 | Подготовка: база 1.4.4, инвентаризация, реестры ревизии | 2 / 2 | ✅ | 1.5.0 |
-| S78 | Порядок в файлах проекта | 1 / 3 | 🟦 | 1.5.0 |
+| S78 | Порядок в файлах проекта | 2 / 3 | 🟦 | 1.5.0 |
 | S79 | Ревизия кода | 0 / 3 | ⬜ | 1.5.0 |
 | S80 | Ревизия документации | 0 / 3 | ⬜ | 1.5.0 |
 | S81 | Регрессия, приёмка, релиз 1.5.0 | 0 / 3 | ⬜ | 1.5.0 |
-|  | **Итого** | **3 / 14** |  |  |
+|  | **Итого** | **4 / 14** |  |  |
 
 ## Задачи по этапам
 
@@ -129,7 +129,7 @@ progress150 check
 | Задача | Что сделать | Статус | Коммит | Заметки и результат проверки |
 |:------:| --- |:------:|:------:| --- |
 | S78.1 | Целевая структура и переносы: `ENV.md`/`PERF.md` → `docs/_meta/`, `TODO.md` → `audit/TODO.md`, `docs/_meta/fixes`/`release-page.md` → `docs/_meta/archive/`, `DOCS_AGENT.md` в корне; обновить ссылки и `source`; `agent/` (кроме активного v1.5.0), `checks/`, `reports/`, `src/`, `docs/wiki` не трогать | ✅ | b149e88 | Выполнены переносы: ENV.md/PERF.md -> docs/_meta/, TODO.md -> audit/TODO.md (tracked), docs/_meta/fixes и release-page -> docs/_meta/archive/, отчёты ревизии -> audit/; DOCS_AGENT.md оставлен в корне (docs_check не пропускает его маркеры в docs/). Обновлены ссылки README, wiki (Dev-Getting-Started source, Dev-Project-Structure, Dev-Build-And-Release), docs/_meta/LOG/REVIEW/screenshots/style-guide, PLAN/AGENT_PLAN/PROGRESS/ROADMAP/audit. Исторические agent/ (кроме v1.5.0), checks/, reports/, run*/bin/.eclipse/build/.gradle/debug.txt, src/, docs/wiki images не тронуты. docs_check check: 0 ошибок (warnings stale до S80). |
-| S78.2 | Удалить из git/диска `scripts/__pycache__/*.pyc`, согласовать `.gitignore`; пропустить `run/`, `run-gametest/`, `bin/`, `.eclipse/`, `build/`, `.gradle/`, `debug.txt`; исторические `agent/`/`checks/`/`reports/` не трогать; неиспользуемые картинки только зафиксировать для S80 | ⬜ |  |  |
+| S78.2 | Удалить из git/диска `scripts/__pycache__/*.pyc`, согласовать `.gitignore`; пропустить `run/`, `run-gametest/`, `bin/`, `.eclipse/`, `build/`, `.gradle/`, `debug.txt`; исторические `agent/`/`checks/`/`reports/` не трогать; неиспользуемые картинки только зафиксировать для S80 | ✅ | d2562a6 | Удалены из git и с диска scripts/__pycache__ (7 отслеживаемых .pyc + 4 локальных кэша); .gitignore: scripts/__pycache__/ заменён на __pycache__/ и *.pyc. Исторические agent/, checks/, reports/ и папки/файлы запуска/сборки (run/, run-gametest/, bin/, .eclipse/, build/, .gradle/, debug.txt) не тронуты; src/, docs/wiki images не менялись; неиспользуемые картинки зафиксированы в AUDIT_DOCS для S80. |
 | S78.3 | Проверка инструментов и ссылок после переезда: `progress150 check`, `docs_check` (без ошибок структуры/ссылок/source), `test_zombie_textures`, `./gradlew build`, локальные ссылки; базовые расхождения `test_compat`/`creative_inventory` из S77.1 зафиксированы и назначены в S79.2/S80.2; исторические папки не изменены | ⬜ |  |  |
 
 > _не заполнено_
@@ -191,6 +191,7 @@ progress150 check
 | 1 | 2026-12-20 15:27 | S77.1 | fead243 | База 1.4.4 подтверждена (49b2821, тег v1.4.4, dev-1.5.0), mod_version=1.5.0-dev; ./gradlew clean build BUILD SUCCESSFUL (2 warning deprecated EventBusSubscriber.Bus.MOD, unchecked LimbEffectGameTest); ./gradlew test 36 тестов 0 падений 15 skipped; ./gradlew runGameTestServer 460 тестов, 459 прошло, 1 упал daytimehordestartswithonebudgetedbatch (HordeFogGameTest, известный флейк Horde test arena must be ticking entities [326769,-434836]); docs_check 0 ошибок, 63 stale, 11 предупреждений; test_compat FAIL LimbHUDState.java; test_zombie_textures 46 OK; creative_inventory check FAIL каталог без splint и 8 носителей. Все факты в Окружение; расхождения назначены в S79/S80. |
 | 2 | 2026-12-20 15:29 | S77.2 | 1036fea | Созданы audit/FILE_INVENTORY.md (полный список 205 отслеживаемых файлов вне src/wiki-images, сводка каталогов, запретные/пропускаемые зоны), AUDIT_CODE.md (область src/ 177 Java-файлов, чек-лист, тяжесть P0-P3/S, исходные факты S77.1, подозрения H-01..H-09, полный перечень классов), AUDIT_DOCS.md (92 страницы/служебных файла, 73 обязательных, 63 stale, 5 reviewed, известные дефекты). Игровые файлы не изменялись. |
 | 3 | 2026-12-20 15:31 | S78.1 | b149e88 | Выполнены переносы: ENV.md/PERF.md -> docs/_meta/, TODO.md -> audit/TODO.md (tracked), docs/_meta/fixes и release-page -> docs/_meta/archive/, отчёты ревизии -> audit/; DOCS_AGENT.md оставлен в корне (docs_check не пропускает его маркеры в docs/). Обновлены ссылки README, wiki (Dev-Getting-Started source, Dev-Project-Structure, Dev-Build-And-Release), docs/_meta/LOG/REVIEW/screenshots/style-guide, PLAN/AGENT_PLAN/PROGRESS/ROADMAP/audit. Исторические agent/ (кроме v1.5.0), checks/, reports/, run*/bin/.eclipse/build/.gradle/debug.txt, src/, docs/wiki images не тронуты. docs_check check: 0 ошибок (warnings stale до S80). |
+| 4 | 2026-12-20 15:31 | S78.2 | d2562a6 | Удалены из git и с диска scripts/__pycache__ (7 отслеживаемых .pyc + 4 локальных кэша); .gitignore: scripts/__pycache__/ заменён на __pycache__/ и *.pyc. Исторические agent/, checks/, reports/ и папки/файлы запуска/сборки (run/, run-gametest/, bin/, .eclipse/, build/, .gradle/, debug.txt) не тронуты; src/, docs/wiki images не менялись; неиспользуемые картинки зафиксированы в AUDIT_DOCS для S80. |
 
 ## Журнал сессий
 
