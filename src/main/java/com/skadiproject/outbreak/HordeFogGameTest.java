@@ -39,23 +39,33 @@ public class HordeFogGameTest {
         return EventState.get(overworld);
     }
 
-    @GameTest(template = "empty_test", batch = "s573DaytimeHorde", timeoutTicks = 300)
+    @GameTest(template = "empty_test", batch = "s573DaytimeHorde", timeoutTicks = 900)
     public static void daytimeHordeStartsWithOneBudgetedBatch(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         double outerRadius = Config.HORDE_INNER_RADIUS.get() + Config.HORDE_RING_WIDTH.get();
         BlockPos center = helper.absolutePos(new BlockPos(2, 1, 2)).offset(0, 0, 512);
         int chunkRadius = (int) Math.ceil(outerRadius / 16);
         var chunks = new ArrayList<ChunkPos>();
+        var arenaChunks = new ArrayList<ChunkPos>();
         ChunkPos centerChunk = new ChunkPos(center);
-        for (int dx = -chunkRadius; dx <= chunkRadius; dx++) {
-            for (int dz = -chunkRadius; dz <= chunkRadius; dz++) {
+        // F06: чанк становится ENTITY_TICKING, только когда загружены его соседи;
+        // форсируем окрестность на 1 чанк шире, а ждём/проверяем только арену (5x5).
+        int loadRadius = chunkRadius + 1;
+        for (int dx = -loadRadius; dx <= loadRadius; dx++) {
+            for (int dz = -loadRadius; dz <= loadRadius; dz++) {
                 var pos = new ChunkPos(centerChunk.x + dx, centerChunk.z + dz);
                 level.setChunkForced(pos.x, pos.z, true);
                 chunks.add(pos);
+                if (Math.abs(dx) <= chunkRadius && Math.abs(dz) <= chunkRadius) {
+                    arenaChunks.add(pos);
+                }
             }
         }
+        // Если условие не выполнится до таймаута, тест не дойдёт до thenExecute —
+        // освобождаем forced-чанки заранее (за 20 тиков до таймаута), чтобы не копить их.
+        helper.runAfterDelay(880, () -> releaseForcedChunks(level, chunks));
         helper.startSequence().thenWaitUntil(() -> {
-            for (ChunkPos pos : chunks) {
+            for (ChunkPos pos : arenaChunks) {
                 helper.assertTrue(level.areEntitiesLoaded(pos.toLong())
                                 && level.isPositionEntityTicking(pos.getWorldPosition()),
                         "Horde test arena must be ticking entities: " + pos);
@@ -64,11 +74,15 @@ public class HordeFogGameTest {
             try {
                 checkDaytimeBatch(helper, center, outerRadius);
             } finally {
-                for (ChunkPos pos : chunks) {
-                    level.setChunkForced(pos.x, pos.z, false);
-                }
+                releaseForcedChunks(level, chunks);
             }
         }).thenSucceed();
+    }
+
+    private static void releaseForcedChunks(ServerLevel level, List<ChunkPos> chunks) {
+        for (ChunkPos pos : chunks) {
+            level.setChunkForced(pos.x, pos.z, false);
+        }
     }
 
     private static void checkDaytimeBatch(GameTestHelper helper, BlockPos center, double outerRadius) {

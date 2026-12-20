@@ -262,8 +262,10 @@ public class EventState extends SavedData {
             if (ticks == null) {
                 continue;
             }
-            if (start == START_UNKNOWN || start < 0) {
-                // наследие «осталось дней» (или -1/-MIN_VALUE из NBT): срок честно от первого дня после загрузки
+            if (start == START_UNKNOWN) {
+                // наследие «осталось дней» (маркер -1 из NBT): срок честно от первого дня после загрузки.
+                // F14: не считать любые отрицательные значения legacy — тестовый сдвиг старта
+                // в прошлое при малом gameTime может дать отрицательный start, но срок уже истёк.
                 e.setValue(now);
                 continue;
             }

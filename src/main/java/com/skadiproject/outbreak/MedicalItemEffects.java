@@ -141,7 +141,14 @@ public final class MedicalItemEffects {
     }
 
     private static void removeDebuff(LivingEntity entity, InfectionData.DebuffEntry entry) {
-        MobEffect effect = BuiltInRegistries.MOB_EFFECT.get(ResourceLocation.parse(entry.effectId()));
+        ResourceLocation id = ResourceLocation.tryParse(entry.effectId());
+        if (id == null) {
+            if (WarnOnce.first("bad-debuff-id:" + entry.effectId())) {
+                Outbreak.LOGGER.warn("[Outbreak] Unknown/invalid debuff effect id: {}", entry.effectId());
+            }
+            return;
+        }
+        MobEffect effect = BuiltInRegistries.MOB_EFFECT.get(id);
         if (effect != null) {
             var active = entity.getEffect(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(effect));
             if (active != null) {

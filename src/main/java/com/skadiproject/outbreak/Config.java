@@ -17,7 +17,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
  * <p>S30.3: класс подписан на шину, иначе {@link #onModConfigEvent} не
  * вызывался бы и предупреждения о больших лимитах не появлялись.
  */
-@EventBusSubscriber(modid = Outbreak.MODID, bus = EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = Outbreak.MODID)
 public class Config {
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
 
@@ -681,7 +681,7 @@ public class Config {
     public static final ModConfigSpec.ConfigValue<List<? extends String>> SUPPLY_BONUS_ITEMS = BUILDER
             .comment("Vanilla 'useful' item ids for the random crate bonus (unknown ids are skipped).")
             .defineList("supplyBonusItems", List.of("minecraft:torch", "minecraft:coal", "minecraft:iron_ingot",
-                    "minecraft:wheat", "minecraft:seeds", "minecraft:stick"), s -> true);
+                    "minecraft:wheat", "minecraft:wheat_seeds", "minecraft:stick"), s -> true);
     public static final ModConfigSpec.IntValue SUPPLY_MED_WEIGHT = BUILDER
             .comment("Random-mode medicine pool weight (relative; 1..10).")
             .defineInRange("supplyMedWeight", 3, 1, 10);
@@ -836,7 +836,8 @@ public class Config {
         String id = VILLAGE_INFECTED_HELMET_ITEM.get();
         if (!lastHelmetItemId.equals(id)) {
             lastHelmetItemId = id;
-            var item = BuiltInRegistries.ITEM.get(ResourceLocation.tryParse(id));
+            ResourceLocation location = ResourceLocation.tryParse(id);
+            var item = location == null ? null : BuiltInRegistries.ITEM.get(location);
             if (item == null || item == net.minecraft.world.item.Items.AIR) {
                 lastHelmetStack = ItemStack.EMPTY;
                 Outbreak.LOGGER.warn("[Outbreak] villageInfectedHelmetItem '{}' unknown — infected-village zombies spawn without a helmet", id);
@@ -844,6 +845,7 @@ public class Config {
                 lastHelmetStack = new ItemStack(item);
             }
         }
-        return lastHelmetStack;
+        // F02: caller экипирует сущность; отдаём независимую копию, а не общий mutable-шаблон
+        return lastHelmetStack.copy();
     }
 }

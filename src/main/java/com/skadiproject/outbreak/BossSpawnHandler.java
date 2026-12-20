@@ -288,9 +288,9 @@ public final class BossSpawnHandler {
                 Config.BOSS_NETHER_STAR_DROP_COUNT.get());
     }
 
-    private static void dropTrophy(ServerLevel level, InfectedZombie boss, ItemStack stack, int count) {
+    static void dropTrophy(ServerLevel level, InfectedZombie boss, ItemStack stack, int count) {
         for (int i = 0; i < count; i++) {
-            boss.spawnAtLocation(stack);
+            boss.spawnAtLocation(stack.copy());
         }
     }
 

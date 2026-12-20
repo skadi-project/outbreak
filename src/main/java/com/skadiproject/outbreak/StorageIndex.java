@@ -59,10 +59,12 @@ public final class StorageIndex {
                 .getKey(state.getBlock());
         for (String entry : Config.STORAGE_BLOCKS.get()) {
             if (entry.startsWith("#")) {
-                TagKey<net.minecraft.world.level.block.Block> tag = TagKey.create(
-                        Registries.BLOCK, ResourceLocation.tryParse(entry.substring(1)));
-                if (tag != null && state.is(tag)) {
-                    return true;
+                ResourceLocation tagId = ResourceLocation.tryParse(entry.substring(1));
+                if (tagId != null) {
+                    TagKey<net.minecraft.world.level.block.Block> tag = TagKey.create(Registries.BLOCK, tagId);
+                    if (state.is(tag)) {
+                        return true;
+                    }
                 }
             } else if (entry.equals(id.toString())) {
                 return true;

@@ -1,5 +1,10 @@
 # TODO: предварительный
 
+## Ревизия 1.5.0 (записи агента)
+
+- [ ] **F09 (P2, отложено до решения владельца):** веса пулов `supplyMedWeight`/`supplyFoodWeight`/`supplyBonusWeight` объявлены и описаны в PLAN 1.4.4/документации как «относительные веса случайного выбора, не количество», но `SupplyDropHandler.buildCrateLoot()` использует `supplyMedWeight` только как флаг `>0`, а `supplyFoodWeight`/`supplyBonusWeight` не читает. Алгоритм распределения в требованиях не задан; изменение меняет баланс лута. Нужно решение владельца в 1.5.x: либо задать формулу, либо пометить ключи зарезервированными и поправить документацию (S80).
+- [ ] **P3 из ревизии S79.1:** F11 (очистка `MobReplacementHandler.PENDING`/`LimbSyncPacket.LAST_SENT`/`PerformanceBudget.REPATH_USAGE` в `OutbreakStateReset`), F12/S01–S05 (мёртвое поле `cumulativeWeights`, неиспользуемые импорты/дубль `DeferredHolder`, комментарий `LimbHUD.HEIGHT`, гейт частоты `NightCrowdHandler`). Кандидаты S06 отклонён (меняет частоту способностей).
+
 ## Звуки
 
 - [ ] Собственные звуки вместо ванильных с изменённым тоном (зомби, боссы, события)

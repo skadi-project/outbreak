@@ -275,13 +275,19 @@ public class SupplyDropGameTest {
     /** S74.1: дефолты конфига лута: random, шанс 50, 6 полезных id, веса 3/3/2. */
     @GameTest(template = "empty_test", batch = "s741SupplyLoot")
     public static void supplyLootConfigDefaults(GameTestHelper helper) {
-        helper.assertTrue("random".equalsIgnoreCase(Config.SUPPLY_LOOT_MODE.get()), "supplyLootMode по умолчанию random");
-        helper.assertTrue(Config.SUPPLY_BONUS_CHANCE.get() == 50, "supplyBonusChance по умолчанию 50");
-        helper.assertTrue(Config.SUPPLY_BONUS_ITEMS.get().size() == 6, "supplyBonusItems: 6 id по умолчанию");
-        helper.assertTrue(Config.SUPPLY_BONUS_ITEMS.get().contains("minecraft:torch"), "supplyBonusItems содержит minecraft:torch");
-        helper.assertTrue(Config.SUPPLY_MED_WEIGHT.get() == 3, "supplyMedWeight по умолчанию 3");
-        helper.assertTrue(Config.SUPPLY_FOOD_WEIGHT.get() == 3, "supplyFoodWeight по умолчанию 3");
-        helper.assertTrue(Config.SUPPLY_BONUS_WEIGHT.get() == 2, "supplyBonusWeight по умолчанию 2");
+        // getDefault(), а не get(): локальный run-gametest/config может содержать старые значения
+        helper.assertTrue("random".equalsIgnoreCase(Config.SUPPLY_LOOT_MODE.getDefault()), "supplyLootMode по умолчанию random");
+        helper.assertTrue(Config.SUPPLY_BONUS_CHANCE.getDefault() == 50, "supplyBonusChance по умолчанию 50");
+        var defaultBonus = Config.SUPPLY_BONUS_ITEMS.getDefault();
+        helper.assertTrue(defaultBonus.size() == 6, "supplyBonusItems: 6 id по умолчанию");
+        helper.assertTrue(defaultBonus.contains("minecraft:torch"), "supplyBonusItems содержит minecraft:torch");
+        helper.assertTrue(defaultBonus.contains("minecraft:wheat_seeds"),
+                "F01: supplyBonusItems содержит валидный minecraft:wheat_seeds (в 1.21.1 нет minecraft:seeds)");
+        helper.assertTrue(!defaultBonus.contains("minecraft:seeds"),
+                "F01: невалидный id minecraft:seeds отсутствует в дефолтном списке");
+        helper.assertTrue(Config.SUPPLY_MED_WEIGHT.getDefault() == 3, "supplyMedWeight по умолчанию 3");
+        helper.assertTrue(Config.SUPPLY_FOOD_WEIGHT.getDefault() == 3, "supplyFoodWeight по умолчанию 3");
+        helper.assertTrue(Config.SUPPLY_BONUS_WEIGHT.getDefault() == 2, "supplyBonusWeight по умолчанию 2");
         helper.succeed();
     }
 

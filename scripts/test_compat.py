@@ -23,7 +23,8 @@ SRC = ROOT / "src/main/java/com/skadiproject/outbreak"
 
 # Клиентские классы мода: рендереры и слои грузит только клиент, подписка
 # им не нужна — сам класс загружается через EntityRenderersEvent.
-CLIENT_BY_NAME = re.compile(r"(Renderer|Layer|Client|HUD|Screen|Overlay)\.java$")
+# F05 (S79.2): HUDState (LimbHUDState) — тоже клиентское состояние, не только HUD.java.
+CLIENT_BY_NAME = re.compile(r"(Renderer|Layer|Client|HUD(?:State)?|Screen|Overlay)\.java$")
 
 
 def java_files():

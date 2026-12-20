@@ -193,10 +193,12 @@ public class PlayerDebuffHandler {
 
     /** Накладывает эффект и запоминает его в данных игрока. */
     static void applyDebuff(Player player, InfectionData data, InfectionData.DebuffEntry entry) {
-        ResourceLocation id = ResourceLocation.parse(entry.effectId());
-        MobEffect effect = BuiltInRegistries.MOB_EFFECT.get(id);
+        ResourceLocation id = ResourceLocation.tryParse(entry.effectId());
+        MobEffect effect = id == null ? null : BuiltInRegistries.MOB_EFFECT.get(id);
         if (effect == null) {
-            Outbreak.LOGGER.warn("[Outbreak] Unknown debuff effect id: {}", entry.effectId());
+            if (WarnOnce.first("bad-debuff-id:" + entry.effectId())) {
+                Outbreak.LOGGER.warn("[Outbreak] Unknown/invalid debuff effect id: {}", entry.effectId());
+            }
             return;
         }
         // S27.2: «кровотечение» (WITHER) может добить до нуля. В Творческом и

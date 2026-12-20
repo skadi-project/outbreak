@@ -1,9 +1,11 @@
 package com.skadiproject.outbreak;
 
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
  * S5.3: прерывание применения медицинских предметов.
@@ -35,6 +37,37 @@ public class MedicalInterruptHandler {
             if (Config.DEBUG.get()) {
                 Outbreak.LOGGER.debug("[Outbreak] Medical use interrupted by damage: {}",
                         entity.getName().getString());
+            }
+        }
+    }
+
+    /**
+     * F07 (S79.2): прерывание применения медицинского предмета движением,
+     * если включён {@code interruptUseOnMovement} (по умолчанию false —
+     * поведение как раньше, только урон). Проверяется горизонтальное
+     * перемещение/скорость игрока на сервере.
+     */
+    @SubscribeEvent
+    public static void onPlayerTickPost(PlayerTickEvent.Post event) {
+        if (!Config.USE_INTERRUPT_ON_MOVEMENT.get()) {
+            return;
+        }
+        Player player = event.getEntity();
+        if (player.level().isClientSide()) {
+            return;
+        }
+        if (!player.isUsingItem() || !(player.getUseItem().getItem() instanceof MedicalItem)) {
+            return;
+        }
+        double dx = player.getX() - player.xo;
+        double dz = player.getZ() - player.zo;
+        boolean moved = dx * dx + dz * dz > 1.0E-4
+                || player.getDeltaMovement().horizontalDistanceSqr() > 1.0E-4;
+        if (moved) {
+            player.stopUsingItem();
+            if (Config.DEBUG.get()) {
+                Outbreak.LOGGER.debug("[Outbreak] Medical use interrupted by movement: {}",
+                        player.getName().getString());
             }
         }
     }

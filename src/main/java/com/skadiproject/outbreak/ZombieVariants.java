@@ -81,17 +81,21 @@ public final class ZombieVariants {
      */
     public static ZombieVariant pick(int wave, RandomSource random) {
         List<ZombieVariant> pool = availableAt(wave);
-        long total = 0;
-        for (ZombieVariant variant : pool) {
-            total += variant.weight();
-        }
-        if (total <= 0) {
+        double scale = Config.VARIANT_WEIGHT_SCALE.get();
+        if (scale <= 0.0) {
             return null;
         }
-        long roll = (long) (random.nextDouble() * total);
+        double total = 0.0;
         for (ZombieVariant variant : pool) {
-            roll -= variant.weight();
-            if (roll < 0) {
+            total += variant.weight() * scale;
+        }
+        if (total <= 0.0) {
+            return null;
+        }
+        double roll = random.nextDouble() * total;
+        for (ZombieVariant variant : pool) {
+            roll -= variant.weight() * scale;
+            if (roll < 0.0) {
                 return variant;
             }
         }
