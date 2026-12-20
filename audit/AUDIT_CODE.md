@@ -46,33 +46,64 @@
 
 | ID-заготовка | Область | Что проверить | Статус |
 |---|---|---|---|
-| H-01 | Сеть | `LimbSyncPacket`, `WaveSyncPacket`, `ZombieSyncPacket`, `EventSyncPacket`, `InfectionSyncPacket`: валидация/границы декодирования, безопасность обработчиков на клиенте, отсутствие клиентских классов в общих пакетах | не проверено |
-| H-02 | Команды | `CommandHandler`: все ветки прав (permission 2), `/outbreakstate` только self, диапазоны/переполнения `wave/day/cap/limbs hurt|heal`, селекторы, консоль | не проверено |
-| H-03 | Память/потоки | `MobReplacementHandler.PENDING`, `ExistingMobReplacer` (`world.getEntities().getAll()`), `EventState`, `WeakHashMap` в пакетах: частота, очистка при остановке сервера, утечки, серверный поток | не проверено |
-| H-04 | Конфиг | `Config`/`ClientConfig`: списки id/enum, границы/умолчания, неизвестные значения; сверка с документацией | не проверено |
-| H-05 | Тяжёлые системы | `ZombieDensityController`, `BossSpawnHandler`, `NightCrowdHandler`, `SupplyDropHandler`, `RemoteVillageInfection`, `VillageRaidHandler`, `VanillaRaidSuppression`: лимиты, частоты, граничные условия | не проверено |
-| H-06 | Персистентность | `EventState` (`type:start:ticks`, миграция `-1`), `LimbData` пересчёт максимумов, `InfectionData` старые `PERMANENT`, `SupplyCrateBlockEntity` | не проверено |
-| H-07 | Ошибки/логи | `TextureFallback`, `EggColors`, `ZombieVariants`: битые JSON, отсутствующие файлы, спам в лог, устойчивость | не проверено |
+| H-01 | Сеть | `LimbSyncPacket`, `WaveSyncPacket`, `ZombieSyncPacket`, `EventSyncPacket`, `InfectionSyncPacket`: валидация/границы декодирования, безопасность обработчиков на клиенте, отсутствие клиентских классов в общих пакетах | проверено (S79.1) |
+| H-02 | Команды | `CommandHandler`: все ветки прав (permission 2), `/outbreakstate` только self, диапазоны/переполнения `wave/day/cap/limbs hurt|heal`, селекторы, консоль | проверено (S79.1) |
+| H-03 | Память/потоки | `MobReplacementHandler.PENDING`, `ExistingMobReplacer` (`world.getEntities().getAll()`), `EventState`, `WeakHashMap` в пакетах: частота, очистка при остановке сервера, утечки, серверный поток | проверено (S79.1) |
+| H-04 | Конфиг | `Config`/`ClientConfig`: списки id/enum, границы/умолчания, неизвестные значения; сверка с документацией | проверено (S79.1) |
+| H-05 | Тяжёлые системы | `ZombieDensityController`, `BossSpawnHandler`, `NightCrowdHandler`, `SupplyDropHandler`, `RemoteVillageInfection`, `VillageRaidHandler`, `VanillaRaidSuppression`: лимиты, частоты, граничные условия | проверено (S79.1) |
+| H-06 | Персистентность | `EventState` (`type:start:ticks`, миграция `-1`), `LimbData` пересчёт максимумов, `InfectionData` старые `PERMANENT`, `SupplyCrateBlockEntity` | проверено (S79.1) |
+| H-07 | Ошибки/логи | `TextureFallback`, `EggColors`, `ZombieVariants`: битые JSON, отсутствующие файлы, спам в лог, устойчивость | проверено (S79.1) |
 | H-08 | Клиент/сервер | `LimbHUDState`/`LimbHUD`/`LimbSyncPacket`, `test_compat.py`; клиентские классы не грузятся на сервере | FAIL test_compat зафиксирован; проверить в S79.2 |
-| H-09 | Упрощения | Дубли/длинные методы/устаревшие комментарии/неиспользуемый код в `src/`; безопасность изменений для горячих путей | не проверено |
+| H-09 | Упрощения | Дубли/длинные методы/устаревшие комментарии/неиспользуемый код в `src/`; безопасность изменений для горячих путей | проверено (S79.1) |
 
-## 6. Находки S79.1 (заполняется в S79.1)
+## 6. Находки S79.1 (2026-12-20)
+
+Проверены все 177 Java-файлов `src/` по областям из приложения A, 162 файла ресурсов, `build.gradle`, `gradle.properties` и вспомогательные `scripts/*.py`. Ниже подтверждённые находки; подозрения без подтверждения перечислены в разделе 5 и не считаются дефектами.
 
 | ID | Тяжесть | Файл:строка | Суть | Подтверждение | Решение | Задача |
 |---|---|---|---|---|---|---|
-| — | — | — | _пока нет_ | — | — | — |
+| F01 | P2 | `Config.java:683-684` | В `supplyBonusItems` по умолчанию указан несуществующий id `minecraft:seeds`; в 1.21.1 есть только `minecraft:wheat_seeds`, а код молча пропускает неизвестный id — в пуле по умолчанию 5 рабочих предметов вместо 6, документация (`Ref-Config`, `Config-Server`) уже обещает `wheat_seeds` | Сверка с `Items.java` (нет `SEEDS`), `SupplyDropHandler.java:235-247` фильтрует AIR/неизвестные; `SupplyDropGameTest.supplyLootConfigDefaults` проверяет только размер 6 | Исправить дефолт на `minecraft:wheat_seeds`, дополнить тест проверкой id; S79.2 | S79.2 |
+| F02 | P2 | `Config.java:835-848` | `villageInfectedHelmetItem()` возвращает один и тот же кэшированный mutable `ItemStack`; `MobReplacementHandler.java:423` и `VillageRaidHandler.java:354` передают его в `setItemSlot` разным зомби — возможна общая мутация стека/экипировки; также нет явной проверки `ResourceLocation.tryParse(id) == null` | `Config.java:832,835-848`; `MobReplacementHandler.maybeEquipVillageHelmet`, `VillageRaidHandler.spawnRaid`; `Entity.spawnAtLocation`/экипировка используют переданный стек без копии | Возвращать `.copy()` кэшированного шаблона, guard для null/неизвестного id; регрессионный тест на два независимых стека | S79.2 |
+| F03 | P2 | `MedicalItemEffects.java:144`, `PlayerDebuffHandler.java:196` | `ResourceLocation.parse(entry.effectId())` бросает исключение на повреждённом/несовместимом id дебаффа из старого NBT/сохранения — лечение бинтом/аптечкой или наложение дебаффа могут упасть | `ResourceLocation.parse` (строгий) vs `InfectionData.deserializeNBT` (хранит любую строку); код `removeDebuff`/`applyDebuff` | Использовать `ResourceLocation.tryParse` + пропуск/лог без исключения; тест с битым id | S79.2 |
+| F04 | P2 | `StorageIndex.java:61-64` | Для записи `#тег` в `storageBlocks` `ResourceLocation.tryParse` может вернуть `null`, после чего `TagKey.create(..., null)` и `state.is(tag)` работают с некорректным ключом (риск NPE/неверного поиска) | `StorageIndex.isStorageId` строки 59-68; `TagKey.create` не проверяет null (`TagKey.java:35-37`) | Проверять null до создания `TagKey`, пустой/битый тег пропускать; тест с битым `#`-тегом | S79.2 |
+| F05 | P2 | `scripts/test_compat.py:26-27` | Тест разделения клиента/сервера падает на `LimbHUDState.java`: класс клиентский (`import net.minecraft.client.Minecraft`, вызывается только из клиентской ветки/HUD), но regex `CLIENT_BY_NAME` не матчит `HUDState.java`; базовый FAIL S77.1 | `python3 scripts/test_compat.py` — FAIL; `LimbHUDState.java:3,17-20`; `LimbHUD.java` использует его только на клиенте | Уточнить regex клиентских имён (добавить `HUDState`) без ослабления проверки; `test_compat.py` проходит | S79.2 |
+| F06 | P2 | `HordeFogGameTest.java:39-62` | Базовый прогон S77.1: `daytimeHordestartswithonebudgetedbatch` упал по таймауту 300 тиков («Horde test arena must be ticking entities»); при таймауте `thenExecute` не выполняется и `setChunkForced(false)` не вызывается — 25 чанков остаютсяforced, что совпало с зависанием сохранения на остановке GameTest-сервера | Лог `/tmp/s771_gametest.log` (460 тестов, 1 fail); `HordeFogGameTest.java:39-62` — finally только внутри thenExecute; журнал S57.3 о таком же флейке | Увеличить timeoutTicks (600), вынести освобождение forced-чанков в функцию и запланировать его до таймаута (runAtTickTime), сохранить finally; проверить полным прогоном | S79.2/S79.3 |
+| F07 | P2 | `MedicalInterruptHandler.java:25-35`, `Config.java:307-309` | Ключ `interruptUseOnMovement` объявлен и документирован (`Ref-Config`, `Config-Server`), но нигде не читается — прерывание по движению не реализовано (PLAN S5.3: «при движении или уроне», по умолчанию только урон) | Grep по `src/main`: `USE_INTERRUPT_ON_MOVEMENT` только в `Config`; `MedicalInterruptHandler` слушает только урон | Реализовать прерывание по горизонтальному движению в `PlayerTickEvent.Post` при включённом ключе (default false сохраняет поведение); тест | S79.2 |
+| F08 | P2 | `ZombieVariants.java:42,66-82`, `Config.java:406-408` | Ключ `variantWeightScale` объявлен и документирован, но не используется в `pick`/`availableAt`; изменение значения не влияет на выбор вида | Grep по `src/main`: `VARIANT_WEIGHT_SCALE` только в `Config`; `ZombieVariants.pick` использует `variant.weight()` напрямую | Учитывать множитель в `pick` (default 1.0 не меняет распределение; 0 отключает спецвиды); тест на 0 и 1.0 | S79.2 |
+| F09 | P2 | `SupplyDropHandler.java:199-212` | Ключи `supplyMedWeight` (используется только как `>0`), `supplyFoodWeight` и `supplyBonusWeight` фактически не влияют на случайный лут, хотя объявлены и описаны как веса пулов; при этом `supplyBonusItems`/`supplyBonusWeight` в PLAN 1.4.4 заданы без точного алгоритма распределения (менять баланс без решения нельзя) | `SupplyDropHandler.buildCrateLoot`: `medWeight > 0` в `bandageBias`, `FOOD_WEIGHT`/`BONUS_WEIGHT` не читаются; `SupplyDropGameTest` проверяет только дефолты | Зафиксировать как отложенное (P2 → решение владельца): не менять баланс в 1.5.0 без уточнения, записать в `audit/TODO.md` и «Решения и допущения»; в S80 документация не должна утверждать неработающие веса | S79.2 (defer), S80 |
+| F10 | P2 | `BossSpawnHandler.java:291-294` | При `bossSerumDropCount`/`bossNetherStarDropCount` > 1 один и тот же `ItemStack` передаётся в `spawnAtLocation` несколько раз; ванильный `Entity.spawnAtLocation` кладёт переданный стек в `ItemEntity` без копии — две сущности делят один стек | `BossSpawnHandler.dropTrophy`; `Entity.java` (spawnAtLocation → `new ItemEntity(..., stack)`); диапазон конфига 0..64 | Передавать `stack.copy()` на каждый дроп; тест при count=2 на независимые стеки | S79.2 |
+| F11 | P3 | `OutbreakStateReset.java:47-71` | `resetAll()` не очищает `MobReplacementHandler.PENDING`, кэш `LimbSyncPacket.LAST_SENT` и `PerformanceBudget.REPATH_USAGE`; возможны ссылки на старые сущности/данные между мирами в одном JVM | Grep: методы очистки есть у `MobReplacementHandler`/`LimbSyncPacket`, но не вызываются из `OutbreakStateReset` | Добавить очистку в `resetAll()` в S79.3 (без изменения игрового поведения) | S79.3 |
+| F12 | P3 | `ZombieVariants.java:42,108-118`, `Outbreak.java:18,100-102`, `LimbHUD.java:103` | Мёртвое поле `cumulativeWeights`, неиспользуемые импорты (`JsonOps`, `ContextAwareReloadListener` в `ZombieVariants`; дубль импорта `DeferredHolder` и склеенная строка в `Outbreak`), устаревший комментарий `HEIGHT()`/ROWS в `LimbHUD`, лишние проверки/условия в нескольких классах | `grep`/`javac`/чтение; `cumulativeWeights` не читается нигде; комментарии не совпадают с константами | Безопасные упрощения в S79.3 отдельными `refactor`-коммитами | S79.3 |
 
-## 7. Кандидаты на упрощение S79.3 (заполняется в S79.1)
+### 5.1. Подтверждённые гипотезы/проверенные области
+
+- H-01 (пакеты): все пять пакетов `playToClient`; ручной decode `LimbSyncPacket` фиксированного размера `Limb.COUNT`; числовые поля на клиенте зажимаются; серверных обработчиков клиентских данных нет — P0/P1 не подтверждены.
+- H-02 (команды): `/outbreak` требует permission 2; `/outbreakstate` `requires(true)` и работает только с `source.getPlayer()`, аргументов цели нет; диапазоны аргументов ограничены (`integer(0)`, `1..1000`, stage 0..3); переполнения/обход прав не подтверждены (остаётся тест на сервере).
+- H-03 (память): очереди `PENDING`, `PENDING_CHUNKS`, `PENDING_CROWD` очищаются в `resetForTests`/`resetAll` (кроме F11); `WeakHashMap` ограничен игроками; критичных утечек не подтверждено.
+- H-04 (конфиг): найдены F01, F07, F08, F09 (неиспользуемые/неверные ключи); остальные списки/диапазоны проверяются в S80 документацией.
+- H-05 (тяжёлые системы): сканы в основном гейтятся раз в секунду/на волну; `BloodMoonHandler`/`BlueMoonHandler` обходят `AABB.INFINITE` раз в секунду в ночь события и `VanillaRaidSuppression` — большой sweep раз в секунду; это осознанные компромиссы, отмечены как кандидаты оптимизации S79.3, не P0.
+- H-06 (персистентность): форматы `EventState`/`LimbData`/`InfectionData` устойчивы к пустому/битому NBT (есть тесты `s117Errors`), кроме F03/F04 (некорректные строковые id); старые миры грузятся.
+- H-07 (ошибки/логи): `TextureFallback`, `EggColors`, `ZombieVariants` ловят ошибки и используют `WarnOnce`/кеш; исключений в лог-путях не подтверждено.
+- H-08 (клиент/сервер): F05; отдельных утечек клиентских классов в общие, кроме ложного negatives теста, не найдено.
+- H-09 (упрощения): F12 и список ниже.
+
+## 7. Кандидаты на упрощение S79.3
 
 | ID | Файл:строка | Что упростить | Риск для поведения/производительности | Решение |
 |---|---|---|---|---|
-| — | — | _пока нет_ | — | — |
+| S01 | `ZombieVariants.java:42,108-118` | Удалить мёртвое поле `cumulativeWeights` и неиспользуемые импорты; не менять публичный API | Нет (поле не читается) | Применить в S79.3 |
+| S02 | `Outbreak.java:18,100-102` | Убрать дубль импорта `DeferredHolder`, разнести два объявления в строке 100-101, удалить неиспользуемые импорты (проверить по компилятору) | Нет | Применить в S79.3 |
+| S03 | `LimbHUD.java:103` | Исправить комментарий `HEIGHT()` (8 рядов, а не 6) и привести константы/комментарии в соответствие | Нет | Применить в S79.3 |
+| S04 | `NightCrowdHandler.java:42-52` | Гейт `crowdDue` работает каждый тик; можно проверять раз в секунду (как остальные) — поведение спавна не меняется (ночь/ключ ночи) | Низкий; проверить тестами ночной толпы | Оценить в S79.3; применить только если тесты зелёные |
+| S05 | `OutbreakStateReset.java:47-71` | Централизовать очистку (добавить F11), без изменения поведения | Нет | Сделать в S79.3 |
+| S06 | `VariantAbilities.java:340-370` | Вывести `LAST_ACTION` на `WeakHashMap`/очистку по UUID вместо `clear()` при >1024, чтобы не сбрасывать кулдауны всех зомби | Средний (меняет частоту способностей при >1024 ключах) | Отклонить/оставить как есть; не трогать в 1.5.0 |
 
-## 8. Результаты проверок S79.2/S79.3 (заполняется по ходу)
+## 8. Результаты проверок S79.2/S79.3
 
 | Проверка | Дата | Результат | Команда/условие |
 |---|---|---|---|
 | Базовая линия S77.1 | 2026-12-20 | build OK; unit 36/0/15; GameTest 460 (1 fail — флейк); test_compat FAIL; creative_inventory FAIL | см. PROGRESS «Окружение» |
+| S79.1 аудит | 2026-12-20 | 177 Java-файлов, 162 ресурса, build.gradle/скрипты; найдено F01–F12 (P2: F01–F10, P3: F11–F12), проверено H-01..H-09 | чтение кода, grep, сверка с исходниками 1.21.1, лог GameTest S77.1 |
 
 ## Приложение A. Полный перечень Java-файлов `src/` (177 файлов)
 
