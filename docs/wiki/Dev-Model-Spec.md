@@ -3,8 +3,8 @@ title: Спецификация текстур
 audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/TextureRegistry.java, scripts/zombie_textures.py]
-updated: 2026-12-07
-commit: 2830401
+updated: 2026-12-20
+commit: 6ec5598
 ---
 
 # Спецификация текстур

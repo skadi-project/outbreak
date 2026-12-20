@@ -3,8 +3,8 @@ title: Заражение игрока
 audience: all
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/PlayerInfectionHandler.java, src/main/java/com/skadiproject/outbreak/PlayerDebuffHandler.java, src/main/java/com/skadiproject/outbreak/AntidoteHandler.java, src/main/java/com/skadiproject/outbreak/InfectionImmunity.java, src/main/java/com/skadiproject/outbreak/ZombieVillagerCure.java, src/main/java/com/skadiproject/outbreak/LimbDamageHandler.java, src/main/java/com/skadiproject/outbreak/MedicalItemEffects.java, src/main/java/com/skadiproject/outbreak/WaveDebuffEffects.java]
-updated: 2026-12-15
-commit: 9af27ba
+updated: 2026-12-20
+commit: 6ec5598
 ---
 
 # Заражение игрока
@@ -51,7 +51,7 @@ commit: 9af27ba
 | поздние | + Голод, Слепота (10 с) |
 | Безумие | + Иссушение |
 
-Слепота и Тошнота проходят сами (10 с), остальные держатся до лечения.
+Слепота и Тошнота длятся 10 с; любой боевой дебафф конечен — потолок `debuffMaxSeconds` (60 с по умолчанию), см. ниже.
 
 **Дебаффы конечны:** никакой боевой дебафф не бесконечен — длительность режется потолком `debuffMaxSeconds` (по умолчанию 60 с) при наложении и повторе, включая ранее «постоянные» записи из старых сохранений; «вечные» эффекты при ударе больше не создаются. Шанс наложения ниже, чем в 1.4.2: множитель `debuffApplyChance` (0.5 по умолчанию): 5 % → 2.5 % на волне 1, 50 % → 25 % на волне 9, 60 % → 30 % в Безумии. Лечебные эффекты (антисептик, шина, антидот) потолком не ограничиваются.
 

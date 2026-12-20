@@ -3,8 +3,8 @@ title: Инвентаризация текстур 1.0
 audience: developer
 status: draft
 source: [src/main/resources/assets/outbreak/textures/entity/infected_zombie, scripts/zombie_textures.py]
-updated: 2026-12-07
-commit: 2830401
+updated: 2026-12-20
+commit: 6ec5598
 ---
 
 # Инвентаризация текстур 1.0
@@ -48,5 +48,5 @@ commit: 2830401
 
 - [Архетипы и модели-владельцы](Dev-Model-Archetypes) — модель-владелец и размер PNG
 - [Стиль-гайд текстур](Dev-Model-Style) — правила рисования 1.1
-- [Каталог моделей и текстур](Ref-Model-Catalog) — итоговые 39 текстур
+- [Каталог моделей и текстур](Ref-Model-Catalog) — итоговые 47 основных текстур (и 69 PNG со слоями)
 - [Известные проблемы](Dev-Known-Issues) — что изменилось в 1.1.0

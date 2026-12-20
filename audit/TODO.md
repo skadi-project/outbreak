@@ -52,3 +52,7 @@
 
 - [ ] Дополнительные события и боссы
 - [ ] Поддержка новых версий Minecraft после 1.21.1
+
+## Найдено при ревизии документации S80.2 (2026-12-20)
+
+- **F15 (S80.2, код не менялся):** `ModelGallery.CARRIER_IDS` и `ModelGallery.originFor` знают только 16 прежних носителей (origin_zombie + коды 1–10, 21–26). Восемь носителей, добавленных в 1.4.4 (коды 27–34: bee, dolphin, fox, goat, llama, panda, polar_bear, wolf), не входят в `/outbreak gallery carriers`/`all` и в `/outbreak model origin_<вид>` (там `originFor` возвращает 0 → показывается базовый зомби без origin). Текстуры `origin_*` и лечение при этом работают. Кандидат на исправление после решения владельца: расширить `CARRIER_IDS`/`originFor` восемью id и добавить проверку в `ModelGalleryGameTest`.

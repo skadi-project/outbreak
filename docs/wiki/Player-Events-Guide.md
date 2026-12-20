@@ -3,8 +3,8 @@ title: Как действовать при событиях
 audience: player
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/EventState.java, src/main/java/com/skadiproject/outbreak/Outbreak.java, src/main/java/com/skadiproject/outbreak/mixin/client/BloodMoonSkyMixin.java]
-updated: 2026-12-15
-commit: cf2ad87
+updated: 2026-12-20
+commit: 6ec5598
 ---
 
 # Как действовать при событиях

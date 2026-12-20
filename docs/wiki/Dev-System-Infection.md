@@ -3,8 +3,8 @@ title: Система заражения
 audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/PlayerInfectionHandler.java, src/main/java/com/skadiproject/outbreak/InfectionData.java, src/main/java/com/skadiproject/outbreak/PlayerDebuffHandler.java, src/main/java/com/skadiproject/outbreak/AntidoteHandler.java, src/main/java/com/skadiproject/outbreak/InfectionImmunity.java, src/main/java/com/skadiproject/outbreak/ZombieVillagerCure.java, src/main/java/com/skadiproject/outbreak/entity/InfectedZombie.java, src/main/java/com/skadiproject/outbreak/LimbDamageHandler.java, src/main/java/com/skadiproject/outbreak/MedicalItemEffects.java, src/main/java/com/skadiproject/outbreak/WaveDebuffEffects.java]
-updated: 2026-12-16
-commit: 4e372ca
+updated: 2026-12-20
+commit: 6ec5598
 ---
 
 # Система заражения
@@ -15,7 +15,7 @@ commit: 4e372ca
 
 | Источник | Шанс | Код |
 |---|---|---|
-| Удар `InfectedZombie` | линейно `infectionHitChanceWave1` (3%) → `Wave9` (20%); в Безумии `infectionHitChanceMadness` (30%) | `PlayerInfectionHandler.onLivingDamage` (`LivingDamageEvent.Pre`) |
+| Удар `InfectedZombie` | линейно `infectionHitChanceWave1` (3%) → `Wave9` (20%); в Безумии `infectionHitChanceMadness` (30%) | `PlayerInfectionHandler.onLivingDamage` (`LivingDamageEvent.Post`) |
 | Сырое заражённое мясо | `infectedMeatInfectionChance` (50%) | `onEatInfectedMeat` (`LivingEntityUseItemEvent.Finish`) |
 | Нижний мир | накопление `netherInfectionThresholdMinutes` реальных минут → стадия 1; счётчик убывает в Верхнем мире | тикер `PlayerInfectionHandler` |
 | Смерть рядом с заражённым (виральная передача) | `viralChance` в радиусе `viralRadius` | `onLivingDeath` |
@@ -36,7 +36,7 @@ commit: 4e372ca
 | поздние | + Голод, Слепота |
 | Безумие | + Иссушение |
 
-Ограничение `maxDebuffs` (5); Слепота/Тошнота — длительность из конфига, остальное — до лечения. `DebuffEntry(effectId, amplifier, durationTicks)` хранится в `InfectionData`.
+Ограничение `maxDebuffs` (5). Слепота/Тошнота имеют базовую длительность `debuffBlindnessSeconds`/`debuffNauseaSeconds`, а длительность любого боевого дебаффа (включая старые записи PERMANENT) ограничена потолком `debuffMaxSeconds` (60 с по умолчанию); шанс наложения умножен на `debuffApplyChance` (0.5). `DebuffEntry(effectId, amplifier, durationTicks, sourceTagged)` хранится в `InfectionData`.
 
 > **Заметка.** Дебаффы частей тела — **не** этот трек: `LimbEffectHandler` применяет их напрямую (`MobEffectInstance`/атрибут-модификаторы), ничего не пишет в `InfectionData` и не занимает `maxDebuffs`. Система частей описана отдельно: [Система частей тела](Dev-System-Limbs).
 
@@ -61,7 +61,7 @@ commit: 4e372ca
 3. **Завершение** (`AntidoteHandler.cureInfectedZombie` / `cureZombieVillager`): создаётся моб оригинального типа (`MobOrigins.typeFor`), переносится позиция/здоровье (`cure.healthFraction`, кап максимумом моба), снаряжение выпадает (`dropCarriedItems`), **иммунитет выдаётся до `addFreshEntity`** (иначе `onEntityJoin` съедает вылеченного на волне ≥ 2), затем звук `ZOMBIE_VILLAGER_CURE` и частицы `HAPPY_VILLAGER`.
 4. Отказ: боссы, зомби-двойники и неизвестные origin — предмет не расходуется.
 
-Иммунитет (`InfectionImmunity`, attachment `outbreak:infection_immunity`) проверяется во всех путях заражения: `MobReplacementHandler.onEntityJoin` (спавн/загрузка), `ExistingMobReplacer` (старт волны), `MobReplacementHandler.forceInfect` (рейды). Снимается смертью (attachment живёт с сущностью) или `/outbreak immunity clear`. С 1.4.4 (S75.1/S76.2): детёныш двух иммунных родителей рождается иммунным (`ImmunityInheritanceHandler` — проверка обоих родителей в событии разведения; у 8 «остальных мирных» носителей 27–34 лечение штатным средством возвращает исходный вид и ставит этот иммунитет; для дельфина/полярного медведя — только иммунитет, ванильные виды не разводятся).
+Иммунитет (`InfectionImmunity`, attachment `outbreak:infection_immunity`) проверяется во всех путях заражения: `MobReplacementHandler.onEntityJoin` (спавн/загрузка), `ExistingMobReplacer` (старт волны), `MobReplacementHandler.forceInfect` (рейды). Наследование иммунитета у детёнышей — `ImmunityInheritanceHandler` (оба родителя иммунны). Снимается смертью (attachment живёт с сущностью) или `/outbreak immunity clear`. С 1.4.4 (S75.1/S76.2): детёныш двух иммунных родителей рождается иммунным (`ImmunityInheritanceHandler` — проверка обоих родителей в событии разведения; у 8 «остальных мирных» носителей 27–34 лечение штатным средством возвращает исходный вид и ставит этот иммунитет; для дельфина/полярного медведя — только иммунитет, ванильные виды не разводятся).
 
 ## Превращение и смерть
 
@@ -69,7 +69,7 @@ commit: 4e372ca
 
 ## Шины и потоки
 
-Всё на серверной шине; на клиент — только `infection_sync` (номер стадии), который двигает `InfectionSymptomsHandler` (сердцебиение, затемнение). `infectionDisplay`, `infectionDecay`, `maxInfection` — базовые ключи ранних этапов. Удары зомби с 1.4 обрабатываются в двух независимых подписках на урон: `LivingDamageEvent.Pre` (заражение, эта система) и `LivingDamageEvent.Post` (`LimbDamageHandler` — части тела, порядок не важен, слои не пересекаются).
+Всё на серверной шине; на клиент — только `infection_sync` (номер стадии), который двигает `InfectionSymptomsHandler` (сердцебиение, затемнение). `infectionDisplay`, `infectionDecay`, `maxInfection` — базовые ключи ранних этапов. Удары зомби с 1.4 обрабатываются в двух независимых подписках на `LivingDamageEvent.Post`: `PlayerInfectionHandler`/`PlayerDebuffHandler` (заражение и дебаффы волн) и `LimbDamageHandler` (части тела, порядок не важен, слои не пересекаются).
 
 ## Исходники
 

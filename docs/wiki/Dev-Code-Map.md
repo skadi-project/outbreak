@@ -3,8 +3,8 @@ title: Карта кода
 audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak, docs/_meta/inventory.md, src/main/java/com/skadiproject/outbreak/TextureRegistry.java, src/main/java/com/skadiproject/outbreak/PerfVerdict.java, src/main/java/com/skadiproject/outbreak/Limb.java, src/main/java/com/skadiproject/outbreak/LimbDamageHandler.java, src/main/java/com/skadiproject/outbreak/LimbEffectHandler.java, src/main/java/com/skadiproject/outbreak/LimbSyncPacket.java, src/main/java/com/skadiproject/outbreak/LimbHUD.java]
-updated: 2026-12-11
-commit: 8c8e1a0
+updated: 2026-12-20
+commit: 6ec5598
 ---
 
 # Карта кода
@@ -16,8 +16,8 @@ commit: 8c8e1a0
 | Класс | Роль | Страница пакета |
 |---|---|---|
 | `Outbreak` | Главный класс: реестры, конфиги, пакеты, слушатели шин | [core](Dev-Package-Core) |
-| `Config` | Общий конфиг (181 ключ, 1.4: +секция `[limb]`) | [config](Dev-Package-Config) |
-| `ClientConfig` | Клиентский конфиг HUD, симптомов, внешнего вида, частей тела (16 ключей) | [config](Dev-Package-Config) |
+| `Config` | Общий конфиг (204 ключа, включая секцию `[limb]`) | [config](Dev-Package-Config) |
+| `ClientConfig` | Клиентский конфиг HUD, симптомов, внешнего вида, частей тела (18 ключей) | [config](Dev-Package-Config) |
 | `OutbreakStateReset` | Сброс статических кэшей мира на `ServerStartedEvent`/`ServerStoppedEvent` | [core](Dev-Package-Core) |
 | `ZombieLimits` | Лимиты зомби без верхних границ; `0` = без лимита | [config](Dev-Package-Config) |
 | `PerformanceBudget` | Бюджет тяжёлых операций в тик | [core](Dev-Package-Core) |
@@ -48,7 +48,7 @@ commit: 8c8e1a0
 |---|---|---|
 | `CreativeTabContent` | Содержимое вкладки из реестров по группам, яйца из каталога | [core](Dev-Package-Core) |
 | `InfectedZombieEggItem` | Яйцо призыва: ПКМ-спавн, раздатчик, названия, расход | [core](Dev-Package-Core) |
-| `ZombieEggCatalog` | Каталог яиц: базовый, 14 видов, 5 боссов, 15 носителей | [core](Dev-Package-Core) |
+| `ZombieEggCatalog` | Каталог яиц: базовый, 14 видов, 5 боссов, 23 носителя (всего 43) | [core](Dev-Package-Core) |
 | `ZombieSpawn` | Компонент данных яйца (вид или носитель), кодек и сетевой кодек | [core](Dev-Package-Core) |
 | `EggColors` | Цвета яиц: виды — из id, носители — смесь ванильного яйца с зелёным | [core](Dev-Package-Core) |
 | `EggClient` | Клиентское тонирование двух слоёв модели яйца | [client](Dev-Package-Client) |
@@ -106,6 +106,8 @@ commit: 8c8e1a0
 | `PlayerDebuffHandler` | Дебаффы по волнам | [infection](Dev-Package-Infection) |
 | `AntidoteHandler` | Шансы антидота; 1.3.1 — лечение заражённых мобов и зомби-жителей (`cureInfectedZombie`, `cureZombieVillager`, `tryCureMob`) | [infection](Dev-Package-Infection) |
 | `InfectionImmunity` | 1.3.1 — признак иммунитета к заражению (attachment `outbreak:infection_immunity`) | [infection](Dev-Package-Infection) |
+| `ImmunityInheritanceHandler` | Наследование иммунитета детёнышу при разведении двух иммунных родителей (`BabyEntitySpawnEvent`) | [infection](Dev-Package-Infection) |
+| `WaveDebuffEffects` | Разделение волновых дебаффов и независимых источников одного эффекта (цепочки hidden effect) | [infection](Dev-Package-Infection) |
 | `ZombieVillagerCure` | 1.3.1 — таймер лечения зомби-жителя (attachment `outbreak:zombie_villager_cure`, тик в `EntityTickEvent.Post`) | [infection](Dev-Package-Infection) |
 | `InfectionSymptomsHandler` | Клиентские симптомы (клиент) | [client](Dev-Package-Client) |
 | `RemoteVillageInfection` | Заражение деревень в чанках | [world](Dev-Package-World) |
@@ -172,11 +174,19 @@ commit: 8c8e1a0
 
 | Класс / скрипт | Роль | Страница |
 |---|---|---|
-| 55 классов `*GameTest` | 381 метод игровых тестов (1.4: +`LimbDataGameTest`, `LimbDamageGameTest`, `LimbEffectGameTest`, `LimbMedicalGameTest`, `LimbSyncGameTest`, `LimbCommandGameTest` — 65 методов по частям тела) | [testing](Dev-Testing) |
+| 63 класса `*GameTest` | 468 методов игровых тестов (включая `AuditFixesGameTest` с регрессиями 1.5.0) | [testing](Dev-Testing) |
 | `ResourceTextureTest` | Юнит-тест JUnit 5: ресурсы 1.3.0 — границы PNG, отсутствие заполнителя, `.mcmeta`, отражение текстур в `docs/textures/MAPPING.md` | [testing](Dev-Testing) |
 | `scripts/texture_swap.py` | Замена текстур релиза 1.3.0: `inventory`, `check-files`, `preview`, `provenance`, `sheet`, `confirm`, `apply`, `verify` | [структура проекта](Dev-Project-Structure) |
 
 Генераторы `scripts/textures/` (инфицированное мясо, слои яйца) удалены в 1.3.0 — остались в истории git; их роль взяли на себя авторские файлы и `texture_swap.py`.
+
+## Рейды и миксины
+
+| Класс | Роль | Страница |
+|---|---|---|
+| `VanillaRaidSuppression` | Запрет ванильных разбойников и рейда от дурного знамения (снятие BAD_OMEN, join-cancel, sweep, Raid.stop) | [world](Dev-Package-World) |
+| `MobEffectInstanceAccessor` / `MobEffectInstanceMixin` | Доступ к скрытой цепочке эффектов для `WaveDebuffEffects` | [infection](Dev-Package-Infection) |
+| `BloodMoonSkyMixin` | Клиентский оттенок неба во время Кровавой луны | [client](Dev-Package-Client) |
 
 ## См. также
 

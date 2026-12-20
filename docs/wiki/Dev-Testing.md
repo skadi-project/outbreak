@@ -3,8 +3,8 @@ title: Тестирование
 audience: developer
 status: draft
 source: [build.gradle, src/main/java/com/skadiproject/outbreak, src/test/java/com/skadiproject/outbreak, agent/PROGRESSv1_4_4.md, src/main/java/com/skadiproject/outbreak/TextureRegistryGameTest.java, src/main/java/com/skadiproject/outbreak/ModelGalleryGameTest.java, src/main/java/com/skadiproject/outbreak/PerfVerdictGameTest.java, src/main/java/com/skadiproject/outbreak/LimbDataGameTest.java, src/main/java/com/skadiproject/outbreak/LimbDamageGameTest.java, src/main/java/com/skadiproject/outbreak/LimbEffectGameTest.java]
-updated: 2026-12-16
-commit: 4e372ca
+updated: 2026-12-20
+commit: 6ec5598
 ---
 
 # Тестирование
@@ -19,13 +19,13 @@ commit: 4e372ca
 | Только юнит-тесты (JUnit 5) | `./gradlew test` |
 | Все GameTest (сервер без экрана) | `./gradlew runGameTestServer` |
 
-Последний прогон (релиз 1.4.0): 381 метод `@GameTest` в 55 классах, 36 юнит-тестов
+Последний прогон (1.5.0, S79.3): 468 методов `@GameTest` в 63 классах, 36 юнит-тестов
 JUnit 5 в `src/test` (включая `ResourceTextureTest`) и модульные тесты
 скриптов `python3 -m unittest discover -s scripts -p "test_*.py"`.
 GameTest падает сборкой при провале (сервер крашится по умолчанию при
 отсутствии тестов — включено в run-конфигурации ModDevGradle).
 
-## Что покрыто GameTest (55 классов, 381 метод `@GameTest`)
+## Что покрыто GameTest (63 класса, 468 методов `@GameTest`)
 
 | Класс | Система |
 |---|---|
@@ -58,6 +58,10 @@ GameTest падает сборкой при провале (сервер кра�
 | `LimbMedicalGameTest` | Шина (ломает/не тратится без перелома), бинт останавливает кровотечение, аптечка, естественная регенерация |
 | `LimbSyncGameTest` | Кодек-цикл пакета, здоровый снапшот, фильтр «отправлять только при изменении» |
 | `LimbCommandGameTest` | Команды `/outbreak limbs` / `clear` / `hurt` / `heal` через реальный диспетчер |
+| `AuditFixesGameTest` (батч `s79Audit`) | Регрессии исправлений 1.5.0: дефолт `wheat_seeds`, копия стека шлема, битый id дебаффа, guard `#`-тега `StorageIndex`, сброс статических очередей |
+| `VanillaRaidSuppressionGameTest`, `BossSerumGlintGameTest`, `CarrierGrammarGameTest`, `InfectedNameGameTest`, `InfectedVariantsGameTest`, `InfectedDropsGameTest`, `Cure`/`Immunity`-тесты (`AntidoteCureGameTest`, `InfectionImmunityGameTest`, `ImmunityCommandGameTest`) | Рейды/знамение, имена и дроп носителей, лечение мобов и иммунитет (1.3.1–1.4.4) |
+| `ZombieDensityGameTest`, `ZombieLimitsGameTest`, `ZombiePerfGameTest`, `ZombieGrowthGameTest`, `SpawnCapGameTest`, `SpawnDensityMatrixGameTest`, `UnlimitedSpawnGameTest`, `CapAccuracyGameTest`, `CapEnforcementGameTest`, `MobReplacementUnderCapGameTest`, `NaturalSpawnSubstitutionGameTest`, `WorldCompatGameTest` | Лимиты, контроллер плотности, совместимость миров |
+| `EventStateWorldGameTest`, `EventSchedulerGameTest`, `ErrorRecoveryGameTest`, `MedicalDebuffGameTest`, `MedicalLootGameTest`, `MobOriginsGameTest`, `PenConversionGameTest`, `SplintItemGameTest`, `CreativeProtectionGameTest` | События по мирам, устойчивость, лут, происхождение и прочее |
 
 Шаблон всех тестов: `data/outbreak/structure/empty_test.nbt`, батчи по системам (например `s93BloodMoon`).
 
@@ -89,7 +93,7 @@ public static void myCheck(GameHelper helper) {
 
 ## Ручная проверка в игре
 
-`/outbreak wave N`, `/outbreak day 100` (Безумие), `/outbreak infect @s 2`, `/outbreak event start <type>`, `/outbreak stress 100` — быстрый прогон состояний. Внешний вид смотрится командой `/outbreak gallery all` (стенд моделей), одна модель — `/outbreak model <id>`, усиленный облик — `/outbreak model <id> <круг>`. Замер FPS — `/outbreak perf measure <сек>`. Всё, что требует экрана (HUD, текстуры, звуки), — проверяет человек по `docs/_meta/REVIEW.md`.
+`/outbreak wave N`, `/outbreak day 100` (Безумие), `/outbreak infect @s 2`, `/outbreak event start <type>`, `/outbreak stress 100`, `/outbreakstate` — быстрый прогон состояний. Внешний вид смотрится командой `/outbreak gallery all` (стенд моделей), одна модель — `/outbreak model <id>`, усиленный облик — `/outbreak model <id> <круг>`. Замер FPS — `/outbreak perf measure <сек>`. Всё, что требует экрана (HUD, текстуры, звуки), — проверяет человек по `docs/_meta/REVIEW.md`.
 
 ## Исходники
 

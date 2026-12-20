@@ -3,8 +3,8 @@ title: Как лечиться
 audience: player
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/MedicalItemEffects.java, src/main/java/com/skadiproject/outbreak/PlayerInfectionHandler.java, src/main/java/com/skadiproject/outbreak/LimbsMedicalEffects.java, src/main/java/com/skadiproject/outbreak/LimbData.java]
-updated: 2026-12-16
-commit: 4e372ca
+updated: 2026-12-20
+commit: 6ec5598
 ---
 
 # Как лечиться

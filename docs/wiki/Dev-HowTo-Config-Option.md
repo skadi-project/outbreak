@@ -3,8 +3,8 @@ title: Как добавить ключ конфига
 audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/Config.java, src/main/java/com/skadiproject/outbreak/ClientConfig.java]
-updated: 2026-12-07
-commit: 13088df
+updated: 2026-12-20
+commit: 6ec5598
 ---
 
 # Как добавить ключ конфига
@@ -22,7 +22,7 @@ public static final ModConfigSpec.DoubleValue WALKER_ARMOR = BUILDER
         .defineInRange("walkerArmor", 2.0, 0.0, 30.0);
 ```
 
-Виды: `define` (Boolean/String), `defineInRange` (Int/Double), `defineList`/`defineListAllowEmpty` (списки строк), `defineEnum`.
+Виды: `define` (Boolean/String), `defineInRange` (Int/Double), `defineList`/`defineListAllowEmpty` (списки строк).
 
 Правила:
 
@@ -38,6 +38,8 @@ public static final ModConfigSpec.DoubleValue WALKER_ARMOR = BUILDER
 ## Шаг 3. Документация
 
 Добавьте ключ в [справочник конфига](Ref-Config) (таблица соответствующего конфига) и, по смыслу, в [серверный конфиг](Config-Server).
+
+> **Не проверено сборкой.** Шаги руководства не проверялись отдельной сборкой в 1.5.0.
 
 ## Проверка
 

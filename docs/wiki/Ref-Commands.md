@@ -3,24 +3,26 @@ title: Справочник команд
 audience: admin
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/CommandHandler.java, src/main/java/com/skadiproject/outbreak/ModelGallery.java, src/main/java/com/skadiproject/outbreak/ClientPerfHandler.java, src/main/java/com/skadiproject/outbreak/Limb.java]
-updated: 2026-12-11
-commit: 96b0b76
+updated: 2026-12-20
+commit: 6ec5598
 ---
 
 # Справочник команд
 
-Все команды мода находятся под корневой командой `/outbreak` и требуют уровень оператора 2 (`source.hasPermission(2)`, `CommandHandler.register`). Страница собрана из кода.
+Почти все команды мода находятся под корневой командой `/outbreak` и требуют уровень оператора 2 (`source.hasPermission(2)`, `CommandHandler.register`). Исключения: `/outbreak perf` — клиентская команда без op-прав, `/outbreakstate` — отдельная команда для любого игрока. Страница собрана из кода.
 
 ## Таблица команд
 
 | Синтаксис | Права | Описание | Пример |
 |---|---|---|---|
-| `/outbreak wave <value>` | уровень 2 | Задать номер волны (0–1000). Запускает событие начала волны (замена мобов, анонс). | `/outbreak wave 5` |
+| `/outbreak wave <value>` | уровень 2 | Задать номер волны (целое ≥ 0). Запускает событие начала волны (замена мобов, анонс) и сбрасывает защиту от повтора босса. | `/outbreak wave 5` |
 | `/outbreak wave next` | уровень 2 | Переключить на следующую волну. | `/outbreak wave next` |
-| `/outbreak day <value>` | уровень 2 | Задать номер суток (1–10000). Волна пересчитывается из суток. | `/outbreak day 100` |
+| `/outbreak day <value>` | уровень 2 | Задать номер суток (целое ≥ 1). Волна пересчитывается из суток, запускается событие начала дня. | `/outbreak day 100` |
 | `/outbreak info` | уровень 2 | Показать состояние: волна, сутки, время до следующей волны, лимит зомби, Безумие, заражение смотрящего, счётчик Нижнего мира. | `/outbreak info` |
 | `/outbreak reload` | уровень 2 | Перечитать конфиги мода. | `/outbreak reload` |
-| `/outbreak cap <value>` | уровень 2 | Задать лимит зомби на игрока. Верхней границы нет; **`0` = без лимита** (в HUD `∞`). Значение выше порога (`limitsWarnThreshold`, по умолчанию 150) даёт предупреждение. Синхронизируется на клиент. | `/outbreak cap 50`, `/outbreak cap 500`, `/outbreak cap 0` |
+| `/outbreak cap` | уровень 2 | Показать текущий лимит зомби на игрока (`maxZombiesPerPlayer`), число игроков в расчёте, текущую цель обычного спавна, мировой лимит и число зомби в мире. | `/outbreak cap` |
+| `/outbreak cap <value>` | уровень 2 | Задать мировой лимит зомби (`maxZombiesPerWorld`). Верхней границы нет; **`0` = без лимита**. Значение выше `limitsWarnThreshold` (150) даёт предупреждение о возможных зависаниях. Сохраняется в `outbreak-common.toml`. | `/outbreak cap 300`, `/outbreak cap 0` |
+| `/outbreak cap player <value>` | уровень 2 | Задать лимит зомби на игрока (`maxZombiesPerPlayer`) для отправителя-игрока; сохраняется в конфиг и рассылается на клиенты пакетом `zombie_sync` (HUD). | `/outbreak cap player 50`, `/outbreak cap player 0` |
 | `/outbreak madness <on\|off>` | уровень 2 | Включить или выключить Безумие принудительно (значения: `on`, `off`, `true`, `false`). | `/outbreak madness on` |
 | `/outbreak infect <player> [stage]` | уровень 2 | Заразить игрока; `stage` 0–3 (по умолчанию 1). | `/outbreak infect Steve 2` |
 | `/outbreak cure <player>` | уровень 2 | Полностью вылечить игрока от заражения. | `/outbreak cure Steve` |
@@ -40,6 +42,7 @@ commit: 96b0b76
 | `/outbreak event start <type>` | уровень 2 | Запустить событие вручную. Типы: `supply_drop`, `blood_moon`, `blue_moon`, `horde`, `fog`. Отказ при конфликте (луны несовместимы). | `/outbreak event start blood_moon` |
 | `/outbreak event stop [type]` | уровень 2 | Остановить указанное событие или все, если тип не задан. | `/outbreak event stop` |
 | `/outbreak event list` | уровень 2 | Показать активные события. | `/outbreak event list` |
+| `/outbreakstate` | любой игрок | Отдельная от `/outbreak` команда (без op-прав): показать свои части тела (прочность, состояние, кровотечение), стадию заражения, секунды до перехода и счётчик Нижнего мира. В консоли недоступна, чужие данные не показывает. | `/outbreakstate` |
 
 ## Заметки
 

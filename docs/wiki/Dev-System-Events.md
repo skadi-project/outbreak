@@ -3,8 +3,8 @@ title: Система событий
 audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/EventState.java, src/main/java/com/skadiproject/outbreak/WaveEventSubscriber.java, src/main/java/com/skadiproject/outbreak/Outbreak.java, src/main/java/com/skadiproject/outbreak/OutbreakStateReset.java, src/main/java/com/skadiproject/outbreak/EventSyncPacket.java, src/main/java/com/skadiproject/outbreak/EventClientHandler.java, src/main/java/com/skadiproject/outbreak/EventClientState.java, src/main/java/com/skadiproject/outbreak/mixin/client/BloodMoonSkyMixin.java]
-updated: 2026-12-16
-commit: 4e372ca
+updated: 2026-12-20
+commit: 6ec5598
 ---
 
 # Система событий
@@ -17,7 +17,6 @@ commit: 4e372ca
 2. Уменьшаются таймеры активных событий, даже если игроков нет. Завершение вызывает сообщение и обновление флагов через `EventSyncPacket` в Верхнем мире.
 3. Только если в Верхнем мире есть игроки: бросок шанса по каждому неактивному и неконфликтному событию по формуле `min(eventChanceMax, base + eventChancePerWave * (волна − 1))`, где `base` — соответствующий ключ `event*Base`.
 4. При старте `start(world, type)`:
-   - `supply_drop` → `SupplyDropHandler.spawnCrate` (точка в радиусе `supplyDropMinRadius..MaxRadius`, до `supplyDropAttempts` попыток);
    - `horde` → `HordeHandler.executeOnStart` (кольцо спавна);
    - `blood_moon`/`blue_moon` → один анонс на старт события (title + звук) через `announceOnStart`; ночной тик, смена суток, вторая ночь активного события, повторный запуск и рестарт/переподключение не дублируют анонс (S60.1);
    - `supply_drop` → `SupplyDropHandler.spawnCrate` (точка в радиусе `supplyDropMinRadius..MaxRadius`, до `supplyDropAttempts` попыток); толпа к ящику — только первое открытие (`onCrateOpened`, putIfAbsent: повторное открытие и переустановка ящика не дублируют очередь; интервал `supplyCrowdTimerMinutes`, лимит `supplyCrowdCount` и бюджеты мира/игрока; выпуск помечается NBT-флагом ящика — перезагрузка чанка не повторяет толпу) (S60.2);
@@ -25,7 +24,7 @@ commit: 4e372ca
 
 ## Конфликты и длительность
 
-Кровавая и Голубая луны взаимоисключающие (`EventState.CONFLICTS`, S68.1). Запуск второй луны при активной первой **замещает** её: `EventState.start` штатно останавливает конфликтующие активные события (без отдельного анонса уходящего — у нового ровно один анонс перехода через `announceOnStart` с guard `announcedDay`; сообщение «Событие началось» для уходящей луны не дублируется), обновляет флаги через `EventSyncPacket`. Утренний бросок `onNewDay` и команда `/outbreak event start` идут через тот же `start` (проверка `conflicts()` из ролл-пути убрана — замена происходит внутри `start`). Если в сохранении оказались обе луны (наследие), `EventState.load` сводит к одной: больший остаток дней, при равенстве — `blood_moon` (допущение записано в журнал). Событие не может держать два флага одновременно ни командой, ни броском, ни после загрузки.
+Кровавая и Голубая луны взаимоисключающие (`EventState.CONFLICTS`, S68.1). Запуск второй луны при активной первой **замещает** её: `EventState.start` штатно останавливает конфликтующие активные события (без отдельного анонса уходящего — у нового ровно один анонс перехода через `announceOnStart` с guard `announcedDay`; сообщение «Событие началось» для уходящей луны не дублируется), обновляет флаги через `EventSyncPacket`. Утренний бросок `onNewDay` и команда `/outbreak event start` идут через тот же `start` (проверка `conflicts()` из ролл-пути убрана — замена происходит внутри `start`). Если в сохранении оказались обе луны (наследие), `EventState.load` сводит к одной: больший остаток дней, при равенстве — `blood_moon` (допущение записано в журнал). Событие не может держать два флага одновременно ни командой, ни броском, ни после загрузки. Ванильный рейд дурного знамения подавлен `VanillaRaidSuppression` (не `EventState`): `BAD_OMEN` снимается в трёх точках, рейдеры `Raider` не добавляются и подметаются раз в секунду, активный рейд гасится `Raid.stop()`.
 
 Длительности: `eventBloodMoonDays` (1), `eventBlueMoonDays` (3, сокращается: `max(1, base − (волна−1)/2)`, в Безумии 1), `eventFogDays` (1); `supply_drop` и `horde` — разовые (1 день).
 
@@ -37,7 +36,7 @@ commit: 4e372ca
 | `blue_moon` | `BlueMoonHandler` | зомби мирны (S69.1): цель-игрок не назначается у **любого** `Zombie` — `InfectedZombie.setTarget` отвергает назначение сразу (все пути: спавн-контроллер, Орда, ночная толпа, вход в мир, повторный тик), тикер сбрасывает цель у `Zombie.class` каждый тик и останавливает навигацию (преследование и замах без цели не начинаются), `LivingIncomingDamageEvent` отменяет первый урон зомби по игроку (пути мимо `canAttack`); удар игрока по зомби ставит общий NBT-флаг провокации (у всех `Zombie`) и возвращает цель-игрока; `VariantAbilities.spit` (спиттер, бросок яда по игроку) при луне не выполняется (спровоцированный и цели не-игроки не тронуты). `InfectedZombie.canAttack` — ранний гейт цели-гола. Кровавая луна нейтральности не даёт. |
 | `horde` | `HordeHandler` | `hordeBaseSize + hordePerWave*(волна−1)` зомби в кольце от `hordeInnerRadius` |
 | `fog` | `EventClientHandler` | густой туман (визуал) |
-| `supply_drop` | `SupplyDropHandler`, `SupplyCrateBlockEntity` | ящик: `supplyMedItems` лекарств, `supplyFoodItems` еды, шанс `supplyAntidoteChance` антидота; через `supplyCrowdTimerMinutes` после вскрытия сходится толпа `supplyCrowdCount` |
+| `supply_drop` | `SupplyDropHandler`, `SupplyCrateBlockEntity` | ящик: в случайном режиме (`supplyLootMode = random`) ≥1 лекарство из пула, отдельные шансы антидота (`supplyAntidoteChance`) и антисептика (50%), ≥1 вид еды, бонус `supplyBonusItems` с шансом `supplyBonusChance`; `guaranteed` — прежний фиксированный набор. Через `supplyCrowdTimerMinutes` после первого вскрытия сходится толпа `supplyCrowdCount` (флаг в NBT ящика) |
 
 ## Управление вручную
 
@@ -45,7 +44,7 @@ commit: 4e372ca
 
 ## Хранение и привязка к миру
 
-`EventState` — SavedData `outbreak_event_state` (карта «тип → оставшиеся дни»), переживает перезапуск сервера. Формат не менялся: имя данных и ключ `active` (`тип:дни`) те же, миры 1.2.0 читаются без миграции.
+`EventState` — SavedData `outbreak_event_state`: в NBT ключ `active` — список строк `тип:старт:тики` (абсолютный `gameTime` старта и длительность в тиках), переживает перезапуск сервера. Старые записи `тип:дни` читаются с миграцией: срок идёт от первого дня после загрузки (маркер старта `-1`), а не заканчивается мгновенно; данные 1.2.0+ без конвертации не теряются.
 
 `EventState.get(ServerLevel)` всегда обращается к данным **Верхнего мира** — события принадлежат ему одному. Команды `event start|stop|list` из другого измерения отклоняются с пояснением.
 

@@ -3,8 +3,8 @@ title: Настройка мода
 audience: admin
 status: reviewed
 source: [src/main/java/com/skadiproject/outbreak/Outbreak.java, src/main/java/com/skadiproject/outbreak/Config.java, run/config/outbreak-common.toml]
-updated: 2026-12-11
-commit: 68551ff
+updated: 2026-12-20
+commit: 6ec5598
 ---
 
 # Настройка мода
@@ -57,10 +57,10 @@ commit: 68551ff
 
 ## Что изменилось в 1.2.1
 
-У лимитов зомби больше нет верхних границ, а `0` означает «без лимита». Появились ключи контроллера плотности и мягкой паузы (`densityBase`, `densityPerWave`, `spawnBatchMaxPerTick`, `throttleEnabled`, `throttleMinTps`, `throttleResumeTps`, `limitsWarnThreshold`, `perfTpsTarget`). По умолчанию `maxZombiesPerWorld = 0` — лимита на мир нет.
+У лимитов зомби больше нет верхних границ, а `0` означает «без лимита». Появились ключи контроллера плотности и мягкой паузы (`densityWaveStart`, `densityWaveIncrement`, `densityDayMultiplier`, `spawnBatchMaxPerTick`, `throttleEnabled`, `throttleMinTps`, `throttleResumeTps`, `limitsWarnThreshold`, `perfTpsTarget`). По умолчанию `maxZombiesPerWorld = 0` — лимита на мир нет.
 
 ## Что изменилось в 1.4.0
 
 Новая секция `[limb]` (19 ключей): система частей тела (прочности, пороги, кровотечение, шина, регенерация, тик). Клиентский конфиг получил 4 ключа `limbHud*` (силуэт частей). Существующие ключи не менялись. Обзор системы — [Части тела](About-Limbs).
 
-Предупреждения о рискованных значениях приходят тремя способами: комментарий в TOML, строка в журнале сервера при загрузке и `/outbreak reload`, строка в `/outbreak cap`. Полные таблицы — [Справочник конфига](Ref-Config), пояснения — [серверный конфиг](Config-Server).
+Предупреждения о рискованных значениях приходят тремя способами: комментарий в TOML, строка в журнале сервера при загрузке и `/outbreak reload`, строка в `/outbreak cap`/`/outbreak cap player`. Полные таблицы — [Справочник конфига](Ref-Config), пояснения — [серверный конфиг](Config-Server).

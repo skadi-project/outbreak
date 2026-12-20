@@ -3,8 +3,8 @@ title: Как добавить событие
 audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/EventState.java, src/main/java/com/skadiproject/outbreak/EventSyncPacket.java, src/main/java/com/skadiproject/outbreak/HordeHandler.java]
-updated: 2026-12-05
-commit: 13088df
+updated: 2026-12-20
+commit: 6ec5598
 ---
 
 # Как добавить событие
@@ -57,7 +57,9 @@ public final class MeteorHandler {
 
 ## Шаг 5. Клиент (опционально)
 
-Визуальные эффекты: добавьте состояние в `EventClientState`/`EventClientHandler`; синхронизация уже работает через `event_sync` (список активных типов).
+Визуальные эффекты: добавьте поле в `EventClientState`/`EventSyncPacket` (boolean-флаг по образцу `fog`) и обработку в `EventClientHandler`; `EventSyncPacket` рассылается при входе/смене измерения и старте/конце события.
+
+> **Не проверено сборкой.** Шаги руководства не проверялись отдельной сборкой в 1.5.0.
 
 ## Проверка
 

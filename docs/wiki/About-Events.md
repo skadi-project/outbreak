@@ -3,8 +3,8 @@ title: События мира
 audience: all
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/EventState.java, src/main/java/com/skadiproject/outbreak/SupplyDropHandler.java, src/main/java/com/skadiproject/outbreak/BloodMoonHandler.java, src/main/java/com/skadiproject/outbreak/WaveEventSubscriber.java, src/main/java/com/skadiproject/outbreak/Outbreak.java, src/main/java/com/skadiproject/outbreak/EventSyncPacket.java, src/main/java/com/skadiproject/outbreak/mixin/client/BloodMoonSkyMixin.java]
-updated: 2026-12-16
-commit: 4e372ca
+updated: 2026-12-20
+commit: 6ec5598
 ---
 
 # События мира
@@ -17,7 +17,7 @@ commit: 4e372ca
 ## Ящик с припасами (`supply_drop`)
 
 - **Условия:** утренний бросок или команда; длится 1 день
-- **Что происходит:** в радиусе 200–1000 блоков от игрока появляется ящик (`outbreak:supply_crate`); координаты приходят в чат. Внутри — гарантированные 3 вида лекарств, 4 вида еды, 35% антидот
+- **Что происходит:** в радиусе 200–1000 блоков от игрока появляется ящик (`outbreak:supply_crate`); координаты приходят в чат. Внутри — случайный набор (`supplyLootMode = random` по умолчанию): не меньше 1 лекарства (бинт/таблетки/аптечка/антидот/антисептик, `supplyMedItems` = 3 попытки), отдельные шансы антидота 35% и антисептика 50%, не меньше 1 вида ванильной еды (`supplyFoodItems` = 4) и с шансом `supplyBonusChance` (50%) один полезный ванильный предмет из `supplyBonusItems`; режим `guaranteed` возвращает прежний фиксированный набор
 - **Опасность:** через 5 минут (`supplyCrowdTimerMinutes`) после первого **вскрытия** ящика к нему сходится толпа до 8 зомби (`supplyCrowdCount`, ограничена лимитами мира/игрока)
 - **Толпа только по открытию:** сама установка ящика (утренний бросок/команда), его разрушение, повторная установка на ту же позицию и перезагрузка чанка толпу не вызывают — триггер ровно первое открытие; выпущенная толпа помечается у ящика (NBT), повторный выпуск исключён (S60.2). Установка ящика в мире ничего не спавнит.
 - **Совет:** забирайте содержимое быстро и уходите, либо подготовьте оборону заранее

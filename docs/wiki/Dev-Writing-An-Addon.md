@@ -3,8 +3,8 @@ title: Свой мод-дополнение
 audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/Outbreak.java, src/main/templates/META-INF/neoforge.mods.toml, build.gradle, gradle.properties]
-updated: 2026-12-13
-commit: ab31e21
+updated: 2026-12-20
+commit: 6ec5598
 ---
 
 # Свой мод-дополнение
@@ -15,14 +15,14 @@ commit: ab31e21
 
 Outbreak **не публикует API-артефакт** (нет maven-репозитория): классы подключаются локально, совместимость между версиями не гарантируется (см. [точки расширения](Dev-Extension-Points)).
 
-Вариант 1 — jar-зависимость: соберите Outbreak (`./gradlew build` → `build/libs/outbreak-1.4.1.jar`), положите jar в `libs/` аддона:
+Вариант 1 — jar-зависимость: соберите Outbreak (`./gradlew build` → `build/libs/outbreak-1.5.0.jar`), положите jar в `libs/` аддона:
 
 ```groovy
 repositories {
     flatDir { dirs 'libs' }
 }
 dependencies {
-    implementation name: 'outbreak-1.4.1'
+    implementation name: 'outbreak-1.5.0'
 }
 ```
 
@@ -36,7 +36,7 @@ dependencies {
 [[dependencies.outbreak_addon]]
     modId="outbreak"
     type="required"
-    versionRange="[1.2.0,)"
+    versionRange="[1.5.0,)"
     ordering="AFTER"
     side="BOTH"
 ```

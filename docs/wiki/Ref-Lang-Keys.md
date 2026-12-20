@@ -3,13 +3,13 @@ title: Ключи локализации
 audience: developer
 status: draft
 source: [src/main/resources/assets/outbreak/lang/ru_ru.json, src/main/resources/assets/outbreak/lang/en_us.json]
-updated: 2026-12-16
-commit: 4e372ca
+updated: 2026-12-20
+commit: 6ec5598
 ---
 
 # Ключи локализации
 
-Собрано из `assets/outbreak/lang/ru_ru.json` и `en_us.json` (102 ключа в каждом; 19 из них — названия видов в шаблоне `<вид>` ниже). `%s` — подстановки значений.
+Собрано из `assets/outbreak/lang/ru_ru.json` и `en_us.json` (112 ключей в каждом; 19 из них — отдельные ключи `entity.outbreak.infected_zombie.<вид>` для 14 видов и 5 боссов, в таблице показаны общей строкой). `%s` — подстановки значений.
 
 ## Таблица
 
@@ -21,8 +21,53 @@ commit: 4e372ca
 | `hud.outbreak.wave_madness` | Безумие · Сутки %s · до следующей: %s суток | Madness · Day %s · next in %s days |
 | `hud.outbreak.cap` | Лимит зомби: %s | Zombie limit: %s |
 | `hud.outbreak.infection_stage` | Стадия заражения: %s | Infection stage: %s |
+| `hud.outbreak.infection_timer` | Заражение: %sс | Infection: %ss |
+| `hud.outbreak.nether_exposure_timer` | Нижний мир: %sс | Nether exposure: %ss |
 | `entity.outbreak.infected_zombie` | Заражённый зомби | Infected Zombie |
 | `entity.outbreak.infected_zombie.<вид>` | Названия 14 видов и 5 боссов: Бегун, Громила, Копатель, Плевун, Крикун, Прораб, Верхолаз, Следопыт, Подрывник, Фантом, Броненосец, Токсичный, Мутант, Королева; Колосс, Палач, Матка улья, Некромант, Нулевой пациент | Runner, Brute, Digger, Spitter, Screamer, Foreman, Climber, Tracker, Bomber, Phantom, Armadillo, Toxic, Mutant, Queen; Colossus, Executioner, Hive Queen, Necromancer, Patient Zero |
+| `entity.outbreak.infected_zombie.origin.skeleton` | Заражённый скелет | Infected Skeleton |
+| `entity.outbreak.infected_zombie.origin.creeper` | Заражённый крипер | Infected Creeper |
+| `entity.outbreak.infected_zombie.origin.spider` | Заражённый паук | Infected Spider |
+| `entity.outbreak.infected_zombie.origin.enderman` | Заражённый эндермен | Infected Enderman |
+| `entity.outbreak.infected_zombie.origin.witch` | Заражённая ведьма | Infected Witch |
+| `entity.outbreak.infected_zombie.origin.drowned` | Заражённый утопленник | Infected Drowned |
+| `entity.outbreak.infected_zombie.origin.husk` | Заражённый кадавр | Infected Husk |
+| `entity.outbreak.infected_zombie.origin.stray` | Заражённый зимогор | Infected Stray |
+| `entity.outbreak.infected_zombie.origin.cave_spider` | Заражённый пещерный паук | Infected Cave Spider |
+| `entity.outbreak.infected_zombie.origin.villager` | Заражённый житель | Infected Villager |
+| `entity.outbreak.infected_zombie.origin.cow` | Заражённая корова | Infected Cow |
+| `entity.outbreak.infected_zombie.origin.pig` | Заражённая свинья | Infected Pig |
+| `entity.outbreak.infected_zombie.origin.sheep` | Заражённая овца | Infected Sheep |
+| `entity.outbreak.infected_zombie.origin.chicken` | Заражённая курица | Infected Chicken |
+| `entity.outbreak.infected_zombie.origin.horse` | Заражённая лошадь | Infected Horse |
+| `entity.outbreak.infected_zombie.origin.rabbit` | Заражённый кролик | Infected Rabbit |
+| `entity.outbreak.infected_zombie.origin.bee` | Заражённая пчела | Infected bee |
+| `entity.outbreak.infected_zombie.origin.dolphin` | Заражённый дельфин | Infected dolphin |
+| `entity.outbreak.infected_zombie.origin.fox` | Заражённая лиса | Infected fox |
+| `entity.outbreak.infected_zombie.origin.goat` | Заражённая коза | Infected goat |
+| `entity.outbreak.infected_zombie.origin.llama` | Заражённая лама | Infected llama |
+| `entity.outbreak.infected_zombie.origin.panda` | Заражённая панда | Infected panda |
+| `entity.outbreak.infected_zombie.origin.polar_bear` | Заражённый полярный медведь | Infected polar bear |
+| `entity.outbreak.infected_zombie.origin.wolf` | Заражённый волк | Infected wolf |
+| `entity.outbreak.infected_zombie.brute` | Громила | Brute |
+| `entity.outbreak.infected_zombie.runner` | Бегун | Runner |
+| `entity.outbreak.infected_zombie.digger` | Копатель | Digger |
+| `entity.outbreak.infected_zombie.spitter` | Плевун | Spitter |
+| `entity.outbreak.infected_zombie.foreman` | Прораб | Foreman |
+| `entity.outbreak.infected_zombie.screamer` | Крикун | Screamer |
+| `entity.outbreak.infected_zombie.climber` | Верхолаз | Climber |
+| `entity.outbreak.infected_zombie.tracker` | Следопыт | Tracker |
+| `entity.outbreak.infected_zombie.bomber` | Подрывник | Bomber |
+| `entity.outbreak.infected_zombie.phantom` | Фантом | Phantom |
+| `entity.outbreak.infected_zombie.armadillo` | Броненосец | Armadillo |
+| `entity.outbreak.infected_zombie.toxic` | Токсичный | Toxic |
+| `entity.outbreak.infected_zombie.mutant` | Мутант | Mutant |
+| `entity.outbreak.infected_zombie.queen` | Королева | Queen |
+| `entity.outbreak.infected_zombie.colossus` | Колосс | Colossus |
+| `entity.outbreak.infected_zombie.executioner` | Палач | Executioner |
+| `entity.outbreak.infected_zombie.hive_queen` | Матка улья | Hive Queen |
+| `entity.outbreak.infected_zombie.necromancer` | Некромант | Necromancer |
+| `entity.outbreak.infected_zombie.patient_zero` | Нулевой пациент | Patient Zero |
 | `item.outbreak.infected_meat` | Заражённое мясо | Infected Meat |
 | `item.outbreak.bandage` | Бинт | Bandage |
 | `item.outbreak.bandage.desc` | Останавливает кровотечение при переломе торса. | Stops bleeding from a broken torso. |
@@ -76,7 +121,6 @@ commit: 4e372ca
 |---|---|---|
 | `death.attack.outbreak.infection` | `%1$s умер от заражения` | `%1$s died of infection` |
 | `death.attack.outbreak.infection.player` | `%1$s погиб от заражения, которое распространил %2$s` | `%1$s was killed by infection spread by %2$s` |
-| `item.outbreak.infected_zombie_egg.carrier` | `Яйцо призыва: Заражённый %s` | `Spawn Egg: Infected %s` |
 | `item.outbreak.infected_zombie_egg.carrier_f` | `Яйцо призыва: Заражённая %s` | `Spawn Egg: Infected %s` |
 
 Ключ `carrier_f` выбирается для носителей женского рода: корова, овца, курица, свинья, лошадь, пчела, панда, лиса, коза, лама (`CarrierGrammar.isFeminine`, 10 id; S76.2 имена 5 яиц «Заражённая» для bee/panda/fox/goat/llama).
@@ -98,44 +142,6 @@ commit: 4e372ca
 | `death.attack.outbreak.bleeding.player` | `%1$s истёк кровью по вине %2$s` | `%1$s was bled out by %2$s` |
 
 Заметки: вывод команд `/outbreak limbs` пишется строками в коде (как у `immunity`), не переводами. Титр при смерти от головы виден и в одиночной игре, и на сервере (`connection.send`).
-
-## Имена носителей
-
-| Ключ | ru_ru | en_us |
-|---|---|---|
-| `entity.outbreak.infected_zombie.origin.skeleton` | Заражённый скелет | Infected Skeleton |
-| `entity.outbreak.infected_zombie.origin.creeper` | Заражённый крипер | Infected Creeper |
-| `entity.outbreak.infected_zombie.origin.bee` | Заражённая пчела | Infected bee |
-| `entity.outbreak.infected_zombie.origin.dolphin` | Заражённый дельфин | Infected dolphin |
-| `entity.outbreak.infected_zombie.origin.fox` | Заражённая лиса | Infected fox |
-| `entity.outbreak.infected_zombie.origin.goat` | Заражённая коза | Infected goat |
-| `entity.outbreak.infected_zombie.origin.llama` | Заражённая лама | Infected llama |
-| `entity.outbreak.infected_zombie.origin.panda` | Заражённая панда | Infected panda |
-| `entity.outbreak.infected_zombie.origin.polar_bear` | Заражённый полярный медведь | Infected polar bear |
-| `entity.outbreak.infected_zombie.origin.wolf` | Заражённый волк | Infected wolf |
-| `entity.outbreak.infected_zombie.origin.bee` | Заражённая пчела | Infected bee |
-| `entity.outbreak.infected_zombie.origin.dolphin` | Заражённый дельфин | Infected dolphin |
-| `entity.outbreak.infected_zombie.origin.fox` | Заражённая лиса | Infected fox |
-| `entity.outbreak.infected_zombie.origin.goat` | Заражённая коза | Infected goat |
-| `entity.outbreak.infected_zombie.origin.llama` | Заражённая лама | Infected llama |
-| `entity.outbreak.infected_zombie.origin.panda` | Заражённая панда | Infected panda |
-| `entity.outbreak.infected_zombie.origin.polar_bear` | Заражённый полярный медведь | Infected polar bear |
-| `entity.outbreak.infected_zombie.origin.wolf` | Заражённый волк | Infected wolf |
-
-| `entity.outbreak.infected_zombie.origin.spider` | Заражённый паук | Infected Spider |
-| `entity.outbreak.infected_zombie.origin.enderman` | Заражённый эндермен | Infected Enderman |
-| `entity.outbreak.infected_zombie.origin.witch` | Заражённая ведьма | Infected Witch |
-| `entity.outbreak.infected_zombie.origin.drowned` | Заражённый утопленник | Infected Drowned |
-| `entity.outbreak.infected_zombie.origin.husk` | Заражённый кадавр | Infected Husk |
-| `entity.outbreak.infected_zombie.origin.stray` | Заражённый зимогор | Infected Stray |
-| `entity.outbreak.infected_zombie.origin.cave_spider` | Заражённый пещерный паук | Infected Cave Spider |
-| `entity.outbreak.infected_zombie.origin.villager` | Заражённый житель | Infected Villager |
-| `entity.outbreak.infected_zombie.origin.cow` | Заражённая корова | Infected Cow |
-| `entity.outbreak.infected_zombie.origin.pig` | Заражённая свинья | Infected Pig |
-| `entity.outbreak.infected_zombie.origin.sheep` | Заражённая овца | Infected Sheep |
-| `entity.outbreak.infected_zombie.origin.chicken` | Заражённая курица | Infected Chicken |
-| `entity.outbreak.infected_zombie.origin.horse` | Заражённая лошадь | Infected Horse |
-| `entity.outbreak.infected_zombie.origin.rabbit` | Заражённый кролик | Infected Rabbit |
 
 ## Статус при входе
 

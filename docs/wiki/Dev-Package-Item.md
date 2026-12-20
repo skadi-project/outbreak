@@ -3,8 +3,8 @@ title: Пакет item
 audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/MedicalItem.java, src/main/java/com/skadiproject/outbreak/MedicalItemEffects.java, src/main/java/com/skadiproject/outbreak/AntisepticItem.java, src/main/java/com/skadiproject/outbreak/MedicalInterruptHandler.java, src/main/java/com/skadiproject/outbreak/MedicalLootModifier.java, src/main/java/com/skadiproject/outbreak/NetherLootModifier.java, src/main/java/com/skadiproject/outbreak/LimbsMedicalEffects.java, src/main/java/com/skadiproject/outbreak/Outbreak.java]
-updated: 2026-12-11
-commit: 8c8e1a0
+updated: 2026-12-20
+commit: 6ec5598
 ---
 
 # Пакет item
@@ -23,7 +23,7 @@ commit: 8c8e1a0
 | `MedicalItemEffects` | Чистая логика эффектов | `applyBandage`, `applyPills`, `applyMedkit`; record `Result(debuffsRemoved, witherRemoved, healed)` |
 | `LimbsMedicalEffects` | Эффекты на части тела | `applySplint`, `bandageStopBleeding`, `medkitHealLimbs` (в классе корневого пакета, см. [систему частей](Dev-System-Limbs)) |
 | `AntisepticItem` | 4 применения (durability вместо стака, `setNoRepair`) | крафт очистки возвращает себя с прочностью −1 |
-| `MedicalInterruptHandler` | Прерывание при уроне/движении | `onLivingIncomingDamage` |
+| `MedicalInterruptHandler` | Прерывание при уроне (`interruptUseOnDamage`) и движении (`interruptUseOnMovement`) | `onLivingIncomingDamage`, `onPlayerTickPost` |
 | `MedicalLootModifier` | Вставка `outbreak:chests/medical_loot` в сундуки структур | `CODEC` |
 | `NetherLootModifier` | Стержни ифрита в крепостях Нижнего мира | `CODEC` |
 
@@ -38,7 +38,7 @@ commit: 8c8e1a0
 - Сыворотка (SERUM): гарантированное лечение любой стадии.
 - Шина (SPLINT, 1.4): первая сломанная рука/нога до `limb.splintRestore`; расход только если перелом есть (проверка в `MedicalItem.use`/`interactLivingEntity`, сообщение `outbreak.limb.splint_not_needed`).
 
-Прерывание: `MedicalInterruptHandler` слушает `LivingIncomingDamageEvent` (если `interruptUseOnDamage`) — работает и для шины автоматически.
+Прерывание: `MedicalInterruptHandler` слушает `LivingIncomingDamageEvent` (если `interruptUseOnDamage`) и `PlayerTickEvent.Post` (горизонтальное движение при `interruptUseOnMovement`, по умолчанию `false`) — работает и для шины автоматически.
 
 ## Вкладка Креатива
 

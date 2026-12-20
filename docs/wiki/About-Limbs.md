@@ -3,8 +3,8 @@ title: Части тела
 audience: all
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/Limb.java, src/main/java/com/skadiproject/outbreak/LimbData.java, src/main/java/com/skadiproject/outbreak/LimbDamageHandler.java, src/main/java/com/skadiproject/outbreak/LimbEffectHandler.java, src/main/java/com/skadiproject/outbreak/LimbsMedicalEffects.java, src/main/java/com/skadiproject/outbreak/LimbHUD.java, src/main/java/com/skadiproject/outbreak/Config.java]
-updated: 2026-12-13
-commit: ab31e21
+updated: 2026-12-20
+commit: 6ec5598
 ---
 
 # Части тела
@@ -54,7 +54,7 @@ commit: ab31e21
 | Голова | эпизоды Тошноты (10 с раз в 30 с) | Тошнота постоянно + вспышки Слепоты (3 с раз в 10 с) |
 | Торс | Усталость I | кровотечение |
 
-**Кровотечение** — 1 HP каждые 30 секунд (`limb.bleedIntervalSeconds` / `limb.bleedDamage`), пока торс сломан; останавливается бинтом, аптечкой или лечением торса. Смерть от кровотечии идёт с собственным сообщением «истёк кровью».
+**Кровотечение** — 1 HP каждые 30 секунд (`limb.bleedIntervalSeconds` / `limb.bleedDamage`), пока торс сломан; останавливается бинтом, аптечкой или лечением торса. Смерть от кровотечения идёт с собственным сообщением «истёк кровью».
 
 > **Заметка.** Эффекты частей — отдельный слой, не дебаффы волн: они не занимают слоты `maxDebuffs` и не снимаются `/outbreak cure`. Замедление ног — атрибут-модификатор, он не отображается как зелье и гарантированно снимается при лечении части.
 

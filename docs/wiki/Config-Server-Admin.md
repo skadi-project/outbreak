@@ -3,8 +3,8 @@ title: Администрирование сервера
 audience: admin
 status: draft
 source: [src/main/java/com/skadiproject/outbreak, gradle.properties, README.md, src/main/java/com/skadiproject/outbreak/TextureRegistry.java]
-updated: 2026-12-13
-commit: ab31e21
+updated: 2026-12-20
+commit: 6ec5598
 ---
 
 # Администрирование сервера
@@ -14,7 +14,7 @@ commit: ab31e21
 ## Установка
 
 1. Установите NeoForge-сервер для Minecraft 1.21.1 (неофорджевский инсталлятор, версия NeoForge 21.1.x).
-2. Положите `outbreak-1.4.1.jar` в папку `mods/`.
+2. Положите `outbreak-1.5.0.jar` в папку `mods/`.
 3. Запустите сервер один раз — создастся `config/outbreak-common.toml`.
 4. Настройте конфиг (см. [Серверный конфиг](Config-Server)) и перезапустите.
 
@@ -28,10 +28,12 @@ commit: ab31e21
 
 Основные источники нагрузки: количество зомби и пересчёты путей. Что настроить:
 
-- `maxZombiesPerPlayer` (по умолчанию 100) и `maxZombiesPerWorld` (300) — глобальные лимиты.
+- `maxZombiesPerPlayer` и `maxZombiesPerWorld` (по умолчанию `0` = без лимита) — глобальные лимиты (`/outbreak cap player N`, `/outbreak cap N`); цель плотности задают `densityWaveStart` (100), `densityWaveIncrement` (100) и `densityDayMultiplier` (0.5).
 - `repathBudgetPerTick` (10) — максимум пересчётов путей в тик; излишки переносятся на следующий тик.
 - `maxBreakingZombiesPerPlayer` / `maxBuildingZombiesPerPlayer` (по 8) — лимиты ломающих/строящих зомби рядом с игроками.
 - `nightCrowdBase` / `nightCrowdPerWave` — размер ночных толп Безумия.
+- `throttleEnabled` / `throttleMinTps` (16) / `throttleResumeTps` (18) — мягкая пауза роста при низком TPS без удаления зомби.
+- `villageRaidsEnabled`, `villageRaidPlayerRadius` (128) — ночные рейды на деревни.
 - `/outbreak stress 100` — проверить поведение сервера под нагрузкой до того, как это сделают игроки.
 
 Смотрите TPS ванильной командой `/debug` или `/tps` (при наличии мода наблюдения). Деградация TPS обычно связана с ночными толпами на поздних волнах.
@@ -41,7 +43,7 @@ commit: ab31e21
 Состояние мода хранится в данных мира:
 
 - `outbreak_wave_state` (волна, сутки, безумие, боссовая волна) — SavedData мира.
-- `outbreak_event_state` (активные события и оставшиеся дни) — SavedData мира.
+- `outbreak_event_state` (активные события: `тип:старт:тики` — абсолютный `gameTime` старта и длительность) — SavedData мира.
 - `outbreak:infection_data` на каждом игроке (стадия, таймеры, дебаффы, счётчик Нижнего мира) — сериализуется в данные игрока.
 
 Значит, стандартный бэкап папки мира сохраняет весь прогресс эпидемии. Конфиги лежат отдельно (`config/*.toml`) — копируйте их вместе с миром.
@@ -58,7 +60,7 @@ commit: ab31e21
 все виды на месте). 1.2.1 добавила девять ключей лимитов и контроллера плотности — см. [Справочник конфига](Ref-Config) и раздел «Лимиты» на странице [серверного конфига](Config-Server). 1.2.0 новых ключей не добавила вовсе (только вкладка
 Креатива, яйца призыва и текстура заражённого мяса); миры 1.0/1.1 открываются,
 но стеки удалённых шаблонных предметов `example_item`/`example_block` в старых
-инвентарях теряются — шаблонный мусор, на геймплей не влияет.
+инвентарях теряются — шаблонный мусор, на геймплей не влияет. 1.3.1 добавила ключи лечения мобов, иммунитета и дропа носителей (`[cure]`, `[drops]`), 1.4.0 — секцию `[limb]` и клиентские `limbHud*`, 1.4.3 — `debuffMaxSeconds`/`debuffApplyChance`/`spawnPreferPlayerHeight`, 1.4.4 — `supplyLootMode`/`supplyBonusChance`/`supplyBonusItems`, `infectAnimalChance` и гейты/шлемы рейдов. 1.5.0 новых ключей не добавляла.
 
 > **Заметка.** При откате на более старую версию мода новые ключи конфига и новые данные сохранений могут не читаться; проверяйте совместимость по `CHANGELOG.md`.
 

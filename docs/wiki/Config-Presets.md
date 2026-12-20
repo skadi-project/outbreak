@@ -3,8 +3,8 @@ title: Готовые пресеты
 audience: admin
 status: reviewed
 source: [src/main/java/com/skadiproject/outbreak/Config.java]
-updated: 2026-12-11
-commit: a9f2644
+updated: 2026-12-20
+commit: 6ec5598
 ---
 
 # Готовые пресеты

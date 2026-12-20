@@ -3,8 +3,8 @@ title: Сборка и публикация
 audience: developer
 status: draft
 source: [build.gradle, gradle.properties, CHANGELOG.md, agent/PROGRESSv1_4_1.md, src/main/java/com/skadiproject/outbreak/TextureRegistry.java]
-updated: 2026-12-16
-commit: 4e372ca
+updated: 2026-12-20
+commit: 6ec5598
 ---
 
 # Сборка и публикация
@@ -17,7 +17,7 @@ commit: 4e372ca
 ./gradlew build
 ```
 
-Результат: `build/libs/outbreak-1.4.2.jar` (имя = `mod_id` + `mod_version` из `gradle.properties`). В jar включается `LICENSE` (S12.2); файлы `.bbmodel` и кэш datagen исключены.
+Результат: `build/libs/outbreak-<mod_version>.jar` (в 1.5.0 — `build/libs/outbreak-1.5.0.jar`; имя = `mod_id` + `mod_version` из `gradle.properties`). В jar включается `LICENSE` (S12.2); файлы `.bbmodel` и кэш datagen исключены.
 Релиз 1.1.0: jar 496 КБ, 297 файлов, 39+17+5 текстур внутри, исходники генератора не входят (S20.2). Релиз 1.2.0: jar 531 КБ, 318 файлов (плюс вкладка, текстура мяса, пара текстур яйца и переводы яиц).
 Релиз 1.2.1: jar 399 КБ, 119 классов — GameTest-классы и структуры тестов исключены из релизной сборки (`jar { exclude '**/*GameTest*.class' }`), тег `v1.2.1`. Релиз 1.3.0: jar 391 КБ, 297 файлов — текстуры 8 предметов и слоёв яйца призыва заменены на авторские (10 PNG 16×16, без анимаций), генераторы `scripts/textures/` в сборку не входили и удалены из репозитория; игровые правила не менялись, вес текстур +885 байт (замер в `docs/_meta/PERF.md`). Релиз 1.3.1: jar 408 КБ, 305 файлов, 123 класса — контентный релиз (дроп носителей, лечение мобов, кожа, лут данжей); идентификаторы не менялись, вложение иммунитета сериализуемо, старые миры 1.0.0–1.3.0 открываются без конвертации. Релиз 1.4.0: jar 454 КБ, 322 файла, 134 класса — система частей тела (урон по шести частям, эффекты, шина, HUD-силуэт); идентификаторы прежних предметов не менялись, `limb_data` сериализуемо, старые миры 1.0.0–1.3.1 открываются без конвертации (нет данных = здоров); 381/381 GameTest.
 
@@ -27,9 +27,11 @@ commit: 4e372ca
 
 Сборка 1.4.4 (правки владельца по итогам игры, S76.2v7; события честные тики, 5 яиц «Заражённая», козий рог 10%, ванильный рейд знамения запрещён): `build/libs/outbreak-1.4.4.jar` — 500 770 байт; `./gradlew clean build` и `./gradlew runGameTestServer` — 459 из 459. Версия мода `mod_version = 1.4.4` в `gradle.properties` (jar и `neoforge.mods.toml`). Публикация не выполнялась — отдельное явное разрешение владельца (правило 10).
 
+Сборка 1.5.0 (служебный релиз: порядок в файлах, ревизия `src/`, ревизия документации): `build/libs/outbreak-1.5.0.jar`; `./gradlew clean build` и `./gradlew runGameTestServer` — 468 из 468; `python3 scripts/test_compat.py` — OK; `python3 scripts/docs_check.py check` — «Документация согласована.». Публикация не выполнялась (правило 10).
+
 ## Версии
 
-- `gradle.properties: mod_version = 1.4.4` — единый источник версии (jar и `neoforge.mods.toml`, S12.1); история 1.4.3 сохранена выше.
+- `gradle.properties: mod_version = 1.5.0` — единый источник версии (jar и `neoforge.mods.toml`, S12.1); история 1.4.4/1.4.3 сохранена выше.
 - Обновление версии — один ключ; `neoforge.mods.toml` подставляет из шаблона `src/main/templates/`.
 
 ## CHANGELOG.md

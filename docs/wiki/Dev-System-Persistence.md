@@ -3,8 +3,8 @@ title: Данные и сохранение
 audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/WaveState.java, src/main/java/com/skadiproject/outbreak/EventState.java, src/main/java/com/skadiproject/outbreak/InfectionData.java, src/main/java/com/skadiproject/outbreak/LimbData.java, src/main/java/com/skadiproject/outbreak/entity/InfectedZombie.java]
-updated: 2026-12-13
-commit: ab31e21
+updated: 2026-12-20
+commit: 6ec5598
 ---
 
 # Данные и сохранение
@@ -16,10 +16,9 @@ commit: ab31e21
 | Класс | NBT-имя | Содержимое | Где хранится |
 |---|---|---|---|
 | `WaveState` | `outbreak_wave_state` | `day`, `wave`, `madness`, `bossWave` | Верхний мир (`overworld.getDataStorage()`) |
-| `EventState` | `outbreak_event_state` | карта «тип события → оставшиеся дни» | Верхний мир |
-| `WaveEventState` | (служебное) | время смены дня для GameTest | Верхний мир |
+| `EventState` | `outbreak_event_state` | список `active` строк `тип:старт:тики` (старт в `gameTime` и длительность в тиках; старое `тип:дни` мигрирует маркером старта `-1`) | Верхний мир |
 
-Паттерн: `world.getServer().overworld().getDataStorage().computeIfAbsent(new SavedData.Factory<>(EventState::new, EventState::load), DATA_NAME)` — состояние общее для всех измерений, берётся всегда из Верхнего мира, чтобы загрузка Нижнего мира не перезаписала волну нулями.
+Паттерн: `world.getServer().overworld().getDataStorage().computeIfAbsent(new SavedData.Factory<>(EventState::new, EventState::load), DATA_NAME)` — состояние общее для всех измерений, берётся всегда из Верхнего мира, чтобы загрузка Нижнего мира не перезаписала волну нулями. `WaveEventState` — не SavedData: статические `lastWorld`/`lastDay`/`lastWave` для отслеживания смены суток, сбрасываются в `OutbreakStateReset`.
 
 ## Данные игрока (Attachment)
 
@@ -55,6 +54,7 @@ commit: ab31e21
 | `VariantId` | строковый id вида; определяет атрибуты и текстуру |
 | `Origin` | код `MobOrigins` (исходный моб носителя) |
 | `BossRound` | круг босса (0 = первый); нужен для слоя усиленного облика |
+| `CureTicks` | оставшиеся тики лечения антидотом (если моб лечится; переживает перезапуск) |
 | `SourcePlayer`, `SourcePlayerName` | у двойника игрока — от кого скин |
 | `CarriedItems` | переносимые зомби блоки (умение стройки) |
 
@@ -63,7 +63,7 @@ commit: ab31e21
 
 ## Формат NBT
 
-`InfectionData.save/load`: `Stage` (int), `StageTicksLeft` (int) и поля счётчиков/дебаффов; `WaveState` и `EventState` аналогично пишут свои поля в `CompoundTag`. `LimbData`: `Hp` (int[6], `-1` = здоров), `Bleeding` (bool), `HeadWarned` (bool); пустой/отсутствующий тег = здоров.
+`InfectionData.save/load`: `Stage` (int), `StageTicksLeft` (int), `NetherTicks` (int), `Debuffs` (список `Effect`/`Amplifier`/`Duration`/`SourceTagged`); `WaveState` пишет `day`, `wave`, `madness`, `bossWave`; `EventState` — `active` (`тип:старт:тики`). `LimbData`: `Hp` (int[6], `-1` = здоров), `MaxHp` (int[6]), `Bleeding` (bool), `HeadWarned` (bool); пустой/отсутствующий тег = здоров.
 
 ## Тесты
 

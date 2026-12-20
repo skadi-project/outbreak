@@ -3,8 +3,8 @@ title: Пакет core
 audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/Outbreak.java, src/main/java/com/skadiproject/outbreak/CommandHandler.java, src/main/java/com/skadiproject/outbreak/OutbreakSounds.java, src/main/java/com/skadiproject/outbreak/PerformanceBudget.java, src/main/java/com/skadiproject/outbreak/ModelGallery.java, src/main/java/com/skadiproject/outbreak/Limb.java, src/main/java/com/skadiproject/outbreak/LimbData.java, src/main/java/com/skadiproject/outbreak/LimbDamageHandler.java, src/main/java/com/skadiproject/outbreak/LimbEffectHandler.java, src/main/java/com/skadiproject/outbreak/LimbSyncPacket.java]
-updated: 2026-12-11
-commit: 8c8e1a0
+updated: 2026-12-20
+commit: 6ec5598
 ---
 
 # Пакет core
@@ -28,7 +28,7 @@ commit: 8c8e1a0
 | `PerfVerdict` | Вердикт по двум замерам кадра (порог `maxFpsDropPercent`, баннер «упёрся в лимит FPS»); без клиентских зависимостей | `evaluate` |
 | `CreativeTabContent` | Содержимое вкладки Креатива из реестров по группам (S22.2); яйца — из каталога (S23.4) | `displayItems`, `groupOf` |
 | `InfectedZombieEggItem` | Яйцо призыва (S23.2): ПКМ по блоку, раздатчик, названия, расход | `spawnZombie`, `useOn`, `DISPENSE_BEHAVIOR` |
-| `ZombieEggCatalog` | Каталог 35 яиц: базовый, виды, боссы, носители (S23.1) | `all`, `spawnFor`, `carriersHostile`, `carriersAnimal` |
+| `ZombieEggCatalog` | Каталог 43 яиц: базовый, 14 видов, 5 боссов и 23 носителя (S23.1; 8 носителей добавлены в 1.4.4) | `all`, `spawnFor`, `carriersHostile`, `carriersAnimal` |
 | `ZombieSpawn` | Компонент данных яйца: вид или носитель; кодек и сетевой кодек | `CODEC`, `forVariant`, `forOrigin` |
 | `EggColors` | Цвета яиц: виды — детерминированно из id, носители — смесь ванильного яйца с зелёным `0x4F9E4A` | `primary`, `secondary` |
 | `WarnOnce` | Одно предупреждение в лог на идентификатор, лимит 256 ключей (S24.4) | `first(key)` |
@@ -40,7 +40,7 @@ commit: 8c8e1a0
 
 ## Как это работает
 
-В конструкторе `Outbreak` регистрируются все `DeferredRegister` (BLOCKS, ITEMS, ENTITY_TYPES, BLOCK_ENTITY_TYPES, CREATIVE_MODE_TABS, SOUND_EVENTS, ATTACHMENT_TYPES, GLOBAL_LOOT_MODIFIER_SERIALIZERS, DATA_COMPONENT_TYPES), два конфига (COMMON и CLIENT) и слушатель `EntityAttributeCreationEvent`. `commonSetup` регистрирует слушателей канала волн и поведение раздатчика для яйца (`DispenserBlock.registerBehavior`). Класс также подписан на игровую шину: `RegisterCommandsEvent`, `AddReloadListenerEvent`, `LevelEvent.Load`, `PlayerEvent.PlayerLoggedInEvent` (с 1.4 шлёт и `LimbSyncPacket.sendCurrent`), `ServerStoppedEvent`. С 1.4 в корневом пакете живут и классы частей тела (`Limb`, `LimbData`, …) — сквозное описание в [системе частей](Dev-System-Limbs).
+В конструкторе `Outbreak` регистрируются все `DeferredRegister` (BLOCKS, ITEMS, ENTITY_TYPES, BLOCK_ENTITY_TYPES, CREATIVE_MODE_TABS, SOUND_EVENTS, ATTACHMENT_TYPES, GLOBAL_LOOT_MODIFIER_SERIALIZERS, DATA_COMPONENT_TYPES), два конфига (COMMON и CLIENT) и слушатель `EntityAttributeCreationEvent`. `commonSetup` регистрирует слушателей канала волн и поведение раздатчика для яйца (`DispenserBlock.registerBehavior`). Класс также подписан на игровую шину: `RegisterCommandsEvent`, `AddReloadListenerEvent`, `LevelEvent.Load`, `PlayerEvent.PlayerLoggedInEvent` (шлёт и `LimbSyncPacket.sendCurrent`), `PlayerEvent.PlayerChangedDimensionEvent`, `ServerStoppedEvent`. С 1.4 в корневом пакете живут и классы частей тела (`Limb`, `LimbData`, …) — сквозное описание в [системе частей](Dev-System-Limbs).
 
 Вкладка `outbreak` (S22.1): название `itemGroup.outbreak`, иконка — шприц с антидотом (лениво, с запасным пустым стеком), поиск, `withTabsBefore(SPAWN_EGGS)`. Обработчик `BuildCreativeModeTabContentsEvent` удалён: предметы мода живут только в своей вкладке (S22.3, тест `vanillaTabsHaveNoModItems`).
 
@@ -84,6 +84,6 @@ commit: 8c8e1a0
 
 ## Сброс состояния мира
 
-`OutbreakStateReset` подписан на `ServerStartedEvent` и `ServerStoppedEvent` и обнуляет статические кэши: орду (`HordeHandler.executedDay`), луны (`announcedNight`/`announcedDay`), ночную толпу, боссбары, индекс хранилищ (`StorageIndex`), очередь чанков деревень, лимит из `/outbreak cap`, кулдауны видов, контроллер плотности, кэш текстур и уведомления о защите режимом. Публичный `resetAll()` используют и тесты.
+`OutbreakStateReset` подписан на `ServerStartedEvent` и `ServerStoppedEvent` и обнуляет статические кэши: орду (`HordeHandler.executedDay`), луны (`announcedNight`/`announcedDay`), ночную толпу, боссбары, индекс хранилищ (`StorageIndex`), очередь чанков деревень, лимит из `/outbreak cap`, кулдауны видов, контроллер плотности, кэш текстур, очереди пакетов (`LimbSyncPacket`, `InfectionSyncPacket`) и `PerformanceBudget`. Публичный `resetAll()` используют и тесты.
 
 Причина: ключи суток и ночей у разных миров совпадают, и без сброса события нового мира считались «уже сыгранными».

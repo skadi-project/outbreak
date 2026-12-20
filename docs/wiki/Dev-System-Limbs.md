@@ -3,8 +3,8 @@ title: Система частей тела
 audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/Limb.java, src/main/java/com/skadiproject/outbreak/LimbData.java, src/main/java/com/skadiproject/outbreak/LimbDamageHandler.java, src/main/java/com/skadiproject/outbreak/LimbEffectHandler.java, src/main/java/com/skadiproject/outbreak/LimbsMedicalEffects.java, src/main/java/com/skadiproject/outbreak/LimbSyncPacket.java, src/main/java/com/skadiproject/outbreak/LimbHUD.java, src/main/java/com/skadiproject/outbreak/LimbHUDState.java, src/main/java/com/skadiproject/outbreak/PlayerInfectionHandler.java, src/main/java/com/skadiproject/outbreak/Outbreak.java, src/main/java/com/skadiproject/outbreak/CommandHandler.java]
-updated: 2026-12-13
-commit: ab31e21
+updated: 2026-12-20
+commit: 6ec5598
 ---
 
 # Система частей тела
@@ -99,7 +99,7 @@ applyToLimb(data, pick(weights, random), transferred);
 
 ## Тесты
 
-`LimbDataGameTest` (NBT-цикл, старые миры), `LimbDamageGameTest` (направления, стихии, падения, перелив, смерть/предупреждение головы, Творческий, выключатель), `LimbEffectGameTest` (модификаторы, прыжок, спринт, эффекты, кровотечение, изоляция от `InfectionData`), `LimbMedicalGameTest` (шина, бинт, аптечка, регенерация), `LimbSyncGameTest` (кодек, фильтр изменений), `LimbCommandGameTest` (команды через реальный диспетчер). Итого 65 GameTest-методов.
+`LimbDataGameTest` (NBT-цикл, старые миры), `LimbDamageGameTest` (направления, стихии, падения, перелив, смерть/предупреждение головы, Творческий, выключатель), `LimbEffectGameTest` (модификаторы, прыжок, спринт, эффекты, кровотечение, изоляция от `InfectionData`), `LimbMedicalGameTest` (шина, бинт, аптечка, регенерация), `LimbSyncGameTest` (кодек, фильтр изменений), `LimbCommandGameTest` (команды через реальный диспетчер). Итого 66 GameTest-методов в шести limb-классах (11+12+20+16+3+4) плюс 8 регрессионных в `AuditFixesGameTest`.
 
 ## Исходники
 

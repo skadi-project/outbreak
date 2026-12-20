@@ -3,8 +3,8 @@ title: Рецепты настроек
 audience: admin
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/Config.java]
-updated: 2026-12-11
-commit: a9f2644
+updated: 2026-12-20
+commit: 6ec5598
 ---
 
 # Рецепты настроек
@@ -34,12 +34,6 @@ maxBreakingZombiesPerPlayer = 4
 maxBuildingZombiesPerPlayer = 4
 maxZombiesPerPlayer = 50
 maxZombiesPerWorld = 150
-crowdRepathTickticks
-```
-
-Последняя строка — ошибка, правильный ключ:
-
-```toml
 crowdRepathTicks = 40
 storageRepathTicks = 120
 ```
@@ -74,7 +68,7 @@ enabled = false
 protectedBlocks = ["minecraft:bedrock", "minecraft:obsidian", "minecraft:crying_obsidian", "minecraft:end_portal_frame", "minecraft:end_portal", "minecraft:nether_portal", "minecraft:reinforced_deepslate", "minecraft:command_block", "minecraft:barrier", "minecraft:portal", "minecraft:iron_block", "minecraft:iron_door"]
 ```
 
-Побочный эффект: защита не снимается даже в Безумии (см. комментарий в конфиге).
+Побочный эффект: список заменяет значение целиком (не дополняет), поэтому перечисляйте все нужные ID; защита не снимается даже в Безумии.
 
 ## Выключить рейды на деревни
 

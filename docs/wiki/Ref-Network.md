@@ -3,8 +3,8 @@ title: Сетевые пакеты
 audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/WaveSyncPacket.java, src/main/java/com/skadiproject/outbreak/ZombieSyncPacket.java, src/main/java/com/skadiproject/outbreak/InfectionSyncPacket.java, src/main/java/com/skadiproject/outbreak/EventSyncPacket.java, src/main/java/com/skadiproject/outbreak/LimbSyncPacket.java, src/main/java/com/skadiproject/outbreak/entity/InfectedZombie.java]
-updated: 2026-12-13
-commit: ab31e21
+updated: 2026-12-20
+commit: 6ec5598
 ---
 
 # Сетевые пакеты
@@ -14,7 +14,7 @@ commit: ab31e21
 | ID | Класс | Направление | Поля | Обработчик | Когда отправляется |
 |---|---|---|---|---|---|
 | `outbreak:wave_sync` | `WaveSyncPacket` | сервер → клиент | `wave: int`, `day: int`, `timeToNextWave: int`, `madness: boolean` | клиентский handler внутри класса → `WaveHUDPacketHandler`/`WaveHUD` | Вход игрока, загрузка мира, смена волны/суток/безумия |
-| `outbreak:zombie_sync` | `ZombieSyncPacket` | сервер → клиент | `cap: int` | клиентский handler внутри класса | Вход игрока, загрузка мира, `/outbreak cap` |
+| `outbreak:zombie_sync` | `ZombieSyncPacket` | сервер → клиент | `maxZombiesPerPlayer: int` | клиентский handler внутри класса | Вход игрока, загрузка мира, `/outbreak cap player` |
 | `outbreak:infection_sync` | `InfectionSyncPacket` | сервер → клиент | `stage: int` | клиентский handler внутри класса → `InfectionSymptomsHandler` | Вход игрока, смена стадии заражения (`InfectionSyncPacket.sendCurrent`) |
 | `outbreak:event_sync` | `EventSyncPacket` | сервер → клиент | `bloodMoon: boolean`, `blueMoon: boolean`, `fog: boolean` | клиентский handler внутри класса → `EventClientState`, `EventClientHandler` | Вход или смена измерения (`sendToPlayer`: вне Верхнего мира все флаги `false`); старт или завершение события (`sendToAll` в Верхнем мире) |
 | `outbreak:limb_sync` | `LimbSyncPacket` | сервер → клиент | `hp: int[6]`, `maxHp: int[6]` (порядок `Limb.values()`), `bleeding: boolean`; ручной кодек по `FriendlyByteBuf` | клиентский handler внутри класса → `LimbHUDState.accept` | Вход игрока (`sendCurrent` без фильтра), после тик-пересчёта — **только при изменении** (`sendIfChanged`, снапшот в `WeakHashMap<UUID, …>`), мгновенно при лечении/командах/смерти |

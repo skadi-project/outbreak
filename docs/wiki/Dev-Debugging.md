@@ -3,8 +3,8 @@ title: Отладка
 audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/Config.java, src/main/java/com/skadiproject/outbreak/DebugLogListener.java, src/main/java/com/skadiproject/outbreak/CommandHandler.java, src/main/java/com/skadiproject/outbreak/TextureFallback.java, src/main/java/com/skadiproject/outbreak/ClientPerfHandler.java]
-updated: 2026-12-07
-commit: 13088df
+updated: 2026-12-20
+commit: 6ec5598
 ---
 
 # Отладка
@@ -38,8 +38,10 @@ debug = true   # config/outbreak-common.toml
 | Внешний вид вида | `/outbreak gallery variants` или `/outbreak model runner` |
 | Усиленный облик босса | `/outbreak model colossus 2` |
 | Замер FPS | `/outbreak perf models on` → `/outbreak perf measure 20` → `models off` → `measure 20` |
+| Лимиты и цель спавна | `/outbreak cap` |
+| Своё состояние без op-прав | `/outbreakstate` |
 
-Состояние целиком: `/outbreak info` — волна, сутки, время до волны, лимит, безумие, заражение, счётчик Нижнего мира.
+Состояние целиком: `/outbreak info` — волна, сутки, время до волны, лимиты и цель спавна, безумие, заражение, счётчик Нижнего мира; `/outbreak cap` — лимит на игрока, мировой лимит, игроки в расчёте, цель и число зомби в мире; `/outbreakstate` — свои части тела, стадия заражения и таймеры без прав оператора.
 
 ## Отладка внешнего вида
 
@@ -61,7 +63,7 @@ debug = true   # config/outbreak-common.toml
 
 ## Исходники
 
-- `src/main/java/com/skadiproject/outbreak/DebugLogListener.java` (23 строки)
+- `src/main/java/com/skadiproject/outbreak/DebugLogListener.java`
 - `src/main/java/com/skadiproject/outbreak/CommandHandler.java` — все команды
 - `src/main/java/com/skadiproject/outbreak/ErrorHandlingGameTest.java` — устойчивость к ошибкам
 

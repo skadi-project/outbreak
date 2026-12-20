@@ -193,7 +193,7 @@ def load_variant_catalog():
 
 def load_origins():
     """Носители из MobOrigins.java: (идентификатор, константа, код).
-    Диапазоны по комментариям кода: 1-10 враждебные, 11-20 жители, 21-30 животные."""
+    Диапазоны по комментариям кода: 1-10 враждебные, 11-20 жители, 21-34 животные."""
     text = read(MOB_ORIGINS_JAVA)
     consts = dict(re.findall(r"public static final int (\w+) = (\d+);", text))
     origins = []
@@ -206,7 +206,7 @@ def load_origins():
             category = "враждебные"
         elif 11 <= code <= 20:
             category = "жители"
-        elif 21 <= code <= 30:
+        elif 21 <= code <= 34:
             category = "животные"
         else:
             category = "прочие"
@@ -373,7 +373,7 @@ def render(data):
         entries = [o for o in data["origins"] if o["category"] == category]
         if not entries:
             continue
-        title = {"враждебные": "Враждебные (коды 1–10)", "жители": "Жители (коды 11–20)", "животные": "Животные (коды 21–30)"}[category]
+        title = {"враждебные": "Враждебные (коды 1–10)", "жители": "Жители (коды 11–20)", "животные": "Животные (коды 21–34)"}[category]
         lines.append(f"**{title}**")
         lines.append("")
         lines.append("| Идентификатор | Код | Источник цвета |")

@@ -3,8 +3,8 @@ title: Спавн и замена мобов
 audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/MobReplacementHandler.java, src/main/java/com/skadiproject/outbreak/ZombieCapHandler.java, src/main/java/com/skadiproject/outbreak/ZombieLimits.java, src/main/java/com/skadiproject/outbreak/ZombieDensityController.java, src/main/java/com/skadiproject/outbreak/Config.java, src/main/java/com/skadiproject/outbreak/ExistingMobReplacer.java, src/main/java/com/skadiproject/outbreak/NightCrowdHandler.java, src/main/java/com/skadiproject/outbreak/BossSpawnHandler.java, src/main/java/com/skadiproject/outbreak/NetherSpawnHandler.java, src/main/java/com/skadiproject/outbreak/ModelGallery.java]
-updated: 2026-12-16
-commit: 4e372ca
+updated: 2026-12-20
+commit: 6ec5598
 ---
 
 # Спавн и замена мобов
@@ -17,8 +17,7 @@ commit: 4e372ca
 
 С 1.4.4 (S75.1): восемь «остальных мирных» кодов происхождения 27–34 (пчела `MobOrigins.BEE`, дельфин 28, лиса 29, коза 30, лама 31, панда 32, полярный медведь 33, волк 34; `CODES` + записи `TextureRegistry` `origin_bee`…`origin_wolf`). Подмена только `OVERWORLD` (гейт `animalConversionAllowed`) со 2-й волны (`infectAnimals`), **не приручённых** (`isTamed`: приручённый волк не заменяется и не удаляется), шанс `infectAnimalChance` (0.5 по умолчанию). Уже живущие при старте волны заменяются `ExistingMobReplacer` как прочие (S58.1). Вариация — зомби с `variantId` = `carrierIdForOrigin(origin)` (текстура `assets/.../infected_zombie/origin_<вид>.png`, 8 файлов). Код без записи в `CODES` не подменяется и не удаляется (`hasCurableVariant` false).
 
-С 1.4.4 (S75.1): восемь «остальных мирных» кодов происхождения 27–34 (пчела `MobOrigins.BEE`, дельфин 28, лиса 29, коза 30, лама 31, панда 32, полярный медведь 33, волк 34; `CODES` + записи `TextureRegistry` `origin_bee`…`origin_wolf`). Подмена только `OVERWORLD` (гейт `animalConversionAllowed`) со 2-й волны (`infectAnimals`), **не приручённых** (`isTamed`: приручённый волк не заменяется и не удаляется), шанс `infectAnimalChance` (0.5 по умолчанию, бросок в `ExistingMobReplacer.onWaveStart` до гейта isTamed). Уже живущие при старте волны заменяются `ExistingMobReplacer` как прочие (S58.1). Вариация — зомби с `variantId` = `carrierIdForOrigin(origin)` (текстура `assets/.../infected_zombie/origin_<вид>.png`, 8 файлов из `checks/infected_zombie`). Код без записи в `CODES` не подменяется и не удаляется (`hasCurableVariant` false: `typeFor(codeFor(type)) != type`).
- `ExistingMobReplacer` (слушатель `onWaveStart`) заменяет уже живущих мобов при старте волны.
+`ExistingMobReplacer` (слушатель `onWaveStart`) заменяет уже живущих мобов при старте волны; с 1.4.4 он же бросает `infectAnimalChance` (0.5) до гейта `isTamed`.
 
 ## Лимиты
 
@@ -26,7 +25,7 @@ commit: 4e372ca
 
 `ZombieCapHandler` ограничивает спавн до добавления сущности. В 1.4.1 `MobReplacementHandler.onServerTickPost` также перепроверяет лимиты мира и игроков у каждой позиции в очереди замен. Если предел уже достигнут, запись пропускается: ванильный моб не возвращается, заражённый не появляется. После каждого успешного добавления сбрасывается кэш счётчика мира, чтобы оставшиеся записи в том же тике учитывали нового заражённого.
 
-Значения по умолчанию: `maxZombiesPerPlayer` = 100, `maxZombiesPerWorld` = 0 (без лимита). Верхних границ нет — только тип `int`; вместо предела работает предупреждение (`limitsWarnThreshold`, одно сообщение на ключ в журнале и строка в `/outbreak cap`).
+Значения по умолчанию: `maxZombiesPerPlayer` = 0 (без лимита), `maxZombiesPerWorld` = 0 (без лимита); числом зомби управляет цель плотности (`densityWaveStart` 100, `densityWaveIncrement` 100). Верхних границ нет — только тип `int`; вместо предела работает предупреждение (`limitsWarnThreshold`, одно сообщение на ключ в журнале и строка в `/outbreak cap`).
 
 Пакет `zombie_sync` передаёт лимит на HUD; `0` рисуется как `∞`.
 
@@ -36,7 +35,7 @@ commit: 4e372ca
 
 ### Контроллер плотности
 
-`ZombieDensityController` использует тот же счётчик, что и `ZombieCapHandler`: зомби в радиусе 128 блоков от игрока. Цель задаёт `targetForTime`: ночная цель `densityWaveStart` (100) в первый день волны 1, `+ densityWaveIncrement` (100) за полную волну, размазанные по её дням (`nighttimeTarget`); дневная цель — `ceil(ночная × densityDayMultiplier)` (0.5 → 50 зомби на волне 1, «≈70» набирается по мере роста волны и числа игроков). Цель — не лимит: `/outbreak cap` остаётся верхней границей (S57.2) и не обходится целью; фактическое добавление ограничено лимитами мира/игрока и бюджетом `spawnBatchMaxPerTick`, с мягкой паузой по TPS («лимит» обычный спавн; ночная толпа и боссы — собственные бюджеты, S57.3). При дефолтах на волне 6 ночная цель порядка 600 (100 + 100 × 5), дневная — половина; `/outbreak info` печатает текущую цель обычного спавна (S57.1).
+`ZombieDensityController` использует тот же счётчик, что и `ZombieCapHandler`: зомби в радиусе 128 блоков от игрока. Цель задаёт `targetForTime`: ночная цель `densityWaveStart` (100) в первый день волны 1, `+ densityWaveIncrement` (100) за полную волну, размазанные по её дням (`nighttimeTarget`: 100 + 100 × (волна − 1 + прожитые дни волны / 10) на игрока); дневная цель — `ceil(ночная × densityDayMultiplier)` (0.5 → 50 зомби на волне 1). Цель — не лимит: `/outbreak cap player N` и `/outbreak cap N` остаются верхними границами (S57.2) и не обходятся целью; фактическое добавление ограничено лимитами мира/игрока и бюджетом `spawnBatchMaxPerTick`, с мягкой паузой по TPS («лимит» обычный спавн; ночная толпа и боссы — собственные бюджеты, S57.3). При дефолтах на волне 6 ночная цель 600–690 (100 + 100 × 5..5.9 на игрока), дневная — половина; `/outbreak cap` и `/outbreak info` печатают текущую цель обычного спавна (S57.1).
 
 Точки спавна лежат в **горизонтальном** кольце 12–40 блоков относительно целевого игрока. Контроллер проверяет загрузку чанка до чтения высоты, затем свободное место и лимиты по точным координатам. Зомби добавляются напрямую через `addFreshEntity`, в обход ванильного естественного спавна. Низкий TPS приостанавливает добавление, не удаляя существующих зомби.
 

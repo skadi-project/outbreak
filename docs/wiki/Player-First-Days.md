@@ -3,8 +3,8 @@ title: Первые дни
 audience: player
 status: reviewed
 source: [src/main/java/com/skadiproject/outbreak/WaveCalculator.java, src/main/java/com/skadiproject/outbreak/ZombieSkill.java]
-updated: 2026-12-05
-commit: 13088df
+updated: 2026-12-20
+commit: 6ec5598
 ---
 
 # Первые дни

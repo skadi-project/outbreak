@@ -3,13 +3,13 @@ title: Админ-команды
 audience: admin
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/CommandHandler.java, src/main/java/com/skadiproject/outbreak/ModelGallery.java, src/main/java/com/skadiproject/outbreak/ClientPerfHandler.java, src/main/java/com/skadiproject/outbreak/Limb.java]
-updated: 2026-12-13
-commit: ab31e21
+updated: 2026-12-20
+commit: 6ec5598
 ---
 
 # Админ-команды
 
-Все команды мода — под `/outbreak`, право — уровень оператора 2. Полный справочник: [Справочник команд](Ref-Commands).
+Почти все команды мода — под `/outbreak`, право — уровень оператора 2. Исключения: `/outbreak perf` (клиентская, без op-прав) и `/outbreakstate` (отдельная команда для любого игрока — свои части тела и заражение). Полный справочник: [Справочник команд](Ref-Commands).
 
 ## Примеры сценариев
 
@@ -18,6 +18,10 @@ commit: ab31e21
 | Перейти к 5-й волне | `/outbreak wave 5` |
 | Следующая волна | `/outbreak wave next` |
 | Посмотреть состояние | `/outbreak info` |
+| Посмотреть лимиты и цель спавна | `/outbreak cap` |
+| Задать мировой лимит зомби | `/outbreak cap 300` |
+| Задать лимит зомби на игрока | `/outbreak cap player 50` |
+| Своё состояние без op-прав | `/outbreakstate` |
 | Перечитать конфиг после правки | `/outbreak reload` |
 | Включить Безумие | `/outbreak madness on` |
 | Заразить игрока на 2-ю стадию | `/outbreak infect Steve 2` |
@@ -58,6 +62,10 @@ commit: ab31e21
 
 ## `/outbreak cap`
 
-Команда принимает любые неотрицательные значения, верхней границы нет. `0` снимает лимит (в HUD и в выводе команды показывается `∞`). Значение выше `limitsWarnThreshold` (по умолчанию 150) даёт предупреждение о возможных зависаниях.
+Команды принимают любые неотрицательные значения, верхней границы нет. `0` снимает соответствующий лимит (в выводе показывается `∞`). Значение выше `limitsWarnThreshold` (по умолчанию 150) даёт предупреждение о возможных зависаниях.
 
-Команда меняет предел на игрока; мировой предел `maxZombiesPerWorld` продолжает действовать. Увеличение `cap` не повышает цель контроллера: при стандартных значениях `densityBase` и `densityPerWave` на волне 6 цель равна 50. См. [спавн и замену мобов](Dev-System-Spawning).
+- `/outbreak cap` — показать лимит на игрока, мировой лимит, число игроков, текущую цель обычного спавна и число зомби в мире.
+- `/outbreak cap <value>` — изменить **мировой** лимит `maxZombiesPerWorld`.
+- `/outbreak cap player <value>` — изменить лимит **на игрока** `maxZombiesPerPlayer` (сохраняется в конфиг и рассылается на клиенты для HUD).
+
+Оба лимита — верхние границы, а не цель контроллера: при стандартных `densityWaveStart` = 100 и `densityWaveIncrement` = 100 ночная цель на волне 1 — 100 зомби на игрока (дневная — 50), на волне 6 — 600–690. См. [спавн и замену мобов](Dev-System-Spawning).

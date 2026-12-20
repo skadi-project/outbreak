@@ -3,8 +3,8 @@ title: Сеть и пакеты
 audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/WaveSyncPacket.java, src/main/java/com/skadiproject/outbreak/ZombieSyncPacket.java, src/main/java/com/skadiproject/outbreak/InfectionSyncPacket.java, src/main/java/com/skadiproject/outbreak/EventSyncPacket.java, src/main/java/com/skadiproject/outbreak/LimbSyncPacket.java, src/main/java/com/skadiproject/outbreak/entity/InfectedZombie.java]
-updated: 2026-12-11
-commit: 8c8e1a0
+updated: 2026-12-20
+commit: 6ec5598
 ---
 
 # Сеть и пакеты
@@ -16,9 +16,9 @@ commit: 8c8e1a0
 | ID | Поля | Когда |
 |---|---|---|
 | `outbreak:wave_sync` | wave, day, timeToNextWave, madness | вход игрока, `LevelEvent.Load`, смена волны/суток, `/outbreak wave`, `/outbreak day`, `/outbreak madness` |
-| `outbreak:zombie_sync` | cap | вход игрока, `/outbreak cap` |
-| `outbreak:infection_sync` | stage | вход игрока, смена стадии (`InfectionSyncPacket.sendCurrent`, `send`) |
-| `outbreak:event_sync` | список активных событий | вход игрока (`sendToPlayer`), старт/конец события (`sendToAll`) |
+| `outbreak:zombie_sync` | cap (лимит на игрока) | вход игрока, `/outbreak cap player` (всем игрокам) |
+| `outbreak:infection_sync` | stage, ticksLeft, netherTicks | вход игрока, смена стадии, раз в секунду в Нижнем мире и при идущем заражении (`InfectionSyncPacket.sendCurrent`, `sendStage`) |
+| `outbreak:event_sync` | bloodMoon, blueMoon, fog (boolean) | вход или смена измерения (`sendToPlayer`: вне Верхнего мира все флаги `false`), старт/конец события (`sendToAll` в Верхнем мире) |
 | `outbreak:limb_sync` | hp[6], maxHp[6], bleeding | вход игрока (`sendCurrent`), после тик-пересчёта и точек лечения/команд — **только при изменении** (`sendIfChanged`) |
 
 ## Регистрация
@@ -35,7 +35,7 @@ registrar.playToClient(TYPE, STREAM_CODEC, WaveSyncPacket::handle);
 
 ## Обработка на клиенте
 
-`WaveSyncPacket.handle` и `ZombieSyncPacket.handle` обновляют данные `WaveHUDPacketHandler`; `InfectionSyncPacket` — данные `InfectionSymptomsHandler`; `EventSyncPacket` — `EventClientState`; `LimbSyncPacket` — `LimbHUDState.accept` (клиентская статика с вспышкой урона). Обработчики выполняются на клиентском потоке и вызывают `client.execute(...)` там, где нужен главный поток.
+`WaveSyncPacket.handle` и `ZombieSyncPacket.handle` обновляют данные `WaveHUDPacketHandler`; `InfectionSyncPacket` — `InfectionSymptomsHandler` (стадия, тики до перехода, счётчик Нижнего мира); `EventSyncPacket` — `EventClientState`; `LimbSyncPacket` — `LimbHUDState.accept` (клиентская статика с вспышкой урона). Обработчики выполняются на клиентском потоке и вызывают `client.execute(...)` там, где нужен главный поток.
 
 ## Отправка с сервера
 
@@ -45,11 +45,11 @@ registrar.playToClient(TYPE, STREAM_CODEC, WaveSyncPacket::handle);
 
 ## Как добавить пакет
 
-Скопируйте шаблон любого из четырёх классов: record + `TYPE`/`ID` + STREAM_CODEC + `register` + обработчик. См. [events-reference](Ref-Events) для контекста регистрации.
+Скопируйте шаблон любого из пяти классов: record + `TYPE`/`ID` + STREAM_CODEC + `register` + обработчик. См. [события NeoForge](Ref-Events) для контекста регистрации.
 
 ## Исходники
 
-- `src/main/java/com/skadiproject/outbreak/WaveSyncPacket.java` (78 строк)
+- `src/main/java/com/skadiproject/outbreak/WaveSyncPacket.java`
 - `src/main/java/com/skadiproject/outbreak/ZombieSyncPacket.java`
 - `src/main/java/com/skadiproject/outbreak/InfectionSyncPacket.java`
 - `src/main/java/com/skadiproject/outbreak/EventSyncPacket.java`

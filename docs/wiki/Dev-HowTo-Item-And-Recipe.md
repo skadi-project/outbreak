@@ -3,25 +3,27 @@ title: Как добавить предмет и рецепт
 audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/Outbreak.java, src/main/java/com/skadiproject/outbreak/MedicalItem.java, src/main/resources/data/outbreak/recipe]
-updated: 2026-12-07
-commit: 1fa6519
+updated: 2026-12-20
+commit: 6ec5598
 ---
 
 # Как добавить предмет и рецепт
 
 Цель: новый лечебный предмет (или обычный) с рецептом, переводом и вкладкой в творчестве. Время: ~30 минут.
 
+> **Не проверено сборкой.** Шаги руководства не проверялись отдельной сборкой в 1.5.0 (пример использует условный id `salve`, не зарегистрированный в моде).
+
 ## Шаг 1. Регистрация предмета
 
-`src/main/java/com/skadiproject/outbreak/Outbreak.java` (рядом с `BANDAGE`):
+`src/main/java/com/skadiproject/outbreak/Outbreak.java` (рядом с `BANDAGE` и `SPLINT`):
 
 ```java
-public static final DeferredItem<Item> SPLINT = ITEMS.registerItem("splint",
-        props -> new MedicalItem(props, "item.outbreak.splint.desc", MedicalItem.UseKind.BANDAGE),
+public static final DeferredItem<Item> SALVE = ITEMS.registerItem("salve",
+        props -> new MedicalItem(props, "item.outbreak.salve.desc", MedicalItem.UseKind.BANDAGE),
         new Item.Properties().stacksTo(16));
 ```
 
-Обычный предмет: `ITEMS.registerSimpleItem("splint", new Item.Properties())`.
+Обычный предмет: `ITEMS.registerSimpleItem("salve", new Item.Properties())`. Если предмет должен лечить заражение, добавляйте свой `UseKind` и ветки в `MedicalItemEffects`, а не переиспользуйте `BANDAGE` без проверки эффекта.
 
 ## Шаг 2. Эффект применения
 
@@ -29,11 +31,11 @@ public static final DeferredItem<Item> SPLINT = ITEMS.registerItem("splint",
 
 ## Шаг 3. Творческая вкладка
 
-С 1.2.0 содержимое вкладки строится из реестров (`CreativeTabContent.groupOf`): новый предмет попадает во вкладку «Outbreak» **автоматически** — по классификации `BlockItem` → Блоки, `MedicalItem` → Лечение (SERUM → Трофеи), еда (`DataComponents.FOOD`) → Еда и материалы. Обработчик `Outbreak.addCreative` удалён: ничего дописывать не нужно; неклассифицированный предмет пропускается с предупреждением в лог.
+С 1.2.0 содержимое вкладки строится из реестров (`CreativeTabContent.groupOf`): новый предмет попадает во вкладку «Outbreak» **автоматически** — по классификации `BlockItem` → Блоки, `MedicalItem` → Лечение (SERUM → Трофеи), еда (`DataComponents.FOOD`) → Еда и материалы. Обработчик `BuildCreativeModeTabContentsEvent` удалён: ничего дописывать не нужно; неклассифицированный предмет пропускается с предупреждением в лог.
 
 ## Шаг 4. Рецепт
 
-`src/main/resources/data/outbreak/recipe/splint.json`:
+Пример бесформенного рецепта `src/main/resources/data/outbreak/recipe/salve.json`:
 
 ```json
 {
@@ -43,15 +45,15 @@ public static final DeferredItem<Item> SPLINT = ITEMS.registerItem("splint",
     { "item": "minecraft:stick" },
     { "item": "minecraft:white_wool" }
   ],
-  "result": { "count": 1, "id": "outbreak:splint" }
+  "result": { "count": 1, "id": "outbreak:salve" }
 }
 ```
 
 ## Шаг 5. Ресурсы
 
-- Модель: `src/main/resources/assets/outbreak/models/item/splint.json` (по образцу `models/item/bandage.json`)
-- Текстура: `textures/item/splint.png`
-- Переводы: `item.outbreak.splint` и `item.outbreak.splint.desc` в `lang/ru_ru.json` и `lang/en_us.json`
+- Модель: `src/main/resources/assets/outbreak/models/item/salve.json` (по образцу `models/item/bandage.json`)
+- Текстура: `textures/item/salve.png` (16×16 PNG)
+- Переводы: `item.outbreak.salve`, `item.outbreak.salve.desc`, `item.outbreak.salve.details` в `lang/ru_ru.json` и `lang/en_us.json`
 
 ## Проверка
 
@@ -59,7 +61,7 @@ public static final DeferredItem<Item> SPLINT = ITEMS.registerItem("splint",
 ./gradlew build && ./gradlew runClient
 ```
 
-В игре: предмет во вкладке «Инструменты», крафт по рецепту, применение даёт ожидаемый эффект. Рецепт в книге крафта (advancement генерируется вручную при необходимости — по образцу `data/outbreak/advancement/recipes/misc/`).
+В игре: предмет во вкладке «Outbreak» (группа «Лечение»), крафт по рецепту, применение даёт ожидаемый эффект. Рецепт в книге крафта (advancement генерируется вручную при необходимости — по образцу `data/outbreak/advancement/recipes/misc/`).
 
 ## Типичные ошибки
 
@@ -67,9 +69,9 @@ public static final DeferredItem<Item> SPLINT = ITEMS.registerItem("splint",
 |---|---|---|
 | Предмет с фиолетово-чёрной текстурой | Нет модели или текстуры | Шаг 5 |
 | Крафт не работает | Ошибка JSON рецепта | Проверьте `/reload` и лог |
-| `Unregistered item in creative tab` | Не добавлен в `addCreative` | Шаг 3 |
+| Предмет не появился во вкладке «Outbreak» | Предмет не классифицируется `CreativeTabContent.groupOf` | Сделайте его `MedicalItem`/`BlockItem`/едой или добавьте классификацию в код; проверьте предупреждение в логе |
 
 ## См. также
 
 - [Файлы данных](Ref-Data-Files) — файлы рецептов
-- [how-to-add-sound-and-lang](Dev-HowTo-Sound-And-Lang)
+- [Звук и перевод](Dev-HowTo-Sound-And-Lang)

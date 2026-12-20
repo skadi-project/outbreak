@@ -3,8 +3,8 @@ title: Производительность внешнего вида
 audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/PerfVerdict.java, src/main/java/com/skadiproject/outbreak/ClientPerfHandler.java, src/main/java/com/skadiproject/outbreak/ClientConfig.java, scripts/zombie_textures.py]
-updated: 2026-12-07
-commit: 2830401
+updated: 2026-12-20
+commit: 6ec5598
 ---
 
 # Производительность внешнего вида
@@ -23,9 +23,9 @@ commit: 2830401
 | Лимит PLAN 4.2 | 60 носитель / 80 вид / 70 база / 200 босс |
 | Размер текстуры | 64×64 RGBA |
 | Цветов на текстуру | 8–20 (лимит 32) |
-| Текстур всего | 39 + 17 свечения + 5 усиления |
-| Видеопамять (все виды сразу) | ≈ 624 КБ RGBA |
-| Файлы на диске | ≈ 29 КБ |
+| Текстур всего | 47 основных + 17 свечения + 5 усиления = 69 PNG |
+| Видеопамять (все виды сразу) | ≈ 1,1 МБ RGBA (69 × 64×64×4 байта) |
+| Файлы на диске | ≈ 37 КБ |
 
 ## Слои
 
@@ -91,7 +91,7 @@ commit: 2830401
 
 ## См. также
 
-- [Каталог моделей и текстур](Ref-Model-Catalog) — 38 id и их PNG
+- [Каталог моделей и текстур](Ref-Model-Catalog) — 46 id и их PNG
 - [Архетипы и модели-владельцы](Dev-Model-Archetypes) — какая модель рисует каждый вид
 - [Спецификация текстур](Dev-Model-Spec) — бюджеты полотна и раскладка UV
 - [Стиль-гайд текстур](Dev-Model-Style) — как рисовать

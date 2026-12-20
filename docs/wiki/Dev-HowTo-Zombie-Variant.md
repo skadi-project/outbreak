@@ -3,8 +3,8 @@ title: Как добавить вид зомби
 audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/ZombieVariant.java, src/main/java/com/skadiproject/outbreak/ZombieVariants.java, src/main/java/com/skadiproject/outbreak/TextureRegistry.java, src/main/java/com/skadiproject/outbreak/TextureFallback.java]
-updated: 2026-12-07
-commit: 13088df
+updated: 2026-12-20
+commit: 6ec5598
 ---
 
 # Как добавить вид зомби
@@ -41,6 +41,8 @@ commit: 13088df
 ## Шаг 3. Способность (опционально)
 
 Особые способности (отбрасывание, взрыв и т. п.) — в `VariantAbilities`; они привязаны к конкретным ID. Для нового вида без правки кода работайте атрибутами JSON; для новой способности см. [how-to-add-ai-skill](Dev-HowTo-AI-Skill).
+
+> **Не проверено сборкой.** Шаги руководства не проверялись отдельной сборкой в 1.5.0.
 
 ## Проверка
 

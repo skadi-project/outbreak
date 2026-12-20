@@ -3,8 +3,8 @@ title: Проблемы настройки
 audience: admin
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/Config.java, src/main/java/com/skadiproject/outbreak/CommandHandler.java, src/main/java/com/skadiproject/outbreak/ClientConfig.java]
-updated: 2026-12-07
-commit: 13088df
+updated: 2026-12-20
+commit: 6ec5598
 ---
 
 # Проблемы настройки

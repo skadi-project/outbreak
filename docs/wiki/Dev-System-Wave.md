@@ -3,8 +3,8 @@ title: Система волн
 audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/WaveState.java, src/main/java/com/skadiproject/outbreak/WaveCalculator.java, src/main/java/com/skadiproject/outbreak/WaveEventSubscriber.java, src/main/java/com/skadiproject/outbreak/BossSpawnHandler.java]
-updated: 2026-12-07
-commit: 127993f
+updated: 2026-12-20
+commit: 6ec5598
 ---
 
 # Система волн
@@ -39,7 +39,7 @@ commit: 127993f
 
 ## Хранение
 
-`WaveState` — `SavedData` с именем `outbreak_wave_state`: `day`, `wave`, `madness`, `bossWave`. Состояние общее для мира: всегда читается из Верхнего мира (`overworld`), чтобы загрузка Нижнего мира не сбросила HUD.
+`WaveState` — `SavedData` с именем `outbreak_wave_state`: `day`, `wave`, `madness`, `bossWave`. Состояние общее для мира: всегда читается из Верхнего мира (`overworld`), чтобы загрузка Нижнего мира не сбросила HUD. `WaveEventState` — не SavedData, а статические поля `lastWorld`/`lastDay`/`lastWave` для отслеживания смены суток; сбрасываются в `OutbreakStateReset`.
 
 ## Тесты
 

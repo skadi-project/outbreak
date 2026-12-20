@@ -3,8 +3,8 @@ title: Архитектура
 audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak, src/main/java/com/skadiproject/outbreak/TextureRegistry.java, src/main/java/com/skadiproject/outbreak/InfectedZombieRenderer.java, src/main/java/com/skadiproject/outbreak/LimbDamageHandler.java, src/main/java/com/skadiproject/outbreak/LimbEffectHandler.java]
-updated: 2026-12-11
-commit: 68551ff
+updated: 2026-12-20
+commit: 6ec5598
 ---
 
 # Архитектура
@@ -54,13 +54,13 @@ flowchart LR
 ```mermaid
 flowchart LR
     R[Реестр предметов outbreak] --> G[CreativeTabContent: классификация по коду]
-    C[ZombieEggCatalog: 35 записей] --> G
+    C[ZombieEggCatalog: 43 записи] --> G
     G --> T[Вкладка outbreak:outbreak]
     T -->|компонент zombie_spawn| K[EggColors/EggClient: тонирование слоёв]
 ```
 
 - `CreativeTabContent.displayItems` перебирает реестр предметов мода и раскладывает по группам; яйца строятся из `ZombieEggCatalog` по стеку на запись.
-- Список яиц — константа в коде (данные видов доступны только на сервере); GameTest `catalogMatchesData` сверяет каталог с JSON-данными.
+- Список яиц — константа в коде (данные видов доступны только на сервере); GameTest `catalogMatchesData` сверяет каталог с JSON-данными. В 1.5.0 в каталоге 43 яйца: базовый зомби, 14 видов, 5 боссов и 23 носителя.
 - Цвета яиц считаются на клиенте из компонента `zombie_spawn`; тон всегда непрозрачный — `ItemRenderer` 1.21.1 берёт альфу квадрата из альфы тона.
 
 ## Шины событий

@@ -3,8 +3,8 @@ title: Реестр идентификаторов
 audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/Outbreak.java, src/main/java/com/skadiproject/outbreak/OutbreakSounds.java, src/main/java/com/skadiproject/outbreak/TextureRegistry.java, src/main/java/com/skadiproject/outbreak/LimbDamageHandler.java, src/main/resources/data/outbreak]
-updated: 2026-12-11
-commit: 989e5f8
+updated: 2026-12-20
+commit: 6ec5598
 ---
 
 # Реестр идентификаторов
@@ -36,7 +36,7 @@ commit: 989e5f8
 | `outbreak:antiseptic` | AntisepticItem | Антисептик | Очищает заражённое мясо, 4 применения |
 | `outbreak:boss_serum` | MedicalItem (EPIC) | Редкая сыворотка | Трофей боссов, гарантированное лечение |
 | `outbreak:splint` | MedicalItem (UseKind.SPLINT) | Шина | 1.4 — чинит сломанную руку/ногу до `limb.splintRestore`; без переломов не тратится |
-| `outbreak:infected_zombie_egg` | InfectedZombieEggItem | Яйцо призыва (вкладке соответствует 35 стеков) | Призыв зомби мода: вид или носитель в компоненте `outbreak:zombie_spawn`; только Креатив ([Креатив и вкладка мода](About-Creative-Tab)) |
+| `outbreak:infected_zombie_egg` | InfectedZombieEggItem | Яйцо призыва (вкладке соответствует 43 стека) | Призыв зомби мода: вид или носитель в компоненте `outbreak:zombie_spawn`; только Креатив ([Креатив и вкладка мода](About-Creative-Tab)) |
 
 ## Прочие реестры
 
@@ -132,9 +132,10 @@ commit: 989e5f8
 
 | Что | Путь | Сколько |
 |---|---|---|
-| Основные текстуры | `assets/outbreak/textures/entity/infected_zombie/<id>.png` | 39 |
+| Основные текстуры | `assets/outbreak/textures/entity/infected_zombie/<id>.png` | 47 |
 | Слои свечения | `…/<id>_glow.png` | 17 |
 | Слои усиления | `…/<id>_empowered.png` | 5 |
+| Всего PNG | текстуры + слои (47 + 17 + 5) | 69 |
 | Гниль двойника | `assets/outbreak/textures/entity/zombie/double_rot.png` | 1 |
 
 Выбор текстуры по id (двойник → босс → вид → origin → база) выполняет

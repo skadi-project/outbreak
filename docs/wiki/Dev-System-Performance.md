@@ -3,8 +3,8 @@ title: Производительность
 audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/PerformanceBudget.java, src/main/java/com/skadiproject/outbreak/Config.java, AGENTS.md, src/main/java/com/skadiproject/outbreak/TextureFallback.java, src/main/java/com/skadiproject/outbreak/PerfVerdict.java, src/main/java/com/skadiproject/outbreak/ClientPerfHandler.java]
-updated: 2026-12-07
-commit: 13088df
+updated: 2026-12-20
+commit: 6ec5598
 ---
 
 # Производительность
@@ -30,8 +30,11 @@ commit: 13088df
 
 | Лимит | Ключ | По умолчанию |
 |---|---|---|
-| Зомби на игрока | `maxZombiesPerPlayer` | 100 |
-| Зомби в мире | `maxZombiesPerWorld` | 300 |
+| Зомби на игрока | `maxZombiesPerPlayer` | 0 (без лимита) |
+| Зомби в мире | `maxZombiesPerWorld` | 0 (без лимита) |
+| Цель плотности (ночь) | `densityWaveStart` + `densityWaveIncrement` × (волна − 1 + дни/10) | 100 + 100 × … на игрока |
+| Пачка спавна за тик | `spawnBatchMaxPerTick` | 2 |
+| Мягкая пауза TPS | `throttleMinTps` / `throttleResumeTps` | 16 / 18 |
 | Ломающих зомби рядом с игроком | `maxBreakingZombiesPerPlayer` | 8 (радиус 128) |
 | Строящих зомби рядом с игроком | `maxBuildingZombiesPerPlayer` | 8 |
 | Размер ночной толпы | `nightCrowdBase` + `nightCrowdPerWave` | 10 + 2 |
@@ -45,7 +48,7 @@ commit: 13088df
 
 ## Бюджет TPS
 
-Ориентиры: ночные толпы на поздних волнах — главный источник нагрузки. При деградации: уменьшать `maxZombiesPerPlayer`/`nightCrowdBase`, затем `repathBudgetPerTick`. Стресс-проверка — `/outbreak stress 100`. Серверные тесты производительности в GameTest: `MobReplacementGameTest`, `EventSchedulerGameTest`.
+Ориентиры: ночные толпы на поздних волнах — главный источник нагрузки. При деградации: уменьшать `densityWaveStart`/`densityWaveIncrement`, `maxZombiesPerPlayer`/`nightCrowdBase`, затем `repathBudgetPerTick`. Стресс-проверка — `/outbreak stress 100`. Серверные тесты производительности в GameTest: `MobReplacementGameTest`, `EventSchedulerGameTest`.
 
 ## Клиентский бюджет: внешний вид зомби
 
@@ -71,7 +74,7 @@ commit: 13088df
 
 ## Исходники
 
-- `src/main/java/com/skadiproject/outbreak/PerformanceBudget.java` (100 строк)
+- `src/main/java/com/skadiproject/outbreak/PerformanceBudget.java`
 - `src/main/java/com/skadiproject/outbreak/StorageIndex.java` — кэш хранилищ
 - `src/main/java/com/skadiproject/outbreak/Config.java` — все лимиты
 

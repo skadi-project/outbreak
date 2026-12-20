@@ -3,8 +3,8 @@ title: Файлы данных
 audience: developer
 status: draft
 source: [src/main/resources]
-updated: 2026-12-15
-commit: cf2ad87
+updated: 2026-12-20
+commit: 6ec5598
 ---
 
 # Файлы данных
@@ -38,10 +38,10 @@ commit: cf2ad87
 
 | Путь | Назначение | Формат |
 |---|---|---|
-| `lang/ru_ru.json`, `lang/en_us.json` | По 102 ключа: в 1.4.1 добавлены имена носителей, статус и названия событий, дополнительные строки подсказок лекарств. См. [ключи локализации](Ref-Lang-Keys) | JSON |
+| `lang/ru_ru.json`, `lang/en_us.json` | По 112 ключей: имена видов/носителей, статус и названия событий, таймеры заражения/Нижнего мира (`hud.outbreak.infection_timer`, `hud.outbreak.nether_exposure_timer`), подсказки лекарств и частей тела. См. [ключи локализации](Ref-Lang-Keys) | JSON |
 | `sounds.json` | 11 звуковых событий; все ссылаются на ванильные звуки, собственных .ogg нет | JSON |
 | `textures/item/*.png` | Текстуры 9 предметов (`splint.png`) + пара текстур яйца (`egg_base.png`, `egg_spots.png` 16×16 для тонирования; 11 PNG; с релиза 1.3.0 — файлы человека из `checks/var-1`, происхождение в `docs/textures/MAPPING.md`) | PNG |
-| `textures/entity/infected_zombie/*.png` | 39 текстур зомби (по одной на вид, носителя, босса, базу, зомби-жителя и двойника) | PNG 64×64 RGBA |
+| `textures/entity/infected_zombie/*.png` | 47 основных текстур зомби (14 видов, 5 боссов, 24 носителя, база, двойник, зомби-житель) + 17 свечения + 5 усиления = 69 PNG | PNG 64×64 RGBA |
 | `textures/entity/infected_zombie/*_glow.png` | 17 слоёв свечения (глаза и вены, `RenderType.eyes`) | PNG |
 | `textures/entity/infected_zombie/*_empowered.png` | 5 слоёв усиленного облика боссов второго круга | PNG |
 | `textures/entity/zombie/double_rot.png` | Слой «гниль» двойника игрока поверх скина | PNG |
@@ -61,7 +61,7 @@ commit: cf2ad87
 
 | Путь | Назначение |
 |---|---|
-| `assets/outbreak/textures/item/*.png` (10 файлов) | С релиза 1.3.0 — авторские файлы человека из `checks/var-1`: 8 предметов плюс слои яйца (`egg_base`, `egg_spots`); все 16×16, `.mcmeta` нет. Хэши и журнал замены — `docs/textures/MAPPING.md`, происхождение — `docs/textures/PROVENANCE.md` |
+| `assets/outbreak/textures/item/*.png` (11 файлов) | 9 предметов (8 авторских из `checks/var-1` + `splint.png`) и слои яйца (`egg_base`, `egg_spots`); все 16×16, `.mcmeta` нет. Хэши и журнал замены — `docs/textures/MAPPING.md`, происхождение — `docs/textures/PROVENANCE.md` |
 
 Модели (`models/item/*.json`, `models/block/supply_crate.json`), blockstate ящика и его текстура в 1.3.0 не менялись: файл замены для `minecraft:block/barrel_side` не передавался. Проверка ресурсов — юнит-тест `ResourceTextureTest`, замена — `scripts/texture_swap.py`.
 

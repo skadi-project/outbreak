@@ -3,8 +3,8 @@ title: Волны и расписание
 audience: all
 status: reviewed
 source: [src/main/java/com/skadiproject/outbreak/WaveCalculator.java, src/main/java/com/skadiproject/outbreak/WaveState.java, src/main/java/com/skadiproject/outbreak/BossSpawnHandler.java]
-updated: 2026-12-07
-commit: 65efcf0
+updated: 2026-12-20
+commit: 6ec5598
 ---
 
 # Волны и расписание

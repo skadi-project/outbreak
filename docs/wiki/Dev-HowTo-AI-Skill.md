@@ -3,8 +3,8 @@ title: Как добавить умение ИИ
 audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/ZombieSkill.java, src/main/java/com/skadiproject/outbreak/ZombieSkillManager.java, src/main/java/com/skadiproject/outbreak/ZombieJumpGoal.java]
-updated: 2026-12-05
-commit: 13088df
+updated: 2026-12-20
+commit: 6ec5598
 ---
 
 # Как добавить умение ИИ
@@ -43,6 +43,8 @@ case AMBUSH -> Config.SKILL_AMBUSH_WAVE.get();
 ## Шаг 5. Конфиг-файл и числа
 
 Все числа умения (радиусы, кулдауны) — новые ключи в `Config` по [how-to-add-config-option](Dev-HowTo-Config-Option).
+
+> **Не проверено сборкой.** Шаги руководства не проверялись отдельной сборкой в 1.5.0.
 
 ## Проверка
 

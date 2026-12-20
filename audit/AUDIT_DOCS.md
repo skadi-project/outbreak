@@ -148,3 +148,17 @@
 | Страница | Кто проверил | Что проверено | Что исправлено | Итог |
 |---|---|---|---|---|
 | — | — | — | — | — |
+
+## 6. Итог S80.2 (прогон документатора, 2026-12-20)
+
+- Сверены все 77 файлов `docs/wiki` и 4 служебных файла `_meta` с front matter; исправлены реальные расхождения с кодом 1.5.0 (см. `docs/_meta/LOG.md`, запись S80.2):
+  - `Ref-Config.md` перегенерирован из `Config.java`/`ClientConfig.java`: 222 ключа (204 + 18), корректные типы, значения по умолчанию и диапазоны; отдельные строки `infectAnimalChance`, `limb.maxHpArm`, `limb.maxHpLeg`; `maxZombiesPerPlayer` = `0`; убраны `densityBase`/`densityPerWave`; описания `supply*Weight` отражают F09.
+  - Команды: `/outbreak cap` — показать, `/outbreak cap <value>` — мировой лимит (`maxZombiesPerWorld`), `/outbreak cap player <value>` — лимит на игрока (`maxZombiesPerPlayer`); добавлена `/outbreakstate`; уточнены границы `wave`/`day` и описание `zombie_sync`.
+  - Конфиг/плотность: `densityWaveStart` 100 + `densityWaveIncrement` 100 × (волна − 1 + дни/10), дневная доля 0.5; дефолтные лимиты 0/0; обновлены `Config-Server`, `Config-Overview`, `Config-Server-Admin`, `Config-Client` (таймеры), `Config-Cookbook`, `Config-Presets` проверен, `About-FAQ`, `About-Glossary`, `About-World-Rules`, `Player-Troubleshooting`, `Player-Singleplayer-Vs-Multiplayer`.
+  - Контент: 43 яйца призыва (23 носителя: 9 враждебных + 14 животных 21–34), 47 основных + 17 свечения + 5 усиления = 69 PNG, 112 ключей локализации (добавлены таймеры и все 19 видов/43 origin-ключа), 46 id в каталоге моделей, 16 медицинских модификаторов + 1 nether = 17 записей, 44 таблицы сундуков, 9 рецептов, 9 ачивок, 468 GameTest в 63 классах, 36 юнит-тестов.
+  - Перегенерированы `docs/_meta/creative/INVENTORY.md` (`creative_inventory.py`: 11/11 OK) и `docs/wiki/Ref-Model-Catalog.md` (`model_catalog.py`: 46 записей OK); оба скрипта дополнены 8 носителями 27–34.
+  - События/сеть/хранение: `Ref-Events` переписан по фактическим `@SubscribeEvent`; `LivingDamageEvent.Post` вместо `.Pre`; `event_sync` — три boolean-флага; `infection_sync` — `stage/ticksLeft/netherTicks`; `EventState` — `тип:старт:тики`, `WaveEventState` — не SavedData; `InfectedZombie` NBT включает `CureTicks`.
+  - `Dev-Overview`, `Dev-Testing`, `Dev-Code-Map`, `Dev-Architecture`, `Dev-Package-*`, `Dev-System-*`, `Dev-Debugging`, `Dev-Model-*`, `Dev-Build-And-Release`, `Dev-Writing-An-Addon`, `Dev-HowTo-*` (пометки «Не проверено сборкой»), `Ref-Registry`, `Ref-Data-Files`, `Ref-Network`, `Ref-Commands`, `Ref-Lang-Keys`, `Player-*`, `About-*`.
+- Найдено при сверке (код в S80 не менялся): `ModelGallery.CARRIER_IDS`/`originFor` не знают 8 носителей 27–34 — занесено в `audit/TODO.md` (F15) и отражено в `docs/_meta/screenshots-needed.md`/`Dev-Known-Issues` (через `audit/TODO.md`).
+- Проверки: `creative_inventory.py check` — OK; `model_catalog.py check` — OK; `docs_check.py check` — 0 ошибок, 0 предупреждений, «Документация согласована.»; `docs_check.py stale` — пуст; локальные Markdown-ссылки и `git diff --check` — проверяются в S80.3.
+- Статусы `reviewed` не менялись; `stamp` обновил `updated`/`commit` после сверки.

@@ -3,8 +3,8 @@ title: Стиль-гайд текстур
 audience: developer
 status: draft
 source: [scripts/zombie_textures.py]
-updated: 2026-12-07
-commit: 2830401
+updated: 2026-12-20
+commit: 6ec5598
 ---
 
 # Стиль-гайд текстур
