@@ -4,7 +4,7 @@ audience: player
 status: draft
 source: [README.md, gradle.properties]
 updated: 2026-12-20
-commit: caf1715
+commit: 27d4674
 ---
 
 # Установка

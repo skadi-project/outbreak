@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/Config.java, src/main/java/com/skadiproject/outbreak/DebugLogListener.java, src/main/java/com/skadiproject/outbreak/CommandHandler.java, src/main/java/com/skadiproject/outbreak/TextureFallback.java, src/main/java/com/skadiproject/outbreak/ClientPerfHandler.java]
 updated: 2026-12-20
-commit: caf1715
+commit: 27d4674
 ---
 
 # Отладка

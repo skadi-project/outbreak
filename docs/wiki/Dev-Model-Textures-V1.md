@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/resources/assets/outbreak/textures/entity/infected_zombie, scripts/zombie_textures.py]
 updated: 2026-12-20
-commit: caf1715
+commit: 27d4674
 ---
 
 # Инвентаризация текстур 1.0

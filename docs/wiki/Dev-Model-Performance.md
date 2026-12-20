@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/java/com/skadiproject/outbreak/PerfVerdict.java, src/main/java/com/skadiproject/outbreak/ClientPerfHandler.java, src/main/java/com/skadiproject/outbreak/ClientConfig.java, scripts/zombie_textures.py]
 updated: 2026-12-20
-commit: caf1715
+commit: 27d4674
 ---
 
 # Производительность внешнего вида

@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [src/main/resources/assets/outbreak/lang/ru_ru.json, src/main/resources/assets/outbreak/lang/en_us.json]
 updated: 2026-12-20
-commit: caf1715
+commit: 27d4674
 ---
 
 # Ключи локализации

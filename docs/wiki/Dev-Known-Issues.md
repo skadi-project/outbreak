@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [CHANGELOG.md, agent/PROGRESSv1_5_0.md, audit/AUDIT_CODE.md, audit/TODO.md, src/main/java/com/skadiproject/outbreak/TextureRegistry.java, src/main/java/com/skadiproject/outbreak/TextureFallback.java, src/main/java/com/skadiproject/outbreak/LimbData.java, src/main/java/com/skadiproject/outbreak/Config.java, src/main/java/com/skadiproject/outbreak/SupplyDropHandler.java]
 updated: 2026-12-20
-commit: caf1715
+commit: 27d4674
 ---
 
 # Известные проблемы

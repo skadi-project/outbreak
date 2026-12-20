@@ -4,7 +4,7 @@ audience: developer
 status: draft
 source: [AGENTS.md, src/main/java/com/skadiproject/outbreak, src/main/java/com/skadiproject/outbreak/TextureFallback.java, scripts/test_compat.py]
 updated: 2026-12-20
-commit: caf1715
+commit: 27d4674
 ---
 
 # Стиль кода

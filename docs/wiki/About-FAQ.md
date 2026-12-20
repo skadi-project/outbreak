@@ -4,7 +4,7 @@ audience: all
 status: draft
 source: [src/main/java/com/skadiproject/outbreak, src/main/java/com/skadiproject/outbreak/ClientConfig.java, src/main/java/com/skadiproject/outbreak/LimbDamageHandler.java]
 updated: 2026-12-20
-commit: caf1715
+commit: 27d4674
 ---
 
 # Частые вопросы
